@@ -190,6 +190,7 @@
          Tapping it opens the wardrobe straight on that tab. It is a
          door, not a toggle, so it never greys out like the toggles. */
       .profile-avatar-btn{
+        position:relative;
         width:58px; height:58px; min-height:58px; border-radius:50%; cursor:pointer;
         border:3px solid var(--accent-deep); background:var(--panel); color:var(--ink);
         box-shadow:var(--shadow); padding:0; margin-bottom:2px;
@@ -796,6 +797,51 @@
       .frame-layer.frame-crystal{
         border:3px solid #a9def2; outline:2px solid #eafcff; outline-offset:3px;
         box-shadow:0 0 16px rgba(140,210,245,.55), inset 0 0 14px rgba(190,235,255,.50);
+      }
+
+      /* ---------- champion season rewards ----------
+         The golden season frame (Me › Style › Frame): a rich gold
+         frame with the won season inscribed on a plaque at the
+         bottom — "👑 S1". One frame per season won (Golden
+         Champion S1, S2, …). */
+      .frame-layer.frame-champ{
+        border:3px solid #d9a812; outline:2px solid #ffe27a; outline-offset:3px;
+        box-shadow:0 0 22px rgba(217,168,18,.65), inset 0 0 16px rgba(217,168,18,.42);
+      }
+      .frame-season{
+        position:absolute; left:50%; bottom:7px; transform:translateX(-50%);
+        background:linear-gradient(180deg,#ffe27a,#e0ac1e); color:#5c3d00;
+        border:1.5px solid #b8860b; border-radius:999px; padding:2px 11px;
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.74rem; letter-spacing:.07em;
+        box-shadow:0 2px 8px rgba(0,0,0,.30); white-space:nowrap;
+      }
+      .wd-frame-box .frame-season{ font-size:.52rem; padding:1px 7px; bottom:4px; }
+      /* the crown profile frame: a circular gold ring with laurel
+         leaves and a season badge ("S1"), worn around the profile
+         circle — the rail button, the Me header, and the player's
+         own leaderboard / duel rows */
+      .pframe-overlay{ position:absolute; inset:-8%; pointer-events:none; z-index:3; }
+      .pframe-overlay svg{ width:100%; height:100%; display:block; overflow:visible; }
+      .pframe-badge{
+        position:absolute; left:50%; bottom:-10%; transform:translateX(-50%);
+        background:linear-gradient(180deg,#ffe27a,#e0ac1e); color:#5c3d00;
+        border:1px solid #b8860b; border-radius:999px; padding:0 5px;
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.55rem; line-height:1.55; white-space:nowrap;
+        box-shadow:0 1px 4px rgba(0,0,0,.28);
+      }
+      .lb-avatar-wrap{
+        position:relative; display:inline-flex; align-items:center; justify-content:center;
+        width:30px; height:30px; flex:0 0 auto; margin-right:6px; vertical-align:middle;
+      }
+      .lb-avatar-wrap .lb-photo{ margin-right:0; }
+      .lb-avatar-wrap .lb-animal{ margin-right:0; font-size:1.02rem; line-height:1; }
+      .lb-avatar-wrap .pframe-badge{ font-size:.4rem; padding:0 3px; bottom:-16%; }
+      /* the profile-frame picker preview circle (Profile Frame tab) */
+      .wd-pframe-preview{
+        position:relative; width:60px; height:60px; flex:0 0 auto; border-radius:50%;
+        background:var(--chip); border:2.5px solid var(--panel-edge);
+        display:flex; align-items:center; justify-content:center;
+        font-size:1.8rem; line-height:1;
       }
 
       /* ---------- seasonal decorations ----------
@@ -1479,6 +1525,7 @@
         border-radius:16px; padding:10px 12px;
       }
       .wd-id-avatar{
+        position:relative;
         width:56px; height:56px; min-height:56px; border-radius:50%; flex:0 0 auto; cursor:pointer;
         border:2.5px solid var(--accent); background:var(--panel); margin:0; padding:0;
         font-size:1.9rem; line-height:1; display:flex; align-items:center; justify-content:center;
@@ -1498,10 +1545,10 @@
       /* Style sub-tabs are plain text with an underline marking the
          active one — deliberately not pills, so this second level
          reads clearly differently from the section pills above it */
-      .wd-tabs{ margin:0 0 12px; gap:2px; border-bottom:2px solid var(--panel-edge); }
+      .wd-tabs{ margin:0 0 12px; gap:2px; border-bottom:2px solid var(--panel-edge); flex-wrap:wrap; }
       .wd-tabs[hidden]{ display:none; }
       .wd-tabs .lb-tab{
-        font-size:.82rem; flex:1 1 0; padding:8px 2px 9px; min-height:40px;
+        font-size:.78rem; flex:1 1 0; padding:8px 2px 9px; min-height:40px; white-space:nowrap;
         background:transparent; border:none; border-bottom:3px solid transparent;
         border-radius:0; color:var(--muted); margin-bottom:-2px;
       }
@@ -2291,6 +2338,7 @@
         <button class="lb-tab on" id="wdTabPieces" type="button" role="tab" aria-selected="true">Pieces</button>
         <button class="lb-tab" id="wdTabBg" type="button" role="tab" aria-selected="false">Background</button>
         <button class="lb-tab" id="wdTabFrame" type="button" role="tab" aria-selected="false">Frame</button>
+        <button class="lb-tab" id="wdTabPFrame" type="button" role="tab" aria-selected="false">Profile Frame</button>
         <button class="lb-tab" id="wdTabProfile" type="button" role="tab" aria-selected="false">Animal</button>
       </div>
       <div class="wd-body" id="wdBody"></div>
@@ -2455,7 +2503,7 @@
            of the Settings panel. Tapping it closes Settings and
            reopens this version's changelog (the "What's new"
            popup). -->
-      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version 1.3.32 — see what's new">v1.3.32</button></div>
+      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version 1.3.33 — see what's new">v1.3.33</button></div>
     </section>
 
     <!-- profile photo crop editor — the picked image inside a
@@ -3887,6 +3935,7 @@ function fetchGlobal(){
       saveStats();
     }
     refreshCrowns(); /* a week rollover may have crowned this player — count it toward the wardrobe unlocks */
+    checkSeasonRewards(); /* a closed season may have been won — grant its rewards from the merged duel record */
     refreshPhotoDisplays(); /* a photo may have arrived (or changed) with this record */
     if (dirty) pushBoard(globalBoard, allTimeTop); /* converge the stores — best effort */
     else if (myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) pushBoard(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up */
@@ -4275,7 +4324,8 @@ var ACHIEVEMENTS = [
   { id:"comeback-kid",    name:"Comeback Kid",    desc:"Clear 20 lines after reaching level 8",         stat:"bestLateLines", need:20,     item:"crystal" },
   { id:"social-star",     name:"Social Star",     desc:"Make the weekly Top 15 board",                  stat:"boardMade",     need:1,      item:"floral" },
   { id:"globetrotter",    name:"Globetrotter",    desc:"Play on 7 different days",                      stat:"days",          need:7,      item:"winter" },
-  { id:"legend",          name:"Legend",          desc:"Score 50,000 in one game",                      stat:"bestScore",     need:50000,  item:"rainbow" }
+  { id:"legend",          name:"Legend",          desc:"Score 50,000 in one game",                      stat:"bestScore",     need:50000,  item:"rainbow" },
+  { id:"season-champion", name:"Season Champion", desc:"Win a Team Duel season",                        stat:"seasonWins",    need:1,      item:"champgold" }
 ];
 var ACH_BY_ITEM = {};
 ACHIEVEMENTS.forEach(function(a){ ACH_BY_ITEM[a.item] = a; });
@@ -4297,7 +4347,8 @@ var MATERIAL_CATALOG = [
   { id:"rosegold", name:"Rose Gold", ach:"night-owl" },
   { id:"emerald",  name:"Emerald",   ach:"back-to-back" },
   { id:"sapphire", name:"Sapphire",  ach:"century" },
-  { id:"rainbow",  name:"Rainbow",   ach:"legend" }
+  { id:"rainbow",  name:"Rainbow",   ach:"legend" },
+  { id:"champgold", name:"Champion Gold", ach:"season-champion" }
 ];
 var BG_CATALOG = [
   { id:"forest", name:"Forest", unlock:unlockCond("bestLevel", 5, "Reach level 5") },
@@ -4338,7 +4389,7 @@ function rewardText(a){
 /* ---------- lifetime stats (this device only) ---------- */
 var stats = { games:0, totalLines:0, tetrises:0, bestScore:0, bestLinesGame:0, bestLevel:0, crowns:0,
               totalMs:0, bestMs:0, bestCombo:0, bestTetrisesGame:0, perfectClears:0, nightGames:0,
-              totalTspins:0, bestB2B:0, bestLateLines:0, boardMade:0, days:[] };
+              totalTspins:0, bestB2B:0, bestLateLines:0, boardMade:0, days:[], seasonWins:[] };
 function cleanCount(v){ var n = parseInt(v, 10); return (isFinite(n) && n > 0) ? Math.min(n, 999999999) : 0; }
 function loadStats(){
   try{
@@ -4361,6 +4412,7 @@ function loadStats(){
     stats.bestB2B = cleanCount(s.bestB2B);
     stats.bestLateLines = cleanCount(s.bestLateLines);
     stats.boardMade = cleanCount(s.boardMade);
+    if (Array.isArray(s.seasonWins)) stats.seasonWins = s.seasonWins.map(function(n){ return parseInt(n, 10); }).filter(function(n, i, arr){ return isFinite(n) && n >= 1 && n <= 999 && arr.indexOf(n) === i; });
     if (Array.isArray(s.days)) stats.days = s.days.filter(function(d){ return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(-120);
   }catch(e){ /* storage unavailable — stats live for this session only */ }
 }
@@ -4386,6 +4438,7 @@ function bestStreakDays(){
   return best;
 }
 function statVal(key){
+  if (key === "seasonWins") return seasonsWon().length;
   if (key === "days") return stats.days.length;
   if (key === "streak") return bestStreakDays();
   if (key === "items") return (typeof unlockedSet !== "undefined" && unlockedSet) ? Object.keys(unlockedSet).length : 0;
@@ -4434,7 +4487,7 @@ function refreshCrowns(){
 var unlockedSet = {}; /* items genuinely earned by playing — the only
    set checkUnlocks ever writes, and the one other players live by */
 function isUnlocked(id){ return !!unlockedSet[id]; }
-var styleSel = { material:"crystal", bg:"", frame:"", animal:"" };
+var styleSel = { material:"crystal", bg:"", frame:"", animal:"", profileFrame:"" };
 var curMaterial = "crystal"; /* the finish drawCell paints right now */
 var wdOpen = false, wdSection = "style", wdSub = "pieces";
 function loadStyle(){
@@ -4445,7 +4498,8 @@ function loadStyle(){
       styleSel.animal = cleanAnimal(s.animal);
       if (s.material === "crystal" || (findItem(MATERIAL_CATALOG, s.material) && isUnlocked(s.material))) styleSel.material = s.material;
       if (s.bg && findItem(BG_CATALOG, s.bg) && isUnlocked(s.bg)) styleSel.bg = s.bg;
-      if (s.frame && findItem(FRAME_CATALOG, s.frame) && isUnlocked(s.frame)) styleSel.frame = s.frame;
+      if (s.frame && isUnlocked(s.frame) && (findItem(FRAME_CATALOG, s.frame) || isSeasonFrameId(s.frame))) styleSel.frame = s.frame;
+      if (s.profileFrame && isUnlocked(s.profileFrame) && isProfileFrameId(s.profileFrame)) styleSel.profileFrame = s.profileFrame;
     }
   }catch(e){ /* corrupted style record — fall back to the base look */ }
   curMaterial = styleSel.material;
@@ -4473,14 +4527,165 @@ function updateProfileAvatar(){
     : a
     ? "Your profile animal " + a + " — open Me"
     : "No profile animal picked yet — open Me to pick one");
+  applyOwnPFrame(btn);
 }
 function saveStyle(){
   try{
     localStorage.setItem(LS_STYLE, JSON.stringify({
       material:styleSel.material, bg:styleSel.bg, frame:styleSel.frame,
-      animal:styleSel.animal, unlocked:Object.keys(unlockedSet)
+      animal:styleSel.animal, profileFrame:styleSel.profileFrame, unlocked:Object.keys(unlockedSet)
     }));
   }catch(e){}
+}
+/* ---------- Team Duel seasons & their rewards ----------
+   Each duel weekend is a season: S1 is the weekend of Fri 27 –
+   Sun 29 Nov 2026 (the first Team Duel), S2 the next weekend,
+   and so on. When a season has closed, a player whose recorded
+   run was for the team that won it (team average) earns that
+   season's rewards on this device: a golden playing-field frame
+   stamped with the season ("Golden Champion S1"), a crown
+   profile frame for the season, and — on the first win — the
+   Season Champion achievement with its Champion Gold blocks.
+   The shared store only keeps the two most recent weekends of
+   duel results, so grants are evaluated from whatever past-season
+   results are still stored when the game loads. */
+var SEASON_ONE_FRIDAY_UTC = Date.UTC(2026, 10, 27);
+function seasonNumberForWeekend(w){
+  var p = String(w || "").split("-");
+  if (p.length !== 3) return 0;
+  var d = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  var diff = Math.round((d - SEASON_ONE_FRIDAY_UTC) / 604800000);
+  return diff >= 0 ? diff + 1 : 0;
+}
+function seasonLabel(n){ return "S" + n; }
+function isSeasonFrameId(id){ return typeof id === "string" && /^gold-s\d+$/.test(id); }
+function seasonOfFrameId(id){ var m = /^gold-s(\d+)$/.exec(id || ""); return m ? parseInt(m[1], 10) : 0; }
+function isProfileFrameId(id){ return typeof id === "string" && /^crown-s\d+$/.test(id); }
+function seasonOfProfileFrameId(id){ var m = /^crown-s(\d+)$/.exec(id || ""); return m ? parseInt(m[1], 10) : 0; }
+/* every season this device has won, oldest first — the lifetime
+   record in the stats, unioned with the season items in the
+   unlocked set, so either record alone can rebuild the list */
+function seasonsWon(){
+  var set = {};
+  if (typeof stats !== "undefined" && stats && Array.isArray(stats.seasonWins)){
+    stats.seasonWins.forEach(function(n){ if (n >= 1 && n <= 999) set[n] = true; });
+  }
+  Object.keys(unlockedSet).forEach(function(id){
+    var m = /^gold-s(\d+)$/.exec(id);
+    if (m) set[parseInt(m[1], 10)] = true;
+  });
+  return Object.keys(set).map(function(k){ return parseInt(k, 10); }).sort(function(a, b){ return a - b; });
+}
+/* the season of the crown profile frame currently worn, or null */
+function currentProfileFrameSeason(){
+  var n = seasonOfProfileFrameId(styleSel.profileFrame);
+  if (!n) return null;
+  return seasonsWon().indexOf(n) !== -1 ? n : null;
+}
+/* the winning team of a finished duel weekend, by team average —
+   "" for a draw or a weekend with no runs (mirrors duelWinnerBox) */
+function duelWinnerTeam(entries){
+  var a = duelTeamAvg(entries, "A"), b = duelTeamAvg(entries, "B");
+  if (a === null && b === null) return "";
+  if (a !== null && b !== null && a === b) return "";
+  return (b === null || (a !== null && a > b)) ? "A" : "B";
+}
+/* grant any season rewards the stored duel results have earned
+   but this device hasn't collected yet; newly granted seasons
+   toast (the Season Champion achievement toast on the first win,
+   plus a reward toast per season). Called on load from the cached
+   record and again whenever the shared record lands. */
+function checkSeasonRewards(){
+  var weekends = {};
+  duelEntries.forEach(function(e){ weekends[e.w] = true; });
+  if (duelMy) weekends[duelMy.w] = true;
+  var cur = currentDuelWeekendId();
+  var live = isDuelLive();
+  var won = seasonsWon();
+  var fresh = [];
+  Object.keys(weekends).forEach(function(w){
+    if (w > cur) return; /* a future weekend (clock skew) can't be won yet */
+    if (w === cur && live) return; /* this season is still being played */
+    var n = seasonNumberForWeekend(w);
+    if (!n || won.indexOf(n) !== -1) return;
+    var mine = myDuelRun(w);
+    if (!mine) return; /* only players who recorded a run can win it */
+    var entries = duelEntriesFor(w).slice();
+    if (!entries.some(function(e){ return e.name === mine.name; })){
+      entries.push({ w:w, name:mine.name, score:mine.score, team:mine.team });
+    }
+    var win = duelWinnerTeam(entries);
+    if (win && mine.team === win) fresh.push(n);
+  });
+  if (!fresh.length) return;
+  fresh.sort(function(a, b){ return a - b; });
+  var firstEver = won.length === 0;
+  fresh.forEach(function(n){
+    if (stats.seasonWins.indexOf(n) === -1) stats.seasonWins.push(n);
+    unlockedSet["gold-s" + n] = true;
+    unlockedSet["crown-s" + n] = true;
+  });
+  if (firstEver) unlockedSet["champgold"] = true;
+  saveStats();
+  saveStyle();
+  if (firstEver) toastQueue.push("🏆 Achievement unlocked! Season Champion — reward: Champion Gold blocks");
+  fresh.forEach(function(n){
+    toastQueue.push("🏆 Season " + seasonLabel(n) + " rewards unlocked: Golden Champion " + seasonLabel(n) + " frame + " + seasonLabel(n) + " crown profile frame — find them in Me, under Style!");
+  });
+  pumpUnlockToast();
+  checkUnlocks(true); /* the new items count toward Style Collector — settle it silently */
+  if (wdOpen) renderWardrobe();
+}
+/* the crown profile frame overlay: a gold ring with laurel leaves
+   (drawn in code as one inline SVG) and its season badge */
+var PFRAME_SVG = (function(){
+  var leaves = "";
+  [-140, -105, -70, -35, 35, 70, 105, 140].forEach(function(a){
+    leaves += '<g transform="rotate(' + a + ' 50 50)"><path d="M50 0.5 C53.8 4.5 53.8 10 50 14 C46.2 10 46.2 4.5 50 0.5 Z" fill="#5e8f3e" stroke="#d9a812" stroke-width="0.8"/></g>';
+  });
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="45" fill="none" stroke="#d9a812" stroke-width="5"/><circle cx="50" cy="50" r="39" fill="none" stroke="#ffe27a" stroke-width="1.6"/>' + leaves + '</svg>';
+})();
+function makePFrameOverlay(n){
+  var ov = document.createElement("span");
+  ov.className = "pframe-overlay";
+  ov.setAttribute("aria-hidden", "true");
+  ov.innerHTML = PFRAME_SVG;
+  var b = document.createElement("span");
+  b.className = "pframe-badge";
+  b.textContent = seasonLabel(n);
+  ov.appendChild(b);
+  return ov;
+}
+/* (re)paint this device's own worn profile frame on one of its
+   own avatar circles (the rail button, the Me header) */
+function applyOwnPFrame(el){
+  if (!el) return;
+  var old = el.querySelector(".pframe-overlay");
+  if (old) old.remove();
+  var n = currentProfileFrameSeason();
+  if (n) el.appendChild(makePFrameOverlay(n));
+}
+/* a leaderboard / duel row avatar (photo or animal) wrapped in
+   this device's worn crown profile frame — only ever built for
+   the player's own rows, since only this device knows its frame */
+function framedAvatarEl(photoUrl, animal){
+  var wrap = document.createElement("span");
+  wrap.className = "lb-avatar-wrap";
+  if (photoUrl){
+    var im = document.createElement("img");
+    im.className = "lb-photo";
+    im.src = photoUrl;
+    im.alt = "";
+    wrap.appendChild(im);
+  } else {
+    var an = document.createElement("span");
+    an.className = "lb-animal";
+    an.textContent = animal || "";
+    wrap.appendChild(an);
+  }
+  var n = currentProfileFrameSeason();
+  if (n) wrap.appendChild(makePFrameOverlay(n));
+  return wrap;
 }
 /* grant anything the lifetime stats have earned; returns the newly
    unlocked entries ({item, ach} — ach is null for the few items with
@@ -4594,6 +4799,13 @@ function renderFrame(){
   else if (styleSel.frame === "silver") fl.classList.add("frame-silver");
   else if (styleSel.frame === "crystal") fl.classList.add("frame-crystal");
   else if (styleSel.frame === "floral") fl.innerHTML = FRAME_SVGS.floral;
+  else if (isSeasonFrameId(styleSel.frame)){
+    fl.classList.add("frame-champ");
+    var sbadge = document.createElement("span");
+    sbadge.className = "frame-season";
+    sbadge.textContent = "👑 " + seasonLabel(seasonOfFrameId(styleSel.frame));
+    fl.appendChild(sbadge);
+  }
 }
 
 /* ---------- materials — the non-crystal block finishes ----------
@@ -4940,6 +5152,27 @@ function drawCellMaterial(ctx, px, py, s, type){
     ctx.beginPath(); ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, rr2);
     ctx.strokeStyle = "rgba(70,40,90,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
   }
+  else if (curMaterial === "champgold"){
+    var rgd = Math.max(3, s * 0.14);
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, rgd);
+    ctx.save(); ctx.clip();
+    /* Champion Gold: every piece in champion gold — a bright top
+       melting into deep gold, the Season Champion's prize */
+    var gg = ctx.createLinearGradient(x, y, x + w, y + h);
+    gg.addColorStop(0, "#fff3b0");
+    gg.addColorStop(0.35, "#ffd23f");
+    gg.addColorStop(0.7, "#e0ac1e");
+    gg.addColorStop(1, "#b8860b");
+    ctx.fillStyle = gg; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.38)";
+    ctx.beginPath(); ctx.ellipse(x + w * 0.36, y + h * 0.22, w * 0.27, h * 0.11, -0.4, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(120,72,0,.16)";
+    ctx.fillRect(x, y + h * 0.68, w, h * 0.32);
+    ctx.restore();
+    if (s >= 22) drawSparkle(ctx, x + w * 0.74, y + h * 0.24, s * 0.10);
+    ctx.beginPath(); ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, rgd);
+    ctx.strokeStyle = "#8a5f00"; ctx.lineWidth = 1.6; ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -4966,7 +5199,7 @@ function openWardrobe(tab){
   var want = null;
   if (typeof tab === "string"){
     if (tab === "ach" || tab === "stats") want = { sec:tab };
-    else if (["pieces", "bg", "frame", "profile"].indexOf(tab) !== -1) want = { sec:"style", sub:tab };
+    else if (["pieces", "bg", "frame", "profile", "pframe"].indexOf(tab) !== -1) want = { sec:"style", sub:tab };
   }
   if (wdOpen){
     if (want && (wdSection !== want.sec || (want.sub && wdSub !== want.sub))){
@@ -5122,6 +5355,7 @@ function renderWdId(){
     if (wem) wem.textContent = styleSel.animal || "👤";
     av.setAttribute("aria-label", ph ? "Change your profile photo" : "Change your profile animal");
     av.title = ph ? "Change your profile photo" : "Change your profile animal";
+    applyOwnPFrame(av);
   }
   var nm = $("wdIdName");
   if (nm) nm.textContent = myName || "You";
@@ -5129,10 +5363,12 @@ function renderWdId(){
   if (look){
     var matIt = findItem(MATERIAL_CATALOG, styleSel.material);
     var bgIt = styleSel.bg ? findItem(BG_CATALOG, styleSel.bg) : null;
-    var frIt = styleSel.frame ? findItem(FRAME_CATALOG, styleSel.frame) : null;
+    var frIt = styleSel.frame ? (findItem(FRAME_CATALOG, styleSel.frame) || (isSeasonFrameId(styleSel.frame) ? { name:"Golden Champion " + seasonLabel(seasonOfFrameId(styleSel.frame)) } : null)) : null;
+    var pfN = currentProfileFrameSeason();
     look.textContent = (matIt ? matIt.name : "Crystal") + " blocks · " +
       (bgIt ? bgIt.name + " background" : "Plain background") + " · " +
-      (frIt ? frIt.name + " frame" : "No frame");
+      (frIt ? frIt.name + " frame" : "No frame") +
+      (pfN ? " · Crown " + seasonLabel(pfN) + " profile frame" : "");
   }
   var best = $("wdIdBest");
   if (best) best.textContent = stats.bestScore ? stats.bestScore.toLocaleString("en-US") : "—";
@@ -5160,7 +5396,7 @@ function renderWardrobe(){
   });
   var subTabs = $("wdSubTabs");
   if (subTabs) subTabs.hidden = wdSection !== "style";
-  [["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"]].forEach(function(pair){
+  [["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"], ["wdTabPFrame", "pframe"]].forEach(function(pair){
     var btn = $(pair[0]);
     if (!btn) return;
     var on = wdSub === pair[1];
@@ -5177,6 +5413,7 @@ function renderWardrobe(){
   else if (wdSub === "pieces") renderWdPieces(body);
   else if (wdSub === "bg") renderWdBackgrounds(body);
   else if (wdSub === "frame") renderWdFrames(body);
+  else if (wdSub === "pframe") renderWdProfileFrames(body);
   else renderWdProfile(body);
 }
 function renderWdPieces(body){
@@ -5246,6 +5483,13 @@ function framePreviewEl(frameId){
   else if (frameId === "silver") fl.classList.add("frame-silver");
   else if (frameId === "crystal") fl.classList.add("frame-crystal");
   else if (frameId === "floral") fl.innerHTML = FRAME_SVGS.floral;
+  else if (isSeasonFrameId(frameId)){
+    fl.classList.add("frame-champ");
+    var fbadge = document.createElement("span");
+    fbadge.className = "frame-season";
+    fbadge.textContent = "👑 " + seasonLabel(seasonOfFrameId(frameId));
+    fl.appendChild(fbadge);
+  }
   box.appendChild(fl);
   return box;
 }
@@ -5270,6 +5514,75 @@ function renderWdFrames(body){
     card.appendChild(wdNameEl(it.name));
     if (unlocked) wdWire(card, function(){ equipFrame(it.id); });
     else wdLockEl(card, it);
+    grid.appendChild(card);
+  });
+  /* one golden frame per Team Duel season won, stamped with its
+     season — earned only through checkSeasonRewards, so a season
+     card exists exactly when that season was won */
+  seasonsWon().forEach(function(n){
+    var id = "gold-s" + n;
+    var card = wdCardEl();
+    if (styleSel.frame === id){ card.classList.add("selected"); wdTagEl(card); }
+    var pv = document.createElement("div"); pv.className = "wd-preview tall";
+    pv.appendChild(framePreviewEl(id));
+    card.appendChild(pv);
+    card.appendChild(wdNameEl("Golden Champion " + seasonLabel(n)));
+    wdNoteEl(card, "Won Team Duel Season " + n);
+    wdWire(card, function(){ equipFrame(id); });
+    grid.appendChild(card);
+  });
+}
+/* a miniature profile circle wearing the given season's crown
+   frame (0 = the plain base circle) */
+function pframePreviewEl(n){
+  var pv = document.createElement("div"); pv.className = "wd-preview";
+  var circ = document.createElement("div"); circ.className = "wd-pframe-preview";
+  var ph = currentMyPhoto();
+  if (ph){
+    var im = document.createElement("img");
+    im.className = "avatar-photo";
+    im.src = ph;
+    im.alt = "";
+    circ.appendChild(im);
+  } else {
+    var em = document.createElement("span");
+    em.textContent = styleSel.animal || "👤";
+    circ.appendChild(em);
+  }
+  if (n) circ.appendChild(makePFrameOverlay(n));
+  pv.appendChild(circ);
+  return pv;
+}
+function equipProfileFrame(id){
+  styleSel.profileFrame = id;
+  saveStyle();
+  updateProfileAvatar();
+  if (lbOpen) renderBoard();
+  if (duelOpen) renderDuel();
+  renderWardrobe();
+  if (soundOn) sfx.ui();
+}
+/* the Profile Frame sub-tab: pick which crown profile frame to
+   wear (or none). Starts empty — frames exist only once a Team
+   Duel season has been won on this device. */
+function renderWdProfileFrames(body){
+  var won = seasonsWon();
+  var grid = wdGrid(body, false);
+  var none = wdCardEl();
+  none.setAttribute("aria-label", "None");
+  if (!styleSel.profileFrame){ none.classList.add("selected"); wdTagEl(none); }
+  none.appendChild(pframePreviewEl(0));
+  none.appendChild(wdNameEl("None"));
+  wdWire(none, function(){ equipProfileFrame(""); });
+  grid.appendChild(none);
+  won.forEach(function(n){
+    var id = "crown-s" + n;
+    var card = wdCardEl();
+    card.setAttribute("aria-label", "Crown " + seasonLabel(n));
+    if (styleSel.profileFrame === id){ card.classList.add("selected"); wdTagEl(card); }
+    card.appendChild(pframePreviewEl(n));
+    card.appendChild(wdNameEl(seasonLabel(n) + " Duel Winner"));
+    wdWire(card, function(){ equipProfileFrame(id); });
     grid.appendChild(card);
   });
 }
@@ -5316,24 +5629,20 @@ function renderWdProfile(body){
     pst.textContent = photoStatusMsg;
     body.appendChild(pst);
   }
-  var note = document.createElement("p");
-  note.className = "wd-note";
-  note.textContent = "Your animal sits next to your name on the shared leaderboard. All sixteen are yours from the start — pick a favourite, change it any time.";
-  body.appendChild(note);
   var grid = wdGrid(body, true);
   var none = wdCardEl();
+  none.setAttribute("aria-label", "None");
   if (!styleSel.animal){ none.classList.add("selected"); wdTagEl(none); }
   var ne = document.createElement("div"); ne.className = "wd-animal"; ne.textContent = "—";
   none.appendChild(ne);
-  none.appendChild(wdNameEl("None"));
   wdWire(none, function(){ equipAnimal(""); });
   grid.appendChild(none);
   ANIMALS.forEach(function(pair){
     var card = wdCardEl();
+    card.setAttribute("aria-label", pair[1]);
     if (styleSel.animal === pair[0]){ card.classList.add("selected"); wdTagEl(card); }
     var em = document.createElement("div"); em.className = "wd-animal"; em.textContent = pair[0];
     card.appendChild(em);
-    card.appendChild(wdNameEl(pair[1]));
     wdWire(card, function(){ equipAnimal(pair[0]); });
     grid.appendChild(card);
   });
@@ -5803,7 +6112,7 @@ if (wdBackdropEl) wdBackdropEl.addEventListener("click", closeWardrobe);
     if (soundOn) sfx.ui();
   });
 });
-[["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"]].forEach(function(pair){
+[["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"], ["wdTabPFrame", "pframe"]].forEach(function(pair){
   var btn = $(pair[0]);
   if (btn) btn.addEventListener("click", function(){
     if (wdSub === pair[1]) return;
@@ -8251,7 +8560,9 @@ function buildLbRow(e, i){
   var nm = document.createElement("span");
   nm.className = "lb-name";
   var ph = photoFor(e.name);
-  if (ph){
+  if (mine && currentProfileFrameSeason() && (ph || e.a)){
+    nm.appendChild(framedAvatarEl(ph, e.a));
+  } else if (ph){
     var pim = document.createElement("img");
     pim.className = "lb-photo";
     pim.src = ph;
@@ -8588,7 +8899,9 @@ function duelTeamBlock(body, entries, team, finished){
     var rank = duelEl("span", "lb-rank", String(i + 1));
     var name = duelEl("span", "lb-name");
     var dph = photoFor(e.name);
-    if (dph){
+    if (isMine && currentProfileFrameSeason() && (dph || e.a)){
+      name.appendChild(framedAvatarEl(dph, e.a));
+    } else if (dph){
       var dpim = document.createElement("img");
       dpim.className = "lb-photo";
       dpim.src = dph;
@@ -9214,9 +9527,16 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.32";
+var APP_VERSION = "1.3.33";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.3.33", notes:[
+    "New Season Champion achievement: win a Team Duel season.",
+    "New golden playing-field frame for each season won, stamped with its season number (S1, S2…).",
+    "New Champion Gold blocks, unlocked by your first season win.",
+    "New crown profile frames: gold ring with laurel leaves and season number, one per season won.",
+    "New Profile Frame tab in Me › Style to pick your profile frame."
+  ] },
   { version:"1.3.32", notes:[
     "D-pad buttons are 15% smaller and spaced further apart.",
     "Boss selector rows fixed: names no longer overlap descriptions on narrow phones.",
@@ -9436,6 +9756,7 @@ loadStats();   /* lifetime stats — the wardrobe unlock progress */
 loadStyle();   /* unlocked items + the style currently worn */
 applyStyle();  /* paint the background overlay and board frame */
 refreshCrowns(); /* crowns already visible in the cached winners count silently */
+checkSeasonRewards(); /* seasons already closed in the cached duel record grant their rewards (and toast) on load */
 fetchGlobal(); /* pull the shared champion from the stores */
 loadControlScheme(); /* start with the control scheme this device picked last time */
 resetGame();
