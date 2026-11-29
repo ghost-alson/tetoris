@@ -369,28 +369,28 @@
         padding:14.4px 10%;
       }
       /* D-pad — left group, anchored under the left thumb (see the
-         positioning-model note on .controller above). Note the
-         D-pad circles overflow their grid box by ~8px a side, so
-         the visible gap between the circles is a little less than
-         the layout gap on paper.
-         The buttons
-         sit on a grid whose tracks (75.2px) are narrower than the
-         buttons themselves (90.6px), each button centred on its
-         cell, so the cross pulls in tight: neighbouring circles
-         end up ~17px apart edge-to-edge — the same spacing the
-         A / B circles have — instead of floating apart in wide
-         square cells. (A hairline grid gap alone never closed
-         the visible gap, because the buttons are circles in
-         square cells: their edges sat ~39px apart diagonally.) */
+         positioning-model note on .controller above).
+         The buttons (77px) sit on a grid whose tracks (81.2px)
+         are a touch wider than the buttons themselves, each
+         button centred on its cell: neighbouring circles end up
+         ~38px apart edge-to-edge diagonally. The buttons were
+         shrunk 15% and the tracks widened ~8% after players
+         reported pressing the wrong direction too often — smaller
+         targets with more daylight between them are harder to
+         fat-finger than big circles packed tight. (The old build
+         had 90.6px buttons on 75.2px tracks, only ~17px apart
+         diagonally.) The same 0.85 button scale and ~1.08 track
+         scale are applied at every phone breakpoint below, so
+         the proportions hold at all sizes. */
       .dpad{
-        display:grid; grid-template-columns:repeat(3,75.2px); grid-template-rows:repeat(3,75.2px);
+        display:grid; grid-template-columns:repeat(3,81.2px); grid-template-rows:repeat(3,81.2px);
         gap:0; flex:0 0 auto;
         justify-items:center; align-items:center;
       }
       .dpad-btn{
-        width:90.6px; height:90.6px; min-height:90.6px; border-radius:50%; cursor:pointer;
-        font-size:1.67rem; line-height:1; background:var(--board); color:#fff; border:none;
-        border-bottom:4.5px solid var(--board-edge);
+        width:77px; height:77px; min-height:77px; border-radius:50%; cursor:pointer;
+        font-size:1.42rem; line-height:1; background:var(--board); color:#fff; border:none;
+        border-bottom:3.8px solid var(--board-edge);
         display:flex; align-items:center; justify-content:center;
         user-select:none; -webkit-user-select:none; touch-action:none; padding:0;
       }
@@ -1043,9 +1043,28 @@
       .boss-panel .mode-options{
         flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
         overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
-        padding-right:6px; padding-bottom:4px;
+        padding-top:2px; padding-right:6px; padding-bottom:4px;
         scrollbar-width:thin; scrollbar-color:var(--accent) var(--chip);
       }
+      /* every boss row keeps its own natural, content-sized
+         height: flex:none takes the rows out of the scrolling
+         list's shrink distribution entirely. Without it, when
+         the six rows together outgrow the panel's capped height
+         — on a narrow phone with an enlarged system font the
+         descriptions wrap to three lines and the stack gets
+         tall — the list squeezed each row down toward the
+         portrait tile's height instead of scrolling, and the
+         vertically-centred text column overflowed its card top
+         and bottom: each boss's name painted over the previous
+         row's description, and the first row's name was clipped
+         off the top of the scroll area. The list scrolls; the
+         rows never squash. */
+      .boss-panel .mode-opt{ flex:0 0 auto; height:auto; }
+      /* the row's text is a plain vertical stack — name, then
+         HP on its own line, then the description — laid out as
+         flex children so the three lines can never be painted
+         on top of one another, whatever the row's height */
+      .boss-opt .mode-opt-text{ display:flex; flex-direction:column; }
       .boss-panel .mode-options::-webkit-scrollbar{ width:8px; }
       .boss-panel .mode-options::-webkit-scrollbar-track{ background:var(--chip); border-radius:999px; }
       .boss-panel .mode-options::-webkit-scrollbar-thumb{ background:var(--accent); border-radius:999px; }
@@ -1776,8 +1795,8 @@
            stay identical, so the layout is the same composition at
            every width. */
         .controller{ padding:10.8px 10%; gap:14.4px; border-radius:18px; }
-        .dpad{ grid-template-columns:repeat(3,61.6px); grid-template-rows:repeat(3,61.6px); gap:0; }
-        .dpad-btn{ width:73.5px; height:73.5px; min-height:73.5px; font-size:1.49rem; border-radius:50%; }
+        .dpad{ grid-template-columns:repeat(3,66.5px); grid-template-rows:repeat(3,66.5px); gap:0; }
+        .dpad-btn{ width:62.5px; height:62.5px; min-height:62.5px; font-size:1.27rem; border-radius:50%; }
         .ab-cluster{ width:155.6px; height:122.3px; }
         .ab-btn{ width:77px; height:77px; min-height:77px; }
         .ab-btn .ab-letter{ font-size:1.41rem; }
@@ -1785,8 +1804,8 @@
       /* mid-size phones: the D-pad and A / B buttons still share
          one row, shrunk a step so neither gets squeezed */
       @media (max-width:560px){
-        .dpad{ grid-template-columns:repeat(3,53px); grid-template-rows:repeat(3,53px); }
-        .dpad-btn{ width:68.4px; height:68.4px; min-height:68.4px; font-size:1.41rem; }
+        .dpad{ grid-template-columns:repeat(3,57.2px); grid-template-rows:repeat(3,57.2px); }
+        .dpad-btn{ width:58.1px; height:58.1px; min-height:58.1px; font-size:1.20rem; }
         .ab-cluster{ width:145.4px; height:114.6px; }
         .ab-btn{ width:71.8px; height:71.8px; min-height:71.8px; }
         .ab-btn .ab-letter{ font-size:1.29rem; }
@@ -1800,8 +1819,8 @@
            the cluster inside the bar instead of spilling past the
            screen edge */
         .controller{ padding:9px 10%; gap:9px; }
-        .dpad{ grid-template-columns:repeat(3,46.2px); grid-template-rows:repeat(3,46.2px); }
-        .dpad-btn{ width:65px; height:65px; min-height:65px; font-size:1.32rem; }
+        .dpad{ grid-template-columns:repeat(3,49.9px); grid-template-rows:repeat(3,49.9px); }
+        .dpad-btn{ width:55.3px; height:55.3px; min-height:55.3px; font-size:1.12rem; }
         .ab-cluster{ width:133.4px; height:104.3px; }
         .ab-btn{ width:68.4px; height:68.4px; min-height:68.4px; }
         .ab-btn .ab-letter{ font-size:1.20rem; }
@@ -1812,8 +1831,8 @@
          without pushing anything off the bar */
       @media (max-width:380px){
         .controller{ padding:9px 10%; }
-        .dpad{ grid-template-columns:repeat(3,42.8px); grid-template-rows:repeat(3,42.8px); }
-        .dpad-btn{ width:59.9px; height:59.9px; min-height:59.9px; font-size:1.29rem; }
+        .dpad{ grid-template-columns:repeat(3,46.2px); grid-template-rows:repeat(3,46.2px); }
+        .dpad-btn{ width:50.9px; height:50.9px; min-height:50.9px; font-size:1.10rem; }
         .ab-cluster{ width:118.9px; height:93.2px; }
         .ab-btn{ width:61.6px; height:61.6px; min-height:61.6px; }
         .ab-btn .ab-letter{ font-size:1.12rem; }
@@ -2182,7 +2201,7 @@
           <div class="side-section" id="bossSide" hidden>
             <div class="boss-side-box">
               <div class="boss-side-top"><span class="k">Boss HP</span></div>
-              <div class="boss-hp-grid" id="bossHpGrid" role="img" aria-label="Boss HP 100 of 100"><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span></div>
+              <div class="boss-hp-grid" id="bossHpGrid" role="img" aria-label="Boss HP 90 of 90"><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span><span class="boss-sq"><i></i></span></div>
             </div>
           </div>
           <div class="side-section">
@@ -2369,7 +2388,7 @@
       <div class="mode-options">
         <button class="mode-opt boss-opt" id="bossOptSpaceship" type="button">
           <span class="boss-opt-art" aria-hidden="true"><svg viewBox="0 0 320 46" aria-hidden="true" focusable="false"><polygon points="2,27 26,20 26,34" fill="#8fa1b5"/><polygon points="318,27 294,20 294,34" fill="#8fa1b5"/><ellipse cx="160" cy="31" rx="157" ry="10" fill="#8fa1b5"/><ellipse cx="160" cy="27" rx="157" ry="10" fill="#d7e2ec"/><ellipse cx="66" cy="19" rx="17" ry="8" fill="#a9def2" stroke="#3f9fd2" stroke-width="1.4"/><ellipse cx="254" cy="19" rx="17" ry="8" fill="#a9def2" stroke="#3f9fd2" stroke-width="1.4"/><ellipse cx="160" cy="15" rx="36" ry="13" fill="#7adfd8" stroke="#3f9fd2" stroke-width="1.6"/><g fill="#ff5964"><circle cx="28" cy="29" r="2"/><circle cx="88" cy="31.5" r="2"/><circle cx="232" cy="31.5" r="2"/><circle cx="292" cy="29" r="2"/></g><g fill="#ffd23f"><circle cx="52" cy="30.5" r="2"/><circle cx="116" cy="32.5" r="2"/><circle cx="204" cy="32.5" r="2"/><circle cx="268" cy="30.5" r="2"/></g></svg></span>
-          <span class="mode-opt-text"><span class="mode-opt-name">Spaceship TR41X<span class="boss-crown" id="bossCrownSpaceship" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">100 HP</span><span class="mode-opt-desc">An unknown spaceship for the outer reaches, fires a random laser block randomly.</span></span>
+          <span class="mode-opt-text"><span class="mode-opt-name">Spaceship TR41X<span class="boss-crown" id="bossCrownSpaceship" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">90 HP</span><span class="mode-opt-desc">An unknown spaceship for the outer reaches, fires a random laser block randomly.</span></span>
         </button>
         <button class="mode-opt boss-opt" id="bossOptSnowman" type="button">
           <span class="boss-opt-art boss-opt-art-snow" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" focusable="false"><g><circle cx="17" cy="63" r="8.5" fill="#f6c48f"/><polygon points="9,57 25,57 13,36" fill="#2e8b57"/><rect x="8" y="55" width="18" height="3.4" rx="1.7" fill="#f4fafd"/><circle cx="14" cy="62" r="1.2" fill="#22303e"/><circle cx="20" cy="62" r="1.2" fill="#22303e"/><path d="M14 66.5 Q17 68.5 20 66.5" fill="none" stroke="#22303e" stroke-width="1.2" stroke-linecap="round"/></g><g><circle cx="103" cy="63" r="8.5" fill="#f6c48f"/><polygon points="95,57 111,57 107,36" fill="#d92b2b"/><rect x="94" y="55" width="18" height="3.4" rx="1.7" fill="#f4fafd"/><circle cx="100" cy="62" r="1.2" fill="#22303e"/><circle cx="106" cy="62" r="1.2" fill="#22303e"/><path d="M100 66.5 Q103 68.5 106 66.5" fill="none" stroke="#22303e" stroke-width="1.2" stroke-linecap="round"/></g><ellipse cx="60" cy="72" rx="27" ry="10" fill="#f4fafd" stroke="#b9d4e6" stroke-width="1.3"/><circle cx="60" cy="52" r="15" fill="#f4fafd" stroke="#b9d4e6" stroke-width="1.3"/><circle cx="60" cy="29" r="11.5" fill="#f4fafd" stroke="#b9d4e6" stroke-width="1.3"/><polygon points="51,21 47,9 57,17" fill="#a9def2" stroke="#3f9fd2" stroke-width="1"/><g stroke="#33475b" stroke-width="1.5" stroke-linecap="round"><line x1="52" y1="24" x2="57" y2="26"/><line x1="68" y1="24" x2="63" y2="26"/></g><circle cx="56" cy="29" r="1.5" fill="#e02424"/><circle cx="64" cy="29" r="1.5" fill="#e02424"/><polygon points="60,31 50,33.5 60,34.5" fill="#f28c28"/><path d="M53 36 l2.3 2.6 l2.3 -2.6 l2.4 2.6 l2.3 -2.6 l2.3 2.6 l0 -3.2 l-11.6 0 Z" fill="#22303e"/><path d="M49 40 Q60 44 71 40 L71 44.5 Q60 48.5 49 44.5 Z" fill="#b3202e"/><circle cx="60" cy="50" r="1.5" fill="#33475b"/><circle cx="60" cy="57" r="1.5" fill="#33475b"/></svg></span>
@@ -2436,7 +2455,7 @@
            of the Settings panel. Tapping it closes Settings and
            reopens this version's changelog (the "What's new"
            popup). -->
-      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version 1.3.31 — see what's new">v1.3.31</button></div>
+      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version 1.3.32 — see what's new">v1.3.32</button></div>
     </section>
 
     <!-- profile photo crop editor — the picked image inside a
@@ -2980,7 +2999,7 @@ var duelOpen = false;
    start clears it, so a boss fight can never leak into Normal or Duel
    play — and theirs never leak in here. The stage NEVER levels up or
    speeds up in a boss fight (scoreClear keeps level at 1), so the
-   only pressure is the boss itself: HP by boss (Spaceship 100,
+   only pressure is the boss itself: HP by boss (Spaceship 90,
    Abominable Snowman 80), hurt by line clears (1 line = 1, 2 = 3,
    3 = 5, 4 = 10 damage). Every 12 seconds the spaceship fires a
    vertical 4-block bar down a random column onto the stack —
@@ -2997,16 +3016,16 @@ var bossStartPending = false; /* startGame() keeps bossMode when this is set */
 /* the bosses, keyed by the same slugs the selector, the beaten-crowns
    and BOSS_BGM use: each fight's HP total lives here, so the HP bar
    (maxHp / 10 squares), resetGame and the end screens all read the
-   one table instead of hard-coding the spaceship's 100 */
+   one table instead of hard-coding the spaceship's 90 */
 var BOSSES = {
-  spaceship: { maxHp:100 },
+  spaceship: { maxHp:90 },
   snowman:   { maxHp:80 },
   kraken:    { maxHp:90 },
   sakura:    { maxHp:50 },
   scientist: { maxHp:60 },
   mammoth:   { maxHp:120 }
 };
-var BOSS_MAX_HP = 100;        /* the spaceship's total — the default */
+var BOSS_MAX_HP = 90;         /* the spaceship's total — the default */
 var bossHp = BOSS_MAX_HP;
 function bossMaxHp(kind){ var b = BOSSES[kind || bossKind]; return b ? b.maxHp : BOSS_MAX_HP; }
 var BOSS_ATTACK_MS = 12000;   /* the spaceship's normal laser interval */
@@ -6493,7 +6512,7 @@ function updateBossUI(){
      every seasonal decoration out, for exactly as long as the boss
      HUD is up (the end screen included) */
   applyBossAtmosphere();
-  /* one square per 10 HP of THIS boss (10 for the spaceship's 100,
+  /* one square per 10 HP of THIS boss (9 for the spaceship's 90,
      8 for the snowman's 80): square i carries HP i*10+1..i*10+10,
      and its inner fill drains with just its own share, so a 1-damage
      hit visibly nicks the last square instead of waiting for a whole
@@ -9195,9 +9214,14 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.31";
+var APP_VERSION = "1.3.32";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.3.32", notes:[
+    "D-pad buttons are 15% smaller and spaced further apart.",
+    "Boss selector rows fixed: names no longer overlap descriptions on narrow phones.",
+    "Spaceship TR41X HP reduced from 100 to 90."
+  ] },
   { version:"1.3.31", notes:[
     "Mammoth quakes now alternate: odd quakes knock out 2 blocks, even quakes drop 2 ice blocks — never both.",
     "Quake screen shake is much stronger.",
