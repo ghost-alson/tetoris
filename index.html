@@ -1803,6 +1803,19 @@
       @media (prefers-color-scheme: dark){ .cl-list li::before{ color:var(--accent); } }
       .cl-gotit{ width:100%; margin-top:14px; flex:0 0 auto; }
 
+      /* ---------- weekly results summary ("Last Week") ----------
+         Same shell and layer as the changelog popup: it appears on
+         its own, once per week per device, on the first launch of a
+         new week — last week's podium (the shared .lb-row podium
+         classes carry the gold / silver / bronze) and the winning
+         Team Duel team with its players (the duel panel's own
+         .duel-team-head / .duel-list classes). */
+      .lb-backdrop.ws-backdrop{ z-index:118; }
+      .lb-panel.ws-panel{ z-index:122; }
+      .ws-body{ overflow-y:auto; padding:2px; }
+      .ws-sec{ margin-top:14px; }
+      .ws-gotit{ width:100%; margin-top:14px; flex:0 0 auto; }
+
       /* ---------- responsive ---------- */
       @media (max-width:760px){
         body{ padding:8px 6px calc(10px + env(safe-area-inset-bottom)); }
@@ -2553,6 +2566,22 @@
       </div>
       <div class="cl-body" id="changelogBody"></div>
       <button class="bigbtn cl-gotit" id="changelogOk" type="button">Got it</button>
+    </section>
+
+    <!-- weekly results summary — the "Last Week" popup. It appears
+         on its own once per week per device, on the first launch of
+         a new week (after Sunday 23:59): last week's leaderboard
+         Top 3 and the winning Team Duel team with its players,
+         rendered by renderWeeklySummary() from the shared record. -->
+    <div class="lb-backdrop ws-backdrop" id="weeklyBackdrop" hidden></div>
+    <section class="lb-panel ws-panel" id="weeklyPanel" hidden role="dialog" aria-modal="true" aria-labelledby="weeklyTitle">
+      <div class="lb-head">
+        <h2 id="weeklyTitle">🏆 Last Week</h2>
+        <button class="lb-close" id="weeklyClose" type="button" aria-label="Close last week's summary">✕</button>
+      </div>
+      <div class="lb-sub" id="weeklySub"></div>
+      <div class="ws-body" id="weeklyBody"></div>
+      <button class="bigbtn ws-gotit" id="weeklyOk" type="button">Got it</button>
     </section>
 
     <!-- credits — every credit in the game lives in this one popup:
@@ -3531,9 +3560,10 @@ function duelWeekendLabel(w){
 }
 /* duel entries read back from the shared stores are untrusted, like
    leaderboard entries: clean every field, keep only Team A / B,
-   dedupe by weekend + name (the higher score wins a collision —
-   there should only ever be one run per player per weekend), and
-   keep just the two most recent weekends, newest first */
+   dedupe by weekend + name (the NEWEST run wins a collision, by
+   recorded time — there should only ever be one run per player
+   per weekend), and keep just the two most recent weekends,
+   newest first */
 function normalizeDuel(list){
   var byKey = {};
   if (Array.isArray(list)) list.forEach(function(e){
@@ -3546,14 +3576,22 @@ function normalizeDuel(list){
     if (s <= 0) return;
     var n = cleanChampionName(e.n != null ? e.n : (e.name != null ? e.name : e.player));
     if (!n) return;
-    var key = w + "|" + n;
-    var prev = byKey[key];
-    if (prev && prev.score >= s) return;
     var o = { w:w, name:n, score:s, team:team };
     var av = cleanAnimal(e.a);
     if (av) o.a = av;
     var rts = Number(e.ts); /* when the run was recorded, if the entry carries it */
     if (isFinite(rts) && rts > 0) o.ts = rts;
+    /* one run per player per weekend: a collision keeps the NEWEST
+       run (by recorded time; ties and timeless entries fall back to
+       the higher score), so a stale copy can never resurrect an
+       older run over a newer one */
+    var key = w + "|" + n;
+    var prev = byKey[key];
+    if (prev){
+      var pts = prev.ts || 0, nts = o.ts || 0;
+      if (nts < pts) return;
+      if (nts === pts && prev.score >= s) return;
+    }
     byKey[key] = o;
   });
   var all = Object.keys(byKey).map(function(k){ return byKey[k]; });
@@ -3598,6 +3636,7 @@ function loadDuelMy(){
       duelMy = { w:d.w, team:d.team, score:cleanScore(d.score), name:cleanChampionName(d.name) };
       var dts = Number(d.ts);
       if (isFinite(dts) && dts > 0) duelMy.ts = dts;
+      if (d.shared) duelMy.shared = true; /* a store has confirmed this run — the panel may call it "recorded" */
     }
   }catch(e){ /* no local record — the shared entries still count */ }
 }
@@ -3623,9 +3662,8 @@ function duelMulberry32(a){
   };
 }
 /* ---------- week helpers — the live board is weekly, resetting Monday ---------- */
-function currentWeekId(){
-  var now = new Date();
-  var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+function weekIdForDate(date){
+  var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   var dow = (d.getDay() + 6) % 7; /* Mon = 0 */
   var thu = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow + 3);
   var y = thu.getFullYear();
@@ -3634,6 +3672,13 @@ function currentWeekId(){
   var firstThu = new Date(y, 0, 4 - jdow + 3);
   var wk = 1 + Math.round((thu - firstThu) / 604800000);
   return y + "-W" + ("0" + wk).slice(-2);
+}
+function currentWeekId(){ return weekIdForDate(new Date()); }
+/* the week that just ended — the weekly summary's week */
+function prevWeekId(){
+  var mon = mondayOfWeekId(currentWeekId());
+  mon.setDate(mon.getDate() - 7);
+  return weekIdForDate(mon);
 }
 function mondayOfWeekId(id){
   var m = /^(\d{4})-W(\d{2})$/.exec(id || "");
@@ -3877,6 +3922,8 @@ function fetchGlobal(){
       if (duelOpen) renderDuel();
       return false;
     }
+    var storeDuel = []; /* duel runs the STORES actually hold — kept apart from the merged list for the re-sync check below */
+    records.forEach(function(r){ if (r) storeDuel = storeDuel.concat(r.duel || []); });
     candidates.push(stateAsRecord()); /* this device's last known record joins the merge */
     var curWeek = currentWeekId();
     var winners = [];
@@ -3937,52 +3984,155 @@ function fetchGlobal(){
     refreshCrowns(); /* a week rollover may have crowned this player — count it toward the wardrobe unlocks */
     checkSeasonRewards(); /* a closed season may have been won — grant its rewards from the merged duel record */
     refreshPhotoDisplays(); /* a photo may have arrived (or changed) with this record */
-    if (dirty) pushBoard(globalBoard, allTimeTop); /* converge the stores — best effort */
-    else if (myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) pushBoard(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up */
+    /* duel re-sync (recovery): this device's locally recorded run
+       for the current — or just-ended — weekend must exist in the
+       SHARED record, not only in this device's localStorage: its
+       original save may have failed, or a later save built on a
+       stale snapshot may have overwritten it (a 289,496 run was
+       lost exactly this way — the phone said "already recorded"
+       while neither store held the run, so it never counted). If
+       the stores don't hold the run, put the local entry back into
+       the merged duel list and force the write-back below, before
+       anything renders the recorded state, so the run counts. */
+    var duelResync = false;
+    if (duelMy && duelMy.score > 0 && (duelMy.w === currentDuelWeekendId() || duelMy.w === lastDuelWeekendId())){
+      var inStore = storeDuel.some(function(e){ return e.w === duelMy.w && e.name === duelMy.name; });
+      if (!inStore){
+        if (!duelEntries.some(function(e){ return e.w === duelMy.w && e.name === duelMy.name; })){
+          var reEntry = { w:duelMy.w, name:duelMy.name, score:duelMy.score, team:duelMy.team };
+          if (duelMy.ts) reEntry.ts = duelMy.ts;
+          duelEntries = normalizeDuel(duelEntries.concat([reEntry]));
+          saveGlobalCache();
+        }
+        duelResync = true;
+      } else if (duelMy && !duelMy.shared){
+        duelMy.shared = true; /* the stores hold the run — shared-confirmed */
+        saveDuelMy();
+      }
+    }
+    var convergePush = null;
+    if (dirty || duelResync) convergePush = pushBoard(globalBoard, allTimeTop); /* converge the stores — best effort */
+    else if (myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) convergePush = pushBoard(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up */
+    if (duelResync && convergePush) convergePush.then(function(ok){
+      if (ok && duelMy){ duelMy.shared = true; saveDuelMy(); if (duelOpen) renderDuel(); }
+    });
     if (lbOpen) renderBoard();
     return true;
   });
 }
 /* write the whole record — this week's board, past winners and the
    all-time top 3 (champion fields included, so older builds still read
-   the crown) — to both stores; resolves true if either store accepted it */
+   the crown) — to both stores; resolves true if either store accepted it.
+   MERGE-BEFORE-WRITE + RETRY (the lost-duel-run fix): this used to PUT
+   the device's in-memory snapshot blind. Two failures followed:
+   • a long-lived session whose snapshot predated another player's
+     fresh duel run overwrote that run on its next save (a 289,496
+     run recorded at 19:40 was clobbered this way the same evening);
+   • the primary store (restful-api.dev) answers the game's full
+     payload with HTTP 500 — probed directly at build time: the
+     record it holds has no "photos" key and an empty duel list
+     because every write carrying the photos array (and duel entries
+     in their full six-field shape) is refused server-side, while
+     slimmer shapes are accepted. The old code hid this completely,
+     counting the mirror's success as the save's success.
+   So every save now (1) re-reads both stores and merges what they
+   hold with what this device holds — current-week boards unioned,
+   finished weeks archived, winners / all-time / photos unioned,
+   duel entries deduped per player + weekend keeping the newest —
+   and only then PUTs the merged record, so a save can add entries
+   but never erase one; (2) shapes the primary's copy to what that
+   store accepts: no photos array (photos live on the mirror; reads
+   union both stores, so they still reach every device) and duel
+   entries slimmed to {w, n, s, t}; and (3) if either store refuses,
+   retries the whole read-merge-write once before giving up. */
 function pushBoard(boardToPush, allTimeToPush){
   if (typeof fetch !== "function") return Promise.resolve(false);
-  var champ = boardToPush.length ? boardToPush[0] : { name:"", score:0 };
   /* entries carry the player's profile animal as "a" when they have one */
   function storeEntry(e){
     var o = { n:e.name, s:e.score };
     if (e.a) o.a = e.a;
     return o;
   }
-  var payload = boardToPush.map(storeEntry);
-  var winnersPayload = weeklyWinners.map(function(w){
-    return { w:w.week, top:w.top.map(storeEntry) };
+  function attempt(){
+    return Promise.all([readGlobalPrimary(), readGlobalMirror()]).then(function(records){
+      var wk = currentWeekId();
+      var boardPool = (boardToPush || []).slice();
+      var allPool = (allTimeToPush || allTimeTop).slice();
+      var winnersMerged = weeklyWinners.slice();
+      var duelPool = duelEntries.slice();
+      var photoPool = sharedPhotos.slice();
+      records.forEach(function(r){
+        if (!r) return;
+        winnersMerged = normalizeWinners(winnersMerged.concat(r.winners || []));
+        allPool = allPool.concat(r.alltime || []);
+        (r.winners || []).forEach(function(w){ allPool = allPool.concat(w.top || []); });
+        if (r.score > 0) allPool.push({ name:r.name, score:r.score });
+        duelPool = duelPool.concat(r.duel || []);
+        photoPool = photoPool.concat(r.photos || []);
+        var rw = r.week || wk; /* no week = pre-weekly record: adopt into this week */
+        if (rw < wk){
+          if (r.board && r.board.length) winnersMerged = archiveWeekInto(winnersMerged, rw, r.board);
+        } else if (rw === wk){
+          boardPool = boardPool.concat(r.board || []);
+        }
+        /* a future-week record (clock skew) lends its scores to the all-time pool only */
+      });
+      var mergedBoard = normalizeBoard(boardPool, 0, "");
+      var mergedAllTime = normalizeTopList(allPool, 3);
+      var mergedDuel = normalizeDuel(duelPool);
+      var mergedPhotos = normalizePhotos(photoPool);
+      /* the merged duel / winners / photos become this device's known
+         state too, so the panels and the cache converge with the stores */
+      duelEntries = mergedDuel;
+      weeklyWinners = winnersMerged;
+      sharedPhotos = mergedPhotos;
+      saveGlobalCache();
+      var champ = mergedBoard.length ? mergedBoard[0] : { name:"", score:0 };
+      var payload = mergedBoard.map(storeEntry);
+      var winnersPayload = winnersMerged.map(function(w){
+        return { w:w.week, top:w.top.map(storeEntry) };
+      });
+      var allPayload = mergedAllTime.map(storeEntry);
+      /* duel runs ride in the same record, so a leaderboard write can
+         never wipe them (and a duel write never wipes the boards) —
+         the mirror gets the full entries, the primary the slim shape
+         it accepts (no animal, no recorded-time; the mirror's fuller
+         copy wins the merge on read, so nothing is lost) */
+      var duelPayload = mergedDuel.map(function(e){
+        var o = { w:e.w, n:e.name, s:e.score, t:e.team };
+        if (e.a) o.a = e.a;
+        if (e.ts) o.ts = e.ts;
+        return o;
+      });
+      var duelPayloadSlim = mergedDuel.map(function(e){
+        return { w:e.w, n:e.name, s:e.score, t:e.team };
+      });
+      /* profile photos ride in the record too — on the mirror only
+         (see the note above); a score write there can never wipe them */
+      var photosPayload = mergedPhotos.map(function(e){
+        return { n:e.name, p:e.p, ts:e.ts, id:e.id };
+      });
+      var primary = fetch(GLOBAL_PRIMARY_URL, {
+        method:"PUT", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ name:"tetoris-global", data:{ score:champ.score, player:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayloadSlim } })
+      }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
+      var mirror = fetch(GLOBAL_MIRROR_URL, {
+        method:"PUT", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, photos:photosPayload })
+      }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
+      return Promise.all([primary, mirror]);
+    });
+  }
+  return attempt().then(function(res){
+    if (res[0] && res[1]) return true;
+    /* a store refused (or timed out) — one full retry on a fresh
+       read + merge; the merge is union-based, so a retry can never
+       duplicate or drop an entry, even if the first attempt's write
+       actually landed behind a timeout */
+    return attempt().then(function(res2){
+      return !!(res[0] || res[1] || res2[0] || res2[1]);
+    });
   });
-  var allPayload = (allTimeToPush || allTimeTop).map(storeEntry);
-  /* duel runs ride in the same record, so a leaderboard write can
-     never wipe them (and a duel write never wipes the boards) */
-  var duelPayload = duelEntries.map(function(e){
-    var o = { w:e.w, n:e.name, s:e.score, t:e.team };
-    if (e.a) o.a = e.a;
-    if (e.ts) o.ts = e.ts;
-    return o;
-  });
-  /* profile photos ride in the same record, so a score write can
-     never wipe them (and a photo write never wipes the boards) */
-  var photosPayload = sharedPhotos.map(function(e){
-    return { n:e.name, p:e.p, ts:e.ts, id:e.id };
-  });
-  var wk = currentWeekId();
-  var primary = fetch(GLOBAL_PRIMARY_URL, {
-    method:"PUT", headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify({ name:"tetoris-global", data:{ score:champ.score, player:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, photos:photosPayload } })
-  }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
-  var mirror = fetch(GLOBAL_MIRROR_URL, {
-    method:"PUT", headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, photos:photosPayload })
-  }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
-  return Promise.all([primary, mirror]).then(function(res){ return !!(res[0] || res[1]); });
 }
 
 var DAS = 140, ARR = 10;
@@ -7812,7 +7962,15 @@ function gameOver(){
     saveDuelMy();
     duelEntries = normalizeDuel(duelEntries.concat([dEntry]));
     saveGlobalCache();
-    pushBoard(globalBoard, allTimeTop); /* best effort — the local record above keeps the run safe offline */
+    pushBoard(globalBoard, allTimeTop).then(function(ok){
+      /* the run only counts once a store holds it — remember the
+         confirmation on the local record, so the duel panel's
+         "already recorded" state reflects the shared board rather
+         than just this phone. If the save failed outright, the
+         local record keeps the run safe and the load-time re-sync
+         keeps re-sending it on every launch until it lands. */
+      if (ok && duelMy && duelMy.w === dw){ duelMy.shared = true; saveDuelMy(); if (duelOpen) renderDuel(); }
+    });
     var odv2 = $("ovDuel");
     if (odv2){
       odv2.textContent = "⚔ Team Duel run recorded for Team " + dEntry.team + " — " + score.toLocaleString("en-US") + ". That's your one run this weekend.";
@@ -8938,9 +9096,17 @@ function renderDuel(){
       /* recorded — just the recorded section: the score, who
          played it, and when it was recorded. Nothing else. */
       var rec = duelEl("div", "duel-recorded");
-      rec.appendChild(duelEl("div", "dr-big", "✓ Your run is already recorded"));
+      /* "already recorded" is a shared-board claim, so it is only
+         made when the run is shared-confirmed (duelMy.shared — set
+         when the save is confirmed by a store, when the load-time
+         re-sync finds the run in a store, or when a re-send lands).
+         A run that so far exists only on this phone says exactly
+         that — it doesn't count until it syncs. */
+      var sharedOk = !(duelMy && duelMy.w === w && mine.name === duelMy.name) || !!duelMy.shared;
+      rec.appendChild(duelEl("div", "dr-big", sharedOk ? "✓ Your run is already recorded" : "⏳ Run saved on this phone only"));
       rec.appendChild(duelEl("div", "dr-score", mine.score.toLocaleString("en-US")));
       rec.appendChild(duelEl("div", "duel-note", duelRecordedMeta(mine)));
+      if (!sharedOk) rec.appendChild(duelEl("div", "duel-note", "It isn't on the shared board yet, so it doesn't count yet — the game re-sends it automatically whenever it loads."));
       body.appendChild(rec);
       duelEndsCountdown(body, currentDuelEnd());
       return;
@@ -9499,6 +9665,10 @@ document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){ e.preventDefault(); closeChangelog(); }
     return;
   }
+  if (weeklySummaryOpen){
+    if (e.key === "Escape"){ e.preventDefault(); closeWeeklySummary(); }
+    return;
+  }
   if (controlChoiceOpen){
     if (e.key === "Escape"){ e.preventDefault(); hideControlChoice(); finishControlOnboarding(); }
     return;
@@ -9527,9 +9697,15 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.33";
+var APP_VERSION = "1.3.35";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.3.35", notes:[
+    "Fixed Team Duel runs going missing from the shared board — saves now merge before writing, and unsynced runs are re-sent on launch."
+  ] },
+  { version:"1.3.34", notes:[
+    "New Last Week summary: the weekly Top 3 and winning Team Duel team, shown once on your first visit each week."
+  ] },
   { version:"1.3.33", notes:[
     "New Season Champion achievement: win a Team Duel season.",
     "New golden playing-field frame for each season won, stamped with its season number (S1, S2…).",
@@ -9740,11 +9916,156 @@ function maybeShowChangelog(){
   changelogTimer = setInterval(function(){
     if (changelogOpen){ clearInterval(changelogTimer); changelogTimer = null; return; }
     if (tutorialOpen || controlChoiceOpen) return;
-    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen) return;
+    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || weeklySummaryOpen) return;
     if (!$("photoPanel").hidden) return;
     if (state === "playing") return;
     clearInterval(changelogTimer); changelogTimer = null;
     openChangelog();
+  }, 900);
+}
+
+/* ================= weekly results summary =================
+   After Sunday 23:59 — from Monday 00:00, device local time — the
+   first launch of a new week shows a "Last Week" summary, once per
+   week per device: a localStorage flag keyed by the NEW week
+   (tetoris_weekly_summary_seen_<weekId>) remembers it, so it never
+   shows twice in one week and shows again the next. It is offered
+   only once the shared record has landed (the init fetchGlobal),
+   and, like the changelog popup, it waits politely until no tour,
+   picker or panel is open and no game is running. Contents, all
+   from the merged shared record for the week that just ended:
+   • the weekly Top 3 — the archived past-week podium (the rollover
+     already archives each finished week's top 3 into
+     weeklyWinners, so it survives the board reset);
+   • the winning duel team of the just-ended weekend (kept in
+     duelEntries) — its name and team average, by the same
+     higher-average-wins rule as the season-reward grant
+     (duelWinnerTeam; a draw has no winner) — and every player in
+     it, with their individual duel score.
+   A section with no data gets a one-line note; if there is nothing
+   at all to summarise and the stores did answer, the week is
+   marked seen and the popup is skipped. If the stores couldn't be
+   reached and the cache holds nothing either, the flag is left
+   unset so a later launch that week can still show it. */
+var weeklySummaryOpen = false;
+var weeklySummaryTimer = null;
+var LS_WEEKLY_SUMMARY_PREFIX = "tetoris_weekly_summary_seen_";
+function weeklySummarySeen(){
+  try{ return !!localStorage.getItem(LS_WEEKLY_SUMMARY_PREFIX + currentWeekId()); }catch(e){ return false; }
+}
+function markWeeklySummarySeen(){
+  try{ localStorage.setItem(LS_WEEKLY_SUMMARY_PREFIX + currentWeekId(), "1"); }catch(e){ /* popup may re-show next launch — harmless */ }
+}
+/* last week's podium: the archived winners entry for the week that
+   just ended; the live board itself as a fallback if it is somehow
+   still holding that week (the rollover normally archives it first) */
+function lastWeekTop3(){
+  var lw = prevWeekId();
+  for (var i = 0; i < weeklyWinners.length; i++){
+    if (weeklyWinners[i].week === lw) return weeklyWinners[i].top;
+  }
+  if (boardWeek === lw && globalBoard.length) return normalizeTopList(globalBoard, 3);
+  return [];
+}
+function weeklySummaryData(){
+  var dw = lastDuelWeekendId();
+  var entries = duelEntriesFor(dw).slice();
+  /* this device's own run counts even if the shared copy of it
+     hasn't landed here yet (same rule as the season-reward grant) */
+  var mine = myDuelRun(dw);
+  if (mine && !entries.some(function(e){ return e.name === mine.name; })){
+    entries.push({ w:dw, name:mine.name, score:mine.score, team:mine.team });
+  }
+  return { top:lastWeekTop3(), duelWeekend:dw, duelEntries:entries };
+}
+function renderWeeklySummary(data){
+  var body = $("weeklyBody");
+  body.innerHTML = "";
+  $("weeklySub").textContent = weekLabel(prevWeekId());
+  body.appendChild(duelEl("div", "lb-sub", "🏆 Weekly Top 3"));
+  if (data.top.length){
+    var list = duelEl("ul", "lb-list");
+    data.top.forEach(function(e, i){
+      var li = document.createElement("li");
+      li.className = "lb-row r" + (i + 1) + (myName && e.name === myName ? " mine" : "");
+      var rank = duelEl("span", "lb-rank", (i === 0 ? "👑 " : "") + (i + 1));
+      var name = duelEl("span", "lb-name");
+      var ph = photoFor(e.name);
+      if (ph){
+        var im = document.createElement("img");
+        im.className = "lb-photo";
+        im.src = ph;
+        im.alt = "";
+        name.appendChild(im);
+      } else if (e.a){
+        name.appendChild(duelEl("span", "lb-animal", e.a));
+      }
+      name.appendChild(document.createTextNode(e.name || "Anonymous"));
+      if (myName && e.name === myName) name.appendChild(duelEl("span", "you-tag", "YOU"));
+      var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
+      li.appendChild(rank); li.appendChild(name); li.appendChild(sc);
+      list.appendChild(li);
+    });
+    body.appendChild(list);
+  } else {
+    body.appendChild(duelEl("p", "duel-none", "No weekly scores last week."));
+  }
+  body.appendChild(duelEl("div", "lb-sub ws-sec", "⚔ Team Duel · " + duelWeekendLabel(data.duelWeekend)));
+  if (!data.duelEntries.length){
+    body.appendChild(duelEl("p", "duel-none", "No duel runs last week."));
+    return;
+  }
+  var win = duelWinnerTeam(data.duelEntries);
+  if (win){
+    /* the team block's header carries the winning team's name, its
+       WINNER tag and its team average; below it, every player in
+       the team with their own score, best first */
+    duelTeamBlock(body, data.duelEntries, win, true);
+  } else {
+    /* a draw — no winning team: the draw box, then both teams */
+    duelWinnerBox(body, data.duelEntries);
+    duelTeamBlock(body, data.duelEntries, "A", true);
+    duelTeamBlock(body, data.duelEntries, "B", true);
+  }
+}
+function openWeeklySummary(data){
+  if (weeklySummaryOpen) return;
+  renderWeeklySummary(data);
+  weeklySummaryOpen = true;
+  markWeeklySummarySeen(); /* shown = seen for this week, however it is dismissed */
+  if (state === "playing") togglePause(true);
+  $("weeklyBackdrop").hidden = false;
+  $("weeklyPanel").hidden = false;
+}
+function closeWeeklySummary(){
+  if (!weeklySummaryOpen) return;
+  weeklySummaryOpen = false;
+  $("weeklyBackdrop").hidden = true;
+  $("weeklyPanel").hidden = true;
+  markWeeklySummarySeen();
+  if (soundOn) sfx.ui();
+}
+$("weeklyClose").addEventListener("click", closeWeeklySummary);
+$("weeklyOk").addEventListener("click", closeWeeklySummary);
+$("weeklyBackdrop").addEventListener("click", closeWeeklySummary);
+function maybeShowWeeklySummary(reached){
+  if (weeklySummarySeen()) return;
+  var data = weeklySummaryData();
+  if (!data.top.length && !data.duelEntries.length){
+    if (reached) markWeeklySummarySeen(); /* the stores answered and there is genuinely nothing to summarise — skip this week */
+    return;
+  }
+  /* poll gently until the coast is clear: no tour, picker or panel
+     open (the changelog included — it gets first turn), and no game
+     in progress — then show it exactly once */
+  weeklySummaryTimer = setInterval(function(){
+    if (weeklySummaryOpen || weeklySummarySeen()){ clearInterval(weeklySummaryTimer); weeklySummaryTimer = null; return; }
+    if (tutorialOpen || controlChoiceOpen) return;
+    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || changelogOpen) return;
+    if (!$("photoPanel").hidden) return;
+    if (state === "playing") return;
+    clearInterval(weeklySummaryTimer); weeklySummaryTimer = null;
+    openWeeklySummary(data);
   }, 900);
 }
 
@@ -9757,7 +10078,7 @@ loadStyle();   /* unlocked items + the style currently worn */
 applyStyle();  /* paint the background overlay and board frame */
 refreshCrowns(); /* crowns already visible in the cached winners count silently */
 checkSeasonRewards(); /* seasons already closed in the cached duel record grant their rewards (and toast) on load */
-fetchGlobal(); /* pull the shared champion from the stores */
+fetchGlobal().then(function(reached){ maybeShowWeeklySummary(reached); }); /* pull the shared champion from the stores, then offer the "Last Week" summary once it has landed */
 loadControlScheme(); /* start with the control scheme this device picked last time */
 resetGame();
 drawSide();
