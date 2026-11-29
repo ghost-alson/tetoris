@@ -726,6 +726,12 @@
       .lb-you[hidden]{ display:none; }
       .lb-note{ margin-top:8px; font-size:.72rem; color:var(--muted); font-weight:700; text-align:center; }
       .lb-note[hidden]{ display:none; }
+      /* past-week Team Duel history: sits under the week's top 3 in
+         the leaderboard panel and scrolls on its own, so a big
+         weekend's two full team lists can't push the panel past
+         its max height */
+      .lb-duel{ min-height:0; overflow-y:auto; }
+      .lb-duel[hidden]{ display:none; }
 
       /* ---------- weekend duel panel ----------
          Same top-anchored shell as the leaderboard (the .lb-panel
@@ -1881,15 +1887,30 @@
       .cr-item .cr-line{ font-size:.82rem; font-weight:700; line-height:1.45; margin-top:1px; }
       .cr-close-btn{ width:100%; margin-top:14px; flex:0 0 auto; }
       .version-tag{
-        margin-top:2px; text-align:left;
+        /* sits directly under Credits; the UUID value below hugs
+           it tight, so the two foot lines read as one little block */
+        margin-top:6px; text-align:left;
+        display:flex; align-items:center; gap:2px;
       }
-      .version-tag button{
+      .version-tag #versionBtn{
         background:none; border:none; box-shadow:none;
         border-radius:0; cursor:pointer;
         font-family:"Nunito",sans-serif; font-weight:800; font-size:.78rem;
-        letter-spacing:.08em; color:var(--ink); padding:2px 0;
-        text-align:left;
+        letter-spacing:.08em; color:var(--ink); padding:1px 0;
+        text-align:left; min-height:0; line-height:1.3;
       }
+      /* tiny copy icon beside a plain foot value (Device ID /
+         version) — small, inline and muted to match the plain
+         text style; flashes green with a check when the copy lands */
+      .tiny-copy-btn{
+        flex:0 0 auto; width:22px; height:22px; min-height:22px; padding:3px;
+        display:inline-flex; align-items:center; justify-content:center;
+        background:none; border:none; box-shadow:none; border-radius:6px;
+        color:var(--muted); cursor:pointer;
+      }
+      .tiny-copy-btn:active{ transform:scale(.9); }
+      .tiny-copy-btn svg{ display:block; }
+      .tiny-copy-btn.copied{ color:var(--good); }
       .lb-backdrop.cl-backdrop{ z-index:118; }
       .lb-panel.cl-panel{ z-index:122; }
       .cl-body{ overflow-y:auto; padding:2px; }
@@ -1911,6 +1932,79 @@
       }
       @media (prefers-color-scheme: dark){ .cl-list li::before{ color:var(--accent); } }
       .cl-gotit{ width:100%; margin-top:14px; flex:0 0 auto; }
+
+      /* ---------- private mode + admin + device id (Settings) ----------
+         The Private Mode row is a settings-row like the toggles above
+         it; its button is disabled (and the lock note shows) while the
+         game owner has forced it on via the blocklist. The Admin entry
+         mirrors the Button Configuration / Credits entries. The UUID
+         value sits directly below the version tag, with no label, and
+         deliberately copies its plain left-aligned text style — same
+         font, size and letter-spacing, no pill, no background, no
+         border, no shadow. */
+      .lb-panel.settings-panel{ overflow-y:auto; }
+      .settings-row .icon-sound-btn:disabled{ cursor:not-allowed; }
+      .private-lock-note{ color:var(--accent-deep); }
+      /* .settings-sub sets display:block, which would beat the UA
+         [hidden] rule — pin it, so the lock note only ever shows
+         on a device the owner has actually blocked */
+      .private-lock-note[hidden]{ display:none; }
+      @media (prefers-color-scheme: dark){ .private-lock-note{ color:var(--accent); } }
+      .device-id-tag{
+        /* no label — the UUID value alone, directly below the
+           version tag in the same plain left-aligned style, hugging
+           it tight (no top margin or padding) so the pair reads as
+           one little block at the foot of Settings */
+        margin-top:0; text-align:left;
+        font-family:"Nunito",sans-serif; font-weight:800; font-size:.78rem;
+        letter-spacing:.08em; color:var(--ink); padding:0; line-height:1.3;
+      }
+      .device-id-value-row{ display:flex; align-items:center; gap:2px; margin-top:0; }
+      /* the value runs a touch tighter than the label line (smaller
+         size, near-zero letter-spacing) so a full UUID fits on its
+         one line beside the copy icon instead of wrapping */
+      #deviceIdText{ min-width:0; word-break:break-all; font-size:.74rem; letter-spacing:.01em; }
+      .lb-backdrop.admin-backdrop{ z-index:118; }
+      .lb-panel.admin-panel{ z-index:122; }
+      .admin-body{ overflow-y:auto; padding:2px; }
+      .admin-note{ font-size:.82rem; font-weight:700; color:var(--muted); line-height:1.45; margin:0 2px 10px; text-align:left; }
+      .admin-field-label{ font-size:.78rem; font-weight:800; color:var(--muted); margin:8px 2px 4px; text-align:left; }
+      .admin-add-row{ display:flex; gap:6px; margin:0 0 8px; }
+      .admin-add-row input{
+        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:.9rem;
+        color:var(--ink); background:var(--panel); border:2px solid var(--panel-edge); border-radius:999px;
+        padding:8px 12px; min-height:40px; outline:none;
+      }
+      .admin-add-row input:focus{ border-color:var(--accent); }
+      .admin-add-btn{
+        flex:0 0 auto; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; cursor:pointer;
+        background:var(--accent); color:#fff; border:none; border-bottom:3px solid var(--accent-deep);
+        border-radius:999px; padding:8px 14px; min-height:40px;
+      }
+      .admin-add-btn:active{ transform:translateY(2px); border-bottom-width:1px; }
+      .admin-status{ font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.45; margin:0 2px 8px; text-align:left; }
+      .admin-status:empty{ display:none; }
+      .admin-row{ display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:10px; background:var(--chip); margin-bottom:5px; }
+      .admin-row .admin-name{ flex:1 1 auto; min-width:0; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+      .admin-row .admin-dev{ display:block; font-size:.66rem; font-weight:800; color:var(--muted); letter-spacing:.06em; margin-top:1px; }
+      .admin-unblock{
+        flex:0 0 auto; font-family:"Nunito",sans-serif; font-weight:800; font-size:.78rem; cursor:pointer;
+        background:var(--panel); color:var(--ink); border:2px solid var(--panel-edge);
+        border-radius:999px; padding:6px 12px; min-height:36px;
+      }
+      .admin-unblock:active{ transform:scale(.96); }
+      .admin-empty{ text-align:center; color:var(--muted); font-weight:800; padding:14px 8px; font-size:.85rem; }
+      /* first-launch name step — reuses the control-choice card shell */
+      .name-prompt-row{ display:flex; gap:6px; margin:0 0 6px; }
+      .name-prompt-row input{
+        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:.95rem;
+        color:var(--ink); background:var(--chip); border:2px solid var(--panel-edge); border-radius:999px;
+        padding:9px 14px; min-height:44px; outline:none;
+      }
+      .name-prompt-row input:focus{ border-color:var(--accent); }
+      .name-prompt-err{ color:var(--accent-deep) !important; font-size:.82rem !important; font-weight:800; line-height:1.4; margin:0 0 8px !important; }
+      .name-prompt-err[hidden]{ display:none; }
+      .name-prompt-save{ width:100%; }
 
       /* ---------- weekly results summary ("Last Week") ----------
          Same shell and layer as the changelog popup: it appears on
@@ -2456,8 +2550,10 @@
 
     <!-- leaderboard panel — two shared boards: the weekly board (this
          week's top 15, with the ‹ › cycler stepping back through past
-         weeks' top 3 winners) and the all-time top 3. The panel is
-         anchored near the top so a longer list expands downwards. -->
+         weeks' top 3 winners — each past week also shows that
+         weekend's Team Duel result under the podium) and the all-time
+         top 3. The panel is anchored near the top so a longer list
+         expands downwards. -->
     <div class="lb-backdrop" id="lbBackdrop" hidden></div>
     <section class="lb-panel" id="lbPanel" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
       <div class="lb-head">
@@ -2475,6 +2571,7 @@
         <button class="lb-week-arrow" id="lbWeekNewer" type="button" aria-label="Newer week">›</button>
       </div>
       <ol class="lb-list" id="lbList"></ol>
+      <div class="lb-duel" id="lbDuel" hidden></div>
       <div class="lb-you" id="lbYou" hidden></div>
       <div class="lb-note" id="lbNote" hidden>Couldn't refresh just now — showing the last known board.</div>
     </section>
@@ -2604,22 +2701,47 @@
         <span class="settings-label">Controller<span class="settings-sub">On-screen button bar — off means swipe &amp; tap play</span></span>
         <span class="settings-state on" id="ctrlState">On</span>
       </div>
+      <!-- Private Mode — directly beneath Controller, above Button
+           Configuration. When on, this device never writes to the
+           shared record (no board rows, no champion entry, no duel
+           runs, no photo) and turning it on wipes this device's
+           existing rows and photo on the next save. When the game
+           owner has forced it on via the blocklist, the toggle is
+           disabled and the lock note shows instead. -->
+      <div class="settings-row" id="privateRow">
+        <button class="icon-sound-btn" id="privateBtn" type="button" aria-pressed="false" aria-label="Toggle private mode" title="Private mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="currentColor" stroke="none"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.6" fill="var(--accent)" stroke="none"/></svg></button>
+        <span class="settings-label">Private Mode<span class="settings-sub">Your scores stay on this device only — never on the shared board.</span><span class="settings-sub private-lock-note" id="privateLockNote" hidden>Turned on by the game owner — only they can turn it off.</span></span>
+        <span class="settings-state" id="privateState">Off</span>
+      </div>
       <!-- Button Configuration entry — below the toggle rows, above
            Credits. Tapping it closes Settings and opens the Button
            Configuration popup: five sliders that tune the button
            controller (D-pad size, D-pad gap, D-pad ↔ A/B gap,
            A/B size, A/B gap) on this device. -->
       <div class="btncfg-entry"><button type="button" id="btnCfgBtn" aria-haspopup="dialog">Button Configuration<span class="credits-chevron" aria-hidden="true">›</span></button></div>
+      <!-- Admin entry — owner device only (rendered by syncPrivateUI
+           only when this device's id equals OWNER_DEVICE_ID), below
+           Button Configuration and above Credits, in the same entry
+           style. Tapping it closes Settings and opens the Admin
+           popup: the shared blocklist. -->
+      <div class="btncfg-entry" id="adminEntry" hidden><button type="button" id="adminBtn" aria-haspopup="dialog">Admin<span class="credits-chevron" aria-hidden="true">›</span></button></div>
       <!-- Credits entry — right above the version tag, at the foot
            of the Settings panel. Tapping it closes Settings and
            opens the Credits popup, where every credit in the game
            now lives. -->
       <div class="credits-entry"><button type="button" id="creditsBtn" aria-haspopup="dialog">Credits<span class="credits-chevron" aria-hidden="true">›</span></button></div>
-      <!-- tiny version tag — right below Credits, at the foot
-           of the Settings panel. Tapping it closes Settings and
-           reopens this version's changelog (the "What's new"
-           popup). -->
-      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version 1.3.33 — see what's new">v1.3.33</button></div>
+      <!-- tiny version tag — directly below Credits, at the foot
+           of the Settings panel, with the UUID value tight below it.
+           Tapping the version text closes Settings and reopens this
+           version's changelog (the "What's new" popup); the tiny
+           copy icon beside it copies the version number. -->
+      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version 1.3.33 — see what's new">v1.3.33</button><button class="tiny-copy-btn" id="versionCopyBtn" type="button" aria-label="Copy version number" title="Copy version number"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      <!-- this device's anonymous id — the UUID value alone, with
+           no label, directly below the version tag in close
+           proximity, in the version tag's own plain text style
+           (same font, size and spacing; no pill, background, border
+           or shadow). A tiny copy icon beside the value copies it. -->
+      <div class="device-id-tag"><span class="device-id-value-row"><span id="deviceIdText">…</span><button class="tiny-copy-btn" id="deviceIdCopyBtn" type="button" aria-label="Copy device ID" title="Copy device ID"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></span></div>
     </section>
 
     <!-- profile photo crop editor — the picked image inside a
@@ -2815,6 +2937,36 @@
       </div>
     </section>
 
+    <!-- admin — owner device only, opened from the Admin entry in
+         the Settings panel (below Button Configuration, above
+         Credits). The shared blocklist: each entry is a name plus
+         the device id captured from that name's existing board /
+         duel rows, or a device id on its own (blocked by UUID,
+         before the device has any rows). A blocked device is
+         forced into Private Mode with its toggle locked;
+         unblocking lifts the lock. -->
+    <div class="lb-backdrop admin-backdrop" id="adminBackdrop" hidden></div>
+    <section class="lb-panel admin-panel" id="adminPanel" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <div class="lb-head">
+        <h2 id="adminTitle">Admin</h2>
+        <button class="lb-close" id="adminClose" type="button" aria-label="Close admin">✕</button>
+      </div>
+      <div class="admin-body">
+        <p class="admin-note">Block a player by name and their device is forced into Private Mode — nothing they play reaches the shared board, the Team Duel or the photo list, and they can't turn it off. Their device ID is captured from their existing rows, so renaming alone doesn't escape it. You can also block a device ID directly, for a device with no rows to capture from. Unblocking lifts the lock.</p>
+        <div class="admin-add-row">
+          <input type="text" id="adminBlockName" maxlength="16" autocomplete="off" placeholder="Name to block" aria-label="Name to block" />
+          <button class="admin-add-btn" id="adminBlockAdd" type="button">Block</button>
+        </div>
+        <p class="admin-field-label" id="adminDeviceLabel">Block by device ID</p>
+        <div class="admin-add-row">
+          <input type="text" id="adminBlockDevice" maxlength="64" autocomplete="off" spellcheck="false" placeholder="123e4567-e89b-12d3-a456-426614174000" aria-labelledby="adminDeviceLabel" />
+          <button class="admin-add-btn" id="adminBlockDeviceAdd" type="button">Block</button>
+        </div>
+        <p class="admin-status" id="adminStatus" role="status"></p>
+        <div id="adminList"></div>
+      </div>
+    </section>
+
     <!-- first-time tutorial -->
     <div class="tutorial-backdrop" id="tutorialBackdrop" hidden></div>
     <section class="tutorial-card" id="tutorialCard" hidden role="dialog" aria-modal="true" aria-labelledby="tutorialTitle" aria-describedby="tutorialBody">
@@ -2849,6 +3001,27 @@
       </div>
       <p class="control-choice-note">You can switch any time with the gamepad button in the left rail, or see this again from the ? button.</p>
       <button class="control-choice-keep" id="controlChoiceKeep" type="button" hidden>Keep my current controls</button>
+    </section>
+
+    <!-- first-launch name step — the very first time the game opens
+         on a device it asks for a name before anything else, so
+         every player is named from day one (the name is what the
+         leaderboard, the Team Duel and the owner's blocklist all
+         key on). Skippable: a device with no name still gets its
+         anonymous device ID and can go private. Shown once per
+         device; the tour / control picker chain runs when it
+         closes. -->
+    <div class="control-choice-backdrop" id="namePromptBackdrop" hidden></div>
+    <section class="control-choice-card" id="namePromptCard" hidden role="dialog" aria-modal="true" aria-labelledby="namePromptTitle">
+      <div class="tutorial-step-label">Welcome to Tetoris</div>
+      <h2 id="namePromptTitle">What should we call you?</h2>
+      <p>This name goes on the shared leaderboard and in the Team Duel. You can play without one — you just won&rsquo;t be listed until you claim a score.</p>
+      <div class="name-prompt-row">
+        <input type="text" id="namePromptInput" maxlength="16" autocomplete="off" placeholder="e.g. Ghost." aria-label="Your name" />
+      </div>
+      <p class="name-prompt-err" id="namePromptErr" hidden></p>
+      <button class="bigbtn name-prompt-save" id="namePromptSave" type="button">Save name</button>
+      <button class="control-choice-keep" id="namePromptSkip" type="button">Skip for now</button>
     </section>
 
 <script>
@@ -3085,7 +3258,7 @@ function restorePausedSnapshot(){
    adopted into the current week, its scores seeding the all-time top 3. */
 var LS_LOCAL = "tetoris_local_hi", LS_GCACHE = "tetoris_global_cache", LS_MYNAME = "tetoris_my_name";
 var BOARD_SIZE = 15; /* the shared weekly leaderboard keeps the top 15 scores */
-var WINNERS_KEEP = 26; /* past weekly podiums kept in the record — about half a year */
+var WINNERS_KEEP = 13; /* past weekly podiums kept in the record — about three months */
 var GLOBAL_PRIMARY_URL = "https://api.restful-api.dev/objects/ff808181a09d98f701a20e073d133770";
 var GLOBAL_MIRROR_URL = "https://extendsclass.com/api/json-storage/bin/fbbabad";
 var claimSaving = false, championChecked = false;
@@ -3191,6 +3364,11 @@ function entryCapIdentity(e){
 var NAME_TAKEN_MSG = "That name is already taken — please pick another one.";
 var nameRecordLoaded = false; /* a store has answered at least once this session */
 function nameTakenByOther(name){
+  /* a blocklisted name is refused everywhere a name is set, with
+     this same taken-style refusal (see the Private Mode block
+     below) — checked first, even before the record loads, since
+     the on-device cache already carries the list */
+  if (typeof isNameBlocked === "function" && isNameBlocked(name)) return true;
   if (!nameRecordLoaded) return false; /* fail open — the shared record hasn't loaded */
   var target = cleanChampionName(name).toLowerCase();
   if (!target) return false;
@@ -3206,6 +3384,162 @@ function nameTakenByOther(name){
   if (duelEntries.some(hit)) return true;
   if (sharedPhotos.some(hit)) return true;
   return weeklyWinners.some(function(w){ return (w.top || []).some(hit); });
+}
+/* ---------- private mode + owner blocklist ----------
+   Private Mode (Settings, directly beneath Controller): a
+   self-service switch kept on this device (tetoris_private).
+   While it is on — OR while this device sits on the owner's
+   blocklist — this device never writes to the shared record:
+   no leaderboard rows, no champion entry, no Team Duel runs, no
+   photo. It still SEES the global board and keeps its local hi
+   score, and a duel run can still be played locally for fun —
+   it just is never recorded, and a private device earns no
+   season rewards. Turning it on also wipes this device's
+   existing rows and photo from the shared record on the next
+   save (applyPrivateStripping + the save-time filter in
+   pushBoard); turning it back off lets NEW scores flow again —
+   the wiped ones stay gone.
+   The blocklist lives in the SAME shared record as the boards,
+   as a "blocked" list of {n, d} — a name and the device id
+   captured from that name's existing board / duel rows, so
+   renaming alone cannot escape a block; a blocked name also
+   blocks any device that tries to use it (nameTakenByOther
+   refuses it). An entry may also carry a device id with NO name
+   (blocked by UUID, before the device has any rows) — matching
+   is by device id OR name, so it enforces exactly the same way.
+   A blocked device is FORCED private with its toggle disabled —
+   only removal from the list lifts it.
+   The Admin section in Settings renders only on the owner's
+   device: OWNER_DEVICE_ID is baked in below — the owner's own
+   device id, as read off the UUID line in Settings. Any other
+   device never sees the Admin entry.
+   Honest limit, same as the rest of the shared-board design:
+   the id rides the public record, so this hides the controls
+   from casual players rather than locking them cryptographically. */
+var LS_PRIVATE = "tetoris_private";
+var OWNER_DEVICE_ID = "8cd6c66e-8e0a-436f-8234-cbcadc6e402e";
+var privateSelf = false;
+try{ privateSelf = localStorage.getItem(LS_PRIVATE) === "1"; }catch(e){ /* storage unavailable — session defaults to off */ }
+var sharedBlocked = []; /* the shared blocklist: [{name, deviceId}] */
+function normalizeBlocked(list){
+  var out = [], seen = {};
+  if (Array.isArray(list)) list.forEach(function(e){
+    if (!e) return;
+    var n = cleanChampionName(e.n != null ? e.n : (e.name != null ? e.name : e.player));
+    var dv = cleanDeviceId(e.d != null ? e.d : (e.device != null ? e.device : e.deviceId));
+    /* an entry needs a name, a device id, or both — a device-id-only
+       entry (blocked by UUID, before the device has any rows to
+       capture a name from) is kept on its device id alone */
+    if (!n && !dv) return;
+    var key = n.toLowerCase() + "|" + dv;
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push({ name:n, deviceId:dv });
+  });
+  return out.slice(0, 100);
+}
+function blockedNameKey(name){ return cleanChampionName(name).toLowerCase(); }
+function isNameBlocked(name){
+  var t = blockedNameKey(name);
+  if (!t) return false;
+  return sharedBlocked.some(function(b){ return blockedNameKey(b.name) === t; });
+}
+/* is THIS device on the blocklist — by its device id, or by the
+   name it currently goes by? */
+function isDeviceBlocked(){
+  var mine = getDeviceId();
+  var myKey = myName ? blockedNameKey(myName) : "";
+  return sharedBlocked.some(function(b){
+    if (b.deviceId && b.deviceId === mine) return true;
+    return !!myKey && blockedNameKey(b.name) === myKey;
+  });
+}
+function isPrivate(){ return privateSelf || isDeviceBlocked(); }
+function isOwnerAdmin(){
+  return !!OWNER_DEVICE_ID && getDeviceId() === OWNER_DEVICE_ID;
+}
+/* does a shared entry ({name, d}) belong to a blocked identity —
+   by device id or by name? */
+function entryMatchesBlocked(e){
+  if (!e) return false;
+  var n = cleanChampionName(e.name != null ? e.name : (e.n != null ? e.n : e.player));
+  var key = n ? n.toLowerCase() : "";
+  return sharedBlocked.some(function(b){
+    if (b.deviceId && e.d && b.deviceId === e.d) return true;
+    return !!key && blockedNameKey(b.name) === key;
+  });
+}
+/* does a shared entry belong to THIS device — by device id, or
+   under the name this device currently uses? */
+function entryIsOwn(e){
+  if (!e) return false;
+  if (e.d && e.d === getDeviceId()) return true;
+  if (!myName) return false;
+  var n = cleanChampionName(e.name != null ? e.name : (e.n != null ? e.n : e.player));
+  return !!n && n.toLowerCase() === myName.toLowerCase();
+}
+/* wipe this device's own entries from the in-memory shared state
+   (board, all-time, archived podiums, duel runs, photos) — run
+   the moment Private Mode turns on; pushBoard's save-time filter
+   then keeps them out of the stores on the next save, so nothing
+   lingers. The local hi score and the on-device photo copy are
+   NOT touched: private is about the shared record only. */
+function applyPrivateStripping(){
+  if (!isPrivate()) return false;
+  var before = globalBoard.length + duelEntries.length + sharedPhotos.length;
+  globalBoard = globalBoard.filter(function(e){ return !entryIsOwn(e); });
+  allTimeTop = allTimeTop.filter(function(e){ return !entryIsOwn(e); });
+  weeklyWinners = weeklyWinners.map(function(w){
+    return { week:w.week, top:(w.top || []).filter(function(e){ return !entryIsOwn(e); }) };
+  }).filter(function(w){ return w.top.length; });
+  duelEntries = duelEntries.filter(function(e){ return !entryIsOwn(e); });
+  sharedPhotos = sharedPhotos.filter(function(e){ return !entryIsOwn(e); });
+  if (globalBoard.length){
+    globalBest = globalBoard[0].score;
+    globalName = globalBoard[0].name;
+  } else { globalBest = 0; globalName = ""; }
+  saveGlobalCache();
+  updateHUD();
+  var after = globalBoard.length + duelEntries.length + sharedPhotos.length;
+  return after !== before;
+}
+/* repaint the Private Mode row, the Admin entry's visibility and
+   the Device ID line from the live state — called whenever the
+   Settings panel syncs, when the shared record lands (the lock
+   can arrive with it) and when anything flips */
+function syncPrivateUI(){
+  var on = isPrivate();
+  var locked = isDeviceBlocked();
+  var btn = $("privateBtn");
+  if (btn){
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.disabled = locked; /* the owner's lock: this device cannot turn it off */
+    btn.title = locked ? "Private mode — turned on by the game owner" : "Private mode";
+  }
+  var st = $("privateState");
+  if (st){ st.textContent = on ? "On" : "Off"; st.classList.toggle("on", on); }
+  var note = $("privateLockNote");
+  if (note) note.hidden = !locked;
+  var dev = $("deviceIdText");
+  if (dev) dev.textContent = getDeviceId(); /* no label in the markup — this span carries the UUID value only, below the version tag */
+  var entry = $("adminEntry");
+  if (entry) entry.hidden = !isOwnerAdmin();
+}
+/* flip the self-service switch (the Settings row's button). A
+   blocklisted device never reaches the flip — its button is
+   disabled — and this guard is the second line of defence. */
+function setPrivateMode(on){
+  if (isDeviceBlocked()){ syncPrivateUI(); return; }
+  privateSelf = !!on;
+  try{ localStorage.setItem(LS_PRIVATE, privateSelf ? "1" : "0"); }catch(e){ /* session only */ }
+  if (privateSelf){
+    applyPrivateStripping(); /* wipe this device's rows + photo from the in-memory record… */
+    pushBoard(globalBoard, allTimeTop); /* …and write the wiped record out, best effort */
+    if (lbOpen) renderBoard();
+    if (duelOpen) renderDuel();
+  }
+  syncPrivateUI();
 }
 /* ---------- profile photos in the shared record ----------
    A player can replace their animal with a photo of their own. The
@@ -3832,8 +4166,8 @@ function duelWeekendLabel(w){
    leaderboard entries: clean every field, keep only Team A / B,
    dedupe by weekend + name (the NEWEST run wins a collision, by
    recorded time — there should only ever be one run per player
-   per weekend), and keep just the two most recent weekends,
-   newest first */
+   per weekend), and keep just the 13 most recent weekends
+   (about three months of duel history), newest first */
 function normalizeDuel(list){
   var byKey = {};
   if (Array.isArray(list)) list.forEach(function(e){
@@ -3890,10 +4224,10 @@ function normalizeDuel(list){
   var weeks = [];
   all.forEach(function(e){ if (weeks.indexOf(e.w) === -1) weeks.push(e.w); });
   weeks.sort().reverse();
-  var keep = weeks.slice(0, 2);
+  var keep = weeks.slice(0, 13);
   return all.filter(function(e){ return keep.indexOf(e.w) !== -1; })
     .sort(function(a, b){ return a.w < b.w ? 1 : a.w > b.w ? -1 : b.score - a.score; })
-    .slice(0, 80);
+    .slice(0, 650); /* 13 weekends × 50 players — a full three months at family-and-friends scale */
 }
 function duelEntriesFor(w){
   return duelEntries.filter(function(e){ return e.w === w; });
@@ -4000,6 +4334,13 @@ function weekLabel(id){
   var d = mondayOfWeekId(id);
   return "Week of " + d.getDate() + " " + MONTHS_SHORT[d.getMonth()];
 }
+/* the Team Duel weekend that belongs to a leaderboard week: the
+   Friday of that Mon–Sun week, as a duel weekend id ("YYYY-MM-DD") */
+function duelWeekendForWeekId(id){
+  var fri = mondayOfWeekId(id);
+  fri.setDate(fri.getDate() + 4); /* Monday + 4 days = Friday */
+  return duelDateStr(fri);
+}
 /* clean + dedupe + sort a short list of {name, score} entries (lenient
    keys, like normalizeBoard) and cap it — used for the all-time top 3
    and for each archived week's podium */
@@ -4092,6 +4433,7 @@ function loadScores(){
       allTimeTop = normalizeTopList(cache.alltime, 3, true);
       duelEntries = normalizeDuel(cache.duel);
       sharedPhotos = normalizePhotos(cache.photos);
+      sharedBlocked = normalizeBlocked(cache.blocked);
     } else {
       /* one-time migration from the old on-device-only record */
       globalBest = cleanScore(localStorage.getItem("tetoris_global_hi"));
@@ -4114,7 +4456,7 @@ function saveLocalScore(){
   try{ localStorage.setItem(LS_LOCAL, String(localBest)); }catch(e){}
 }
 function saveGlobalCache(){
-  try{ localStorage.setItem(LS_GCACHE, JSON.stringify({ score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, photos:sharedPhotos })); }catch(e){}
+  try{ localStorage.setItem(LS_GCACHE, JSON.stringify({ score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, photos:sharedPhotos, blocked:sharedBlocked })); }catch(e){}
 }
 /* the mirror appends junk markup after its JSON — pull out the first
    balanced {...} object (string-aware) and parse just that */
@@ -4194,7 +4536,7 @@ function readGlobalPrimary(){
     return r.json();
   }).then(function(j){
     if (!j || !j.data) return null;
-    return { score: cleanScore(j.data.score), name: cleanChampionName(j.data.player), board: normalizeBoard(j.data.board, j.data.score, j.data.player, cleanWeekId(j.data.week)), week: cleanWeekId(j.data.week), winners: normalizeWinners(j.data.winners), alltime: normalizeTopList(j.data.alltime, 3, true), duel: normalizeDuel(j.data.duel), photos: normalizePhotos(j.data.photos) };
+    return { score: cleanScore(j.data.score), name: cleanChampionName(j.data.player), board: normalizeBoard(j.data.board, j.data.score, j.data.player, cleanWeekId(j.data.week)), week: cleanWeekId(j.data.week), winners: normalizeWinners(j.data.winners), alltime: normalizeTopList(j.data.alltime, 3, true), duel: normalizeDuel(j.data.duel), photos: normalizePhotos(j.data.photos), blocked: normalizeBlocked(j.data.blocked) };
   }).catch(function(){ return null; });
 }
 function readGlobalMirror(){
@@ -4205,11 +4547,11 @@ function readGlobalMirror(){
   }).then(function(text){
     var j = extractJsonObject(text);
     if (!j) return null;
-    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name, cleanWeekId(j.week)), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3, true), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos) };
+    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name, cleanWeekId(j.week)), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3, true), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos), blocked: normalizeBlocked(j.blocked) };
   }).catch(function(){ return null; });
 }
 function stateAsRecord(){
-  return { score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, photos:sharedPhotos };
+  return { score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, photos:sharedPhotos, blocked:sharedBlocked };
 }
 /* One-time backfill, at the champion's own request: his 27,906 crown
    was claimed before profile animals existed, so every shared copy of
@@ -4283,6 +4625,11 @@ function fetchGlobal(){
     records.forEach(function(r){ if (r) (r.photos || []).forEach(function(e){ storePhotoIds[e.id] = 1; }); });
     candidates.forEach(function(r){ photoPool = photoPool.concat(r.photos || []); });
     sharedPhotos = normalizePhotos(photoPool);
+    /* the blocklist unions the same way — every copy of it this
+       device has seen (either store, or its own cache) merges in */
+    var blockedPool = [];
+    candidates.forEach(function(r){ blockedPool = blockedPool.concat(r.blocked || []); });
+    sharedBlocked = normalizeBlocked(blockedPool);
     var live = [], liveSeen = {};
     var dirty = false; /* a legacy record or a week rollover — write the merged record back */
     candidates.forEach(function(r){
@@ -4320,6 +4667,22 @@ function fetchGlobal(){
     boardWeek = curWeek;
     weeklyWinners = winners;
     allTimeTop = normalizeTopList(pool, 3, true);
+    /* privacy enforcement on the merged record: entries belonging
+       to a blocked identity (by device id or by name) never show
+       or survive, and a private device's own entries are stripped
+       from its known state — the next save writes the stripped
+       record back, so nothing lingers in the stores either */
+    if (sharedBlocked.length){
+      globalBoard = globalBoard.filter(function(e){ return !entryMatchesBlocked(e); });
+      allTimeTop = allTimeTop.filter(function(e){ return !entryMatchesBlocked(e); });
+      duelEntries = duelEntries.filter(function(e){ return !entryMatchesBlocked(e); });
+      sharedPhotos = sharedPhotos.filter(function(e){ return !entryMatchesBlocked(e); });
+      weeklyWinners = weeklyWinners.map(function(w){
+        return { week:w.week, top:(w.top || []).filter(function(e){ return !entryMatchesBlocked(e); }) };
+      }).filter(function(w){ return w.top.length; });
+    }
+    if (isPrivate()) applyPrivateStripping();
+    syncPrivateUI(); /* the owner's lock may have arrived with this record */
     if (globalBoard.length){
       globalBest = globalBoard[0].score;
       globalName = globalBoard[0].name;
@@ -4348,7 +4711,7 @@ function fetchGlobal(){
        the merged duel list and force the write-back below, before
        anything renders the recorded state, so the run counts. */
     var duelResync = false;
-    if (duelMy && duelMy.score > 0 && (duelMy.w === currentDuelWeekendId() || duelMy.w === lastDuelWeekendId())){
+    if (!isPrivate() && duelMy && duelMy.score > 0 && (duelMy.w === currentDuelWeekendId() || duelMy.w === lastDuelWeekendId())){
       var myDevId = duelMy.d || getDeviceId();
       var sameRun = function(e){ return e.w === duelMy.w && (e.name === duelMy.name || (e.d && e.d === myDevId)); };
       var inStore = storeDuel.some(sameRun);
@@ -4368,7 +4731,7 @@ function fetchGlobal(){
     }
     var convergePush = null;
     if (dirty || duelResync) convergePush = pushBoard(globalBoard, allTimeTop); /* converge the stores — best effort */
-    else if (myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) convergePush = pushBoard(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up */
+    else if (!isPrivate() && myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) convergePush = pushBoard(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up (never while private: the photo stays on this device only) */
     if (duelResync && convergePush) convergePush.then(function(ok){
       if (ok && duelMy){ duelMy.shared = true; saveDuelMy(); if (duelOpen) renderDuel(); }
     });
@@ -4420,6 +4783,7 @@ function pushBoard(boardToPush, allTimeToPush){
       var winnersMerged = weeklyWinners.slice();
       var duelPool = duelEntries.slice();
       var photoPool = sharedPhotos.slice();
+      var blockedPool = sharedBlocked.slice();
       records.forEach(function(r){
         if (!r) return;
         winnersMerged = normalizeWinners(winnersMerged.concat(r.winners || []));
@@ -4428,6 +4792,7 @@ function pushBoard(boardToPush, allTimeToPush){
         if (r.score > 0) allPool.push({ name:r.name, score:r.score });
         duelPool = duelPool.concat(r.duel || []);
         photoPool = photoPool.concat(r.photos || []);
+        blockedPool = blockedPool.concat(r.blocked || []);
         var rw = r.week || wk; /* no week = pre-weekly record: adopt into this week */
         if (rw < wk){
           if (r.board && r.board.length) winnersMerged = archiveWeekInto(winnersMerged, rw, r.board);
@@ -4440,6 +4805,31 @@ function pushBoard(boardToPush, allTimeToPush){
       var mergedAllTime = normalizeTopList(allPool, 3, true);
       var mergedDuel = normalizeDuel(duelPool);
       var mergedPhotos = normalizePhotos(photoPool);
+      sharedBlocked = normalizeBlocked(blockedPool); /* the blocklist unions on every save, like everything else */
+      /* privacy enforcement at the write: a blocked identity's
+         entries (by device id, and by name for blocklisted names)
+         are stripped from the merged record, and while THIS device
+         is private its own entries are stripped too — so a save
+         from any current build cleans the stores, and a private
+         device's wipe-on-enable actually lands */
+      if (sharedBlocked.length){
+        mergedBoard = mergedBoard.filter(function(e){ return !entryMatchesBlocked(e); });
+        mergedAllTime = mergedAllTime.filter(function(e){ return !entryMatchesBlocked(e); });
+        mergedDuel = mergedDuel.filter(function(e){ return !entryMatchesBlocked(e); });
+        mergedPhotos = mergedPhotos.filter(function(e){ return !entryMatchesBlocked(e); });
+        winnersMerged = winnersMerged.map(function(w){
+          return { week:w.week, top:(w.top || []).filter(function(e){ return !entryMatchesBlocked(e); }) };
+        }).filter(function(w){ return w.top.length; });
+      }
+      if (isPrivate()){
+        mergedBoard = mergedBoard.filter(function(e){ return !entryIsOwn(e); });
+        mergedAllTime = mergedAllTime.filter(function(e){ return !entryIsOwn(e); });
+        mergedDuel = mergedDuel.filter(function(e){ return !entryIsOwn(e); });
+        mergedPhotos = mergedPhotos.filter(function(e){ return !entryIsOwn(e); });
+        winnersMerged = winnersMerged.map(function(w){
+          return { week:w.week, top:(w.top || []).filter(function(e){ return !entryIsOwn(e); }) };
+        }).filter(function(w){ return w.top.length; });
+      }
       /* the merged duel / winners / photos become this device's known
          state too, so the panels and the cache converge with the stores */
       duelEntries = mergedDuel;
@@ -4472,13 +4862,22 @@ function pushBoard(boardToPush, allTimeToPush){
       var photosPayload = mergedPhotos.map(function(e){
         return { n:e.name, p:e.p, ts:e.ts, id:e.id };
       });
+      /* the owner's blocklist rides in the same record on both
+         stores ({n, d} per entry), so every device reads it with
+         the boards and enforces it the same way */
+      var blockedPayload = sharedBlocked.map(function(b){
+        var o = {};
+        if (b.name) o.n = b.name; /* device-id-only entries carry no n at all */
+        if (b.deviceId) o.d = b.deviceId;
+        return o;
+      });
       var primary = fetch(GLOBAL_PRIMARY_URL, {
         method:"PUT", headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({ name:"tetoris-global", data:{ score:champ.score, player:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayloadSlim } })
+        body: JSON.stringify({ name:"tetoris-global", data:{ score:champ.score, player:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayloadSlim, blocked:blockedPayload } })
       }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
       var mirror = fetch(GLOBAL_MIRROR_URL, {
         method:"PUT", headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, photos:photosPayload })
+        body: JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, photos:photosPayload, blocked:blockedPayload })
       }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
       return Promise.all([primary, mirror]);
     });
@@ -5056,9 +5455,9 @@ function saveStyle(){
    stamped with the season ("Golden Champion S1"), a crown
    profile frame for the season, and — on the first win — the
    Season Champion achievement with its Champion Gold blocks.
-   The shared store only keeps the two most recent weekends of
-   duel results, so grants are evaluated from whatever past-season
-   results are still stored when the game loads. */
+   The shared store keeps the 13 most recent weekends of duel
+   results (about three months), so grants are evaluated from
+   whatever past-season results are still stored when the game loads. */
 var SEASON_ONE_FRIDAY_UTC = Date.UTC(2026, 10, 27);
 function seasonNumberForWeekend(w){
   var p = String(w || "").split("-");
@@ -5106,6 +5505,7 @@ function duelWinnerTeam(entries){
    plus a reward toast per season). Called on load from the cached
    record and again whenever the shared record lands. */
 function checkSeasonRewards(){
+  if (isPrivate()) return; /* a private / blocked device never earns season rewards */
   var weekends = {};
   duelEntries.forEach(function(e){ weekends[e.w] = true; });
   if (duelMy) weekends[duelMy.w] = true;
@@ -6276,6 +6676,11 @@ function sniffImageType(buf){
 }
 function startPhotoPick(file){
   if (!file) return;
+  if (isPrivate()){
+    photoStatusMsg = "Private Mode is on — photos aren't shared while it's on.";
+    if (wdOpen) renderWardrobe();
+    return;
+  }
   var ftype = file.type || "";
   if (!/^image\//.test(ftype) && !/\.(?:png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(file.name || "")){
     photoStatusMsg = "That file isn't an image — pick a photo instead.";
@@ -6369,6 +6774,10 @@ function cropToDataURL(){
 }
 function useCroppedPhoto(){
   if (!cropState) return;
+  if (isPrivate()){
+    $("photoStatus").textContent = "Private Mode is on — photos aren't shared while it's on.";
+    return;
+  }
   var name = myName;
   if (!name){
     name = cleanChampionName($("photoName").value);
@@ -8317,7 +8726,18 @@ function gameOver(){
      boards. The run still counts for stats and the leaderboard like
      any other game. */
   var wasDuel = duelMode;
-  if (wasDuel){
+  if (wasDuel && isPrivate()){
+    /* Private Mode: the seeded duel game still played locally,
+       but the run is never recorded — not on this device as a
+       shared run, and never into the shared record */
+    duelMode = false; duelRng = null;
+    var odvP = $("ovDuel");
+    if (odvP){
+      odvP.textContent = "🔒 Private Mode — that duel run was just for fun and wasn't recorded.";
+      odvP.hidden = false;
+    }
+    updateDuelBtn();
+  } else if (wasDuel){
     duelMode = false; duelRng = null;
     var dw = currentDuelWeekendId();
     var dName = duelRunName || myName || "Anonymous";
@@ -8427,6 +8847,14 @@ function checkBoardClaim(){
     if (cpB) cpB.hidden = true;
     return;
   }
+  if (isPrivate()){
+    /* Private Mode: the score stays on this device only — there
+       is never a board claim to offer */
+    championChecked = true;
+    var cpP = $("championPrompt");
+    if (cpP) cpP.hidden = true;
+    return;
+  }
   championChecked = true;
   var cp = $("championPrompt");
   pendingBoardScore = 0;
@@ -8476,6 +8904,7 @@ function showChampionCelebration(){
 function claimGlobal(){
   if (!pendingBoardScore || claimSaving) return;
   if (bossSuppressBoard) return; /* a boss run's score must never be written to the shared boards — last line of defence behind checkBoardClaim's refusal */
+  if (isPrivate()) return; /* Private Mode — never written to the shared boards, last line of defence behind checkBoardClaim's refusal */
   var name = cleanChampionName($("championName").value);
   if (!name) name = "Anonymous";
   if (nameTakenByOther(name)){
@@ -8951,6 +9380,185 @@ function syncSettingsStates(){
     var el = $(map[i][0]);
     if (el){ el.textContent = map[i][1] ? "On" : "Off"; el.classList.toggle("on", !!map[i][1]); }
   }
+  syncPrivateUI(); /* the Private Mode row, the lock note, the Admin entry and the Device ID line */
+}
+/* Private Mode toggle — the row beneath Controller. A blocklisted
+   device's button is disabled outright (syncPrivateUI), so this
+   handler only ever runs for a device free to choose. */
+var privateBtnEl = $("privateBtn");
+if (privateBtnEl) bindFastTap(privateBtnEl, function(){
+  if (isDeviceBlocked()){ syncPrivateUI(); return; }
+  setPrivateMode(!privateSelf);
+  if (soundOn) sfx.ui();
+});
+/* ================= admin (owner device only) =================
+   The blocklist editor behind Settings › Admin. The entry itself
+   only renders on the owner's device (syncPrivateUI hides it for
+   everyone else — it shows only when this device's id equals the
+   baked-in OWNER_DEVICE_ID). Blocking a
+   name captures the device id from that name's existing board /
+   duel rows, adds {name, deviceId} to the shared blocklist and
+   writes the record out — pushBoard's save-time filter strips
+   the blocked identity's entries as it writes. A device can also
+   be blocked by its UUID alone (adminBlockByDeviceId), which adds
+   a {name:"", deviceId} entry for a device with no rows yet.
+   Unblocking removes the entry and writes again, which lifts the
+   forced-private lock on that device the next time its record
+   lands. */
+var adminOpen = false;
+function renderAdminList(){
+  var box = $("adminList");
+  if (!box) return;
+  box.innerHTML = "";
+  if (!sharedBlocked.length){
+    var empty = document.createElement("div");
+    empty.className = "admin-empty";
+    empty.textContent = "Nobody is blocked.";
+    box.appendChild(empty);
+    return;
+  }
+  sharedBlocked.slice().sort(function(a, b){ return (a.name || a.deviceId).localeCompare(b.name || b.deviceId); }).forEach(function(b){
+    /* a device-id-only entry has no name to show — it lists as the
+       id's first 8 characters with a "Device only" marker, so it
+       reads apart from a name block at a glance */
+    var deviceOnly = !b.name && !!b.deviceId;
+    var label = deviceOnly ? b.deviceId.slice(0, 8) + "…" : b.name;
+    var row = document.createElement("div");
+    row.className = "admin-row";
+    var nm = document.createElement("span");
+    nm.className = "admin-name";
+    nm.textContent = label;
+    var dev = document.createElement("span");
+    dev.className = "admin-dev";
+    dev.textContent = deviceOnly ? "Device only" : (b.deviceId ? "Device " + b.deviceId.slice(0, 8) + "…" : "Name only — no device captured yet");
+    nm.appendChild(dev);
+    var un = document.createElement("button");
+    un.type = "button";
+    un.className = "admin-unblock";
+    un.textContent = "Unblock";
+    un.addEventListener("click", function(){
+      sharedBlocked = sharedBlocked.filter(function(x){ return !(x.name === b.name && x.deviceId === b.deviceId); });
+      saveGlobalCache();
+      pushBoard(globalBoard, allTimeTop);
+      $("adminStatus").textContent = "Unblocked " + label + " — their Private Mode lock is lifted.";
+      renderAdminList();
+      syncPrivateUI();
+      if (soundOn) sfx.ui();
+    });
+    row.appendChild(nm);
+    row.appendChild(un);
+    box.appendChild(row);
+  });
+}
+/* strip every blocked identity's rows from the in-memory shared
+   state after a block lands — pushBoard's save-time filter does
+   the same in the stores as the record is written out */
+function stripBlockedEntries(){
+  globalBoard = globalBoard.filter(function(e){ return !entryMatchesBlocked(e); });
+  allTimeTop = allTimeTop.filter(function(e){ return !entryMatchesBlocked(e); });
+  duelEntries = duelEntries.filter(function(e){ return !entryMatchesBlocked(e); });
+  sharedPhotos = sharedPhotos.filter(function(e){ return !entryMatchesBlocked(e); });
+  if (globalBoard.length){ globalBest = globalBoard[0].score; globalName = globalBoard[0].name; }
+  else { globalBest = 0; globalName = ""; }
+  saveGlobalCache();
+  updateHUD();
+}
+function adminBlockByName(rawName){
+  var name = cleanChampionName(rawName);
+  var status = $("adminStatus");
+  if (!name){ if (status) status.textContent = "Enter a name to block first."; return; }
+  if (sharedBlocked.some(function(b){ return blockedNameKey(b.name) === blockedNameKey(name); })){
+    if (status) status.textContent = name + " is already blocked.";
+    return;
+  }
+  /* capture the device id from the name's existing rows — board,
+     all-time, archived podiums, duel runs — so a rename alone
+     cannot escape the block */
+  var captured = "";
+  function scan(list){
+    if (captured || !Array.isArray(list)) return;
+    list.forEach(function(e){
+      if (!captured && e && e.d && cleanChampionName(e.name).toLowerCase() === name.toLowerCase()) captured = e.d;
+    });
+  }
+  scan(globalBoard);
+  scan(allTimeTop);
+  scan(duelEntries);
+  weeklyWinners.forEach(function(w){ scan(w && w.top); });
+  sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:name, deviceId:captured }]));
+  saveGlobalCache();
+  stripBlockedEntries();
+  pushBoard(globalBoard, allTimeTop);
+  if (status) status.textContent = "Blocked " + name + (captured ? " (device " + captured.slice(0, 8) + "… captured)" : " (no device found on their rows yet — the name itself is blocked)") + ".";
+  var input = $("adminBlockName");
+  if (input) input.value = "";
+  renderAdminList();
+  syncPrivateUI();
+  if (lbOpen) renderBoard();
+}
+/* block a device by its id (UUID) alone — for a device with no
+   rows yet, where a name block has nothing to capture the id from.
+   The input must be a real device id: cleanDeviceId-valid AND
+   UUID-shaped (the "dev-…" session fallback ids getDeviceId mints
+   are not accepted here). Anything else is refused with a message
+   and stored nowhere. The entry is {name:"", deviceId} — the same
+   {n, d} record shape, enforcement unchanged: entryMatchesBlocked
+   and isDeviceBlocked already match on device id alone. */
+var DEVICE_UUID_SHAPE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+function adminBlockByDeviceId(raw){
+  var status = $("adminStatus");
+  /* lowercased before anything else: device ids are minted and
+     compared lowercase everywhere, so a hand-retyped paste with
+     capital hex letters must land on the same id, not a lookalike
+     that validates yet never matches */
+  var dv = (typeof raw === "string" ? raw : "").trim().toLowerCase();
+  if (!cleanDeviceId(dv) || !DEVICE_UUID_SHAPE.test(dv)){
+    if (status) status.textContent = "That doesn't look like a device ID — paste the full UUID (the line under the version number in their Settings).";
+    return;
+  }
+  if (sharedBlocked.some(function(b){ return b.deviceId === dv; })){
+    if (status) status.textContent = "That device is already blocked.";
+    return;
+  }
+  sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:"", deviceId:dv }]));
+  saveGlobalCache();
+  stripBlockedEntries();
+  pushBoard(globalBoard, allTimeTop);
+  if (status) status.textContent = "Blocked device " + dv.slice(0, 8) + "… — it is forced into Private Mode.";
+  var input = $("adminBlockDevice");
+  if (input) input.value = "";
+  renderAdminList();
+  syncPrivateUI();
+  if (lbOpen) renderBoard();
+}
+function openAdmin(){
+  if (adminOpen || !isOwnerAdmin()) return;
+  adminOpen = true;
+  if (state === "playing") togglePause(true);
+  renderAdminList();
+  $("adminBackdrop").hidden = false;
+  $("adminPanel").hidden = false;
+}
+function closeAdmin(){
+  if (!adminOpen) return;
+  adminOpen = false;
+  $("adminBackdrop").hidden = true;
+  $("adminPanel").hidden = true;
+  if (soundOn) sfx.ui();
+}
+$("adminClose").addEventListener("click", closeAdmin);
+$("adminBackdrop").addEventListener("click", closeAdmin);
+var adminBlockAddEl = $("adminBlockAdd");
+if (adminBlockAddEl) adminBlockAddEl.addEventListener("click", function(){ adminBlockByName($("adminBlockName").value); });
+var adminBlockDeviceAddEl = $("adminBlockDeviceAdd");
+if (adminBlockDeviceAddEl) adminBlockDeviceAddEl.addEventListener("click", function(){ adminBlockByDeviceId($("adminBlockDevice").value); });
+var adminBtnEl = $("adminBtn");
+if (adminBtnEl){
+  adminBtnEl.addEventListener("click", function(){
+    if (soundOn) sfx.ui();
+    if (settingsOpen) closeSettings(); /* the entry lives in Settings — swap panels, don't stack them */
+    openAdmin();
+  });
 }
 function openSettings(){
   syncSettingsStates();
@@ -9063,7 +9671,10 @@ function launchConfetti(){
    textContent only — names from the shared stores are untrusted
    input. #1 wears the crown on a gold row, #2 silver, #3 bronze; the
    player's own rows are outlined, and on the current week a footer
-   row shows where their best would rank if it isn't on the board. */
+   row shows where their best would rank if it isn't on the board.
+   A past week's view also carries that week's Team Duel result
+   under the podium — finished weekends only, never the live one
+   (see the past-week Team Duel history section below). */
 var lbOpen = false;
 var lbTab = "week"; /* week | all */
 var lbWeekBack = 0; /* weeks back from the current one on the weekly tab — 0 = this week (top 15), 1+ = that past week's top 3 */
@@ -9123,6 +9734,108 @@ function buildLbRow(e, i){
   li.appendChild(rank); li.appendChild(nm); li.appendChild(sc);
   return li;
 }
+/* ================= past-week Team Duel history =================
+   Under a past week's podium, the leaderboard shows that week's
+   Team Duel result: the winning team first — its season name, its
+   team average, a crown on the winner — with every player on it
+   and their own duel score, best first, then the losing team the
+   same way. A draw shows the duel panel's draw box and both teams
+   with no crown; a weekend with no recorded runs gets one line.
+   The section exists ONLY in past-week views: a week's duel is
+   revealed once its weekend has finished, never in the This Week
+   tab and never for the live weekend (the suspense rule). The
+   computation lives in duelHistoryData, apart from the DOM; the
+   averages and the winner use the same helpers as the
+   season-reward grant and the Last Week summary. */
+function duelHistoryData(weekendId){
+  var entries = duelEntriesFor(weekendId);
+  var season = seasonNumberForWeekend(weekendId);
+  function teamData(team){
+    var players = entries.filter(function(e){ return e.team === team; })
+      .sort(function(a, b){ return b.score - a.score; });
+    return {
+      team: team,
+      /* season names exist from S1 on; an earlier weekend never
+         has entries, so its team names are never shown */
+      name: season >= 1 ? duelTeamName(team, season) : (team === "B" ? "Team B" : "Team A"),
+      avg: duelTeamAvg(entries, team),
+      players: players
+    };
+  }
+  var teams = [teamData("A"), teamData("B")];
+  var winner = duelWinnerTeam(entries); /* "A" | "B" | "" — with runs recorded, "" means the averages tied */
+  if (winner) teams.sort(function(x, y){ return (x.team === winner ? 0 : 1) - (y.team === winner ? 0 : 1); });
+  return {
+    weekend: weekendId,
+    season: season,
+    hasDuel: entries.length > 0,
+    draw: entries.length > 0 && !winner,
+    winner: winner,
+    teams: teams
+  };
+}
+/* one team's block in the history section: a header with the
+   team's name (crowned when it won the weekend) and its average,
+   then every player's run, best first — the rows mirror the duel
+   panel's standings rows and are built with textContent only,
+   since names from the shared store are untrusted */
+function lbDuelTeamBlock(box, t, crowned){
+  var head = duelEl("div", "duel-team-head");
+  head.appendChild(duelEl("span", null, (crowned ? "👑 " : "") + t.name));
+  head.appendChild(duelEl("span", "avg", t.avg === null ? "No runs" : "Avg " + t.avg.toLocaleString("en-US")));
+  box.appendChild(head);
+  if (!t.players.length){
+    box.appendChild(duelEl("div", "duel-none", "Nobody played for " + t.name + " that weekend."));
+    return;
+  }
+  var list = duelEl("ul", "duel-list");
+  t.players.forEach(function(e, i){
+    var li = document.createElement("li");
+    var isMine = !!myName && e.name === myName;
+    li.className = "lb-row" + (i === 0 ? " r1" : "") + (isMine ? " mine" : "");
+    var rank = duelEl("span", "lb-rank", String(i + 1));
+    var name = duelEl("span", "lb-name");
+    var ph = photoFor(e.name);
+    if (isMine && currentProfileFrameSeason() && (ph || e.a)){
+      name.appendChild(framedAvatarEl(ph, e.a));
+    } else if (ph){
+      var pim = document.createElement("img");
+      pim.className = "lb-photo";
+      pim.src = ph;
+      pim.alt = "";
+      name.appendChild(pim);
+    } else if (e.a){
+      name.appendChild(duelEl("span", "lb-animal", e.a));
+    }
+    name.appendChild(document.createTextNode(e.name || "Anonymous"));
+    if (isMine) name.appendChild(duelEl("span", "you-tag", "YOU"));
+    var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
+    li.appendChild(rank); li.appendChild(name); li.appendChild(sc);
+    list.appendChild(li);
+  });
+  box.appendChild(list);
+}
+function renderLbDuelHistory(box, weekId){
+  box.innerHTML = "";
+  var weekendId = duelWeekendForWeekId(weekId);
+  /* suspense guard: only a finished weekend's result may show —
+     lastDuelWeekendId already steps back a week while a duel is
+     live, so the live weekend (and any future one) stays hidden */
+  if (weekendId > lastDuelWeekendId()){ box.hidden = true; return; }
+  var data = duelHistoryData(weekendId);
+  box.appendChild(duelEl("div", "lb-sub ws-sec",
+    "⚔ Team Duel" + (data.season >= 1 ? " — " + seasonLabel(data.season) : "")));
+  if (!data.hasDuel){
+    box.appendChild(duelEl("p", "duel-none", "No Team Duel was played that weekend."));
+    box.hidden = false;
+    return;
+  }
+  if (data.draw) duelWinnerBox(box, duelEntriesFor(weekendId)); /* the 🤝 Draw box, same as the duel panel's */
+  data.teams.forEach(function(t){
+    lbDuelTeamBlock(box, t, !!data.winner && t.team === data.winner);
+  });
+  box.hidden = false;
+}
 function renderBoard(){
   var list = $("lbList");
   if (!list) return;
@@ -9136,9 +9849,11 @@ function renderBoard(){
   var sub = $("lbSub");
   var you = $("lbYou");
   var weekNav = $("lbWeekNav");
+  var duelBox = $("lbDuel");
   list.innerHTML = "";
   you.innerHTML = "";
   you.hidden = true;
+  if (duelBox){ duelBox.innerHTML = ""; duelBox.hidden = true; }
   /* the week cycler belongs to the weekly board only */
   if (weekNav) weekNav.hidden = lbTab !== "week";
   if (lbTab === "all"){
@@ -9201,6 +9916,9 @@ function renderBoard(){
       $("lbWeekCount").textContent = "Past week " + lbWeekBack + " of " + weeklyWinners.length;
       if (sub) sub.textContent = "Top 3 · " + weekLabel(w.week) + " · That week's winners";
       w.top.forEach(function(e, i){ list.appendChild(buildLbRow(e, i)); });
+      /* under the podium: that week's Team Duel result (finished
+         weekends only — renderLbDuelHistory guards the rest) */
+      if (duelBox) renderLbDuelHistory(duelBox, w.week);
     }
   }
   $("lbNote").hidden = !boardStale;
@@ -9515,6 +10233,40 @@ function renderDuel(){
   var live = isDuelLive();
   if (live){
     var w = currentDuelWeekendId();
+    if (isPrivate()){
+      /* Private Mode: the seeded duel game can still be played
+         locally, but the run is never recorded (gameOver refuses
+         it) and earns no season rewards — say so plainly, then
+         offer the same team pick + start for a just-for-fun run */
+      body.appendChild(duelEl("p", "duel-note",
+        "🔒 Private Mode is on — you can play this weekend's duel run for fun, but it won't be recorded."));
+      var pTeams = duelEl("div", "duel-teams");
+      var pBtnA = duelEl("button", "duel-team-btn", duelTeamName("A"));
+      pBtnA.type = "button";
+      var pBtnB = duelEl("button", "duel-team-btn", duelTeamName("B"));
+      pBtnB.type = "button";
+      var pStart = duelEl("button", "duel-start", "⚔ Play for fun");
+      pStart.type = "button";
+      pStart.disabled = true;
+      function pPick(team){
+        duelTeamPick = team;
+        pBtnA.classList.toggle("on", team === "A");
+        pBtnB.classList.toggle("on", team === "B");
+        pStart.disabled = false;
+        if (soundOn) sfx.ui();
+      }
+      pBtnA.addEventListener("click", function(){ pPick("A"); });
+      pBtnB.addEventListener("click", function(){ pPick("B"); });
+      pTeams.appendChild(pBtnA); pTeams.appendChild(pBtnB);
+      body.appendChild(pTeams);
+      pStart.addEventListener("click", function(){
+        if (!duelTeamPick) return;
+        startDuelRun(duelTeamPick, myName || "Anonymous");
+      });
+      body.appendChild(pStart);
+      duelEndsCountdown(body, currentDuelEnd());
+      return;
+    }
     var mine = myDuelRun(w);
     if (mine){
       /* recorded — just the recorded section: the score, who
@@ -10093,6 +10845,14 @@ $("tutorialSkip").addEventListener("click", function(){ closeTutorial(); });
    handler, so closing the wardrobe with Escape also unpaused the
    game behind it.) */
 document.addEventListener("keydown", function(e){
+  if (typeof adminOpen !== "undefined" && adminOpen){
+    if (e.key === "Escape"){ e.preventDefault(); closeAdmin(); }
+    return;
+  }
+  if (typeof namePromptOpen !== "undefined" && namePromptOpen){
+    if (e.key === "Escape"){ e.preventDefault(); closeNamePrompt(); } /* Escape = Skip for now */
+    return;
+  }
   if (btnCfgOpen){
     if (e.key === "Escape"){ e.preventDefault(); closeBtnCfg(); }
     return;
@@ -10137,9 +10897,17 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.36";
+var APP_VERSION = "1.3.38";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.3.38", notes:[
+    "New Private Mode in Settings: turn it on and your scores, Team Duel runs and photo stay on this device only — never on the shared board.",
+    "The game now asks your name the first time you play, so everyone is named from day one."
+  ] },
+  { version:"1.3.37", notes:[
+    "Leaderboard history: step back to a past week to see that weekend's Team Duel result too — the winning team, its average, and every player's score.",
+    "History now reaches back about three months — weekly winners and Team Duel results are kept for 13 weeks."
+  ] },
   { version:"1.3.36", notes:[
     "Team Duel teams now change every season — Season 2 is Team Black vs Team White, with a new pair every week after that.",
     "New Settings › Button Configuration: five sliders — D-pad button size, D-pad button gap, the gap between the D-pad and A/B buttons, A/B button size, and the gap between the A and B buttons — saved on this device.",
@@ -10352,6 +11120,49 @@ if (versionBtnEl){
     openChangelog();
   });
 }
+/* tiny copy icons beside the Device ID value and the version
+   number (Settings foot): tapping one copies that value — the
+   Clipboard API where the webview offers it, a throwaway
+   textarea + execCommand everywhere else — and the icon briefly
+   swaps to a green check so the copy is visibly confirmed */
+function copyPlainValue(text, btn){
+  function done(){
+    if (!btn) return;
+    if (!btn.getAttribute("data-orig")) btn.setAttribute("data-orig", btn.innerHTML);
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6L9 17l-5-5"/></svg>';
+    btn.classList.add("copied");
+    setTimeout(function(){
+      var orig = btn.getAttribute("data-orig");
+      if (orig) btn.innerHTML = orig;
+      btn.classList.remove("copied");
+    }, 1200);
+  }
+  function fallback(){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }catch(e){ /* nothing more to try — the value stays readable on screen */ }
+    done();
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+var deviceIdCopyBtnEl = $("deviceIdCopyBtn");
+if (deviceIdCopyBtnEl){
+  deviceIdCopyBtnEl.addEventListener("click", function(){ copyPlainValue(getDeviceId(), deviceIdCopyBtnEl); });
+}
+var versionCopyBtnEl = $("versionCopyBtn");
+if (versionCopyBtnEl){
+  versionCopyBtnEl.addEventListener("click", function(){ copyPlainValue(versionBtnEl ? versionBtnEl.textContent : ("v" + APP_VERSION), versionCopyBtnEl); });
+}
 /* ================= button configuration =================
    Settings › Button Configuration: five sliders that tune the
    on-screen controller on THIS device (remembered in localStorage,
@@ -10529,7 +11340,7 @@ function maybeShowChangelog(){
   changelogTimer = setInterval(function(){
     if (changelogOpen){ clearInterval(changelogTimer); changelogTimer = null; return; }
     if (tutorialOpen || controlChoiceOpen) return;
-    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || weeklySummaryOpen) return;
+    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || weeklySummaryOpen || adminOpen || namePromptOpen) return;
     if (!$("photoPanel").hidden) return;
     if (state === "playing") return;
     clearInterval(changelogTimer); changelogTimer = null;
@@ -10676,7 +11487,7 @@ function maybeShowWeeklySummary(reached){
   weeklySummaryTimer = setInterval(function(){
     if (weeklySummaryOpen || weeklySummarySeen()){ clearInterval(weeklySummaryTimer); weeklySummaryTimer = null; return; }
     if (tutorialOpen || controlChoiceOpen) return;
-    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen) return;
+    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || adminOpen || namePromptOpen) return;
     if (!$("photoPanel").hidden) return;
     if (state === "playing") return;
     clearInterval(weeklySummaryTimer); weeklySummaryTimer = null;
@@ -10684,9 +11495,82 @@ function maybeShowWeeklySummary(reached){
   }, 900);
 }
 
+/* ================= first-launch name step =================
+   The very first time the game opens on a device, before the
+   tour and before playing, it asks "What should we call you?" —
+   so every player is named from day one, which is what makes
+   both the name-uniqueness rule and the owner's blocklist work
+   cleanly. Shown once per device (tetoris_name_asked_v1);
+   skippable — a device with no name still gets its anonymous
+   device ID and can go private. A name another device owns (or
+   a blocklisted name) is refused with NAME_TAKEN_MSG and the
+   card stays open. When the step closes, the normal onboarding
+   chain (tour → control picker) runs. */
+var LS_NAME_ASKED = "tetoris_name_asked_v1";
+var namePromptOpen = false;
+function nameWasAsked(){
+  try{ return localStorage.getItem(LS_NAME_ASKED) === "1"; }catch(e){ return false; }
+}
+function markNameAsked(){
+  try{ localStorage.setItem(LS_NAME_ASKED, "1"); }catch(e){ /* may ask again next launch — harmless */ }
+}
+function maybeShowNamePrompt(){
+  if (myName || nameWasAsked()) return false;
+  namePromptOpen = true;
+  $("namePromptBackdrop").hidden = false;
+  $("namePromptCard").hidden = false;
+  return true;
+}
+function closeNamePrompt(){
+  if (!namePromptOpen) return;
+  namePromptOpen = false;
+  $("namePromptBackdrop").hidden = true;
+  $("namePromptCard").hidden = true;
+  markNameAsked(); /* asked once, whichever way it closes */
+  continueOnboarding();
+}
+/* the chain the name step hands over to — the same first-run
+   flow init runs directly when no name step is needed */
+function continueOnboarding(){
+  if (!tutorialWasSeen()){
+    setTimeout(function(){ if (!tutorialOpen && !controlChoiceOpen && state === "ready") openTutorial(true); }, 400);
+  } else if (!controlOnboardingSeen()){
+    setTimeout(function(){ if (!tutorialOpen && !controlChoiceOpen && state === "ready") showControlChoice(); }, 400);
+  }
+}
+function saveNamePrompt(){
+  var name = cleanChampionName($("namePromptInput").value);
+  var err = $("namePromptErr");
+  if (!name){
+    err.textContent = "Please enter a name, or tap Skip for now.";
+    err.hidden = false;
+    return;
+  }
+  if (nameTakenByOther(name)){
+    err.textContent = NAME_TAKEN_MSG;
+    err.hidden = false;
+    return; /* the card stays open — pick another name */
+  }
+  err.hidden = true;
+  myName = name;
+  try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
+  if (soundOn) sfx.ui();
+  closeNamePrompt();
+}
+$("namePromptSave").addEventListener("click", saveNamePrompt);
+$("namePromptSkip").addEventListener("click", function(){
+  if (soundOn) sfx.ui();
+  closeNamePrompt();
+});
+$("namePromptInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); saveNamePrompt(); }
+});
+
 /* ================= init ================= */
 getDeviceId(); /* this device's stable anonymous id — minted on first launch, then read back */
 loadScores();
+syncPrivateUI(); /* Private Mode row, Admin entry visibility and the Device ID line, from the cached record */
+if (isPrivate()) applyPrivateStripping(); /* a device that left itself private (or blocked) starts with its own entries already stripped */
 loadDuelMy();  /* this device's recorded duel run, if any */
 loadBossBeaten(); /* bosses beaten on this device — crowns in the boss selector */
 loadStats();   /* lifetime stats — the wardrobe unlock progress */
@@ -10727,7 +11611,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function()
    A player who already saw the tour before the picker existed gets
    the picker once, on its own; after that the onboarding flag keeps
    it from ever auto-showing again. */
-if (!tutorialWasSeen()){
+if (maybeShowNamePrompt()){
+  /* the first-launch name step is up — the tour / control-picker
+     chain runs when it closes (continueOnboarding) */
+} else if (!tutorialWasSeen()){
   setTimeout(function(){ if (!tutorialOpen && !controlChoiceOpen && state === "ready") openTutorial(true); }, 400);
 } else if (!controlOnboardingSeen()){
   setTimeout(function(){ if (!tutorialOpen && !controlChoiceOpen && state === "ready") showControlChoice(); }, 400);
