@@ -2720,7 +2720,7 @@
            A/B size, A/B gap) on this device. -->
       <div class="btncfg-entry"><button type="button" id="btnCfgBtn" aria-haspopup="dialog">Button Configuration<span class="credits-chevron" aria-hidden="true">›</span></button></div>
       <!-- Admin entry — owner device only (rendered by syncPrivateUI
-           only when this device's id equals OWNER_DEVICE_ID), below
+           only when this device's id is in OWNER_DEVICE_IDS), below
            Button Configuration and above Credits, in the same entry
            style. Tapping it closes Settings and opens the Admin
            popup: the shared blocklist. -->
@@ -3410,14 +3410,17 @@ function nameTakenByOther(name){
    A blocked device is FORCED private with its toggle disabled —
    only removal from the list lifts it.
    The Admin section in Settings renders only on the owner's
-   device: OWNER_DEVICE_ID is baked in below — the owner's own
-   device id, as read off the UUID line in Settings. Any other
-   device never sees the Admin entry.
+   device: OWNER_DEVICE_IDS is baked in below — the owner's own
+   device ids (phone and Chrome browser), as read off the UUID
+   line in Settings. Any other device never sees the Admin entry.
    Honest limit, same as the rest of the shared-board design:
    the id rides the public record, so this hides the controls
    from casual players rather than locking them cryptographically. */
 var LS_PRIVATE = "tetoris_private";
-var OWNER_DEVICE_ID = "8cd6c66e-8e0a-436f-8234-cbcadc6e402e";
+var OWNER_DEVICE_IDS = [
+  "8cd6c66e-8e0a-436f-8234-cbcadc6e402e",
+  "5af90686-0438-463e-a54e-c33c846a3bbf"
+];
 var privateSelf = false;
 try{ privateSelf = localStorage.getItem(LS_PRIVATE) === "1"; }catch(e){ /* storage unavailable — session defaults to off */ }
 var sharedBlocked = []; /* the shared blocklist: [{name, deviceId}] */
@@ -3456,7 +3459,7 @@ function isDeviceBlocked(){
 }
 function isPrivate(){ return privateSelf || isDeviceBlocked(); }
 function isOwnerAdmin(){
-  return !!OWNER_DEVICE_ID && getDeviceId() === OWNER_DEVICE_ID;
+  return OWNER_DEVICE_IDS.indexOf(getDeviceId()) !== -1;
 }
 /* does a shared entry ({name, d}) belong to a blocked identity —
    by device id or by name? */
@@ -9395,7 +9398,7 @@ if (privateBtnEl) bindFastTap(privateBtnEl, function(){
    The blocklist editor behind Settings › Admin. The entry itself
    only renders on the owner's device (syncPrivateUI hides it for
    everyone else — it shows only when this device's id equals the
-   baked-in OWNER_DEVICE_ID). Blocking a
+   baked-in OWNER_DEVICE_IDS). Blocking a
    name captures the device id from that name's existing board /
    duel rows, adds {name, deviceId} to the shared blocklist and
    writes the record out — pushBoard's save-time filter strips
@@ -10897,7 +10900,7 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.38";
+var APP_VERSION = "1.3.39";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
   { version:"1.3.38", notes:[
@@ -11027,8 +11030,10 @@ function markVersionSeen(){
   try{ localStorage.setItem(LS_SEEN_VERSION, APP_VERSION); }catch(e){ /* popup may re-show next visit — harmless */ }
 }
 /* the entries a player who last saw `seen` hasn't read yet: walk
-   the list (newest first) until their version turns up; an unknown
-   or missing version just gets the latest entry */
+   the list (newest first) until their version turns up. A version
+   with no unread entries gets nothing back — the auto-popup stays
+   silent and the version is baselined instead. (An unknown version
+   still gets everything, since the walk never meets it.) */
 function changelogEntriesToShow(seen){
   if (!seen) return CHANGELOG_ENTRIES.slice(0, 1);
   var out = [];
@@ -11036,7 +11041,7 @@ function changelogEntriesToShow(seen){
     if (CHANGELOG_ENTRIES[i].version === seen) break;
     out.push(CHANGELOG_ENTRIES[i]);
   }
-  return out.length ? out : CHANGELOG_ENTRIES.slice(0, 1);
+  return out;
 }
 function renderChangelog(seen){
   var body = $("changelogBody");
@@ -11061,6 +11066,7 @@ function renderChangelog(seen){
 }
 function openChangelog(){
   if (changelogOpen) return;
+  if (!changelogEntriesToShow(seenVersion()).length) return; /* no entry for this version — nothing to show */
   renderChangelog(seenVersion());
   changelogOpen = true;
   if (state === "playing") togglePause(true);
@@ -11333,6 +11339,10 @@ function maybeShowChangelog(){
   if (seen === APP_VERSION) return;
   if (!seen && !tutorialWasSeen()){
     markVersionSeen(); /* fresh install — baseline silently, no popup */
+    return;
+  }
+  if (!changelogEntriesToShow(seen).length){
+    markVersionSeen(); /* this version has no changelog entry — baseline silently, no popup */
     return;
   }
   /* poll gently until the coast is clear: no tour, picker or panel
