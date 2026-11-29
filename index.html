@@ -384,13 +384,30 @@
          scale are applied at every phone breakpoint below, so
          the proportions hold at all sizes. */
       .dpad{
-        display:grid; grid-template-columns:repeat(3,81.2px); grid-template-rows:repeat(3,81.2px);
-        gap:0; flex:0 0 auto;
+        /* the pad's base geometry at this breakpoint, as custom
+           properties: the Button Configuration levels (--bc-sizef /
+           --bc-gapf, set on :root from Settings › Button
+           Configuration and remembered per device) scale them in
+           the calc()s below. At level 0 both factors are 1 and the
+           pad is exactly these sizes. --bc-gapf scales the visible
+           daylight between the four buttons — the diagonal gap,
+           pitch × √2 − button diameter — so ±5% per level means
+           ±5% of the gap the player actually sees; and the pitch
+           never drops below 0.72 × the (possibly enlarged) button,
+           so the circles can never overlap. --bc-midshift is the
+           third slider: the two groups shift apart / together by
+           that many px each, as a transform, so the layout anchors
+           and the 10% side inset stay exactly where they are. */
+        --dp-pitch:81.2px; --dp-btn:77px; --dp-font:1.42rem;
+        display:grid; gap:0; flex:0 0 auto;
+        grid-template-columns:repeat(3, max(calc(var(--dp-btn) * var(--bc-sizef, 1) * .72), calc(var(--dp-pitch) * var(--bc-gapf, 1) + var(--dp-btn) * (1 - var(--bc-gapf, 1)) * .7071)));
+        grid-template-rows:repeat(3, max(calc(var(--dp-btn) * var(--bc-sizef, 1) * .72), calc(var(--dp-pitch) * var(--bc-gapf, 1) + var(--dp-btn) * (1 - var(--bc-gapf, 1)) * .7071)));
         justify-items:center; align-items:center;
+        transform:translateX(calc(var(--bc-midshift, 0px) * -1));
       }
       .dpad-btn{
-        width:77px; height:77px; min-height:77px; border-radius:50%; cursor:pointer;
-        font-size:1.42rem; line-height:1; background:var(--board); color:#fff; border:none;
+        width:calc(var(--dp-btn) * var(--bc-sizef, 1)); height:calc(var(--dp-btn) * var(--bc-sizef, 1)); min-height:calc(var(--dp-btn) * var(--bc-sizef, 1)); border-radius:50%; cursor:pointer;
+        font-size:calc(var(--dp-font) * var(--bc-sizef, 1)); line-height:1; background:var(--board); color:#fff; border:none;
         border-bottom:3.8px solid var(--board-edge);
         display:flex; align-items:center; justify-content:center;
         user-select:none; -webkit-user-select:none; touch-action:none; padding:0;
@@ -431,15 +448,50 @@
          ~0.59 up from B. (The old per-breakpoint cluster sizes
          drifted from that ratio — near-square on small phones — so
          A ended up almost directly above B there.) */
-      .ab-cluster{ position:relative; width:176.1px; height:138.5px; flex:0 0 auto; }
+      .ab-cluster{
+        /* cluster geometry at this breakpoint, as custom properties
+           like the D-pad's — the breakpoints below only restate the
+           properties (and --ab-r, the ratio of the button diameter
+           to the centre-to-centre distance at this breakpoint).
+           The Button Configuration levels DO resize A / B now:
+           --bc-absizef (slider 4) scales the buttons and their
+           glyphs. Slider 5 (the A / B gap) does NOT scale the
+           diagonal daylight any more: at the narrow breakpoints
+           that daylight is only a few px — a tiny fraction of the
+           centre distance — so scaling it moved the centres by
+           barely ±4% (about 5px end to end at 390px), and the
+           old --ab-k floor (1.04 × the diameter ratio) ate most
+           of even that at −5. The slider now drives the
+           HORIZONTAL centre offset directly: applyBtnCfg (in the
+           Button Configuration script) computes --ab-h and
+           --ab-v in px from this breakpoint's base geometry —
+           the horizontal offset moves ±5.5% of its base per
+           level (±27.5% end to end), the centre distance grows
+           ±3.8% per level, and the vertical offset is solved
+           from those two (v = √(D² − h²)), with the centre
+           distance floored at the scaled diameter + 2.5px so
+           the two circles can never overlap, even with enlarged
+           buttons. At level 0 the computed offsets equal
+           --ab-dx / --ab-dy exactly, so the cluster is exactly
+           these sizes; if the script never runs, the var()
+           fallbacks below keep that same standard layout.
+           --bc-midshift still moves the whole cluster (see
+           .dpad above). */
+        --ab-cw:176.1px; --ab-ch:138.5px; --ab-btn:87.2px; --ab-font:1.54rem; --ab-small:.54rem; --ab-r:.8496;
+        --ab-dx:calc(var(--ab-cw) - var(--ab-btn)); --ab-dy:calc(var(--ab-ch) - var(--ab-btn));
+        position:relative; flex:0 0 auto;
+        width:calc(var(--ab-btn) * var(--bc-absizef, 1) + var(--ab-h, var(--ab-dx)));
+        height:calc(var(--ab-btn) * var(--bc-absizef, 1) + var(--ab-v, var(--ab-dy)));
+        transform:translateX(var(--bc-midshift, 0px));
+      }
       .ab-btn{
-        position:absolute; width:87.2px; height:87.2px; min-height:87.2px; border-radius:50%; cursor:pointer;
+        position:absolute; width:calc(var(--ab-btn) * var(--bc-absizef, 1)); height:calc(var(--ab-btn) * var(--bc-absizef, 1)); min-height:calc(var(--ab-btn) * var(--bc-absizef, 1)); border-radius:50%; cursor:pointer;
         font-family:"Baloo 2",sans-serif; color:#fff;
         display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1;
         box-shadow:var(--shadow); user-select:none; -webkit-user-select:none; touch-action:none; padding:0;
       }
-      .ab-btn .ab-letter{ font-size:1.54rem; font-weight:800; }
-      .ab-btn small{ font-size:.54rem; letter-spacing:.06em; font-weight:900; text-transform:uppercase; opacity:.95; margin-top:2.7px; }
+      .ab-btn .ab-letter{ font-size:calc(var(--ab-font) * var(--bc-absizef, 1)); font-weight:800; }
+      .ab-btn small{ font-size:calc(var(--ab-small) * var(--bc-absizef, 1)); letter-spacing:.06em; font-weight:900; text-transform:uppercase; opacity:.95; margin-top:2.7px; }
       .ab-btn:active, .ab-btn.pressed{ transform:translateY(3px) scale(.96); }
       .b-btn{ left:0; bottom:0; background:#5b8def; border:2px solid #3563c4; border-bottom:5.4px solid #3563c4; }
       .a-btn{ right:0; top:0; background:var(--accent); border:2px solid var(--accent-deep); border-bottom:5.4px solid var(--accent-deep); }
@@ -1763,6 +1815,63 @@
       }
       .credits-entry button:active{ color:var(--accent-deep); }
       .credits-chevron{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.15rem; line-height:1; color:var(--muted); }
+      /* ---------- button configuration ----------
+         The Settings entry mirrors the Credits entry (same hairline,
+         same chevron row). The popup itself is a wide .lb-panel on
+         the credits layer: five slider rows on top, then a live
+         preview of the controller — the same .controller markup and
+         classes as the real bar, so the Button Configuration CSS
+         variables (--bc-sizef / --bc-gapf / --bc-midshift /
+         --bc-absizef / --bc-abgapf) drive it
+         exactly as they drive the bar, and it updates as the
+         sliders move. The panel is wider than the other popups and
+         the preview bar bleeds 12px into the panel padding on each
+         side, so the preview keeps the real bar's proportions (and
+         its 10% inset) even on narrow phones. The preview is inert:
+         pointer-events none, buttons there only for show. */
+      .btncfg-entry{
+        margin-top:9px; padding-top:10px;
+        border-top:1.5px solid var(--panel-edge);
+      }
+      .btncfg-entry button{
+        display:flex; align-items:center; justify-content:space-between; gap:8px;
+        width:100%; background:none; border:none; box-shadow:none;
+        border-radius:0; cursor:pointer;
+        font-family:"Nunito",sans-serif; font-weight:800; font-size:.92rem;
+        color:var(--ink); padding:4px 0; text-align:left;
+      }
+      .btncfg-entry button:active{ color:var(--accent-deep); }
+      .lb-backdrop.bc-backdrop{ z-index:118; }
+      .lb-panel.bc-panel{ z-index:122; width:min(600px, calc(100vw - 12px)); }
+      .bc-body{ overflow-y:auto; padding:2px; }
+      .bc-note{ font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.45; margin:0 2px 4px; }
+      /* one line per slider, like the Settings panel rows: label
+         left, slider in the middle, value readout right — compact
+         enough that all five rows and the live preview below fit
+         on one phone screen with nothing to scroll. */
+      .bc-row{ display:flex; align-items:center; gap:10px; padding:7px 2px; }
+      .bc-row + .bc-row{ border-top:1.5px solid var(--panel-edge); }
+      .bc-label{ flex:0 0 auto; font-weight:800; font-size:.9rem; text-align:left; white-space:nowrap; }
+      .bc-val{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.92rem; color:var(--accent-deep); min-width:46px; text-align:right; flex:0 0 auto; }
+      @media (prefers-color-scheme: dark){ .bc-val{ color:var(--accent); } }
+      .bc-slider{
+        flex:1 1 auto; min-width:0; width:auto; height:30px; margin:0; padding:0; cursor:pointer;
+        -webkit-appearance:none; appearance:none; background:transparent; accent-color:var(--accent);
+      }
+      .bc-slider::-webkit-slider-runnable-track{ height:6px; border-radius:999px; background:var(--panel-edge); }
+      .bc-slider::-webkit-slider-thumb{
+        -webkit-appearance:none; appearance:none; width:26px; height:26px; margin-top:-10px;
+        border-radius:50%; background:var(--accent); border:2.5px solid var(--accent-deep);
+        box-shadow:var(--shadow); cursor:pointer;
+      }
+      .bc-slider::-moz-range-track{ height:6px; border-radius:999px; background:var(--panel-edge); }
+      .bc-slider::-moz-range-thumb{
+        width:21px; height:21px; border-radius:50%; background:var(--accent);
+        border:2.5px solid var(--accent-deep); cursor:pointer;
+      }
+      .bc-preview{ pointer-events:none; }
+      .bc-preview .controller{ margin:0 -12px; }
+      .bc-actions{ margin-top:14px; display:flex; justify-content:center; }
       .lb-backdrop.cr-backdrop{ z-index:118; }
       .lb-panel.cr-panel{ z-index:122; }
       .cr-body{ overflow-y:auto; padding:2px; }
@@ -1855,20 +1964,14 @@
            stay identical, so the layout is the same composition at
            every width. */
         .controller{ padding:10.8px 10%; gap:14.4px; border-radius:18px; }
-        .dpad{ grid-template-columns:repeat(3,66.5px); grid-template-rows:repeat(3,66.5px); gap:0; }
-        .dpad-btn{ width:62.5px; height:62.5px; min-height:62.5px; font-size:1.27rem; border-radius:50%; }
-        .ab-cluster{ width:155.6px; height:122.3px; }
-        .ab-btn{ width:77px; height:77px; min-height:77px; }
-        .ab-btn .ab-letter{ font-size:1.41rem; }
+        .dpad{ --dp-pitch:66.5px; --dp-btn:62.5px; --dp-font:1.27rem; }
+        .ab-cluster{ --ab-cw:155.6px; --ab-ch:122.3px; --ab-btn:77px; --ab-font:1.41rem; --ab-r:.8488; }
       }
       /* mid-size phones: the D-pad and A / B buttons still share
          one row, shrunk a step so neither gets squeezed */
       @media (max-width:560px){
-        .dpad{ grid-template-columns:repeat(3,57.2px); grid-template-rows:repeat(3,57.2px); }
-        .dpad-btn{ width:58.1px; height:58.1px; min-height:58.1px; font-size:1.20rem; }
-        .ab-cluster{ width:145.4px; height:114.6px; }
-        .ab-btn{ width:71.8px; height:71.8px; min-height:71.8px; }
-        .ab-btn .ab-letter{ font-size:1.29rem; }
+        .dpad{ --dp-pitch:57.2px; --dp-btn:58.1px; --dp-font:1.20rem; }
+        .ab-cluster{ --ab-cw:145.4px; --ab-ch:114.6px; --ab-btn:71.8px; --ab-font:1.29rem; --ab-r:.8433; }
       }
       @media (max-width:440px){
         .panel{ width:84px; }
@@ -1879,23 +1982,16 @@
            the cluster inside the bar instead of spilling past the
            screen edge */
         .controller{ padding:9px 10%; gap:9px; }
-        .dpad{ grid-template-columns:repeat(3,49.9px); grid-template-rows:repeat(3,49.9px); }
-        .dpad-btn{ width:55.3px; height:55.3px; min-height:55.3px; font-size:1.12rem; }
-        .ab-cluster{ width:133.4px; height:104.3px; }
-        .ab-btn{ width:68.4px; height:68.4px; min-height:68.4px; }
-        .ab-btn .ab-letter{ font-size:1.20rem; }
-        .ab-btn small{ font-size:.46rem; }
+        .dpad{ --dp-pitch:49.9px; --dp-btn:55.3px; --dp-font:1.12rem; }
+        .ab-cluster{ --ab-cw:133.4px; --ab-ch:104.3px; --ab-btn:68.4px; --ab-font:1.20rem; --ab-small:.46rem; --ab-r:.9211; }
       }
       /* the narrowest phones: everything shrinks a step so the
          D-pad and the A / B buttons still share the one row
          without pushing anything off the bar */
       @media (max-width:380px){
         .controller{ padding:9px 10%; }
-        .dpad{ grid-template-columns:repeat(3,46.2px); grid-template-rows:repeat(3,46.2px); }
-        .dpad-btn{ width:50.9px; height:50.9px; min-height:50.9px; font-size:1.10rem; }
-        .ab-cluster{ width:118.9px; height:93.2px; }
-        .ab-btn{ width:61.6px; height:61.6px; min-height:61.6px; }
-        .ab-btn .ab-letter{ font-size:1.12rem; }
+        .dpad{ --dp-pitch:46.2px; --dp-btn:50.9px; --dp-font:1.10rem; }
+        .ab-cluster{ --ab-cw:118.9px; --ab-ch:93.2px; --ab-btn:61.6px; --ab-font:1.12rem; --ab-r:.9414; }
       }
     </style>
   </head>
@@ -2479,8 +2575,9 @@
          Music, Sound, Haptics and Controller toggles live here now
          (the same buttons, ids and behaviour they had on the rail),
          each as a labelled row with its on/off state spelled out.
-         Below the toggles sit the Credits entry and, right below
-         it, the tiny version tag. -->
+         Below the toggles sit the Button Configuration entry, then
+         the Credits entry and, right below it, the tiny version
+         tag. -->
     <div class="lb-backdrop" id="settingsBackdrop" hidden></div>
     <section class="lb-panel settings-panel" id="settingsPanel" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="lb-head">
@@ -2507,6 +2604,12 @@
         <span class="settings-label">Controller<span class="settings-sub">On-screen button bar — off means swipe &amp; tap play</span></span>
         <span class="settings-state on" id="ctrlState">On</span>
       </div>
+      <!-- Button Configuration entry — below the toggle rows, above
+           Credits. Tapping it closes Settings and opens the Button
+           Configuration popup: five sliders that tune the button
+           controller (D-pad size, D-pad gap, D-pad ↔ A/B gap,
+           A/B size, A/B gap) on this device. -->
+      <div class="btncfg-entry"><button type="button" id="btnCfgBtn" aria-haspopup="dialog">Button Configuration<span class="credits-chevron" aria-hidden="true">›</span></button></div>
       <!-- Credits entry — right above the version tag, at the foot
            of the Settings panel. Tapping it closes Settings and
            opens the Credits popup, where every credit in the game
@@ -2636,6 +2739,80 @@
         </ul>
       </div>
       <button class="bigbtn cr-close-btn" id="creditsOk" type="button">Close</button>
+    </section>
+
+    <!-- button configuration — opened from the Button Configuration
+         entry in the Settings panel. Five sliders tune the button
+         controller on this device: D-pad button size, the gap
+         between the four D-pad buttons, the horizontal gap
+         between the D-pad group and the A / B group, A / B button
+         size, and the gap between the A and B buttons. Each slider
+         has 11 stops (−5…+5); the middle (0) is the standard
+         layout and every step is 5%, except the A / B gap slider,
+         whose steps are 10% (−50%…+50%). Each row is one line —
+         label, slider, value readout — so all five rows and the
+         preview fit on one phone screen. Below the sliders, a live
+         preview of the controller — the same markup and classes as
+         the real bar, driven by the same CSS variables — and the
+         real bar at the bottom of the screen follows along the
+         moment a slider moves. -->
+    <div class="lb-backdrop bc-backdrop" id="btnCfgBackdrop" hidden></div>
+    <section class="lb-panel bc-panel" id="btnCfgPanel" hidden role="dialog" aria-modal="true" aria-labelledby="btnCfgTitle">
+      <div class="lb-head">
+        <h2 id="btnCfgTitle">Button Configuration</h2>
+        <button class="lb-close" id="btnCfgClose" type="button" aria-label="Close button configuration">✕</button>
+      </div>
+      <div class="bc-body">
+        <p class="bc-note">Tune the on-screen buttons for this device. The middle of each slider is the standard layout — every step changes it by 5%, except the A/B gap, which steps by 10%.</p>
+        <div class="bc-row">
+          <span class="bc-label">D-pad button size</span>
+          <input type="range" class="bc-slider" id="bcSize" min="-5" max="5" step="1" value="0" aria-label="D-pad button size" />
+          <span class="bc-val" id="bcSizeVal">0%</span>
+        </div>
+        <div class="bc-row">
+          <span class="bc-label">D-pad button gap</span>
+          <input type="range" class="bc-slider" id="bcGap" min="-5" max="5" step="1" value="0" aria-label="D-pad button gap" />
+          <span class="bc-val" id="bcGapVal">0%</span>
+        </div>
+        <div class="bc-row">
+          <span class="bc-label">D-pad ↔ A/B gap</span>
+          <input type="range" class="bc-slider" id="bcMid" min="-5" max="5" step="1" value="0" aria-label="Gap between the D-pad and A/B buttons" />
+          <span class="bc-val" id="bcMidVal">0%</span>
+        </div>
+        <div class="bc-row">
+          <span class="bc-label">A/B button size</span>
+          <input type="range" class="bc-slider" id="bcAbSize" min="-5" max="5" step="1" value="0" aria-label="A/B button size" />
+          <span class="bc-val" id="bcAbSizeVal">0%</span>
+        </div>
+        <div class="bc-row">
+          <span class="bc-label">A/B button gap</span>
+          <input type="range" class="bc-slider" id="bcAbGap" min="-5" max="5" step="1" value="0" aria-label="Gap between the A and B buttons" />
+          <span class="bc-val" id="bcAbGapVal">0%</span>
+        </div>
+        <div class="lb-sub">Preview</div>
+        <div class="bc-preview" aria-hidden="true">
+          <div class="controller" id="bcPreviewBar">
+            <div class="dpad">
+              <div></div>
+              <button class="dpad-btn" type="button" tabindex="-1">▲</button>
+              <div></div>
+              <button class="dpad-btn" type="button" tabindex="-1">◀</button>
+              <div></div>
+              <button class="dpad-btn" type="button" tabindex="-1">▶</button>
+              <div></div>
+              <button class="dpad-btn" type="button" tabindex="-1">▼</button>
+              <div></div>
+            </div>
+            <div class="ab-cluster">
+              <button class="ab-btn b-btn" type="button" tabindex="-1"><span class="ab-letter">B</span><small>Hold</small></button>
+              <button class="ab-btn a-btn" type="button" tabindex="-1"><span class="ab-letter">A</span><small>Rotate</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="bc-actions">
+          <button class="tut-btn" id="bcReset" type="button">Reset to defaults</button>
+        </div>
+      </div>
     </section>
 
     <!-- first-time tutorial -->
@@ -2938,6 +3115,98 @@ function cleanChampionName(v){
 function cleanWeekId(v){
   return (typeof v === "string" && /^\d{4}-W\d{2}$/.test(v)) ? v : "";
 }
+/* ---------- device id + the per-device board cap (from Week 2026-W49) ----------
+   On first launch the game generates a stable random UUID and
+   stores it in localStorage under tetoris_device_id. It is
+   anonymous — just a random string, no personal data attached —
+   and it never changes unless the player clears browser data
+   (which, honestly, hands them a fresh id and a fresh cap; a
+   second device likewise gets its own cap, and two people
+   sharing one device share one cap — this stops casual
+   name-change spam, not a determined bypass).
+   Every board / duel entry this device submits from now on
+   carries the id as "d". From week 2026-W49 onward (the week
+   of Season 2), the weekly board keeps at most BOARD_PER_DEVICE
+   entries per device id — that device's best scores, however
+   many names they were claimed under. Week 2026-W48 and
+   earlier keep the old behaviour with NO cap: S1's board is
+   never retroactively capped or collapsed. Entries with no
+   device id (written before this existed) are grandfathered:
+   in capped weeks they are deduped per name, case-insensitive,
+   capped at the same 3 per name. */
+var LS_DEVICE_ID = "tetoris_device_id";
+var BOARD_PER_DEVICE = 3;
+var CAP_START_WEEK = "2026-W49";
+var deviceId = "";
+function cleanDeviceId(v){
+  return (typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v)) ? v : "";
+}
+function getDeviceId(){
+  if (deviceId) return deviceId;
+  try{
+    var saved = cleanDeviceId(localStorage.getItem(LS_DEVICE_ID));
+    if (saved){ deviceId = saved; return deviceId; }
+  }catch(e){ /* storage unavailable — fall through and mint one for this session */ }
+  var id = "";
+  try{ if (window.crypto && typeof crypto.randomUUID === "function") id = crypto.randomUUID(); }catch(e){}
+  if (!cleanDeviceId(id)){
+    id = "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+  }
+  deviceId = id;
+  try{ localStorage.setItem(LS_DEVICE_ID, id); }catch(e){ /* session-only id — the cap still applies this session */ }
+  return deviceId;
+}
+/* does the per-device cap apply to a board of the given week?
+   Zero-padded ISO week ids compare correctly as strings,
+   year first. An unknown week falls back to the board's known
+   week, then to the current week. */
+function capAppliesForWeek(w){
+  var wk = w || boardWeek || currentWeekId();
+  return typeof wk === "string" && wk >= CAP_START_WEEK;
+}
+/* the identity a board entry counts against the cap under:
+   its device id when it carries one, else its name folded to
+   lower case (the legacy grandfather rule) */
+function entryCapIdentity(e){
+  return e && e.d ? "d:" + e.d : "n:" + String(e && e.name || "").toLowerCase();
+}
+/* ---------- display-name uniqueness ----------
+   A leaderboard name belongs to the device that first saved
+   it with a device id: when a player sets a name (the
+   game-over prompt, the Profile photo name field, the Team
+   Duel name entry), the merged shared record — weekly board,
+   all-time top 3, past weeks' podiums, duel entries, photos —
+   is checked, and a name already carried by an entry with a
+   DIFFERENT device id is refused with NAME_TAKEN_MSG, leaving
+   the prompt / field open for another try. The comparison is
+   on the sanitized name, trimmed and case-insensitive
+   ("Ghost." and "ghost." are the same name). Entries with no
+   device id never block anyone — existing players keep their
+   names, and the first device-id save under a name claims it
+   for that device. This device reusing its own name is always
+   allowed. If the shared record hasn't loaded yet (offline),
+   the check fails open and the save is allowed. Client-side
+   only: the public JSON bins cannot enforce it, the same
+   standing caveat as the rest of the shared-board design. */
+var NAME_TAKEN_MSG = "That name is already taken — please pick another one.";
+var nameRecordLoaded = false; /* a store has answered at least once this session */
+function nameTakenByOther(name){
+  if (!nameRecordLoaded) return false; /* fail open — the shared record hasn't loaded */
+  var target = cleanChampionName(name).toLowerCase();
+  if (!target) return false;
+  var mine = getDeviceId();
+  function hit(e){
+    if (!e || !e.d) return false; /* no device id — never blocks */
+    if (e.d === mine) return false; /* this device's own entries */
+    var n = cleanChampionName(e.name != null ? e.name : (e.n != null ? e.n : e.player)).toLowerCase();
+    return !!n && n === target;
+  }
+  if (globalBoard.some(hit)) return true;
+  if (allTimeTop.some(hit)) return true;
+  if (duelEntries.some(hit)) return true;
+  if (sharedPhotos.some(hit)) return true;
+  return weeklyWinners.some(function(w){ return (w.top || []).some(hit); });
+}
 /* ---------- profile photos in the shared record ----------
    A player can replace their animal with a photo of their own. The
    photo is cropped to a circle in the game, shrunk to a tiny JPEG
@@ -2949,8 +3218,9 @@ function cleanWeekId(v){
    upload anywhere else. One photo per player: saving a new one
    writes it alongside the old, the write is read back to prove the
    new photo landed, and only then is the old one dropped — so the
-   list briefly holds both during a swap (the cap of 10 leaves room
-   for that across the family) and settles back to one per player.
+   list briefly holds both during a swap (50 slots, one per player,
+   running one over — cap + 1 — while a swap is in flight) and
+   settles back to one per player.
    Photos read back are untrusted like everything else in the
    record: the data URL must be exactly a small base64 JPEG or
    PNG the game itself could have written, or it is dropped.
@@ -2958,7 +3228,7 @@ function cleanWeekId(v){
    URL from the canvas even when JPEG was asked for — without it
    in the check, a PNG-sourced photo was silently rejected.) */
 var PHOTO_MAX_CHARS = 24000; /* data-URL length cap — a 96px JPEG sits far below it */
-var PHOTOS_CAP = 10;         /* one per family member, plus swap headroom */
+var PHOTOS_CAP = 50;         /* one per player at ~50 players; a swap in flight runs one over (cap + 1) until the old photo drops */
 var LS_MYPHOTO = "tetoris_my_photo";
 var sharedPhotos = [];       /* every photo this device knows of: [{name, p, ts, id}] */
 var myLocalPhoto = null;     /* this device's own photo entry, kept on-device so it shows instantly and re-syncs if a write was missed */
@@ -3579,6 +3849,8 @@ function normalizeDuel(list){
     var o = { w:w, name:n, score:s, team:team };
     var av = cleanAnimal(e.a);
     if (av) o.a = av;
+    var dv = cleanDeviceId(e.d != null ? e.d : (e.device != null ? e.device : e.deviceId));
+    if (dv) o.d = dv;
     var rts = Number(e.ts); /* when the run was recorded, if the entry carries it */
     if (isFinite(rts) && rts > 0) o.ts = rts;
     /* one run per player per weekend: a collision keeps the NEWEST
@@ -3595,6 +3867,26 @@ function normalizeDuel(list){
     byKey[key] = o;
   });
   var all = Object.keys(byKey).map(function(k){ return byKey[k]; });
+  /* one run per DEVICE per weekend, from Season 2 onward: the
+     per-name dedupe above is the only rule S1 ever had, but from
+     S2 a run recorded under a new name on the same device is
+     still that device's one run — the newest (by recorded time,
+     ties to the higher score) wins, exactly as for name
+     collisions. Legacy entries carry no device id and are
+     untouched by this pass. */
+  var devWinner = {};
+  all.forEach(function(e){
+    if (!e.d || seasonNumberForWeekend(e.w) < 2) return;
+    var k = e.w + "|" + e.d;
+    var prev = devWinner[k];
+    if (!prev){ devWinner[k] = e; return; }
+    var pts = prev.ts || 0, nts = e.ts || 0;
+    if (nts > pts || (nts === pts && e.score > prev.score)) devWinner[k] = e;
+  });
+  all = all.filter(function(e){
+    if (!e.d || seasonNumberForWeekend(e.w) < 2) return true;
+    return devWinner[e.w + "|" + e.d] === e;
+  });
   var weeks = [];
   all.forEach(function(e){ if (weeks.indexOf(e.w) === -1) weeks.push(e.w); });
   weeks.sort().reverse();
@@ -3618,6 +3910,19 @@ function duelTeamAvg(entries, team){
    store answers), then any shared entry under their name */
 function myDuelRun(w){
   if (duelMy && duelMy.w === w) return duelMy;
+  /* a shared entry from THIS device counts as this player's run
+     even under a name they have since changed away from — the
+     device match is what stops a rename recording a second
+     run from Season 2 onward */
+  var myDev = getDeviceId();
+  var devFound = null;
+  duelEntries.forEach(function(e){ if (e.w === w && e.d && e.d === myDev) devFound = e; });
+  if (devFound){
+    var dr = { w:w, team:devFound.team, score:devFound.score, name:devFound.name };
+    if (devFound.ts) dr.ts = devFound.ts;
+    if (devFound.d) dr.d = devFound.d;
+    return dr;
+  }
   if (myName){
     var found = null;
     duelEntries.forEach(function(e){ if (e.w === w && e.name === myName) found = e; });
@@ -3634,6 +3939,8 @@ function loadDuelMy(){
     var d = JSON.parse(localStorage.getItem(LS_DUEL_MY) || "null");
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d.w || "") && (d.team === "A" || d.team === "B")){
       duelMy = { w:d.w, team:d.team, score:cleanScore(d.score), name:cleanChampionName(d.name) };
+      var ddv = cleanDeviceId(d.d);
+      if (ddv) duelMy.d = ddv;
       var dts = Number(d.ts);
       if (isFinite(dts) && dts > 0) duelMy.ts = dts;
       if (d.shared) duelMy.shared = true; /* a store has confirmed this run — the panel may call it "recorded" */
@@ -3696,22 +4003,37 @@ function weekLabel(id){
 /* clean + dedupe + sort a short list of {name, score} entries (lenient
    keys, like normalizeBoard) and cap it — used for the all-time top 3
    and for each archived week's podium */
-function normalizeTopList(list, cap){
+function normalizeTopList(list, cap, onePerIdentity){
   var out = [], seen = {};
   if (Array.isArray(list)) list.forEach(function(e){
     if (!e) return;
     var s = cleanScore(e.s != null ? e.s : e.score);
     var n = cleanChampionName(e.n != null ? e.n : (e.name != null ? e.name : e.player));
     if (s <= 0) return;
-    var key = n + "|" + s;
+    var dv = cleanDeviceId(e.d != null ? e.d : (e.device != null ? e.device : e.deviceId));
+    var key = (dv || n.toLowerCase()) + "|" + n + "|" + s;
     if (seen[key]) return;
     seen[key] = 1;
     var o = { name:n, score:s };
     var av = cleanAnimal(e.a); /* the player's profile animal, when the entry carries one */
     if (av) o.a = av;
+    if (dv) o.d = dv;
     out.push(o);
   });
   out.sort(function(a, b){ return b.score - a.score; });
+  /* the all-time top 3 passes onePerIdentity: one BEST entry
+     per device (legacy entries: one best per name,
+     case-insensitive), so one device can never hold more
+     than one of the three spots, whatever names it used */
+  if (onePerIdentity){
+    var kept = {};
+    out = out.filter(function(e){
+      var id = entryCapIdentity(e);
+      if (kept[id]) return false;
+      kept[id] = 1;
+      return true;
+    });
+  }
   return out.slice(0, cap);
 }
 /* past weeks' podiums, newest week first: [{week, top:[{name, score} ×3]}].
@@ -3754,7 +4076,7 @@ function settleWeekLocal(){
   var pool = allTimeTop.concat(globalBoard);
   if (globalBest > 0) pool.push({ name:globalName, score:globalBest });
   weeklyWinners.forEach(function(w){ pool = pool.concat(w.top); });
-  allTimeTop = normalizeTopList(pool, 3);
+  allTimeTop = normalizeTopList(pool, 3, true);
 }
 function loadScores(){
   try{
@@ -3764,10 +4086,10 @@ function loadScores(){
     if (cache){
       globalBest = cleanScore(cache.score);
       globalName = cleanChampionName(cache.name);
-      globalBoard = normalizeBoard(cache.board, cache.score, cache.name);
+      globalBoard = normalizeBoard(cache.board, cache.score, cache.name, cleanWeekId(cache.week));
       boardWeek = cleanWeekId(cache.week);
       weeklyWinners = normalizeWinners(cache.winners);
-      allTimeTop = normalizeTopList(cache.alltime, 3);
+      allTimeTop = normalizeTopList(cache.alltime, 3, true);
       duelEntries = normalizeDuel(cache.duel);
       sharedPhotos = normalizePhotos(cache.photos);
     } else {
@@ -3824,26 +4146,45 @@ function extractJsonObject(text){
    at BOARD_SIZE. The single champion fields are folded in, so records
    written by older builds (champion only, no board) still show. Entry
    keys are read leniently: {n, s} or {name/player, score}. */
-function normalizeBoard(list, champScore, champName){
+function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
   var out = [], seen = {};
-  function add(n, s, a){
+  function add(n, s, a, d){
     s = cleanScore(s); n = cleanChampionName(n);
     if (s <= 0) return;
-    var key = n + "|" + s;
+    var dv = cleanDeviceId(d);
+    /* duplicates collapse on identity + name + score: the same
+       entry arriving from both stores is one row, while the
+       same score claimed by the same device under a different
+       name (or by a different device) is a separate row */
+    var key = (dv || n.toLowerCase()) + "|" + n + "|" + s;
     if (seen[key]) return;
     seen[key] = 1;
     var o = { name:n, score:s };
     var av = cleanAnimal(a);
     if (av) o.a = av;
+    if (dv) o.d = dv;
     out.push(o);
   }
   if (Array.isArray(list)) list.forEach(function(e){
     if (!e) return;
     add(e.n != null ? e.n : (e.name != null ? e.name : e.player),
-        e.s != null ? e.s : e.score, e.a);
+        e.s != null ? e.s : e.score, e.a,
+        e.d != null ? e.d : (e.device != null ? e.device : e.deviceId));
   });
-  add(champName, champScore);
+  add(champName, champScore, null, champDeviceId);
   out.sort(function(a, b){ return b.score - a.score; });
+  /* the per-device cap — capped weeks only (2026-W49 onward;
+     earlier weeks, S1 included, are never capped). Best-first
+     order means the first BOARD_PER_DEVICE rows per identity
+     are that device's (or legacy name's) best scores. */
+  if (capAppliesForWeek(weekId)){
+    var counts = {};
+    out = out.filter(function(e){
+      var id = entryCapIdentity(e);
+      counts[id] = (counts[id] || 0) + 1;
+      return counts[id] <= BOARD_PER_DEVICE;
+    });
+  }
   return out.slice(0, BOARD_SIZE);
 }
 function readGlobalPrimary(){
@@ -3853,7 +4194,7 @@ function readGlobalPrimary(){
     return r.json();
   }).then(function(j){
     if (!j || !j.data) return null;
-    return { score: cleanScore(j.data.score), name: cleanChampionName(j.data.player), board: normalizeBoard(j.data.board, j.data.score, j.data.player), week: cleanWeekId(j.data.week), winners: normalizeWinners(j.data.winners), alltime: normalizeTopList(j.data.alltime, 3), duel: normalizeDuel(j.data.duel), photos: normalizePhotos(j.data.photos) };
+    return { score: cleanScore(j.data.score), name: cleanChampionName(j.data.player), board: normalizeBoard(j.data.board, j.data.score, j.data.player, cleanWeekId(j.data.week)), week: cleanWeekId(j.data.week), winners: normalizeWinners(j.data.winners), alltime: normalizeTopList(j.data.alltime, 3, true), duel: normalizeDuel(j.data.duel), photos: normalizePhotos(j.data.photos) };
   }).catch(function(){ return null; });
 }
 function readGlobalMirror(){
@@ -3864,7 +4205,7 @@ function readGlobalMirror(){
   }).then(function(text){
     var j = extractJsonObject(text);
     if (!j) return null;
-    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos) };
+    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name, cleanWeekId(j.week)), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3, true), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos) };
   }).catch(function(){ return null; });
 }
 function stateAsRecord(){
@@ -3922,6 +4263,7 @@ function fetchGlobal(){
       if (duelOpen) renderDuel();
       return false;
     }
+    nameRecordLoaded = true; /* the shared record has loaded — the name-uniqueness check now has something to check against */
     var storeDuel = []; /* duel runs the STORES actually hold — kept apart from the merged list for the re-sync check below */
     records.forEach(function(r){ if (r) storeDuel = storeDuel.concat(r.duel || []); });
     candidates.push(stateAsRecord()); /* this device's last known record joins the merge */
@@ -3954,19 +4296,30 @@ function fetchGlobal(){
         if (r.board && r.board.length){ winners = archiveWeekInto(winners, w, r.board); dirty = true; }
       } else if (w === curWeek){
         (r.board || []).forEach(function(e){
+          /* the same run can arrive with a device id from one
+             store and without from the other (older copies) —
+             it is still one row; the copy carrying the id wins */
           var key = e.name + "|" + e.score;
-          if (liveSeen[key]) return;
-          liveSeen[key] = 1;
-          live.push(e);
+          var prev = liveSeen[key];
+          if (prev){
+            if (!prev.d && e.d) prev.d = e.d;
+            return;
+          }
+          var copy = { name:e.name, score:e.score };
+          if (e.a) copy.a = e.a;
+          if (e.d) copy.d = e.d;
+          liveSeen[key] = copy;
+          live.push(copy);
         });
       }
       /* a record from a future week (clock skew) lends its scores to the all-time pool only */
     });
-    live.sort(function(a, b){ return b.score - a.score; });
-    globalBoard = live.slice(0, BOARD_SIZE);
+    /* normalizeBoard sorts, caps at BOARD_SIZE and — for weeks
+       from 2026-W49 onward — applies the per-device cap */
+    globalBoard = normalizeBoard(live, 0, "", curWeek);
     boardWeek = curWeek;
     weeklyWinners = winners;
-    allTimeTop = normalizeTopList(pool, 3);
+    allTimeTop = normalizeTopList(pool, 3, true);
     if (globalBoard.length){
       globalBest = globalBoard[0].score;
       globalName = globalBoard[0].name;
@@ -3996,11 +4349,14 @@ function fetchGlobal(){
        anything renders the recorded state, so the run counts. */
     var duelResync = false;
     if (duelMy && duelMy.score > 0 && (duelMy.w === currentDuelWeekendId() || duelMy.w === lastDuelWeekendId())){
-      var inStore = storeDuel.some(function(e){ return e.w === duelMy.w && e.name === duelMy.name; });
+      var myDevId = duelMy.d || getDeviceId();
+      var sameRun = function(e){ return e.w === duelMy.w && (e.name === duelMy.name || (e.d && e.d === myDevId)); };
+      var inStore = storeDuel.some(sameRun);
       if (!inStore){
-        if (!duelEntries.some(function(e){ return e.w === duelMy.w && e.name === duelMy.name; })){
+        if (!duelEntries.some(sameRun)){
           var reEntry = { w:duelMy.w, name:duelMy.name, score:duelMy.score, team:duelMy.team };
           if (duelMy.ts) reEntry.ts = duelMy.ts;
+          if (myDevId) reEntry.d = myDevId;
           duelEntries = normalizeDuel(duelEntries.concat([reEntry]));
           saveGlobalCache();
         }
@@ -4047,10 +4403,13 @@ function fetchGlobal(){
    retries the whole read-merge-write once before giving up. */
 function pushBoard(boardToPush, allTimeToPush){
   if (typeof fetch !== "function") return Promise.resolve(false);
-  /* entries carry the player's profile animal as "a" when they have one */
+  /* entries carry the player's profile animal as "a" when they
+     have one, and their device id as "d" when the entry carries
+     one — the id is what the per-device cap counts (W49+) */
   function storeEntry(e){
     var o = { n:e.name, s:e.score };
     if (e.a) o.a = e.a;
+    if (e.d) o.d = e.d;
     return o;
   }
   function attempt(){
@@ -4077,8 +4436,8 @@ function pushBoard(boardToPush, allTimeToPush){
         }
         /* a future-week record (clock skew) lends its scores to the all-time pool only */
       });
-      var mergedBoard = normalizeBoard(boardPool, 0, "");
-      var mergedAllTime = normalizeTopList(allPool, 3);
+      var mergedBoard = normalizeBoard(boardPool, 0, "", wk);
+      var mergedAllTime = normalizeTopList(allPool, 3, true);
       var mergedDuel = normalizeDuel(duelPool);
       var mergedPhotos = normalizePhotos(photoPool);
       /* the merged duel / winners / photos become this device's known
@@ -4102,6 +4461,7 @@ function pushBoard(boardToPush, allTimeToPush){
         var o = { w:e.w, n:e.name, s:e.score, t:e.team };
         if (e.a) o.a = e.a;
         if (e.ts) o.ts = e.ts;
+        if (e.d) o.d = e.d; /* the device id rides the mirror's full copy; the primary's slim shape stays {w, n, s, t} as before */
         return o;
       });
       var duelPayloadSlim = mergedDuel.map(function(e){
@@ -4761,8 +5121,10 @@ function checkSeasonRewards(){
     var mine = myDuelRun(w);
     if (!mine) return; /* only players who recorded a run can win it */
     var entries = duelEntriesFor(w).slice();
-    if (!entries.some(function(e){ return e.name === mine.name; })){
-      entries.push({ w:w, name:mine.name, score:mine.score, team:mine.team });
+    if (!entries.some(function(e){ return e.name === mine.name || (mine.d && e.d && e.d === mine.d); })){
+      var mineEntry = { w:w, name:mine.name, score:mine.score, team:mine.team };
+      if (mine.d) mineEntry.d = mine.d;
+      entries.push(mineEntry);
     }
     var win = duelWinnerTeam(entries);
     if (win && mine.team === win) fresh.push(n);
@@ -6013,6 +6375,10 @@ function useCroppedPhoto(){
     if (!name){
       $("photoStatus").textContent = "Add your leaderboard name first.";
       return;
+    }
+    if (nameTakenByOther(name)){
+      $("photoStatus").textContent = NAME_TAKEN_MSG;
+      return; /* the editor stays open — pick another name and try again */
     }
     myName = name;
     try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
@@ -7956,9 +8322,9 @@ function gameOver(){
     var dw = currentDuelWeekendId();
     var dName = duelRunName || myName || "Anonymous";
     var dTs = Date.now(); /* the moment this run was recorded — shown back on the duel panel */
-    var dEntry = { w:dw, name:dName, score:score, team:duelRunTeam === "B" ? "B" : "A", ts:dTs };
+    var dEntry = { w:dw, name:dName, score:score, team:duelRunTeam === "B" ? "B" : "A", ts:dTs, d:getDeviceId() };
     if (styleSel.animal && !currentMyPhoto()) dEntry.a = styleSel.animal; /* never alongside a photo — a photo replaces the animal entirely */
-    duelMy = { w:dw, team:dEntry.team, score:score, name:dName, ts:dTs };
+    duelMy = { w:dw, team:dEntry.team, score:score, name:dName, ts:dTs, d:dEntry.d };
     saveDuelMy();
     duelEntries = normalizeDuel(duelEntries.concat([dEntry]));
     saveGlobalCache();
@@ -8112,7 +8478,15 @@ function claimGlobal(){
   if (bossSuppressBoard) return; /* a boss run's score must never be written to the shared boards — last line of defence behind checkBoardClaim's refusal */
   var name = cleanChampionName($("championName").value);
   if (!name) name = "Anonymous";
-  var entry = { name:name, score:pendingBoardScore };
+  if (nameTakenByOther(name)){
+    /* another device already owns this name — refuse the save
+       and keep the prompt open so they can pick another one */
+    var takenDone = $("championDone");
+    takenDone.textContent = NAME_TAKEN_MSG;
+    takenDone.hidden = false;
+    return;
+  }
+  var entry = { name:name, score:pendingBoardScore, d:getDeviceId() }; /* this device's id rides the entry — the per-device cap (W49+) counts it, whatever name was claimed */
   if (styleSel.animal && !currentMyPhoto()) entry.a = styleSel.animal; /* the chosen profile animal rides along to the shared board — never alongside a photo, which replaces it entirely */
   var wasChampion = pendingIsChampion;
   var newBoard = globalBoard.slice();
@@ -8121,7 +8495,7 @@ function claimGlobal(){
   newBoard = newBoard.slice(0, BOARD_SIZE);
   var rank = newBoard.indexOf(entry) + 1;
   /* the claimed score also takes its shot at the all-time top 3 */
-  var newAllTime = normalizeTopList(allTimeTop.concat([entry]), 3);
+  var newAllTime = normalizeTopList(allTimeTop.concat([entry]), 3, true);
   claimSaving = true;
   var saveBtn = $("championSave");
   saveBtn.disabled = true;
@@ -8275,6 +8649,10 @@ document.addEventListener("keydown", function(e){
   if (typeof wdOpen !== "undefined" && wdOpen) return;
   /* …and the duel panel */
   if (typeof duelOpen !== "undefined" && duelOpen) return;
+  /* …and the button configuration popup (its sliders are inputs,
+     but an Escape or arrow press off a slider must not reach the
+     game either) */
+  if (typeof btnCfgOpen !== "undefined" && btnCfgOpen) return;
   var k = e.key;
   if (["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"," "].indexOf(k) !== -1) e.preventDefault();
   if (k === "p" || k === "P" || k === "Escape"){ if (state === "playing" || state === "paused") togglePause(); return; }
@@ -8867,7 +9245,7 @@ $("lbWeekNewer").addEventListener("click", function(){
 /* ================= weekend duel panel =================
    Opened from the crossed-swords button in the left rail. Three
    faces, decided by the device clock and this player's record:
-   • live + no run yet — pick Team Cong Cong or Team Bearly Fit (names only, no
+   • live + no run yet — pick a team (the season's two names only, no
      counts or averages), then one seeded run;
    • live + run recorded — "already recorded", with only this
      player's own score. No standings at all while the duel is
@@ -8966,11 +9344,55 @@ function duelEl(tag, cls, text){
   if (text != null) el.textContent = text;
   return el;
 }
-/* display names for the two teams — the stored values stay "A"/"B"
-   everywhere (shared record, on-device run), only the words shown
-   to players use the names */
-function duelTeamName(team){
-  return team === "B" ? "Team Bearly Fit" : "Team Cong Cong";
+/* display names for the two teams, PER SEASON — the stored values
+   stay "A"/"B" everywhere (shared record, on-device run), only the
+   words shown to players change with the season, so a season's
+   results always wear that season's names, even in old standings
+   and summaries. The rotation below is Alson's: S1 was Team Cong
+   Cong vs Team Bearly Fit, S2 is Team Black vs Team White, and so
+   on down the list. A season past the end of the list uses the
+   most recent named pair, so S25 onwards keep S24's names until
+   new pairs are added here. Callers showing a specific weekend's
+   entries pass that weekend's season; the default is the current
+   weekend's. */
+var SEASON_TEAM_NAMES = {
+  1:  { A:"Team Cong Cong",   B:"Team Bearly Fit" },
+  2:  { A:"Team Black",       B:"Team White" },
+  3:  { A:"Team Pancakes",    B:"Team Waffles" },
+  4:  { A:"Team Morning",     B:"Team Night" },
+  5:  { A:"Team Pizza",       B:"Team Pasta" },
+  6:  { A:"Team Sweet",       B:"Team Salty" },
+  7:  { A:"Team Sightseeing", B:"Team Relaxing" },
+  8:  { A:"Team Cold",        B:"Team Hot" },
+  9:  { A:"Team Plate",       B:"Team Bowl" },
+  10: { A:"Team Foliage",     B:"Team Flowers" },
+  11: { A:"Team Pork",        B:"Team Chicken" },
+  12: { A:"Team Shorts",      B:"Team Pants" },
+  13: { A:"Team Grill",       B:"Team Steam" },
+  14: { A:"Team Shiny",       B:"Team Matte" },
+  15: { A:"Team Coffee",      B:"Team Tea" },
+  16: { A:"Team Earbuds",     B:"Team Headphones" },
+  17: { A:"Team Apple",       B:"Team Orange" },
+  18: { A:"Team Red",         B:"Team Blue" },
+  19: { A:"Team Pen",         B:"Team Pencil" },
+  20: { A:"Team Sunset",      B:"Team Sunrise" },
+  21: { A:"Team Sausage",     B:"Team Bacon" },
+  22: { A:"Team Bus",         B:"Team Train" },
+  23: { A:"Team Butter",      B:"Team Jam" },
+  24: { A:"Team Vanilla",     B:"Team Chocolate" }
+};
+function duelTeamName(team, seasonNum){
+  var n = seasonNum || seasonNumberForWeekend(currentDuelWeekendId());
+  var pair = SEASON_TEAM_NAMES[n] || null;
+  if (!pair){
+    var best = 1;
+    Object.keys(SEASON_TEAM_NAMES).forEach(function(k){
+      var kn = parseInt(k, 10);
+      if (kn < n && kn > best) best = kn;
+    });
+    pair = SEASON_TEAM_NAMES[best];
+  }
+  return team === "B" ? pair.B : pair.A;
 }
 /* when a recorded run happened, for the recorded face's meta line:
    "Sat 28 Nov, 9:41 pm" in the device's own local time */
@@ -9003,7 +9425,7 @@ function duelWinnerBox(body, entries){
   } else {
     var winTeam = (avgB === null || (avgA !== null && avgA > avgB)) ? "A" : "B";
     var winAvg = winTeam === "A" ? avgA : avgB;
-    box.appendChild(duelEl("div", "dr-big", "🏆 " + duelTeamName(winTeam)));
+    box.appendChild(duelEl("div", "dr-big", "🏆 " + duelTeamName(winTeam, seasonNumberForWeekend(entries.length ? entries[0].w : ""))));
     box.appendChild(duelEl("div", "dr-score", winAvg.toLocaleString("en-US")));
   }
   body.appendChild(box);
@@ -9029,11 +9451,13 @@ function duelEndsCountdown(body, target){
    player's score, best first — rows built with textContent only,
    names from the shared store are untrusted */
 function duelTeamBlock(body, entries, team, finished){
+  /* the names are the season these entries were played in */
+  var season = seasonNumberForWeekend(entries.length ? entries[0].w : currentDuelWeekendId());
   var mine = entries.filter(function(e){ return e.team === team; })
     .sort(function(a, b){ return b.score - a.score; });
   var avg = duelTeamAvg(entries, team);
   var head = duelEl("div", "duel-team-head");
-  var nm = duelEl("span", null, duelTeamName(team));
+  var nm = duelEl("span", null, duelTeamName(team, season));
   head.appendChild(nm);
   if (finished && mine.length){
     var other = duelTeamAvg(entries, team === "A" ? "B" : "A");
@@ -9046,7 +9470,7 @@ function duelTeamBlock(body, entries, team, finished){
   head.appendChild(av);
   body.appendChild(head);
   if (!mine.length){
-    body.appendChild(duelEl("div", "duel-none", "Nobody has played for " + duelTeamName(team) + " yet."));
+    body.appendChild(duelEl("div", "duel-none", "Nobody has played for " + duelTeamName(team, season) + " yet."));
     return;
   }
   var list = duelEl("ul", "duel-list");
@@ -9148,13 +9572,24 @@ function renderDuel(){
     btnB.addEventListener("click", function(){ pick("B"); });
     teams.appendChild(btnA); teams.appendChild(btnB);
     body.appendChild(teams);
+    var nameErr = duelEl("p", "duel-note", "");
+    nameErr.hidden = true;
     startBtn.addEventListener("click", function(){
       if (!duelTeamPick) return;
       var nm = nameInput ? cleanChampionName(nameInput.value) : myName;
       if (!nm) nm = "Anonymous";
+      if (nameTakenByOther(nm)){
+        /* another device already owns this name — no run starts,
+           the panel stays open so they can pick another name */
+        nameErr.textContent = NAME_TAKEN_MSG;
+        nameErr.hidden = false;
+        return;
+      }
+      nameErr.hidden = true;
       startDuelRun(duelTeamPick, nm);
     });
     body.appendChild(startBtn);
+    body.appendChild(nameErr);
     duelEndsCountdown(body, currentDuelEnd());
     return;
   }
@@ -9185,6 +9620,7 @@ function renderDuel(){
    leaderboard name too, like a claim), arm the weekend seed, and
    start the game straight away */
 function startDuelRun(team, name){
+  if (nameTakenByOther(name)) return; /* second line of defence — the panel handler shows the message */
   duelRunTeam = team;
   duelRunName = name;
   if (name && name !== "Anonymous"){
@@ -9657,6 +10093,10 @@ $("tutorialSkip").addEventListener("click", function(){ closeTutorial(); });
    handler, so closing the wardrobe with Escape also unpaused the
    game behind it.) */
 document.addEventListener("keydown", function(e){
+  if (btnCfgOpen){
+    if (e.key === "Escape"){ e.preventDefault(); closeBtnCfg(); }
+    return;
+  }
   if (creditsOpen){
     if (e.key === "Escape"){ e.preventDefault(); closeCredits(); }
     return;
@@ -9697,9 +10137,17 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.35";
+var APP_VERSION = "1.3.36";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.3.36", notes:[
+    "Team Duel teams now change every season — Season 2 is Team Black vs Team White, with a new pair every week after that.",
+    "New Settings › Button Configuration: five sliders — D-pad button size, D-pad button gap, the gap between the D-pad and A/B buttons, A/B button size, and the gap between the A and B buttons — saved on this device.",
+    "Fixed the A/B button gap slider — it now visibly moves the A and B buttons apart or together.",
+    "From next week (Week 49), the weekly board keeps each device's 3 best scores — changing your name no longer takes extra spots — and Team Duel allows one run per device each weekend from Season 2.",
+    "Leaderboard names are now claimed per device: if a different device already uses a name, you'll be asked to pick another one.",
+    "Profile photos: the shared board now holds up to 50 photos — one for every player."
+  ] },
   { version:"1.3.35", notes:[
     "Fixed Team Duel runs going missing from the shared board — saves now merge before writing, and unsynced runs are re-sent on launch."
   ] },
@@ -9904,6 +10352,171 @@ if (versionBtnEl){
     openChangelog();
   });
 }
+/* ================= button configuration =================
+   Settings › Button Configuration: five sliders that tune the
+   on-screen controller on THIS device (remembered in localStorage,
+   never shared): D-pad button size, the gap between the four
+   D-pad buttons, the horizontal gap between the D-pad group
+   and the A / B group, A / B button size, and the gap between
+   the A and B buttons. Each slider runs −5…+5 in whole steps; 0
+   is the standard layout and every step is 5% — except the A / B
+   gap, which steps 10% per level (−50%…+50%). The levels become
+   CSS factors (--bc-sizef / --bc-gapf / --bc-absizef /
+   --bc-abgapf) and a measured pixel shift
+   (--bc-midshift) on :root, so the real controller bar and the
+   popup's live preview — same markup, same classes — follow
+   together, the moment a slider moves. */
+var LS_BTNCFG = "tetoris_btncfg";
+var btnCfg = { size:0, gap:0, mid:0, abSize:0, abGap:0 };
+try{
+  var bcSaved = JSON.parse(localStorage.getItem(LS_BTNCFG) || "null");
+  if (bcSaved){
+    ["size", "gap", "mid", "abSize", "abGap"].forEach(function(k){
+      var v = parseInt(bcSaved[k], 10);
+      if (isFinite(v)) btnCfg[k] = Math.max(-5, Math.min(5, v));
+    });
+  }
+}catch(e){ /* unreadable saved levels — the standard layout stands */ }
+var btnCfgOpen = false;
+function btnCfgFactor(level, step){ return 1 + (step || 0.05) * level; }
+function saveBtnCfg(){
+  try{ localStorage.setItem(LS_BTNCFG, JSON.stringify(btnCfg)); }catch(e){ /* session only */ }
+}
+/* the middle gap's pixel shift: half of the gap's change goes to
+   each group — they move apart / together symmetrically, as a
+   transform, so the layout anchors and the 10% side inset are
+   untouched. The gap is measured off whichever controller is on
+   screen: the real bar, or the popup's preview when the bar is
+   hidden for touch play. When neither can be measured (bar
+   hidden, popup closed) the last shift stands. */
+function btnCfgMeasureShift(){
+  var src = null;
+  var bar = $("controllerBar");
+  if (bar && bar.offsetWidth) src = bar;
+  else if (btnCfgOpen){
+    var pv = $("bcPreviewBar");
+    if (pv && pv.offsetWidth) src = pv;
+  }
+  if (!src) return;
+  var dp = src.querySelector(".dpad");
+  var ab = src.querySelector(".ab-cluster");
+  if (!dp || !ab) return;
+  var cs = getComputedStyle(src);
+  var inner = src.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  var gap0 = inner - dp.offsetWidth - ab.offsetWidth;
+  if (!(gap0 > 0)) return;
+  var shift = (btnCfgFactor(btnCfg.mid) - 1) * gap0 / 2;
+  document.documentElement.style.setProperty("--bc-midshift", shift.toFixed(1) + "px");
+}
+function btnCfgPct(level, stepPct){
+  var p = level * (stepPct || 5);
+  return (p > 0 ? "+" + p : String(p)) + "%";
+}
+function syncBtnCfgUI(){
+  /* the 4th element is the % per step where it differs from 5:
+     the A / B gap slider steps 10% per level (−50%…+50%) */
+  var map = [["bcSize", "bcSizeVal", btnCfg.size], ["bcGap", "bcGapVal", btnCfg.gap], ["bcMid", "bcMidVal", btnCfg.mid], ["bcAbSize", "bcAbSizeVal", btnCfg.abSize], ["bcAbGap", "bcAbGapVal", btnCfg.abGap, 10]];
+  map.forEach(function(row){
+    var input = $(row[0]), val = $(row[1]);
+    if (input && String(input.value) !== String(row[2])) input.value = row[2];
+    if (val) val.textContent = btnCfgPct(row[2], row[3]);
+  });
+}
+/* slider 5 (A / B gap) — the horizontal centre offset between
+   the A and B buttons, computed in px from the active
+   breakpoint's base cluster geometry (read off the real bar's
+   cluster via its --ab-cw / --ab-ch / --ab-btn custom
+   properties, so every breakpoint gets its own correct base).
+   The horizontal offset moves ±5.5% of base per level — at
+   390px that is 47px / 65px / 83px at −5 / 0 / +5, a swing the
+   player can actually see, unlike the old diagonal-daylight
+   scaling (see the .ab-cluster note in the stylesheet). The
+   centre distance D is asked to grow ±3.8% per level and is
+   floored at the (possibly enlarged) button diameter + 2.5px,
+   so the circles never overlap; the vertical offset is then
+   solved as √(D² − h²) — at −5 the buttons swing closer
+   horizontally but a little further apart vertically, which
+   is what keeps daylight between them when the base geometry
+   is as tight as it is on narrow phones. At level 0, h and v
+   come out exactly the base --ab-dx / --ab-dy. */
+function btnCfgApplyAB(){
+  var cluster = null;
+  var bar = $("controllerBar");
+  if (bar) cluster = bar.querySelector(".ab-cluster");
+  if (!cluster) cluster = document.querySelector(".ab-cluster");
+  if (!cluster) return;
+  var cs = getComputedStyle(cluster);
+  function pv(name){ return parseFloat(cs.getPropertyValue(name)) || 0; }
+  var cw = pv("--ab-cw"), ch = pv("--ab-ch"), btn = pv("--ab-btn");
+  if (!(cw > 0 && ch > 0 && btn > 0)) return;
+  var dx = cw - btn, dy = ch - btn;
+  if (!(dx > 0 && dy > 0)) return;
+  var d0 = Math.sqrt(dx * dx + dy * dy);
+  var diam = btn * btnCfgFactor(btnCfg.abSize);
+  var L = btnCfg.abGap;
+  var h = dx * (1 + 0.055 * L);
+  var dTarget = Math.max(d0 * (1 + 0.038 * L), diam + 2.5);
+  var vSq = dTarget * dTarget - h * h;
+  var v = vSq > 64 ? Math.sqrt(vSq) : 8;
+  var root = document.documentElement.style;
+  root.setProperty("--ab-h", h.toFixed(1) + "px");
+  root.setProperty("--ab-v", v.toFixed(1) + "px");
+}
+function applyBtnCfg(){
+  var root = document.documentElement.style;
+  root.setProperty("--bc-sizef", String(btnCfgFactor(btnCfg.size)));
+  root.setProperty("--bc-gapf", String(btnCfgFactor(btnCfg.gap)));
+  root.setProperty("--bc-absizef", String(btnCfgFactor(btnCfg.abSize)));
+  root.setProperty("--bc-abgapf", String(btnCfgFactor(btnCfg.abGap, 0.10)));
+  btnCfgApplyAB(); /* slider 5's px offsets — before the mid-gap measure, which reads the cluster's width */
+  btnCfgMeasureShift();
+  syncBtnCfgUI();
+}
+function openBtnCfg(){
+  if (btnCfgOpen) return;
+  btnCfgOpen = true;
+  if (state === "playing") togglePause(true);
+  $("btnCfgBackdrop").hidden = false;
+  $("btnCfgPanel").hidden = false;
+  applyBtnCfg(); /* re-measure now the preview is on screen */
+}
+function closeBtnCfg(){
+  if (!btnCfgOpen) return;
+  btnCfgOpen = false;
+  $("btnCfgBackdrop").hidden = true;
+  $("btnCfgPanel").hidden = true;
+  applyBtnCfg(); /* re-measure against the real bar */
+  if (soundOn) sfx.ui();
+}
+[["bcSize", "size"], ["bcGap", "gap"], ["bcMid", "mid"], ["bcAbSize", "abSize"], ["bcAbGap", "abGap"]].forEach(function(pair){
+  var input = $(pair[0]);
+  if (input) input.addEventListener("input", function(){
+    var v = parseInt(input.value, 10);
+    if (!isFinite(v)) return;
+    btnCfg[pair[1]] = Math.max(-5, Math.min(5, v));
+    saveBtnCfg();
+    applyBtnCfg();
+  });
+});
+var bcResetEl = $("bcReset");
+if (bcResetEl) bcResetEl.addEventListener("click", function(){
+  btnCfg = { size:0, gap:0, mid:0, abSize:0, abGap:0 };
+  saveBtnCfg();
+  applyBtnCfg();
+  if (soundOn) sfx.ui();
+});
+$("btnCfgClose").addEventListener("click", closeBtnCfg);
+$("btnCfgBackdrop").addEventListener("click", closeBtnCfg);
+var btnCfgBtnEl = $("btnCfgBtn");
+if (btnCfgBtnEl){
+  btnCfgBtnEl.addEventListener("click", function(){
+    if (soundOn) sfx.ui();
+    if (settingsOpen) closeSettings(); /* the entry lives in Settings — swap panels, don't stack them */
+    openBtnCfg();
+  });
+}
+window.addEventListener("resize", function(){ applyBtnCfg(); });
+applyBtnCfg();
 function maybeShowChangelog(){
   var seen = seenVersion();
   if (seen === APP_VERSION) return;
@@ -9916,7 +10529,7 @@ function maybeShowChangelog(){
   changelogTimer = setInterval(function(){
     if (changelogOpen){ clearInterval(changelogTimer); changelogTimer = null; return; }
     if (tutorialOpen || controlChoiceOpen) return;
-    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || weeklySummaryOpen) return;
+    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || weeklySummaryOpen) return;
     if (!$("photoPanel").hidden) return;
     if (state === "playing") return;
     clearInterval(changelogTimer); changelogTimer = null;
@@ -9973,8 +10586,10 @@ function weeklySummaryData(){
   /* this device's own run counts even if the shared copy of it
      hasn't landed here yet (same rule as the season-reward grant) */
   var mine = myDuelRun(dw);
-  if (mine && !entries.some(function(e){ return e.name === mine.name; })){
-    entries.push({ w:dw, name:mine.name, score:mine.score, team:mine.team });
+  if (mine && !entries.some(function(e){ return e.name === mine.name || (mine.d && e.d && e.d === mine.d); })){
+    var mineEntry2 = { w:dw, name:mine.name, score:mine.score, team:mine.team };
+    if (mine.d) mineEntry2.d = mine.d;
+    entries.push(mineEntry2);
   }
   return { top:lastWeekTop3(), duelWeekend:dw, duelEntries:entries };
 }
@@ -10061,7 +10676,7 @@ function maybeShowWeeklySummary(reached){
   weeklySummaryTimer = setInterval(function(){
     if (weeklySummaryOpen || weeklySummarySeen()){ clearInterval(weeklySummaryTimer); weeklySummaryTimer = null; return; }
     if (tutorialOpen || controlChoiceOpen) return;
-    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || changelogOpen) return;
+    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen) return;
     if (!$("photoPanel").hidden) return;
     if (state === "playing") return;
     clearInterval(weeklySummaryTimer); weeklySummaryTimer = null;
@@ -10070,6 +10685,7 @@ function maybeShowWeeklySummary(reached){
 }
 
 /* ================= init ================= */
+getDeviceId(); /* this device's stable anonymous id — minted on first launch, then read back */
 loadScores();
 loadDuelMy();  /* this device's recorded duel run, if any */
 loadBossBeaten(); /* bosses beaten on this device — crowns in the boss selector */
