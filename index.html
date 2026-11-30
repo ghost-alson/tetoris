@@ -5396,7 +5396,7 @@ var unlockedSet = {}; /* items genuinely earned by playing — the only
 function isUnlocked(id){ return !!unlockedSet[id]; }
 var styleSel = { material:"crystal", bg:"", frame:"", animal:"", profileFrame:"" };
 var curMaterial = "crystal"; /* the finish drawCell paints right now */
-var wdOpen = false, wdSection = "style", wdSub = "pieces";
+var wdOpen = false, wdSection = "style", wdSub = "pieces", wdOpenPress = null;
 function loadStyle(){
   try{
     var s = JSON.parse(localStorage.getItem(LS_STYLE) || "null");
@@ -6105,7 +6105,7 @@ function drawCellMaterial(ctx, px, py, s, type){
    • Achievements — a grid of badge cards, closest to done first,
      earned ones last in gold.
    • Stats — the lifetime numbers as big readable cards. */
-function openWardrobe(tab){
+function openWardrobe(tab, ev){
   /* an optional name opens Me straight on that spot: a Style
      sub-tab ("pieces" / "bg" / "frame" / "profile") or a section
      ("ach" / "stats") — the profile avatar button in the rail uses
@@ -6130,6 +6130,13 @@ function openWardrobe(tab){
     if (want.sub) wdSub = want.sub;
   }
   wdOpen = true;
+  /* the opening press: the backdrop appears under the finger at
+     pointerdown, so the tap's own trailing click would land on it
+     and close Me at once — the backdrop handler ignores one click
+     within 600ms and 24px of this press, exactly like the duel
+     panel's guard (see openDuel). */
+  wdOpenPress = (ev && ev.type === "pointerdown" && typeof ev.clientX === "number")
+    ? { x:ev.clientX, y:ev.clientY, t:performance.now() } : null;
   if (state === "playing") togglePause(true);
   renderWardrobe();
   $("wdBackdrop").hidden = false;
@@ -6139,6 +6146,7 @@ function openWardrobe(tab){
 function closeWardrobe(){
   if (!wdOpen) return;
   wdOpen = false;
+  wdOpenPress = null;
   $("wdBackdrop").hidden = true;
   $("wdPanel").hidden = true;
 }
@@ -7036,11 +7044,19 @@ function fmtTotalTime(ms){
   return Math.floor(mins / 60) + "h " + ("0" + (mins % 60)).slice(-2) + "m";
 }
 var profileAvatarBtnEl = $("profileAvatarBtn");
-if (profileAvatarBtnEl) bindFastTap(profileAvatarBtnEl, function(){ openWardrobe("profile"); });
+if (profileAvatarBtnEl) bindFastTap(profileAvatarBtnEl, function(e){ openWardrobe("profile", e); });
 var wdCloseEl = $("wdClose");
 if (wdCloseEl) wdCloseEl.addEventListener("click", closeWardrobe);
 var wdBackdropEl = $("wdBackdrop");
-if (wdBackdropEl) wdBackdropEl.addEventListener("click", closeWardrobe);
+if (wdBackdropEl) wdBackdropEl.addEventListener("click", function(e){
+  if (wdOpenPress){
+    var press = wdOpenPress;
+    wdOpenPress = null; /* one-shot: only the opening tap's own trailing click is ignored */
+    if (performance.now() - press.t < 600 &&
+        Math.abs(e.clientX - press.x) <= 24 && Math.abs(e.clientY - press.y) <= 24) return;
+  }
+  closeWardrobe();
+});
 [["wdSecStyle", "style"], ["wdSecAch", "ach"], ["wdSecStats", "stats"]].forEach(function(pair){
   var btn = $(pair[0]);
   if (btn) btn.addEventListener("click", function(){
@@ -9381,7 +9397,7 @@ if (hapticsBtnEl) bindFastTap(hapticsBtnEl, function(){
    the On/Off words beside each row, refreshed from the live state
    every time anything flips (the update functions above call
    syncSettingsStates) and every time the panel opens. */
-var settingsOpen = false;
+var settingsOpen = false, settingsOpenPress = null;
 function syncSettingsStates(){
   var map = [
     ["bgmState", typeof bgmOn !== "undefined" ? bgmOn : true],
@@ -9573,9 +9589,15 @@ if (adminBtnEl){
     openAdmin();
   });
 }
-function openSettings(){
+function openSettings(ev){
   syncSettingsStates();
   settingsOpen = true;
+  /* same opening-press guard as the Me hub and the duel panel:
+     the backdrop appears under the finger at pointerdown, so the
+     tap's own trailing click would land on it and close Settings
+     at once. */
+  settingsOpenPress = (ev && ev.type === "pointerdown" && typeof ev.clientX === "number")
+    ? { x:ev.clientX, y:ev.clientY, t:performance.now() } : null;
   $("settingsBackdrop").hidden = false;
   $("settingsPanel").hidden = false;
   var g = $("settingsBtn");
@@ -9583,18 +9605,27 @@ function openSettings(){
 }
 function closeSettings(){
   settingsOpen = false;
+  settingsOpenPress = null;
   $("settingsBackdrop").hidden = true;
   $("settingsPanel").hidden = true;
   var g = $("settingsBtn");
   if (g) g.setAttribute("aria-expanded", "false");
 }
 var settingsBtnEl = $("settingsBtn");
-if (settingsBtnEl) bindFastTap(settingsBtnEl, function(){
-  if (settingsOpen) closeSettings(); else openSettings();
+if (settingsBtnEl) bindFastTap(settingsBtnEl, function(e){
+  if (settingsOpen) closeSettings(); else openSettings(e);
   if (soundOn) sfx.ui();
 });
 $("settingsClose").addEventListener("click", closeSettings);
-$("settingsBackdrop").addEventListener("click", closeSettings);
+$("settingsBackdrop").addEventListener("click", function(e){
+  if (settingsOpenPress){
+    var press = settingsOpenPress;
+    settingsOpenPress = null; /* one-shot: only the opening tap's own trailing click is ignored */
+    if (performance.now() - press.t < 600 &&
+        Math.abs(e.clientX - press.x) <= 24 && Math.abs(e.clientY - press.y) <= 24) return;
+  }
+  closeSettings();
+});
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && settingsOpen) closeSettings();
 });
@@ -10910,9 +10941,12 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.4.1";
+var APP_VERSION = "1.4.2";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.4.2", notes:[
+    "Fixed: tapping your profile picture closed Me straight away — the panel now stays open."
+  ] },
   { version:"1.4.1", notes:[
     "The D-pad gap slider now steps by 10% per level, like the A/B gap."
   ] },
