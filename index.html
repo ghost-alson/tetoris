@@ -844,10 +844,6 @@
         to{ box-shadow:0 0 26px 7px rgba(255,92,138,.80), inset 0 0 22px rgba(255,92,138,.55); }
       }
       @media (prefers-reduced-motion: reduce){ .frame-layer.frame-neon{ animation:none; } }
-      .frame-layer.frame-gold{
-        border:3px solid #d9a812; outline:2px solid #ffe27a; outline-offset:3px;
-        box-shadow:0 0 18px rgba(217,168,18,.50), inset 0 0 14px rgba(217,168,18,.35);
-      }
       .frame-layer.frame-silver{
         border:3px solid #aeb9c4; outline:2px solid #eef3f8; outline-offset:3px;
         box-shadow:0 0 16px rgba(190,205,220,.55), inset 0 0 12px rgba(220,232,244,.40);
@@ -861,9 +857,10 @@
          The golden season frame (Me › Style › Frame): a rich gold
          frame with the won season inscribed on a plaque at the
          bottom — "👑 S1". One frame per season won (Golden
-         Champion S1, S2, …). */
+         Champion S1, S2, …). Plain simple gold — just the
+         frame and the plaque, nothing busy. */
       .frame-layer.frame-champ{
-        border:3px solid #d9a812; outline:2px solid #ffe27a; outline-offset:3px;
+        border:2px solid #d9a812; outline:1.5px solid #ffe27a; outline-offset:2px;
         box-shadow:0 0 22px rgba(217,168,18,.65), inset 0 0 16px rgba(217,168,18,.42);
       }
       .frame-season{
@@ -874,8 +871,8 @@
         box-shadow:0 2px 8px rgba(0,0,0,.30); white-space:nowrap;
       }
       .wd-frame-box .frame-season{ font-size:.52rem; padding:1px 7px; bottom:4px; }
-      /* the crown profile frame: a circular gold ring with laurel
-         leaves and a season badge ("S1"), worn around the profile
+      /* the crown profile frame: a circular gold ring with tiny
+         gems and a season badge ("S1"), worn around the profile
          circle — the rail button, the Me header, and the player's
          own leaderboard / duel rows */
       .pframe-overlay{ position:absolute; inset:-8%; pointer-events:none; z-index:3; }
@@ -5222,7 +5219,6 @@ var ACHIEVEMENTS = [
   { id:"level-up",        name:"Level Up",        desc:"Reach level 5",                                 stat:"bestLevel",     need:5,      item:"space" },
   { id:"deep-diver",      name:"Deep Diver",      desc:"Clear 50 lines in one game",                    stat:"bestLinesGame", need:50,     item:"ocean" },
   { id:"streak",          name:"Streak",          desc:"Play 3 days in a row",                          stat:"streak",        need:3,      item:"meadow" },
-  { id:"crown-winner",    name:"Crown Winner",    desc:"Win a weekly crown — finish a week at #1",      stat:"crowns",        need:1,      item:"gold" },
   { id:"style-collector", name:"Style Collector", desc:"Unlock 3 wardrobe items",                       stat:"items",         need:3,      item:"bamboo" },
   { id:"veteran",         name:"Veteran",         desc:"Play 20 games",                                 stat:"games",         need:20,     item:"metal" },
   { id:"combo-star",      name:"Combo Star",      desc:"Reach a 5x combo in one game",                  stat:"bestCombo",     need:5,      item:"obsidian" },
@@ -5276,7 +5272,6 @@ var FRAME_CATALOG = [
   { id:"vines",     name:"Wooden Vines", unlock:unlockCond("tetrises", 3, "Clear 3 Tetrises") },
   { id:"neonframe", name:"Neon Tube",    unlock:unlockCond("bestScore", 20000, "Score 20,000 in one game") },
   { id:"bamboo",    name:"Bamboo",       ach:"style-collector" },
-  { id:"gold",      name:"Golden Crown", ach:"crown-winner" },
   { id:"silver",    name:"Silver Laurel", ach:"perfectionist" },
   { id:"crystal",   name:"Crystal",       ach:"comeback-kid" },
   { id:"floral",    name:"Floral",        ach:"social-star" }
@@ -5471,9 +5466,7 @@ function seasonNumberForWeekend(w){
 }
 function seasonLabel(n){ return "S" + n; }
 function isSeasonFrameId(id){ return typeof id === "string" && /^gold-s\d+$/.test(id); }
-function seasonOfFrameId(id){ var m = /^gold-s(\d+)$/.exec(id || ""); return m ? parseInt(m[1], 10) : 0; }
 function isProfileFrameId(id){ return typeof id === "string" && /^crown-s\d+$/.test(id); }
-function seasonOfProfileFrameId(id){ var m = /^crown-s(\d+)$/.exec(id || ""); return m ? parseInt(m[1], 10) : 0; }
 /* every season this device has won, oldest first — the lifetime
    record in the stats, unioned with the season items in the
    unlocked set, so either record alone can rebuild the list */
@@ -5488,6 +5481,8 @@ function seasonsWon(){
   });
   return Object.keys(set).map(function(k){ return parseInt(k, 10); }).sort(function(a, b){ return a - b; });
 }
+function seasonOfFrameId(id){ var m = /^gold-s(\d+)$/.exec(id || ""); return m ? parseInt(m[1], 10) : 0; }
+function seasonOfProfileFrameId(id){ var m = /^crown-s(\d+)$/.exec(id || ""); return m ? parseInt(m[1], 10) : 0; }
 /* the season of the crown profile frame currently worn, or null */
 function currentProfileFrameSeason(){
   var n = seasonOfProfileFrameId(styleSel.profileFrame);
@@ -5551,14 +5546,21 @@ function checkSeasonRewards(){
   checkUnlocks(true); /* the new items count toward Style Collector — settle it silently */
   if (wdOpen) renderWardrobe();
 }
-/* the crown profile frame overlay: a gold ring with laurel leaves
+/* the crown profile frame overlay: a gold ring with tiny gems
    (drawn in code as one inline SVG) and its season badge */
 var PFRAME_SVG = (function(){
-  var leaves = "";
-  [-140, -105, -70, -35, 35, 70, 105, 140].forEach(function(a){
-    leaves += '<g transform="rotate(' + a + ' 50 50)"><path d="M50 0.5 C53.8 4.5 53.8 10 50 14 C46.2 10 46.2 4.5 50 0.5 Z" fill="#5e8f3e" stroke="#d9a812" stroke-width="0.8"/></g>';
+  var gems = "";
+  /* tiny gems along the top arc where the laurel leaves were:
+     ruby at the top, then sapphire, emerald and black onyx
+     outwards — the gem colours from the old tier frames. Each
+     gem is a gold setting with the coloured stone and a white
+     sparkle, sitting on the ring band. */
+  var GEM_COLORS = ["#1e1e28", "#2e9e5b", "#2e6fd8", "#c0392b", "#c0392b", "#2e6fd8", "#2e9e5b", "#1e1e28"];
+  [-140, -105, -70, -35, 35, 70, 105, 140].forEach(function(a, i){
+    var c = GEM_COLORS[i];
+    gems += '<g transform="rotate(' + a + ' 50 50)"><circle cx="50" cy="7" r="3.2" fill="#d9a812"/><circle cx="50" cy="7" r="2.3" fill="' + c + '"/><circle cx="49.2" cy="6.2" r="0.7" fill="#ffffff"/></g>';
   });
-  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="45" fill="none" stroke="#d9a812" stroke-width="5"/><circle cx="50" cy="50" r="39" fill="none" stroke="#ffe27a" stroke-width="1.6"/>' + leaves + '</svg>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="45" fill="none" stroke="#d9a812" stroke-width="5"/><circle cx="50" cy="50" r="39" fill="none" stroke="#ffe27a" stroke-width="1.6"/>' + gems + '</svg>';
 })();
 function makePFrameOverlay(n){
   var ov = document.createElement("span");
@@ -5690,8 +5692,8 @@ function renderBg(){
 /* ---------- board frames ----------
    Vines, bamboo and the floral garland are inline SVGs drawn around
    the board (wooden posts with twirling vines; segmented bamboo
-   stalks; flowering stems). Neon, gold, silver and crystal are pure
-   CSS on the same layer (see .frame-layer.frame-neon / .frame-gold /
+   stalks; flowering stems). Neon, silver and crystal are pure
+   CSS on the same layer (see .frame-layer.frame-neon /
    .frame-silver / .frame-crystal). The viewBox matches the board
    wrap's proportions and strokes are non-scaling, so the posts stay
    crisp at any size. */
@@ -5710,7 +5712,6 @@ function renderFrame(){
   if (styleSel.frame === "vines") fl.innerHTML = FRAME_SVGS.vines;
   else if (styleSel.frame === "bamboo") fl.innerHTML = FRAME_SVGS.bamboo;
   else if (styleSel.frame === "neonframe") fl.classList.add("frame-neon");
-  else if (styleSel.frame === "gold") fl.classList.add("frame-gold");
   else if (styleSel.frame === "silver") fl.classList.add("frame-silver");
   else if (styleSel.frame === "crystal") fl.classList.add("frame-crystal");
   else if (styleSel.frame === "floral") fl.innerHTML = FRAME_SVGS.floral;
@@ -6256,8 +6257,9 @@ function equipAnimal(a){
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
-/* the identity header card: animal, name, the look currently worn,
-   best score and board rank (this week first, all-time alongside) */
+/* the identity header card: animal, name, the win lines (Solo /
+   Team Duel / Boss counts), best score and board rank (this week
+   first, all-time alongside) */
 function renderWdId(){
   var av = $("wdIdAvatar");
   if (av){
@@ -6276,14 +6278,23 @@ function renderWdId(){
   if (nm) nm.textContent = myName || "You";
   var look = $("wdIdLook");
   if (look){
-    var matIt = findItem(MATERIAL_CATALOG, styleSel.material);
-    var bgIt = styleSel.bg ? findItem(BG_CATALOG, styleSel.bg) : null;
-    var frIt = styleSel.frame ? (findItem(FRAME_CATALOG, styleSel.frame) || (isSeasonFrameId(styleSel.frame) ? { name:"Golden Champion " + seasonLabel(seasonOfFrameId(styleSel.frame)) } : null)) : null;
-    var pfN = currentProfileFrameSeason();
-    look.textContent = (matIt ? matIt.name : "Crystal") + " blocks · " +
-      (bgIt ? bgIt.name + " background" : "Plain background") + " · " +
-      (frIt ? frIt.name + " frame" : "No frame") +
-      (pfN ? " · Crown " + seasonLabel(pfN) + " profile frame" : "");
+    /* the win lines replace the look line: one line per category
+       won, in the same type, colour and size as the look line
+       (the .wd-id-look children inherit it). With no wins at
+       all, the line stays empty. */
+    var soloWins = Math.max(countMyCrowns(), stats.crowns || 0);
+    var duelWins = seasonsWon().length;
+    var bossWins = Object.keys(bossBeaten).length;
+    var winLines = [];
+    if (soloWins >= 1) winLines.push(soloWins + "x Solo Champion");
+    if (duelWins >= 1) winLines.push(duelWins + "x Team Duel Champion");
+    if (bossWins >= 1) winLines.push(bossWins + "x Boss Defeated");
+    look.textContent = "";
+    winLines.forEach(function(t){
+      var d = document.createElement("div");
+      d.textContent = t;
+      look.appendChild(d);
+    });
   }
   var best = $("wdIdBest");
   if (best) best.textContent = stats.bestScore ? stats.bestScore.toLocaleString("en-US") : "—";
@@ -6394,7 +6405,6 @@ function framePreviewEl(frameId){
   if (frameId === "vines") fl.innerHTML = FRAME_SVGS.vines;
   else if (frameId === "bamboo") fl.innerHTML = FRAME_SVGS.bamboo;
   else if (frameId === "neonframe") fl.classList.add("frame-neon");
-  else if (frameId === "gold") fl.classList.add("frame-gold");
   else if (frameId === "silver") fl.classList.add("frame-silver");
   else if (frameId === "crystal") fl.classList.add("frame-crystal");
   else if (frameId === "floral") fl.innerHTML = FRAME_SVGS.floral;
@@ -10900,9 +10910,14 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.39";
+var APP_VERSION = "1.4";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.4", notes:[
+    "Your profile now shows your wins instead of your look: how many times you've been Solo Champion, Team Duel Champion, and how many bosses you've defeated.",
+    "The golden champion frames are back to a simple gold design.",
+    "The crown profile frames now carry tiny gems instead of laurel leaves."
+  ] },
   { version:"1.3.38", notes:[
     "New Private Mode in Settings: turn it on and your scores, Team Duel runs and photo stay on this device only — never on the shared board.",
     "The game now asks your name the first time you play, so everyone is named from day one."
@@ -11577,6 +11592,7 @@ $("namePromptInput").addEventListener("keydown", function(e){
 });
 
 /* ================= init ================= */
+
 getDeviceId(); /* this device's stable anonymous id — minted on first launch, then read back */
 loadScores();
 syncPrivateUI(); /* Private Mode row, Admin entry visibility and the Device ID line, from the cached record */
