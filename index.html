@@ -391,8 +391,8 @@
            the calc()s below. At level 0 both factors are 1 and the
            pad is exactly these sizes. --bc-gapf scales the visible
            daylight between the four buttons — the diagonal gap,
-           pitch × √2 − button diameter — so ±5% per level means
-           ±5% of the gap the player actually sees; and the pitch
+           pitch × √2 − button diameter — so ±10% per level means
+           ±10% of the gap the player actually sees; and the pitch
            never drops below 0.72 × the (possibly enlarged) button,
            so the circles can never overlap. --bc-midshift is the
            third slider: the two groups shift apart / together by
@@ -2867,8 +2867,8 @@
          between the D-pad group and the A / B group, A / B button
          size, and the gap between the A and B buttons. Each slider
          has 11 stops (−5…+5); the middle (0) is the standard
-         layout and every step is 5%, except the A / B gap slider,
-         whose steps are 10% (−50%…+50%). Each row is one line —
+         layout and every step is 5%, except the D-pad gap and
+         A / B gap sliders, whose steps are 10% (−50%…+50%). Each row is one line —
          label, slider, value readout — so all five rows and the
          preview fit on one phone screen. Below the sliders, a live
          preview of the controller — the same markup and classes as
@@ -2882,7 +2882,7 @@
         <button class="lb-close" id="btnCfgClose" type="button" aria-label="Close button configuration">✕</button>
       </div>
       <div class="bc-body">
-        <p class="bc-note">Tune the on-screen buttons for this device. The middle of each slider is the standard layout — every step changes it by 5%, except the A/B gap, which steps by 10%.</p>
+        <p class="bc-note">Tune the on-screen buttons for this device. The middle of each slider is the standard layout — every step changes it by 5%, except the D-pad gap and the A/B gap, which step by 10%.</p>
         <div class="bc-row">
           <span class="bc-label">D-pad button size</span>
           <input type="range" class="bc-slider" id="bcSize" min="-5" max="5" step="1" value="0" aria-label="D-pad button size" />
@@ -10910,9 +10910,12 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.4";
+var APP_VERSION = "1.4.1";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.4.1", notes:[
+    "The D-pad gap slider now steps by 10% per level, like the A/B gap."
+  ] },
   { version:"1.4", notes:[
     "Your profile now shows your wins instead of your look: how many times you've been Solo Champion, Team Duel Champion, and how many bosses you've defeated.",
     "The golden champion frames are back to a simple gold design.",
@@ -11191,8 +11194,8 @@ if (versionCopyBtnEl){
    D-pad buttons, the horizontal gap between the D-pad group
    and the A / B group, A / B button size, and the gap between
    the A and B buttons. Each slider runs −5…+5 in whole steps; 0
-   is the standard layout and every step is 5% — except the A / B
-   gap, which steps 10% per level (−50%…+50%). The levels become
+   is the standard layout and every step is 5% — except the D-pad
+   gap and the A / B gap, which step 10% per level (−50%…+50%). The levels become
    CSS factors (--bc-sizef / --bc-gapf / --bc-absizef /
    --bc-abgapf) and a measured pixel shift
    (--bc-midshift) on :root, so the real controller bar and the
@@ -11246,8 +11249,8 @@ function btnCfgPct(level, stepPct){
 }
 function syncBtnCfgUI(){
   /* the 4th element is the % per step where it differs from 5:
-     the A / B gap slider steps 10% per level (−50%…+50%) */
-  var map = [["bcSize", "bcSizeVal", btnCfg.size], ["bcGap", "bcGapVal", btnCfg.gap], ["bcMid", "bcMidVal", btnCfg.mid], ["bcAbSize", "bcAbSizeVal", btnCfg.abSize], ["bcAbGap", "bcAbGapVal", btnCfg.abGap, 10]];
+     the D-pad gap and A / B gap sliders step 10% per level (−50%…+50%) */
+  var map = [["bcSize", "bcSizeVal", btnCfg.size], ["bcGap", "bcGapVal", btnCfg.gap, 10], ["bcMid", "bcMidVal", btnCfg.mid], ["bcAbSize", "bcAbSizeVal", btnCfg.abSize], ["bcAbGap", "bcAbGapVal", btnCfg.abGap, 10]];
   map.forEach(function(row){
     var input = $(row[0]), val = $(row[1]);
     if (input && String(input.value) !== String(row[2])) input.value = row[2];
@@ -11297,7 +11300,7 @@ function btnCfgApplyAB(){
 function applyBtnCfg(){
   var root = document.documentElement.style;
   root.setProperty("--bc-sizef", String(btnCfgFactor(btnCfg.size)));
-  root.setProperty("--bc-gapf", String(btnCfgFactor(btnCfg.gap)));
+  root.setProperty("--bc-gapf", String(btnCfgFactor(btnCfg.gap, 0.10)));
   root.setProperty("--bc-absizef", String(btnCfgFactor(btnCfg.abSize)));
   root.setProperty("--bc-abgapf", String(btnCfgFactor(btnCfg.abGap, 0.10)));
   btnCfgApplyAB(); /* slider 5's px offsets — before the mid-gap measure, which reads the cluster's width */
