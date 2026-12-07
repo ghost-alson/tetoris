@@ -2,23 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffd9e2" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffd9e2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#241b22" />
+    <meta name="description" content="Tetoris — a modern Tetris with Chiikawa pieces, boss fights, co-op turns and weekend team duels." />
     <!-- Security: this page runs one inline script and talks to exactly two
          hosts besides the font CDN — the shared hi-score stores. The CSP
          below pins scripts/styles to this page, fonts to Google Fonts, and
          network calls to those two stores, so injected markup or a
          tampered score record cannot load or phone out anywhere else. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.restful-api.dev https://extendsclass.com; manifest-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.restful-api.dev https://extendsclass.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Tetoris" />
-    <link rel="apple-touch-icon" href="assets/icon.webp" />
-    <link rel="icon" href="assets/icon.webp" />
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Tetoris","short_name":"Tetoris","start_url":".","display":"standalone","background_color":"%23fff6ec","theme_color":"%23ffd9e2","icons":[{"src":"assets/icon.webp","sizes":"256x256","type":"image/webp","purpose":"any"}]}' />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="icon" href="assets/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <title>Tetoris</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +38,7 @@
       ::selection{ background:transparent; }
       :root{
         --bg:#fff6ec; --bg-soft:#ffeef3; --panel:#ffffff; --panel-edge:#f3ddd2;
-        --ink:#46302c; --muted:#97776d; --accent:#ff7d9c; --accent-deep:#e7547c;
+        --ink:#46302c; --muted:#6d4c41; --accent:#ff7d9c; --accent-deep:#c2185b; --on-accent:#46302c;
         --accent2:#3f9fd2; --board:#372a33; --board-edge:#241b22;
         --chip:#fff1e4; --good:#3d9d63;
         --shadow:0 10px 28px rgba(150,80,60,.14);
@@ -45,7 +47,7 @@
       @media (prefers-color-scheme: dark){
         :root{
           --bg:#211820; --bg-soft:#2a1e28; --panel:#2e2330; --panel-edge:#463447;
-          --ink:#ffeee6; --muted:#c4a49d; --accent:#ff8fab; --accent-deep:#ff7d9c;
+          --ink:#ffeee6; --muted:#c4a49d; --accent:#ff8fab; --accent-deep:#ff7d9c; --on-accent:#2b1a20;
           --accent2:#6ec1e8; --board:#1c141c; --board-edge:#0f0a10;
           --chip:#3a2a33; --shadow:0 10px 28px rgba(0,0,0,.4);
           color-scheme: dark;
@@ -130,7 +132,7 @@
       .champion-prompt input:focus{ border-color:#ffe27a; }
       .champion-prompt .cp-save{
         flex:0 0 auto; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; cursor:pointer;
-        background:var(--accent); color:#fff; border:none; border-bottom:3px solid var(--accent-deep);
+        background:var(--accent); color:var(--on-accent); border:none; border-bottom:3px solid var(--accent-deep);
         border-radius:999px; padding:8px 14px; min-height:40px;
       }
       .champion-prompt .cp-save:active{ transform:translateY(2px); border-bottom-width:1px; }
@@ -173,7 +175,7 @@
          accent and has its own class.) */
       .icon-sound-btn{
         width:42px; height:42px; min-height:42px; border-radius:50%; cursor:pointer;
-        border:2px solid var(--accent-deep); background:var(--accent); color:#fff;
+        border:2px solid var(--accent-deep); background:var(--accent); color:var(--on-accent);
         box-shadow:var(--shadow); padding:0; position:relative;
         display:flex; align-items:center; justify-content:center;
         font-size:1.15rem; line-height:1; touch-action:none;
@@ -215,7 +217,7 @@
          turns battle orange and pulses, so the state reads at a glance */
       .duel-btn{ font-size:1.05rem; }
       .duel-btn.live{
-        background:#f06423; border-color:#c24a12;
+        background:#c24a12; border-color:#c24a12;
         animation:duelPulse 1.6s ease-in-out infinite;
       }
       @keyframes duelPulse{
@@ -293,7 +295,7 @@
       .resume-offer[hidden]{ display:none; }
       .resume-offer .ro-title{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.02rem; color:#ffe27a; line-height:1.2; }
       .resume-offer .ro-meta{ font-size:.78rem; font-weight:700; color:#ffd9e2; line-height:1.4; }
-      .resume-offer .bigbtn{ font-size:1rem; padding:10px 24px; min-height:46px; }
+      .resume-offer .bigbtn{ font-size:1rem; padding:10px 24px; min-height:46px; max-width:100%; white-space:normal; line-height:1.25; }
       .resume-offer .ro-discard{
         background:none; border:none; cursor:pointer; color:#ffd9e2;
         font-family:"Nunito",sans-serif; font-weight:800; font-size:.74rem;
@@ -324,7 +326,7 @@
       @media (prefers-reduced-motion: reduce){ .champion-banner.celebrate{ animation-duration:.01s; } }
       .bigbtn{
         font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.15rem; cursor:pointer;
-        background:var(--accent); color:#fff; border:none; border-bottom:5px solid var(--accent-deep);
+        background:var(--accent); color:var(--on-accent); border:none; border-bottom:5px solid var(--accent-deep);
         border-radius:999px; padding:12px 34px; min-height:52px;
       }
       .bigbtn:active{ transform:translateY(2px); border-bottom-width:2px; }
@@ -445,7 +447,7 @@
       }
       .rail-mod[hidden]{ display:none; }
       .mod-btn{
-        background:#d9a812; border-color:#9a7405; color:#fff;
+        background:#d9a812; border-color:#9a7405; color:var(--on-accent);
       }
       /* spent: the uses ran out — the button stays on the rail,
          faded to grey, instead of vanishing */
@@ -633,7 +635,7 @@
          as the player sees them beside the board */
       .tutorial-list .tut-icon.rail-icon{
         width:30px; height:30px; min-width:30px; border-radius:50%;
-        background:var(--accent); border:2px solid var(--accent-deep); color:#fff;
+        background:var(--accent); border:2px solid var(--accent-deep); color:var(--on-accent);
         padding:0;
       }
       .tutorial-list .tut-icon.rail-icon svg{ display:block; }
@@ -648,7 +650,7 @@
         border-radius:999px; padding:9px 16px; min-height:42px;
         border:2px solid var(--panel-edge); background:var(--chip); color:var(--ink);
       }
-      .tut-btn.primary{ background:var(--accent); border-color:var(--accent-deep); color:#fff; border-bottom:4px solid var(--accent-deep); }
+      .tut-btn.primary{ background:var(--accent); border-color:var(--accent-deep); color:var(--on-accent); border-bottom:4px solid var(--accent-deep); }
       .tut-btn.primary:active{ transform:translateY(2px); border-bottom-width:2px; }
       .tut-btn.ghost{ background:transparent; border-color:transparent; color:var(--muted); text-decoration:underline; }
       .tut-btn:disabled{ opacity:.45; cursor:default; }
@@ -690,7 +692,7 @@
       .choice-btn:active{ transform:scale(.97); }
       .choice-btn .choice-icon{
         width:52px; height:52px; border-radius:50%; flex:0 0 auto;
-        background:var(--accent); color:#fff; border:2px solid var(--accent-deep);
+        background:var(--accent); color:var(--on-accent); border:2px solid var(--accent-deep);
         display:flex; align-items:center; justify-content:center;
       }
       /* the label sits on its own line with the explanation on the
@@ -757,7 +759,7 @@
         border:2px solid var(--panel-edge); background:var(--chip); color:var(--muted);
         border-radius:999px; padding:7px 4px; min-height:38px;
       }
-      .lb-tab.on{ background:var(--accent); border-color:var(--accent-deep); color:#fff; }
+      .lb-tab.on{ background:var(--accent); border-color:var(--accent-deep); color:var(--on-accent); }
       .lb-tab:active{ transform:scale(.97); }
       /* week cycler: sits on the weekly board — ‹ steps back one week
          (that week's top 3), › steps forward again toward this week */
@@ -787,7 +789,7 @@
       .lb-row.mine{ outline:2px solid var(--accent); outline-offset:-2px; }
       .lb-row .you-tag{
         display:inline-block; font-size:.58rem; font-weight:900; letter-spacing:.06em;
-        background:var(--accent); color:#fff; border-radius:999px; padding:1px 6px; margin-left:6px; vertical-align:2px;
+        background:var(--accent); color:var(--on-accent); border-radius:999px; padding:1px 6px; margin-left:6px; vertical-align:2px;
       }
       .lb-row .lb-lvl{
         display:inline-block; font-size:.62rem; font-weight:900; letter-spacing:.03em;
@@ -813,13 +815,6 @@
          Same top-anchored shell as the leaderboard (the .lb-panel
          classes carry the frame); everything below is duel-specific:
          the live banner, the team picker and the team standings. */
-      .duel-status{
-        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.02rem; line-height:1.3;
-        border-radius:12px; padding:9px 12px; margin-bottom:10px; text-align:center;
-        background:var(--chip); border:2px solid var(--panel-edge);
-      }
-      .duel-status.live{ background:rgba(240,100,35,.16); border-color:#f06423; color:#c24a12; }
-      @media (prefers-color-scheme: dark){ .duel-status.live{ color:#ffb287; } }
       .duel-note{ font-size:.84rem; font-weight:700; color:var(--muted); line-height:1.45; margin:0 0 10px; }
       /* live countdown to the next duel — d:hh:mm:ss,
          ticking every second */
@@ -847,7 +842,6 @@
         padding:8px 12px; min-height:40px; outline:none;
       }
       .duel-name-row input:focus{ border-color:var(--accent); }
-      .duel-as{ font-size:.86rem; font-weight:800; margin:0 0 10px; }
       .duel-teams{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 10px; }
       .duel-team-btn{
         font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1rem; cursor:pointer;
@@ -855,12 +849,12 @@
         border-radius:14px; padding:10px 6px; min-height:52px; line-height:1.2;
       }
       .duel-team-btn small{ display:block; font-family:"Nunito",sans-serif; font-size:.68rem; font-weight:800; color:var(--muted); margin-top:2px; }
-      .duel-team-btn.on{ background:var(--accent); border-color:var(--accent-deep); color:#fff; }
-      .duel-team-btn.on small{ color:#ffe3ec; }
+      .duel-team-btn.on{ background:var(--accent); border-color:var(--accent-deep); color:var(--on-accent); }
+      .duel-team-btn.on small{ color:var(--on-accent); }
       .duel-team-btn:active{ transform:scale(.97); }
       .duel-start{
         display:block; width:100%; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.05rem; cursor:pointer;
-        background:#f06423; color:#fff; border:none; border-bottom:4px solid #c24a12;
+        background:#c24a12; color:#fff; border:none; border-bottom:4px solid #c24a12;
         border-radius:999px; padding:11px 20px; min-height:48px; margin:0 0 6px;
       }
       .duel-start:active{ transform:translateY(2px); border-bottom-width:2px; }
@@ -1182,8 +1176,8 @@
       }
       .mode-box:active{ transform:scale(.97); }
       /* ---------- mode picker — opened by tapping the Mode section ----------
-         Full-width rows — Normal, Duel and a disabled Co-op row
-         (Coming soon) — on the shared panel shell (.lb-panel).
+         Full-width rows — Normal, Duel, Co-op and Boss — on the
+         shared panel shell (.lb-panel).
          The row for the mode the game is in wears the accent
          fill and a Current tag. */
       .mode-panel{ width:min(360px, calc(100vw - 24px)); }
@@ -1204,17 +1198,14 @@
       @media (prefers-color-scheme: dark){ .mode-opt .mode-opt-hp{ color:#ff8f8f; } }
       .mode-opt .mode-opt-tag{
         display:none; flex:0 0 auto; font-size:.58rem; font-weight:900; letter-spacing:.06em;
-        background:var(--accent); color:#fff; border-radius:999px; padding:2px 8px; text-transform:uppercase;
+        background:var(--accent); color:var(--on-accent); border-radius:999px; padding:2px 8px; text-transform:uppercase;
       }
-      .mode-opt.on{ background:var(--accent); border-color:var(--accent-deep); color:#fff; }
-      .mode-opt.on .mode-opt-desc{ color:#ffe3ec; }
+      .mode-opt.on{ background:var(--accent); border-color:var(--accent-deep); color:var(--on-accent); }
+      .mode-opt.on .mode-opt-desc{ color:var(--on-accent); }
       .mode-opt.on .mode-opt-tag{ display:inline-block; background:#fff; color:var(--accent-deep); }
-      /* Co-op — listed in the picker but not built yet: the row is
-         a disabled button, dimmed, with its Coming soon tag always
-         showing (the tag is otherwise only for the Current mode). */
-      .mode-opt.soon{ opacity:.55; cursor:default; }
-      .mode-opt.soon:active{ transform:none; }
-      .mode-opt.soon .mode-opt-tag{ display:inline-block; background:var(--panel-edge); color:var(--ink); }
+      /* the Co-op option's "Your turn!" tag — shown when a turn is
+         waiting, even though Co-op isn't the current mode */
+      .mode-opt .mode-opt-tag.turn{ display:inline-block; }
       .mode-box .mode-k{ font-size:.60rem; font-weight:900; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; }
       .mode-box .mode-v{ font-family:"Baloo 2",sans-serif; font-size:1.3rem; font-weight:800; line-height:1.15; color:var(--accent-deep); white-space:nowrap; }
       .mode-box.duel .mode-v{ color:#c24a12; }
@@ -1231,7 +1222,7 @@
          width of the playing field, overlapping the board's top
          edge — a little space on top, a little into the board —
          and the HP section sits in the right-hand bar below the
-         Score section: 10 grid squares, each worth 10 HP. Neither
+         Score section: one grid square per 10 HP. Neither
          pushes the board down, shrinks it, or moves anything else. */
       /* the mothership: a super-long ship spanning the FULL width
          of the playing field — left/right pinned to the board's own
@@ -1884,7 +1875,7 @@
       .wd-id-avatar:active{ transform:scale(.94); }
       .wd-id-main{ flex:1 1 auto; min-width:0; text-align:left; }
       .wd-id-name{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.15rem; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      .wd-id-look{ font-size:.74rem; font-weight:700; color:var(--muted); line-height:1.35; margin-top:2px; }
+      .wd-win-lines{ font-size:.74rem; font-weight:700; color:var(--muted); line-height:1.35; margin-top:2px; }
       .wd-id-side{ flex:0 0 auto; text-align:right; }
       .wd-id-best{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.3rem; line-height:1.05; color:var(--accent-deep); }
       @media (prefers-color-scheme: dark){ .wd-id-best{ color:var(--accent); } }
@@ -1945,7 +1936,7 @@
       .wd-tag{
         position:absolute; top:6px; right:6px; z-index:2;
         font-size:.56rem; font-weight:900; letter-spacing:.05em;
-        background:var(--accent); color:#fff; border-radius:999px; padding:2px 7px;
+        background:var(--accent); color:var(--on-accent); border-radius:999px; padding:2px 7px;
       }
       .wd-grid.animals .wd-tag{ top:4px; right:4px; padding:1px 5px; }
       .wd-lock{ margin-top:5px; font-size:.72rem; font-weight:800; color:var(--muted); line-height:1.4; }
@@ -2031,7 +2022,7 @@
       .wd-photo-btns{ display:flex; flex-direction:column; gap:6px; flex:1 1 auto; }
       .wd-photo-btn{
         font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; cursor:pointer;
-        border:2px solid var(--accent-deep); background:var(--accent); color:#fff;
+        border:2px solid var(--accent-deep); background:var(--accent); color:var(--on-accent);
         border-radius:999px; padding:7px 12px; min-height:38px;
       }
       .wd-photo-btn.ghost{ background:var(--chip); border-color:var(--panel-edge); color:var(--ink); }
@@ -2129,7 +2120,7 @@
          preview of the controller — the same .controller markup and
          classes as the real bar, so the Button Configuration CSS
          variables (--bc-sizef / --bc-gapf / --bc-midshift /
-         --bc-absizef / --bc-abgapf) drive it
+         --bc-absizef) drives it
          exactly as they drive the bar, and it updates as the
          sliders move. The panel is wider than the other popups and
          the preview bar bleeds 12px into the panel padding on each
@@ -2197,14 +2188,14 @@
         background:none; border:none; box-shadow:none;
         border-radius:0; cursor:pointer;
         font-family:"Nunito",sans-serif; font-weight:800; font-size:.78rem;
-        letter-spacing:.08em; color:var(--ink); padding:1px 0;
-        text-align:left; min-height:0; line-height:1.3;
+        letter-spacing:.08em; color:var(--ink); padding:4px 2px;
+        text-align:left; min-height:28px; line-height:1.3;
       }
       /* tiny copy icon beside a plain foot value (Device ID /
          version) — small, inline and muted to match the plain
          text style; flashes green with a check when the copy lands */
       .tiny-copy-btn{
-        flex:0 0 auto; width:22px; height:22px; min-height:22px; padding:3px;
+        flex:0 0 auto; width:28px; height:28px; min-height:28px; padding:5px;
         display:inline-flex; align-items:center; justify-content:center;
         background:none; border:none; box-shadow:none; border-radius:6px;
         color:var(--muted); cursor:pointer;
@@ -2279,7 +2270,7 @@
       .admin-add-row input:focus{ border-color:var(--accent); }
       .admin-add-btn{
         flex:0 0 auto; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; cursor:pointer;
-        background:var(--accent); color:#fff; border:none; border-bottom:3px solid var(--accent-deep);
+        background:var(--accent); color:var(--on-accent); border:none; border-bottom:3px solid var(--accent-deep);
         border-radius:999px; padding:8px 14px; min-height:40px;
       }
       .admin-add-btn:active{ transform:translateY(2px); border-bottom-width:1px; }
@@ -2316,7 +2307,12 @@
          .duel-team-head / .duel-list classes). */
       .lb-backdrop.ws-backdrop{ z-index:118; }
       .lb-panel.ws-panel{ z-index:122; }
-      .ws-body{ overflow-y:auto; padding:2px; }
+      /* the Top 3 sits in its own fixed spot above the scroll
+         area, so the podium never scrolls — only the Team Duel
+         part below it does. Its list must not scroll either. */
+      .ws-top{ flex:0 0 auto; }
+      .ws-top .lb-list{ overflow:visible; }
+      .ws-body{ overflow-y:auto; padding:2px; flex:1 1 auto; min-height:0; }
       .ws-sec{ margin-top:14px; }
       .ws-gotit{ width:100%; margin-top:14px; flex:0 0 auto; }
 
@@ -2327,7 +2323,11 @@
         .panel h3{ font-size:.66rem; }
         #holdCanvas{ width:72px; height:52px; }
         #nextCanvas{ width:72px; height:52px; }
-        #board{ width:min(300px,54vw); }
+        /* the board takes what's left after the fixed chrome (48px rail
+           + 14px gaps + 96px side panel + 10px wrap padding + 12px body
+           padding = 180px) — a fixed vw share overflowed below ~391px
+           and pushed the side panel past the screen edge */
+        #board{ width:min(300px, calc(100vw - 180px)); }
         .stage{ gap:7px; }
         .board-wrap{ padding:5px; border-radius:14px; }
         /* Level & Lines sit side by side on phones too — stacked
@@ -2370,7 +2370,9 @@
       }
       @media (max-width:440px){
         .panel{ width:84px; }
-        #board{ width:54vw; }
+        /* same leftover-space rule, panel is 84px here so the fixed
+           chrome is 168px instead of 180px */
+        #board{ width:min(300px, calc(100vw - 168px)); }
         /* the wider 10% edge inset leaves less room on narrow
            phones, so the flex gap and the A / B cluster (same
            ~1.28 width-to-height ratio) trim a few px here to keep
@@ -2426,7 +2428,7 @@
     <!-- crazy laboratory — the Mad Scientist's background: deep
          green lab tones with bubbling-glow pools of light. Shown
          only while a scientist fight is on (body.boss-scientist). -->
-    <div id="labLayer" aria-hidden="true" hidden><svg class="boss-bg-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g transform="translate(52 900) scale(2.1)" opacity=".5" fill="#02120a"><rect x="52" y="-368" width="26" height="120"/><path d="M40 -248 L92 -248 L150 -96 C158 -72 144 -56 118 -56 L14 -56 C-12 -56 -26 -72 -18 -96 Z"/></g><g transform="translate(1172 900) scale(2.05)" opacity=".46" fill="#02120a"><rect x="30" y="-300" width="120" height="34" rx="8"/><path d="M48 -266 L48 -84 C48 -64 60 -56 76 -56 L104 -56 C120 -56 132 -64 132 -84 L132 -266 Z"/></g><g transform="translate(612 900) scale(1.5)" opacity=".34" fill="#02120a"><rect x="52" y="-368" width="26" height="120"/><path d="M40 -248 L92 -248 L150 -96 C158 -72 144 -56 118 -56 L14 -56 C-12 -56 -26 -72 -18 -96 Z"/></g></svg><i class="lab-bubble" style="left:6%;width:56px;height:56px;animation-duration:17s;animation-delay:--6s"></i><i class="lab-bubble" style="left:10%;width:30px;height:30px;animation-duration:13s;animation-delay:--11s"></i><i class="lab-bubble" style="left:14%;width:88px;height:88px;animation-duration:21s;animation-delay:--3s"></i><i class="lab-bubble" style="left:17%;width:24px;height:24px;animation-duration:11s;animation-delay:--8s"></i><i class="lab-bubble" style="left:22%;width:42px;height:42px;animation-duration:15s;animation-delay:--13s"></i><i class="lab-bubble" style="left:30%;width:26px;height:26px;animation-duration:12s;animation-delay:--5s"></i><i class="lab-bubble" style="left:38%;width:68px;height:68px;animation-duration:19s;animation-delay:--16s"></i><i class="lab-bubble" style="left:46%;width:22px;height:22px;animation-duration:11s;animation-delay:--2s"></i><i class="lab-bubble" style="left:54%;width:36px;height:36px;animation-duration:14s;animation-delay:--9s"></i><i class="lab-bubble" style="left:62%;width:78px;height:78px;animation-duration:22s;animation-delay:--18s"></i><i class="lab-bubble" style="left:70%;width:28px;height:28px;animation-duration:12s;animation-delay:--7s"></i><i class="lab-bubble" style="left:76%;width:46px;height:46px;animation-duration:16s;animation-delay:--12s"></i><i class="lab-bubble" style="left:82%;width:104px;height:104px;animation-duration:24s;animation-delay:--4s"></i><i class="lab-bubble" style="left:86%;width:26px;height:26px;animation-duration:12s;animation-delay:--10s"></i><i class="lab-bubble" style="left:90%;width:52px;height:52px;animation-duration:18s;animation-delay:--15s"></i><i class="lab-bubble" style="left:94%;width:34px;height:34px;animation-duration:13s;animation-delay:--1s"></i><i class="lab-bubble" style="left:26%;width:112px;height:112px;animation-duration:25s;animation-delay:--20s"></i><i class="lab-bubble" style="left:58%;width:24px;height:24px;animation-duration:10s;animation-delay:--14s"></i></div>
+    <div id="labLayer" aria-hidden="true" hidden><svg class="boss-bg-art" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g transform="translate(52 900) scale(2.1)" opacity=".5" fill="#02120a"><rect x="52" y="-368" width="26" height="120"/><path d="M40 -248 L92 -248 L150 -96 C158 -72 144 -56 118 -56 L14 -56 C-12 -56 -26 -72 -18 -96 Z"/></g><g transform="translate(1172 900) scale(2.05)" opacity=".46" fill="#02120a"><rect x="30" y="-300" width="120" height="34" rx="8"/><path d="M48 -266 L48 -84 C48 -64 60 -56 76 -56 L104 -56 C120 -56 132 -64 132 -84 L132 -266 Z"/></g><g transform="translate(612 900) scale(1.5)" opacity=".34" fill="#02120a"><rect x="52" y="-368" width="26" height="120"/><path d="M40 -248 L92 -248 L150 -96 C158 -72 144 -56 118 -56 L14 -56 C-12 -56 -26 -72 -18 -96 Z"/></g></svg><i class="lab-bubble" style="left:6%;width:56px;height:56px;animation-duration:17s;animation-delay:-6s"></i><i class="lab-bubble" style="left:10%;width:30px;height:30px;animation-duration:13s;animation-delay:-11s"></i><i class="lab-bubble" style="left:14%;width:88px;height:88px;animation-duration:21s;animation-delay:-3s"></i><i class="lab-bubble" style="left:17%;width:24px;height:24px;animation-duration:11s;animation-delay:-8s"></i><i class="lab-bubble" style="left:22%;width:42px;height:42px;animation-duration:15s;animation-delay:-13s"></i><i class="lab-bubble" style="left:30%;width:26px;height:26px;animation-duration:12s;animation-delay:-5s"></i><i class="lab-bubble" style="left:38%;width:68px;height:68px;animation-duration:19s;animation-delay:-16s"></i><i class="lab-bubble" style="left:46%;width:22px;height:22px;animation-duration:11s;animation-delay:-2s"></i><i class="lab-bubble" style="left:54%;width:36px;height:36px;animation-duration:14s;animation-delay:-9s"></i><i class="lab-bubble" style="left:62%;width:78px;height:78px;animation-duration:22s;animation-delay:-18s"></i><i class="lab-bubble" style="left:70%;width:28px;height:28px;animation-duration:12s;animation-delay:-7s"></i><i class="lab-bubble" style="left:76%;width:46px;height:46px;animation-duration:16s;animation-delay:-12s"></i><i class="lab-bubble" style="left:82%;width:104px;height:104px;animation-duration:24s;animation-delay:-4s"></i><i class="lab-bubble" style="left:86%;width:26px;height:26px;animation-duration:12s;animation-delay:-10s"></i><i class="lab-bubble" style="left:90%;width:52px;height:52px;animation-duration:18s;animation-delay:-15s"></i><i class="lab-bubble" style="left:94%;width:34px;height:34px;animation-duration:13s;animation-delay:-1s"></i><i class="lab-bubble" style="left:26%;width:112px;height:112px;animation-duration:25s;animation-delay:-20s"></i><i class="lab-bubble" style="left:58%;width:24px;height:24px;animation-duration:10s;animation-delay:-14s"></i></div>
     <!-- frozen tundra — the Arctic Mammoth's background: cold blue
          tones with big mountain silhouettes, two distant mammoths
          and pines painted inside it (the .boss-bg-art SVG). Shown
@@ -2667,7 +2669,7 @@
             <span class="boss-ship" id="bossDragonWrap" aria-hidden="true"><svg viewBox="0 0 340 118" aria-hidden="true" focusable="false"><ellipse cx="170" cy="112" rx="128" ry="5" fill="rgba(78,203,143,.22)"/><g fill="rgba(220,240,255,.35)"><ellipse cx="40" cy="96" rx="26" ry="8"/><ellipse cx="300" cy="96" rx="26" ry="8"/><ellipse cx="170" cy="104" rx="30" ry="7"/></g><path d="M16 78 L4 70 L10 92 Z" fill="#1f7a4d"/><path d="M8 88 C50 88 70 62 110 62 C150 62 160 84 200 84 C240 84 250 58 290 58" fill="none" stroke="#4ecb8f" stroke-width="22" stroke-linecap="round"/><path d="M8 88 C50 88 70 62 110 62 C150 62 160 84 200 84 C240 84 250 58 290 58" fill="none" stroke="#c9f6dd" stroke-width="6" stroke-linecap="round" opacity=".55"/><path d="M60 52 L66 40 L72 52 M120 52 L126 40 L132 52 M180 74 L186 62 L192 74 M240 50 L246 38 L252 50" fill="#1f7a4d"/><g stroke="#f2b234" stroke-width="2.4" stroke-linecap="round"><path d="M58 74 L54 84 M66 74 L66 84 M74 74 L78 84"/><path d="M188 76 L184 86 M196 76 L196 86 M204 76 L208 86"/></g><ellipse cx="296" cy="40" rx="26" ry="19" fill="#4ecb8f" stroke="#1f7a4d" stroke-width="2"/><path d="M282 24 C278 10 280 2 286 0 C290 8 290 18 290 26 Z" fill="#f2b234" stroke="#8f6b12" stroke-width="1.4"/><path d="M306 24 C310 10 310 2 304 0 C300 8 300 18 300 26 Z" fill="#f2b234" stroke="#8f6b12" stroke-width="1.4"/><path d="M316 44 C326 48 332 44 336 38" fill="none" stroke="#f2b234" stroke-width="2" stroke-linecap="round"/><path d="M316 50 C325 56 332 56 338 52" fill="none" stroke="#f2b234" stroke-width="2" stroke-linecap="round"/><circle cx="300" cy="36" r="4.4" fill="#1f150e"/><circle cx="301.5" cy="34.5" r="1.5" fill="#ffffff"/><circle cx="318" cy="42" r="2" fill="#1f7a4d"/><path d="M306 50 Q312 55 320 50" fill="none" stroke="#1f7a4d" stroke-width="2" stroke-linecap="round"/></svg></span>
           </div>
           <div class="board-inner" id="boardInner">
-            <canvas id="board" width="600" height="1200" aria-label="Tetris board"></canvas>
+            <canvas id="board" width="600" height="1200" role="img" aria-label="Tetris board"></canvas>
             <!-- the Mad Scientist's reversal sign — a LARGE faded
                  icon centred on the playing field while a control
                  swap (or his speed surge) is live: ⇄ for swapped
@@ -2717,6 +2719,7 @@
               <div class="big">Your turn</div>
               <div class="sub">Take a look at the board — then place your piece.</div>
               <button class="bigbtn" id="coopReadyBtn" type="button">▶ I'm ready</button>
+              <button class="bigbtn ghost" id="coopLeaveBtn" type="button">Leave</button>
             </div>
             <div class="overlay" id="overOverlay" hidden>
               <div class="big">Game Over</div>
@@ -2852,8 +2855,8 @@
           </div>
           <!-- boss HP — below Score, above Next, shown only during a
                Boss run (and kept up behind the end screen so the
-               final HP stays readable): 10 grid squares, each one
-               worth 10 HP, emptying as the boss takes damage. It
+               final HP stays readable): one grid square per
+               10 HP, emptying as the boss takes damage. It
                lives in the side bar, so the board never moves. -->
           <div class="side-section" id="bossSide" hidden>
             <div class="boss-side-box">
@@ -2885,7 +2888,7 @@
            buttons now: Reset / Start-Pause moved to the left rail
            as icon circles, out of accidental-thumb range. -->
       <div class="controller" id="controllerBar" aria-label="Game controls">
-        <div class="dpad" aria-label="D-pad">
+        <div class="dpad" role="group" aria-label="D-pad">
           <div aria-hidden="true"></div>
           <button class="dpad-btn" id="tcDrop" type="button" aria-label="Hard drop">▲</button>
           <div aria-hidden="true"></div>
@@ -2896,7 +2899,7 @@
           <button class="dpad-btn" id="tcDown" type="button" aria-label="Soft drop">▼</button>
           <div aria-hidden="true"></div>
         </div>
-        <div class="ab-cluster" aria-label="Action buttons">
+        <div class="ab-cluster" role="group" aria-label="Action buttons">
           <button class="ab-btn b-btn" id="tcHold" type="button" aria-label="Hold or swap piece"><span class="ab-letter">B</span><small>Hold</small></button>
           <button class="ab-btn a-btn" id="tcRotate" type="button" aria-label="Rotate"><span class="ab-letter">A</span><small>Rotate</small></button>
         </div>
@@ -2931,7 +2934,7 @@
         <button class="wd-id-avatar" id="wdIdAvatar" type="button" aria-label="Change your profile animal" title="Change your profile animal"><img class="avatar-photo" id="wdIdImg" alt="" hidden /><span id="wdIdEmoji">👤</span></button>
         <div class="wd-id-main">
           <div class="wd-id-name" id="wdIdName">You</div>
-          <div class="wd-id-look" id="wdIdLook"></div>
+          <div class="wd-win-lines" id="wdWinLines"></div>
         </div>
         <div class="wd-id-side">
           <div class="wd-id-best" id="wdIdBest">—</div>
@@ -2945,18 +2948,18 @@
         <span class="wd-level-next" id="wdIdLevelNext"></span>
       </div>
       <div class="lb-tabs wd-main-tabs" role="tablist" aria-label="Me sections">
-        <button class="lb-tab on" id="wdSecStyle" type="button" role="tab" aria-selected="true">Style</button>
-        <button class="lb-tab" id="wdSecAch" type="button" role="tab" aria-selected="false">Achievements</button>
-        <button class="lb-tab" id="wdSecStats" type="button" role="tab" aria-selected="false">Stats</button>
+        <button class="lb-tab on" id="wdSecStyle" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Style</button>
+        <button class="lb-tab" id="wdSecAch" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Achievements</button>
+        <button class="lb-tab" id="wdSecStats" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Stats</button>
       </div>
       <div class="lb-tabs wd-tabs" id="wdSubTabs" role="tablist" aria-label="Style categories">
-        <button class="lb-tab on" id="wdTabPieces" type="button" role="tab" aria-selected="true">Pieces</button>
-        <button class="lb-tab" id="wdTabBg" type="button" role="tab" aria-selected="false">Background</button>
-        <button class="lb-tab" id="wdTabFrame" type="button" role="tab" aria-selected="false">Frame</button>
-        <button class="lb-tab" id="wdTabPFrame" type="button" role="tab" aria-selected="false">Profile Frame</button>
-        <button class="lb-tab" id="wdTabProfile" type="button" role="tab" aria-selected="false">Animal</button>
+        <button class="lb-tab on" id="wdTabPieces" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Pieces</button>
+        <button class="lb-tab" id="wdTabBg" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Background</button>
+        <button class="lb-tab" id="wdTabFrame" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Frame</button>
+        <button class="lb-tab" id="wdTabPFrame" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Profile Frame</button>
+        <button class="lb-tab" id="wdTabProfile" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Animal</button>
       </div>
-      <div class="wd-body" id="wdBody"></div>
+      <div class="wd-body" id="wdBody" role="tabpanel"></div>
       <div class="wd-foot">New looks unlock as you play — everything on this page is kept on this device.</div>
     </section>
 
@@ -2973,8 +2976,8 @@
         <button class="lb-close" id="lbClose" type="button" aria-label="Close leaderboard">✕</button>
       </div>
       <div class="lb-tabs" role="tablist" aria-label="Choose a board">
-        <button class="lb-tab on" id="lbTabWeek" type="button" role="tab" aria-selected="true">This Week</button>
-        <button class="lb-tab" id="lbTabAll" type="button" role="tab" aria-selected="false">All Time</button>
+        <button class="lb-tab on" id="lbTabWeek" type="button" role="tab" aria-controls="lbList" aria-selected="true">This Week</button>
+        <button class="lb-tab" id="lbTabAll" type="button" role="tab" aria-controls="lbList" aria-selected="false">All Time</button>
       </div>
       <div class="lb-sub" id="lbSub">Top 15 · This week</div>
       <div class="lb-week-nav" id="lbWeekNav" hidden>
@@ -2982,7 +2985,7 @@
         <div class="lb-week-label"><span id="lbWeekLabel"></span><span class="wk-count" id="lbWeekCount"></span></div>
         <button class="lb-week-arrow" id="lbWeekNewer" type="button" aria-label="Newer week">›</button>
       </div>
-      <ol class="lb-list" id="lbList"></ol>
+      <ol class="lb-list" id="lbList" role="tabpanel"></ol>
       <div class="lb-duel" id="lbDuel" hidden></div>
       <div class="lb-you" id="lbYou" hidden></div>
       <div class="lb-note" id="lbNote" hidden>Couldn't refresh just now — showing the last known board.</div>
@@ -3110,11 +3113,11 @@
       <div class="mode-options">
         <button class="mode-opt boss-opt" id="bossOptSpaceship" type="button">
           <span class="boss-opt-art" aria-hidden="true"><svg viewBox="0 0 320 46" aria-hidden="true" focusable="false"><polygon points="2,27 26,20 26,34" fill="#8fa1b5"/><polygon points="318,27 294,20 294,34" fill="#8fa1b5"/><ellipse cx="160" cy="31" rx="157" ry="10" fill="#8fa1b5"/><ellipse cx="160" cy="27" rx="157" ry="10" fill="#d7e2ec"/><ellipse cx="66" cy="19" rx="17" ry="8" fill="#a9def2" stroke="#3f9fd2" stroke-width="1.4"/><ellipse cx="254" cy="19" rx="17" ry="8" fill="#a9def2" stroke="#3f9fd2" stroke-width="1.4"/><ellipse cx="160" cy="15" rx="36" ry="13" fill="#7adfd8" stroke="#3f9fd2" stroke-width="1.6"/><g fill="#ff5964"><circle cx="28" cy="29" r="2"/><circle cx="88" cy="31.5" r="2"/><circle cx="232" cy="31.5" r="2"/><circle cx="292" cy="29" r="2"/></g><g fill="#ffd23f"><circle cx="52" cy="30.5" r="2"/><circle cx="116" cy="32.5" r="2"/><circle cx="204" cy="32.5" r="2"/><circle cx="268" cy="30.5" r="2"/></g></svg></span>
-          <span class="mode-opt-text"><span class="mode-opt-name">Spaceship TR41X<span class="boss-crown" id="bossCrownSpaceship" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">90 HP</span><span class="mode-opt-desc">An unknown spaceship for the outer reaches, fires a random laser block randomly.</span><span class="mode-opt-lock" id="bossHardLockSpaceship" hidden>🔒 Defeat on Normal first</span></span>
+          <span class="mode-opt-text"><span class="mode-opt-name">Spaceship TR41X<span class="boss-crown" id="bossCrownSpaceship" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">90 HP</span><span class="mode-opt-desc">An unknown spaceship from the outer reaches, firing a laser block at a random column.</span><span class="mode-opt-lock" id="bossHardLockSpaceship" hidden>🔒 Defeat on Normal first</span></span>
         </button>
         <button class="mode-opt boss-opt" id="bossOptSnowman" type="button">
           <span class="boss-opt-art boss-opt-art-snow" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" focusable="false"><g><circle cx="17" cy="63" r="8.5" fill="#f6c48f"/><polygon points="9,57 25,57 13,36" fill="#2e8b57"/><rect x="8" y="55" width="18" height="3.4" rx="1.7" fill="#f4fafd"/><circle cx="14" cy="62" r="1.2" fill="#22303e"/><circle cx="20" cy="62" r="1.2" fill="#22303e"/><path d="M14 66.5 Q17 68.5 20 66.5" fill="none" stroke="#22303e" stroke-width="1.2" stroke-linecap="round"/></g><g><circle cx="103" cy="63" r="8.5" fill="#f6c48f"/><polygon points="95,57 111,57 107,36" fill="#d92b2b"/><rect x="94" y="55" width="18" height="3.4" rx="1.7" fill="#f4fafd"/><circle cx="100" cy="62" r="1.2" fill="#22303e"/><circle cx="106" cy="62" r="1.2" fill="#22303e"/><path d="M100 66.5 Q103 68.5 106 66.5" fill="none" stroke="#22303e" stroke-width="1.2" stroke-linecap="round"/></g><ellipse cx="60" cy="72" rx="27" ry="10" fill="#f4fafd" stroke="#b9d4e6" stroke-width="1.3"/><circle cx="60" cy="52" r="15" fill="#f4fafd" stroke="#b9d4e6" stroke-width="1.3"/><circle cx="60" cy="29" r="11.5" fill="#f4fafd" stroke="#b9d4e6" stroke-width="1.3"/><polygon points="51,21 47,9 57,17" fill="#a9def2" stroke="#3f9fd2" stroke-width="1"/><g stroke="#33475b" stroke-width="1.5" stroke-linecap="round"><line x1="52" y1="24" x2="57" y2="26"/><line x1="68" y1="24" x2="63" y2="26"/></g><circle cx="56" cy="29" r="1.5" fill="#e02424"/><circle cx="64" cy="29" r="1.5" fill="#e02424"/><polygon points="60,31 50,33.5 60,34.5" fill="#f28c28"/><path d="M53 36 l2.3 2.6 l2.3 -2.6 l2.4 2.6 l2.3 -2.6 l2.3 2.6 l0 -3.2 l-11.6 0 Z" fill="#22303e"/><path d="M49 40 Q60 44 71 40 L71 44.5 Q60 48.5 49 44.5 Z" fill="#b3202e"/><circle cx="60" cy="50" r="1.5" fill="#33475b"/><circle cx="60" cy="57" r="1.5" fill="#33475b"/></svg></span>
-          <span class="mode-opt-text"><span class="mode-opt-name">Abominable Snowman<span class="boss-crown" id="bossCrownSnowman" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">80 HP</span><span class="mode-opt-desc">Evil reincarnate of santa and their elves, hurls snowball constantly.</span><span class="mode-opt-lock" id="bossHardLockSnowman" hidden>🔒 Defeat on Normal first</span></span>
+          <span class="mode-opt-text"><span class="mode-opt-name">Abominable Snowman<span class="boss-crown" id="bossCrownSnowman" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">80 HP</span><span class="mode-opt-desc">Evil reincarnation of Santa and his elves, hurling snowballs constantly.</span><span class="mode-opt-lock" id="bossHardLockSnowman" hidden>🔒 Defeat on Normal first</span></span>
         </button>
         <button class="mode-opt boss-opt" id="bossOptKraken" type="button">
           <span class="boss-opt-art boss-opt-art-kraken" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" focusable="false"><g fill="none" stroke="#2f6f76" stroke-width="7" stroke-linecap="round"><path d="M38 52 C26 58 18 62 15 70 C13 76 19 79 22 75"/><path d="M82 52 C94 58 102 62 105 70 C107 76 101 79 98 75"/><path d="M52 62 C49 68 48 72 49 77"/><path d="M68 62 C71 68 72 72 71 77"/></g><path d="M32 50 C32 28 44 16 60 16 C76 16 88 28 88 50 C88 55 80 57 60 57 C40 57 32 55 32 50 Z" fill="#2f6f76"/><ellipse cx="50" cy="38" rx="5.4" ry="6" fill="#ffffff"/><ellipse cx="70" cy="38" rx="5.4" ry="6" fill="#ffffff"/><circle cx="50.5" cy="39.5" r="2.6" fill="#12242e"/><circle cx="69.5" cy="39.5" r="2.6" fill="#12242e"/><path d="M41 29 L57 33" stroke="#12242e" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M79 29 L63 33" stroke="#12242e" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>
@@ -3134,7 +3137,7 @@
         </button>
         <button class="mode-opt boss-opt" id="bossOptNian" type="button">
           <span class="boss-opt-art boss-opt-art-nian" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" focusable="false"><path d="M60 14 L70 22 L82 18 L78 30 L90 34 L80 40 L86 52 L72 50 L70 62 L60 54 L50 62 L48 50 L34 52 L40 40 L30 34 L42 30 L38 18 L50 22 Z" fill="#7a1a12"/><ellipse cx="60" cy="42" rx="24" ry="22" fill="#d92b2b" stroke="#8f0f1d" stroke-width="1.6"/><path d="M40 26 C32 14 30 8 34 4 C40 8 44 16 46 24 Z" fill="#f2b234" stroke="#8f0f1d" stroke-width="1"/><path d="M80 26 C88 14 90 8 86 4 C80 8 76 16 74 24 Z" fill="#f2b234" stroke="#8f0f1d" stroke-width="1"/><polygon points="40,30 34,22 46,26" fill="#b3202e"/><polygon points="80,30 86,22 74,26" fill="#b3202e"/><path d="M42 38 L56 41" stroke="#5b0f0a" stroke-width="2.4" stroke-linecap="round"/><path d="M78 38 L64 41" stroke="#5b0f0a" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="49" cy="44" rx="4.4" ry="3.2" fill="#ffd23f"/><ellipse cx="71" cy="44" rx="4.4" ry="3.2" fill="#ffd23f"/><circle cx="49" cy="44" r="1.8" fill="#1f150e"/><circle cx="71" cy="44" r="1.8" fill="#1f150e"/><ellipse cx="60" cy="56" rx="10" ry="6" fill="#b3202e"/><circle cx="60" cy="54" r="2" fill="#5b0f0a"/><path d="M50 58 L54 62 L58 58" fill="#ffffff" stroke="#5b0f0a" stroke-width=".8"/><path d="M62 58 L66 62 L70 58" fill="#ffffff" stroke="#5b0f0a" stroke-width=".8"/><g><rect x="8" y="60" width="6" height="14" rx="2" fill="#e02424" stroke="#8f0f1d" stroke-width="1"/><path d="M11 60 C11 56 14 55 14 52" fill="none" stroke="#f2b234" stroke-width="1.2"/><circle cx="15" cy="50" r="1.4" fill="#ffd23f"/></g><g><rect x="106" y="60" width="6" height="14" rx="2" fill="#e02424" stroke="#8f0f1d" stroke-width="1"/><path d="M109 60 C109 56 106 55 106 52" fill="none" stroke="#f2b234" stroke-width="1.2"/><circle cx="105" cy="50" r="1.4" fill="#ffd23f"/></g></svg></span>
-          <span class="mode-opt-text"><span class="mode-opt-name">Nian Shou (Nian Beast)<span class="boss-crown" id="bossCrownNian" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">80 HP</span><span class="mode-opt-desc">A eastern beast that fears loud noises, hurls explosive crackers and howl when hurts.</span><span class="mode-opt-lock" id="bossLockNian" hidden>🔒 Available 1 Jan 2027</span><span class="mode-opt-lock" id="bossHardLockNian" hidden>🔒 Defeat on Normal first</span></span>
+          <span class="mode-opt-text"><span class="mode-opt-name">Nian Shou (Nian Beast)<span class="boss-crown" id="bossCrownNian" hidden role="img" aria-label="Defeated" title="Defeated">👑</span></span><span class="mode-opt-hp">80 HP</span><span class="mode-opt-desc">An eastern beast that fears loud noises, hurling explosive firecrackers and howling when hurt.</span><span class="mode-opt-lock" id="bossLockNian" hidden>🔒 Available 1 Jan 2027</span><span class="mode-opt-lock" id="bossHardLockNian" hidden>🔒 Defeat on Normal first</span></span>
         </button>
         <button class="mode-opt boss-opt" id="bossOptDragon" type="button">
           <span class="boss-opt-art boss-opt-art-dragon" aria-hidden="true"><svg viewBox="0 0 120 84" aria-hidden="true" focusable="false"><path d="M14 66 C34 66 44 50 60 50 C78 50 84 62 100 60 C108 59 112 54 110 48" fill="none" stroke="#4ecb8f" stroke-width="13" stroke-linecap="round"/><path d="M20 66 C40 66 48 52 60 52" fill="none" stroke="#c9f6dd" stroke-width="3" stroke-linecap="round" opacity=".8"/><ellipse cx="102" cy="34" rx="15" ry="11" fill="#4ecb8f" stroke="#1f7a4d" stroke-width="1.4"/><path d="M96 24 C94 14 96 8 100 4 C102 10 102 18 102 24 Z" fill="#f2b234" stroke="#8f6b12" stroke-width="1"/><path d="M108 24 C110 14 110 8 108 4 C106 10 105 18 105 24 Z" fill="#f2b234" stroke="#8f6b12" stroke-width="1"/><path d="M112 36 C120 38 124 34 126 30" fill="none" stroke="#f2b234" stroke-width="1.4" stroke-linecap="round"/><path d="M112 40 C119 44 124 44 128 42" fill="none" stroke="#f2b234" stroke-width="1.4" stroke-linecap="round"/><circle cx="104" cy="32" r="2.6" fill="#1f150e"/><circle cx="105" cy="31" r=".9" fill="#ffffff"/><circle cx="114" cy="36" r="1.2" fill="#1f7a4d"/><path d="M108 40 Q112 43 116 40" fill="none" stroke="#1f7a4d" stroke-width="1.4" stroke-linecap="round"/><path d="M30 60 L28 68 M36 60 L36 68 M42 60 L44 68" stroke="#f2b234" stroke-width="1.6" stroke-linecap="round"/><path d="M72 56 L70 64 M78 56 L78 64 M84 56 L86 64" stroke="#f2b234" stroke-width="1.6" stroke-linecap="round"/></svg></span>
@@ -3211,7 +3214,7 @@
            Tapping the version text closes Settings and reopens this
            version's changelog (the "What's new" popup); the tiny
            copy icon beside it copies the version number. -->
-      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version 1.3.33 — see what's new">v1.3.33</button><button class="tiny-copy-btn" id="versionCopyBtn" type="button" aria-label="Copy version number" title="Copy version number"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version — see what's new">Tetoris</button><button class="tiny-copy-btn" id="versionCopyBtn" type="button" aria-label="Copy version number" title="Copy version number"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
       <!-- this device's anonymous id — the UUID value alone, with
            no label, directly below the version tag in close
            proximity, in the version tag's own plain text style
@@ -3281,6 +3284,7 @@
         <button class="lb-close" id="weeklyClose" type="button" aria-label="Close last week's summary">✕</button>
       </div>
       <div class="lb-sub" id="weeklySub"></div>
+      <div class="ws-top" id="weeklyTop"></div>
       <div class="ws-body" id="weeklyBody"></div>
       <button class="bigbtn ws-gotit" id="weeklyOk" type="button">Got it</button>
     </section>
@@ -3438,7 +3442,7 @@
         <button class="lb-close" id="adminClose" type="button" aria-label="Close admin">✕</button>
       </div>
       <div class="admin-body">
-        <p class="admin-note">Block a player by name and their device is forced into Private Mode — nothing they play reaches the shared board, the Team Duel or the photo list, and they can't turn it off. Their device ID is captured from their existing rows, so renaming alone doesn't escape it. You can also block a device ID directly, for a device with no rows to capture from. Unblocking lifts the lock.</p>
+        <p class="admin-note">Block a player by name and their device is forced into Private Mode — nothing they play reaches the shared board, the Team Duel or the photo list, and they can't turn it off. Their device ID is captured from their existing rows, so renaming alone doesn't escape it. You can also block a device ID directly, for a device with no rows to capture from. Unblocking lifts the lock. Blocks are a family-trust control, not security: the list lives in the shared record, so it keeps casual players honest rather than locking anyone out for real.</p>
         <div class="admin-add-row">
           <input type="text" id="adminBlockName" maxlength="16" autocomplete="off" placeholder="Name to block" aria-label="Name to block" />
           <button class="admin-add-btn" id="adminBlockAdd" type="button">Block</button>
@@ -3485,7 +3489,7 @@
           <span class="choice-text"><span class="choice-name">Buttons</span><span class="choice-desc">Use the D-pad and the A / B buttons at the bottom of the screen.</span></span>
         </button>
       </div>
-      <p class="control-choice-note">You can switch any time with the gamepad button in the left rail, or see this again from the ? button.</p>
+      <p class="control-choice-note">You can switch any time in Settings, or see this again from the ? button.</p>
       <button class="control-choice-keep" id="controlChoiceKeep" type="button" hidden>Keep my current controls</button>
     </section>
 
@@ -3696,6 +3700,48 @@ function loadPausedSnapshot(){
       if (!num(s.clearingRows[cr], 0, TOTAL - 1)) return bad();
     }
   }
+  /* the per-game counters and timers ride the snapshot too — an
+     unvalidated one could hand the resumed game a nonsense streak,
+     a lock counter that re-locks at once, or a non-number that
+     turns the next arithmetic into NaN */
+  if (!num(s.tetrisGame, 0, 999999) || Math.floor(s.tetrisGame) !== s.tetrisGame) return bad();
+  if (!num(s.perfectClearGame, 0, 999999) || Math.floor(s.perfectClearGame) !== s.perfectClearGame) return bad();
+  if (!num(s.tetrisRun, 0, 999999) || Math.floor(s.tetrisRun) !== s.tetrisRun) return bad();
+  if (!num(s.tetrisRunBest, 0, 999999) || Math.floor(s.tetrisRunBest) !== s.tetrisRunBest) return bad();
+  if (!num(s.lateLinesGame, 0, 999999) || Math.floor(s.lateLinesGame) !== s.lateLinesGame) return bad();
+  if (!num(s.dropCounter, 0, 100000) || Math.floor(s.dropCounter) !== s.dropCounter) return bad();
+  if (!num(s.lockCounter, 0, 10000) || Math.floor(s.lockCounter) !== s.lockCounter) return bad();
+  if (!num(s.lockResets, 0, 100) || Math.floor(s.lockResets) !== s.lockResets) return bad();
+  if (typeof s.lastMoveWasRotate !== "boolean") return bad();
+  if (!num(s.lastKickIndex, 0, 4) || Math.floor(s.lastKickIndex) !== s.lastKickIndex) return bad();
+  if (!num(s.clearTimer, 0, 1000) || Math.floor(s.clearTimer) !== s.clearTimer) return bad();
+  /* the O piece never rotates — a non-zero rot on it can't come
+     from real play */
+  if (cur.type === "O" && cur.rot !== 0) return bad();
+  /* the saved shape must be the claimed rotation of its type — a
+     shape/rot mismatch would make T-spin corner checks read the
+     wrong front corners */
+  var expectedShape = PIECES[cur.type].shape;
+  for (var rr = 0; rr < cur.rot; rr++) expectedShape = rotateMatrix(expectedShape, 1);
+  var shapeOk = expectedShape.length === cur.shape.length;
+  if (shapeOk){
+    for (var er = 0; er < expectedShape.length && shapeOk; er++){
+      if (expectedShape[er].length !== cur.shape[er].length) shapeOk = false;
+      else for (var ec = 0; ec < expectedShape[er].length; ec++){
+        if (expectedShape[er][ec] !== cur.shape[er][ec]){ shapeOk = false; break; }
+      }
+    }
+  }
+  if (!shapeOk) return bad();
+  /* the restored piece must sit on empty cells — a snapshot whose
+     piece overlaps the stack would resume inside its own blocks */
+  for (var pr = 0; pr < cur.shape.length; pr++){
+    for (var pc = 0; pc < cur.shape[pr].length; pc++){
+      if (!cur.shape[pr][pc]) continue;
+      var br = cur.y + pr, bc = cur.x + pc;
+      if (br >= 0 && br < TOTAL && bc >= 0 && bc < COLS && s.board[br][bc]) return bad();
+    }
+  }
   return s;
 }
 function showResumeOffer(snap){
@@ -3712,8 +3758,14 @@ function restorePausedSnapshot(){
   duelMode = false; duelRng = null; duelRunTeam = ""; duelRunName = ""; duelStartPending = false;
   bossMode = false; bossStartPending = false; bossShot = null; bossBeamShots = []; bossPendingWin = false;
   resetMadScientist();
-  snowShots = []; snowmanTimerMs = 0; elfTimerMs = 0;
+  snowShots = []; resetBossDeadlines(); /* a resumed Normal game starts clean — no boss clock survives into it */
   resetMammoth();
+  /* a resumed Normal game starts clean: a duel modifier, golden /
+     marble cells, an undo stack or a summoned piece left over from
+     an earlier game in this session must never leak into it */
+  duelMod = null; modUsesLeft = 0; modNextBomb = false; modNextMini = false; modTetrisScore = 0;
+  goldBoard = emptyGoldBoard(); marbleBoard = emptyMarbleBoard(); undoStack = [];
+  holdMarble = false;
   board = s.board.map(function(row){ return row.slice(); });
   queue = s.queue.slice();
   holdType = s.holdType; holdUsed = s.holdUsed;
@@ -3975,13 +4027,51 @@ function entryMatchesBlocked(e){
   });
 }
 /* does a shared entry belong to THIS device — by device id, or
-   under the name this device currently uses? */
+   under the name this device currently uses? A tagged row belongs
+   to its device alone: when the entry carries a device id, the id
+   decides, and a shared name never overrides a different tag —
+   otherwise a private device could wipe another player's rows
+   just by sharing their name. Untagged legacy rows still fall
+   back to the name, which is how this device's own old rows
+   (saved before ids existed) are recognised. */
 function entryIsOwn(e){
   if (!e) return false;
-  if (e.d && e.d === getDeviceId()) return true;
+  if (e.d){
+    var mine = getDeviceId();
+    if (mine) return e.d === mine;
+  }
   if (!myName) return false;
   var n = cleanChampionName(e.name != null ? e.name : (e.n != null ? e.n : e.player));
   return !!n && n.toLowerCase() === myName.toLowerCase();
+}
+/* how many shared rows this device currently holds, across every
+   collection — the before/after count for strip operations */
+function sharedRowCount(){
+  return globalBoard.length + allTimeTop.length + duelEntries.length + sharedPhotos.length + coopGames.length
+    + weeklyWinners.reduce(function(n,w){ return n + (w.top || []).length + (w.extra || []).length; }, 0);
+}
+/* strip every blocked identity's rows from the in-memory shared state
+   (board, all-time, archived podiums + bench, duel runs, photos, co-op
+   games) — the same filter pushBoard applies at write time, so what
+   shows matches what saves. Returns true when anything was removed,
+   so the caller can force a convergence push and the stores heal.
+   Display-only: it never writes the cache or the stores itself. */
+function applyBlockedFiltering(){
+  if (!sharedBlocked.length) return false;
+  var before = sharedRowCount();
+  globalBoard = globalBoard.filter(function(e){ return !entryMatchesBlocked(e); });
+  allTimeTop = allTimeTop.filter(function(e){ return !entryMatchesBlocked(e); });
+  duelEntries = duelEntries.filter(function(e){ return !entryMatchesBlocked(e); });
+  sharedPhotos = sharedPhotos.filter(function(e){ return !entryMatchesBlocked(e); });
+  coopGames = coopGames.filter(function(g){ return !coopGameHasBlocked(g); });
+  weeklyWinners = weeklyWinners.map(function(w){
+    return filterWinnersEntry(w, function(e){ return !entryMatchesBlocked(e); });
+  }).filter(function(w){ return w.top.length || (w.extra && w.extra.length); });
+  if (globalBoard.length){
+    globalBest = globalBoard[0].score;
+    globalName = globalBoard[0].name;
+  } else { globalBest = 0; globalName = ""; }
+  return sharedRowCount() < before;
 }
 /* wipe this device's own entries from the in-memory shared state
    (board, all-time, archived podiums, duel runs, photos) — run
@@ -3991,22 +4081,22 @@ function entryIsOwn(e){
    NOT touched: private is about the shared record only. */
 function applyPrivateStripping(){
   if (!isPrivate()) return false;
-  var before = globalBoard.length + duelEntries.length + sharedPhotos.length;
+  var before = sharedRowCount();
   globalBoard = globalBoard.filter(function(e){ return !entryIsOwn(e); });
   allTimeTop = allTimeTop.filter(function(e){ return !entryIsOwn(e); });
   weeklyWinners = weeklyWinners.map(function(w){
-    return { week:w.week, top:(w.top || []).filter(function(e){ return !entryIsOwn(e); }) };
-  }).filter(function(w){ return w.top.length; });
+    return filterWinnersEntry(w, function(e){ return !entryIsOwn(e); });
+  }).filter(function(w){ return w.top.length || (w.extra && w.extra.length); });
   duelEntries = duelEntries.filter(function(e){ return !entryIsOwn(e); });
   sharedPhotos = sharedPhotos.filter(function(e){ return !entryIsOwn(e); });
+  coopGames = coopGames.filter(function(g){ return g.createdBy !== getDeviceId(); }); /* my co-op games go private with me — the same rule pushBoard applies at write */
   if (globalBoard.length){
     globalBest = globalBoard[0].score;
     globalName = globalBoard[0].name;
   } else { globalBest = 0; globalName = ""; }
   saveGlobalCache();
   updateHUD();
-  var after = globalBoard.length + duelEntries.length + sharedPhotos.length;
-  return after !== before;
+  return sharedRowCount() < before;
 }
 /* repaint the Private Mode row, the Admin entry's visibility and
    the Device ID line from the live state — called whenever the
@@ -4089,7 +4179,10 @@ function normalizePhotos(list){
     var id = cleanPhotoId(e.id);
     if (!p || !n || !id) return;
     var ts = Number(e.ts);
-    byId[id] = { name:n, p:p, ts:(isFinite(ts) && ts > 0) ? ts : 0, id:id };
+    var dv = cleanDeviceId(e.d);
+    var o = { name:n, p:p, ts:(isFinite(ts) && ts > 0) ? ts : 0, id:id };
+    if (dv) o.d = dv; /* the device id rides the photo, so a shared name can never claim or strip somebody else's picture */
+    byId[id] = o;
   });
   return Object.keys(byId).map(function(k){ return byId[k]; })
     .sort(function(a, b){ return b.ts - a.ts; })
@@ -4233,7 +4326,40 @@ var BOSS_ATTACK_ENRAGE_MS = 8000; /* …and its enraged interval below 30 HP */
 var BOSS_ENRAGE_HP = 30;      /* strictly below this HP the laser speeds up */
 function bossEnrageHp(){ return bossHardMode ? 40 : BOSS_ENRAGE_HP; } /* hard mode enrages earlier, at 40 HP */
 function bossAttackMs(){ return bossHp < bossEnrageHp() ? BOSS_ATTACK_ENRAGE_MS : BOSS_ATTACK_MS; }
-var bossTimerMs = 0;          /* ms since the spaceship last fired */
+/* ---------- boss clocks on wall-clock deadlines ----------
+   Every boss attack clock and effect duration used to count dt
+   (the capped per-frame delta, at most 100 ms even when a frame
+   took 500 ms), so under heavy lag each interval stretched — a
+   30 s snowman throw could land at 45 s of wall time, and a 5 s
+   wind could blow for 8. The clocks below are deadlines (epoch
+   ms): an attack fires when now passes its deadline, an effect
+   ends when now passes its end. A pause shifts every deadline by
+   the pause length (see togglePause), so a paused fight resumes
+   with the same time left on every clock — the deadlines never
+   fire in a burst on resume. A zero deadline means "not armed
+   yet": the first update arms it a full interval out, so a fresh
+   fight — or a fight restored from a snapshot, whose clocks were
+   never saved — never fires on its first frame. */
+var bossClocks = {};  /* attack clock key -> next-fire epoch ms (0 = disarmed) */
+var bossEffects = {}; /* effect key -> ends-at epoch ms (0 = inactive) */
+function bossClockDue(key, intervalMs, now){
+  var next = bossClocks[key] || 0;
+  if (!next){ bossClocks[key] = now + intervalMs; return false; }
+  if (now >= next){ bossClocks[key] = now + intervalMs; return true; }
+  return false;
+}
+function bossEffectLeft(key){
+  var ends = bossEffects[key] || 0;
+  return ends ? Math.max(0, ends - Date.now()) : 0;
+}
+function bossEffectStart(key, ms){ bossEffects[key] = Date.now() + ms; }
+function bossEffectEnd(key){ bossEffects[key] = 0; }
+function resetBossDeadlines(){ bossClocks = {}; bossEffects = {}; }
+function shiftBossDeadlines(deltaMs){
+  if (!deltaMs) return;
+  Object.keys(bossClocks).forEach(function(k){ if (bossClocks[k]) bossClocks[k] += deltaMs; });
+  Object.keys(bossEffects).forEach(function(k){ if (bossEffects[k]) bossEffects[k] += deltaMs; });
+}
 var bossShot = null;          /* the falling bar: {x, y, targetY, acc} */
 var bossBeamShots = [];       /* hard mode's extra enrage beams: 1x2 laser bars, same shape as the snowman's shots */
 /* the snowman's two attack clocks: he hurls a 2x2 block every 30 s,
@@ -4245,8 +4371,6 @@ var bossBeamShots = [];       /* hard mode's extra enrage beams: 1x2 laser bars,
    in snowShots: {cells:[[dx,dy],…], x, y, acc, type} */
 var SNOWMAN_ATTACK_MS = 30000;
 var ELF_ATTACK_MS = 15000;
-var snowmanTimerMs = 0;
-var elfTimerMs = 0;
 var snowShots = [];
 function elfVolleySize(){ return bossHardMode ? (bossHp > 40 ? 2 : 3) : (bossHp > 40 ? 1 : 2); }
 /* the kraken's two attack clocks: every 20 s it drops a thunderbolt —
@@ -4259,11 +4383,8 @@ function elfVolleySize(){ return bossHardMode ? (bossHp > 40 ? 2 : 3) : (bossHp 
 var KRAKEN_BOLT_MS = 20000;
 var KRAKEN_INK_MS = 25000;
 var KRAKEN_INK_HIDE_MS = 10000;
-var krakenTimerMs = 0;
-var inkTimerMs = 0;
-var inkHideMs = 0;            /* ms of ink-blindness left; 0 = the Next preview shows */
 var krakenShots = [];
-function krakenInked(){ return inkHideMs > 0; }
+function krakenInked(){ return bossEffectLeft("inkHide") > 0; }
 function krakenBoltMs(){ return bossHardMode ? 18000 : KRAKEN_BOLT_MS; }
 function krakenInkMs(){ return bossHardMode ? 20000 : KRAKEN_INK_MS; }
 function inkCoversHold(){ return !!(bossMode && bossKind === "kraken" && krakenInked() && bossHardMode); }
@@ -4290,16 +4411,13 @@ function inkCoversHold(){ return !!(bossMode && bossKind === "kraken" && krakenI
      on 15, 30, 45… seconds; the shower clock and the drift are
      untouched, in and out of the wind. */
 var SAKURA_PETAL_MS = 3000;
-var sakuraTimerMs = 0;
 var sakuraPetals = [];
 function sakuraPetalMs(){ return bossHardMode ? 4000 : SAKURA_PETAL_MS; }
 function holdDisabledNow(){ return !!(bossMode && bossKind === "sakura" && bossHardMode); }
 var SAKURA_WIND_MS = 15000;
 var SAKURA_WIND_LEN_MS = 3000;
 var SAKURA_WIND_SPEED = 4;
-var sakuraWindTimerMs = 0;    /* ms since the last gust was called */
-var sakuraWindLeftMs = 0;     /* ms of gust left; 0 = calm air */
-function sakuraWinding(){ return !!(bossMode && bossKind === "sakura" && sakuraWindLeftMs > 0); }
+function sakuraWinding(){ return !!(bossMode && bossKind === "sakura" && bossEffectLeft("sakuraWind") > 0); }
 /* the gust's faint streaks on the field: lit for exactly the gust's
    3 seconds, gone the moment it dies down — and never lit outside
    her fight at all. Purely visual: the layer never takes pointer
@@ -4309,7 +4427,7 @@ function updateSakuraWindIndicator(){
   if (el) el.hidden = !sakuraWinding();
 }
 function resetSakuraWind(){
-  sakuraWindTimerMs = 0; sakuraWindLeftMs = 0;
+  bossClocks.sakuraWind = 0; bossEffects.sakuraWind = 0;
   updateSakuraWindIndicator();
 }
 /* the mad scientist's two attacks — he throws NO blocks at all;
@@ -4338,9 +4456,6 @@ var MAD_SURGE_MS = 20000;
 var MAD_SURGE_LEN_MS = 10000;
 var madSwapLR = false;        /* left/right currently swapped */
 var madSwapAB = false;        /* A/B currently swapped — independent of LR, both can be live */
-var madSwapTimerMs = 0;
-var madSurgeTimerMs = 0;
-var madSurgeLeftMs = 0;       /* ms of speed surge left; 0 = normal speed */
 /* hard mode's third trick — ACID: every 20 s (MAD_ACID_MS) he
    throws 2 acid 1x1 blocks (type "A", acid green) at random
    columns, falling at the shared 28 ms shot speed like the other
@@ -4349,7 +4464,6 @@ var madSurgeLeftMs = 0;       /* ms of speed surge left; 0 = normal speed */
    vanishes, the acid block itself stays. His control flips and
    speed surge are unchanged. */
 var MAD_ACID_MS = 20000;
-var madAcidTimerMs = 0;
 var madAcidShots = [];
 function throwMadAcid(){
   if (!board || bossPendingWin) return;
@@ -4381,10 +4495,10 @@ function acidMelt(r, c){
 function madLRActive(){ return !!(bossMode && bossKind === "scientist" && madSwapLR); }
 function madABActive(){ return !!(bossMode && bossKind === "scientist" && madSwapAB); }
 function madEffDir(d){ return madLRActive() ? -d : d; }
-function madSurging(){ return !!(bossMode && bossKind === "scientist" && madSurgeLeftMs > 0); }
+function madSurging(){ return !!(bossMode && bossKind === "scientist" && bossEffectLeft("madSurge") > 0); }
 function resetMadScientist(){
-  madSwapLR = false; madSwapAB = false; madSwapTimerMs = 0; madSurgeTimerMs = 0; madSurgeLeftMs = 0;
-  madAcidTimerMs = 0; madAcidShots = [];
+  madSwapLR = false; madSwapAB = false; bossClocks.madSwap = 0; bossClocks.madSurge = 0; bossEffects.madSurge = 0;
+  bossClocks.madAcid = 0; madAcidShots = [];
 }
 /* the arctic mammoth's attack — the QUAKE: every 15 s
    (MAMMOTH_QUAKE_MS) she STOMPS — a deep stomping sound
@@ -4400,7 +4514,6 @@ function resetMadScientist(){
    M cells, exactly like the other bosses' projectiles (same
    projectile record as the snowman's and the kraken's). */
 var MAMMOTH_QUAKE_MS = 15000;
-var mammothTimerMs = 0;       /* ms since the last quake */
 var mammothQuakeCount = 0;    /* quakes stomped this fight — odd ones knock blocks out, even ones drop ice */
 var mammothShots = [];
 /* Nian Shou (Nian Beast) — one attack every 15 s, alternating a
@@ -4419,7 +4532,6 @@ var NIAN_ATTACK_MS = 15000;
 var NIAN_ENRAGE_MS = 5000;    /* hard mode's enraged attack clock — a firecracker every 5 s */
 var NIAN_ENRAGE_HP = 30;      /* at 30 HP or below, hard mode Nian enrages */
 var NIAN_BURST_Y = BUFFER + 5; /* the firecrackers burst a bit down the board, not right at the top */
-var nianTimerMs = 0;
 var nianNextRoar = false;       /* the first attack is always a barrage */
 function nianEnraged(){ return bossHardMode && bossHp <= NIAN_ENRAGE_HP; }
 function nianAttackMs(){ return nianEnraged() ? NIAN_ENRAGE_MS : NIAN_ATTACK_MS; }
@@ -4442,20 +4554,16 @@ var DRAGON_ATTACK_MS = 12000;
 var DRAGON_BURN_MS = 5000;
 var VEIL_MS = 16000;            /* the cloud veil blinds the player for 16 s */
 var VEIL_HARD_MS = 18000;       /* …and 18 s in hard mode (nerfed from permanent, 2026-12-07) */
-var dragonTimerMs = 0;
 var dragonAttackCount = 0;      /* attacks thrown so far — every 3rd is a veil */
 var dragonShots = [];
-var burnLeftMs = 0;             /* ms of burn left on the landed flame bar */
 var burnFlash = [];             /* {r, c, ms} — cells that turned black and vanished, drawn briefly */
-var veilLeftMs = 0;             /* ms of cloud veil left */
 var veilCloudEls = [];          /* the extra cloud puffs the veil adds */
 var burnClimbY = -1;            /* next row the climbing burn eats (-1 = no climb) */
 var burnClimbRow = -1;          /* the row the burning flame bar landed on (it can shift down if a line below is cleared — the climb reads the live row from the board) */
 var burnClimbCols = [];         /* the columns the burning flame bar covers */
-var burnClimbMs = 0;            /* ms toward the next climb step (180 ms a row) */
 function resetMammoth(){
-  mammothTimerMs = 0; mammothQuakeCount = 0; mammothShots = [];
-  mammothWindTimerMs = 0; mammothWindLeftMs = 0; mammothWindPushMs = 0; mammothWindDir = 1;
+  bossClocks.mammoth = 0; mammothQuakeCount = 0; mammothShots = [];
+  bossClocks.mammothWind = 0; bossEffects.mammothWind = 0; bossClocks.windPush = 0; mammothWindDir = 1;
 }
 /* hard mode's new trick — WIND: every 20 s (MAMMOTH_WIND_MS) she
    summons a wind for 5 s (MAMMOTH_WIND_LEN_MS) that blows the
@@ -4467,15 +4575,12 @@ function resetMammoth(){
 var MAMMOTH_WIND_MS = 20000;
 var MAMMOTH_WIND_LEN_MS = 5000;
 var MAMMOTH_WIND_PUSH_MS = 1000;
-var mammothWindTimerMs = 0;
-var mammothWindLeftMs = 0;    /* ms of wind left; 0 = calm air */
-var mammothWindPushMs = 0;    /* ms toward the next 1-column push */
 var mammothWindDir = 1;       /* 1 = blows right, -1 = blows left */
-function mammothWinding(){ return !!(bossMode && bossKind === "mammoth" && mammothWindLeftMs > 0); }
+function mammothWinding(){ return !!(bossMode && bossKind === "mammoth" && bossEffectLeft("mammothWind") > 0); }
 function startMammothWind(){
   mammothWindDir = Math.random() < 0.5 ? -1 : 1;
-  mammothWindLeftMs = MAMMOTH_WIND_LEN_MS;
-  mammothWindPushMs = 0;
+  bossEffectStart("mammothWind", MAMMOTH_WIND_LEN_MS);
+  bossClocks.windPush = 0; /* the first shove lands a full push-interval out */
   var mam = $("bossMammothWrap");
   if (mam){ mam.classList.remove("firing"); void mam.offsetWidth; mam.classList.add("firing"); }
   sfxWindGust(); /* the wind's whoosh — silent when the Sound toggle is off */
@@ -4495,21 +4600,11 @@ function tickMammothWind(dt){
      clear, and the 5 s blow clock-down runs too, so a wind can never
      stick past the end of the fight. While it blows, every 1 s the
      falling piece is shoved 1 column downwind. */
-  if (!bossPendingWin){
-    mammothWindTimerMs += dt;
-    if (mammothWindTimerMs >= MAMMOTH_WIND_MS){
-      mammothWindTimerMs = 0;
-      if (mammothWindLeftMs <= 0) startMammothWind();
-    }
-  }
-  if (mammothWindLeftMs > 0){
-    mammothWindLeftMs -= dt;
-    if (mammothWindLeftMs <= 0){ mammothWindLeftMs = 0; mammothWindPushMs = 0; return; }
-    mammothWindPushMs += dt;
-    while (mammothWindPushMs >= MAMMOTH_WIND_PUSH_MS){
-      mammothWindPushMs -= MAMMOTH_WIND_PUSH_MS;
-      mammothWindPush();
-    }
+  var now = Date.now();
+  if (!bossPendingWin && bossClockDue("mammothWind", MAMMOTH_WIND_MS, now) && bossEffectLeft("mammothWind") <= 0) startMammothWind();
+  if (bossEffectLeft("mammothWind") > 0){
+    if (Date.now() >= bossEffects.mammothWind){ bossEffectEnd("mammothWind"); bossClocks.windPush = 0; return; }
+    if (bossClockDue("windPush", MAMMOTH_WIND_PUSH_MS, now)) mammothWindPush();
   }
 }
 function drawMammothWind(ctx, w, h){
@@ -4521,7 +4616,7 @@ function drawMammothWind(ctx, w, h){
   var now = (typeof performance !== "undefined" ? performance.now() : 0);
   var dir = mammothWindDir || 1;
   ctx.save();
-  ctx.globalAlpha = Math.min(1, mammothWindLeftMs / 500);
+  ctx.globalAlpha = Math.min(1, bossEffectLeft("mammothWind") / 500);
   ctx.lineCap = "round";
   for (var i = 0; i < 7; i++){
     var y = h * (0.08 + i * 0.14);
@@ -4998,8 +5093,10 @@ function lastDuelWeekendId(){
 }
 function nextDuelFriday(){
   var f = duelFridayOf(new Date());
-  if (isDuelLive()) f.setDate(f.getDate() + 7);
-  else f.setDate(f.getDate() + 7); /* Mon–Thu: fridayOf is last week's Friday, so +7 is the coming one */
+  /* one +7 either way: while a duel is live, fridayOf is this
+     weekend's Friday, so +7 is the next one; Mon–Thu it is last
+     week's Friday, so +7 is the coming one */
+  f.setDate(f.getDate() + 7);
   return f;
 }
 /* when the current duel's battle ends: the window is Fri 00:00 –
@@ -5045,8 +5142,9 @@ function normalizeDuel(list){
     /* one run per player per weekend: a collision keeps the NEWEST
        run (by recorded time; ties and timeless entries fall back to
        the higher score), so a stale copy can never resurrect an
-       older run over a newer one */
-    var key = w + "|" + n;
+       older run over a newer one. The key is case-insensitive —
+       "Ghost." and "ghost." are the same player, not two runs */
+    var key = w + "|" + n.toLowerCase();
     var prev = byKey[key];
     if (prev){
       var pts = prev.ts || 0, nts = o.ts || 0;
@@ -5082,7 +5180,7 @@ function normalizeDuel(list){
   var keep = weeks.slice(0, 13);
   return all.filter(function(e){ return keep.indexOf(e.w) !== -1; })
     .sort(function(a, b){ return a.w < b.w ? 1 : a.w > b.w ? -1 : b.score - a.score; })
-    .slice(0, 650); /* 13 weekends × 50 players — a full three months at family-and-friends scale */
+    .slice(0, 650); /* 13 weekends kept above; 650 rows is the ceiling — far above a family weekend's entries */
 }
 function duelEntriesFor(w){
   return duelEntries.filter(function(e){ return e.w === w; });
@@ -5106,6 +5204,7 @@ var coopOpen = false; /* the co-op lobby panel is open */
 var COOP_MAX_PLAYERS = 8;
 var COOP_MAX_GAMES = 50;
 var COOP_OVER_KEEP_MS = 30 * 86400 * 1000; /* finished games fade after a month */
+var COOP_TURN_TIMEOUT_MS = 24 * 60 * 60 * 1000; /* a turn waits a day, then anyone else in the game can pass it — one stalled player never blocks the board forever */
 var COOP_CELL = ".IJLOSTZ"; /* the board encoding alphabet: empty + the 7 piece types */
 function coopEmptyRows(){
   var rows = [], r;
@@ -5176,9 +5275,21 @@ function normalizeCoop(list){
     });
     if (!players.length || players.length > COOP_MAX_PLAYERS) return;
     var createdAt = Number(e.createdAt);
-    if (!isFinite(createdAt) || createdAt <= 0) createdAt = now;
+    if (!isFinite(createdAt) || createdAt <= 0) createdAt = 0;
     var updated = Number(e.updated);
     if (!isFinite(updated) || updated <= 0) updated = createdAt;
+    /* a game with no timestamps at all keeps none — re-stamping it
+       with "now" on every read used to restart its 30-day fade
+       forever, so an undated finished game never faded. createdAt
+       falls back to updated (and vice versa) when only one is
+       missing; when both are missing the game sorts as ancient and
+       a finished one fades at once. */
+    /* the per-game version: every mutation bumps it, and a finish
+       only writes when the version it started from is still the
+       live one (see coopFinishTurn) — last-write-wins turns can't
+       resurrect a turn that was already passed or finished. */
+    var v = parseInt(e.v, 10);
+    if (!isFinite(v) || v < 0) v = 0;
     /* finished games fade after a month, so the record stays small */
     if (state === "over" && now - updated > COOP_OVER_KEEP_MS) return;
     var turn = parseInt(e.turn, 10);
@@ -5209,7 +5320,7 @@ function normalizeCoop(list){
       id:id, createdBy:createdBy, by:by, createdAt:createdAt, updated:updated,
       state:state, players:players, turn:turn, board:rows,
       score:cleanScore(e.score), lines:cleanScore(e.lines), pstats:pstats,
-      overBy:overBy || ""
+      overBy:overBy || "", v:v
     };
     /* one record per game id: the newest write wins; a tie falls to
        the game further along (more pieces placed), so a stale copy
@@ -5394,7 +5505,14 @@ function duelWheelModifierId(w){
    myDuelRun. */
 function myLastDuelRankIndex(){
   var lw = lastDuelWeekendId();
-  var entries = duelEntriesFor(lw).slice().sort(function(a, b){ return b.score - a.score; });
+  /* rank ties deterministically — score first, then the earlier
+     recorded run, then the name — so tied players always get the
+     same rank on every device instead of an arbitrary one */
+  var entries = duelEntriesFor(lw).slice().sort(function(a, b){
+    if (b.score !== a.score) return b.score - a.score;
+    if ((a.ts || 0) !== (b.ts || 0)) return (a.ts || 0) - (b.ts || 0);
+    return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+  });
   if (!entries.length) return 2;
   var myDev = getDeviceId();
   var rank = -1;
@@ -5439,6 +5557,24 @@ function wheelModifierFor(w){
      modifiers, the escape); the mod record itself rides along */
   return { id:mod.id, mod:mod, idx:idx, value:mod.values[idx] };
 }
+/* the modifier the wheel showed this weekend, saved so the run arms
+   exactly what was shown — a fetch landing between the spin and the
+   run used to re-scale the value by a changed rank, so the armed
+   value could differ from the one on the wheel */
+var LS_WHEELMOD = "tetoris_wheel_mod";
+function saveWheelShown(w, mod){
+  try{ localStorage.setItem(LS_WHEELMOD, JSON.stringify({ w:w, id:mod.id, idx:mod.idx, value:mod.value })); }catch(e){}
+}
+function wheelShownFor(w){
+  try{
+    var s = JSON.parse(localStorage.getItem(LS_WHEELMOD) || "null");
+    if (s && s.w === w && typeof s.id === "string" && isFinite(s.idx) && isFinite(s.value)){
+      var mod = WHEEL_MOD_BY_ID[s.id];
+      if (mod) return { id:mod.id, mod:mod, idx:s.idx, value:s.value };
+    }
+  }catch(e){}
+  return null;
+}
 /* ---------- the active duel modifier (one run) ----------
    duelMod is armed by startDuelRun (the weekend's pick) and
    cleared on any non-duel start, so a modifier can never leak
@@ -5480,8 +5616,10 @@ function modGravityInterval(lv, soft){
 /* the two score modifiers land once, at the end of a duel run,
    before anything records the score — Score Storm scales the whole
    final score, Tetris Titan only the Tetris-clear points */
+var duelModsApplied = false;
 function applyDuelScoreModifiers(){
-  if (!duelMod) return;
+  if (!duelMod || duelModsApplied) return; /* once per run — a second gameOver must not storm/titan the score twice */
+  duelModsApplied = true;
   if (duelMod.id === "storm") score = Math.max(0, Math.round(score * (1 + duelMod.value / 100)));
   else if (duelMod.id === "titan") score = Math.max(0, score + Math.round(modTetrisScore * duelMod.value / 100));
 }
@@ -5679,6 +5817,8 @@ function doReroll(){
   var t = current.type, nt = t, tries = 0;
   while (nt === t && tries++ < 8) nt = TYPES[Math.floor(Math.random() * TYPES.length)];
   current = makePiece(nt);
+  /* a reroll replaces the current piece, so the Hold lockout resets
+     with it — the new piece gets a fresh Hold decision */
   holdUsed = false;
   dropCounter = 0; lockCounter = 0; lockResets = 0;
   lastMoveWasRotate = false; lastKickIndex = 0;
@@ -5812,6 +5952,7 @@ function openWheel(e){
   wheelOpen = true;
   if (state === "playing") togglePause(true);
   var result = wheelModifierFor(currentDuelWeekendId());
+  saveWheelShown(currentDuelWeekendId(), result); /* what the wheel showed is what the run arms */
   renderWheel();
   var stage = $("wheelStage"), info = $("wheelInfo");
   if (stage) stage.hidden = false;
@@ -5952,27 +6093,50 @@ function normalizeTopList(list, cap, onePerIdentity){
   return out.slice(0, cap);
 }
 /* past weeks' podiums, newest week first: [{week, top:[{name, score} ×3]}].
-   The same week arriving from two stores is unioned, so no champion is
-   lost to a store that missed a write. */
+   Each week also keeps a bench ("extra"): the next 2 distinct scores
+   behind the podium. The bench exists so a duplicate collapsing
+   inside the top 3 can be backfilled from the next-highest score
+   instead of leaving a gap — the podium is re-split from the
+   top-3-plus-bench pool on every read, so it is always full
+   whenever the week genuinely had 3 distinct scores. Weeks
+   archived before the bench existed simply have no extra. */
 function normalizeWinners(list){
   var byWeek = {};
   if (Array.isArray(list)) list.forEach(function(w){
     if (!w) return;
     var wk = typeof w.w === "string" ? w.w : (typeof w.week === "string" ? w.week : "");
     if (!/^\d{4}-W\d{2}$/.test(wk)) return;
-    var top = normalizeTopList(w.top != null ? w.top : w.entries, 3);
-    if (!top.length) return;
-    if (byWeek[wk]) top = normalizeTopList(byWeek[wk].top.concat(top), 3);
-    byWeek[wk] = { week:wk, top:top };
+    var pool = normalizeTopList((w.top != null ? w.top : w.entries || []).concat(w.extra || []), 5);
+    if (byWeek[wk]) pool = normalizeTopList(byWeek[wk].top.concat(byWeek[wk].extra || [], pool), 5);
+    if (!pool.length) return;
+    var entry = { week:wk, top:pool.slice(0, 3) };
+    if (pool.length > 3) entry.extra = pool.slice(3, 5);
+    byWeek[wk] = entry;
   });
   return Object.keys(byWeek).sort().reverse().slice(0, WINNERS_KEEP).map(function(k){ return byWeek[k]; });
 }
-/* archive a finished week's board into the winners list as its top 3 */
+/* filter one archived week's podium + bench with the same predicate:
+   bench rows belong to players too, so a strip (blocked / private)
+   must remove them by the same rule as the podium — and a week
+   survives while either half still has rows, so a stripped podium
+   is backfilled from its bench on the next read instead of losing
+   the week outright. */
+function filterWinnersEntry(w, pred){
+  var top = (w.top || []).filter(pred);
+  var extra = (w.extra || []).filter(pred);
+  var entry = { week:w.week, top:top };
+  if (extra.length) entry.extra = extra;
+  return entry;
+}
+/* archive a finished week's board into the winners list as its top 3
+   plus the next 2 distinct scores as the bench (see normalizeWinners) */
 function archiveWeekInto(winners, weekId, board){
   if (!weekId || !board || !board.length) return winners;
-  var top = normalizeTopList(board, 3);
-  if (!top.length) return winners;
-  return normalizeWinners(winners.concat([{ week:weekId, top:top }]));
+  var pool = normalizeTopList(board, 5);
+  if (!pool.length) return winners;
+  var entry = { week:weekId, top:pool.slice(0, 3) };
+  if (pool.length > 3) entry.extra = pool.slice(3, 5);
+  return normalizeWinners(winners.concat([entry]));
 }
 /* settle the on-device record into the current week: a legacy record
    (no week) is adopted into this week; a record from a finished week
@@ -5986,6 +6150,12 @@ function settleWeekLocal(){
     if (globalBoard.length) weeklyWinners = archiveWeekInto(weeklyWinners, boardWeek, globalBoard);
     globalBoard = [];
     globalBest = 0; globalName = "";
+    boardWeek = cur;
+  }
+  else if (boardWeek > cur){
+    /* clock skew — the stored week is in the future, so the board
+       was written by a fast clock; adopt it into the current week
+       instead of stranding it in a week that hasn't happened */
     boardWeek = cur;
   }
   var pool = allTimeTop.concat(globalBoard);
@@ -6024,6 +6194,7 @@ function loadScores(){
       sharedPhotos = normalizePhotos(sharedPhotos.concat([myLocalPhoto]));
     }
   }catch(e){ /* storage unavailable — scores still work for this session */ }
+  applyBlockedFiltering(); /* a block that arrived with the cache hides those rows before anything renders or seeds the all-time pool — the stores may not answer for seconds, and blocked rows must not show meanwhile */
   settleWeekLocal();
   backfillChampionAnimal(); /* the champion's bear shows even from the on-device cache, before the stores answer */
 }
@@ -6037,24 +6208,32 @@ function saveGlobalCache(){
    balanced {...} object (string-aware) and parse just that */
 function extractJsonObject(text){
   if (!text) return null;
+  /* a store can prefix its JSON with a warning or an error page, and
+     the first balanced {...} span can be junk — on a parse failure
+     keep scanning for the next candidate instead of giving up */
   var start = text.indexOf("{");
-  if (start === -1) return null;
-  var depth = 0, inStr = false, esc = false;
-  for (var i = start; i < text.length; i++){
-    var ch = text.charAt(i);
-    if (inStr){
-      if (esc) esc = false;
-      else if (ch === "\\") esc = true;
-      else if (ch === '"') inStr = false;
-    }
-    else if (ch === '"') inStr = true;
-    else if (ch === "{") depth++;
-    else if (ch === "}"){
-      depth--;
-      if (depth === 0){
-        try{ return JSON.parse(text.substring(start, i + 1)); }catch(e){ return null; }
+  while (start !== -1){
+    var depth = 0, inStr = false, esc = false, parsed = null, failed = false;
+    for (var i = start; i < text.length; i++){
+      var ch = text.charAt(i);
+      if (inStr){
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+      }
+      else if (ch === '"') inStr = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}"){
+        depth--;
+        if (depth === 0){
+          try{ parsed = JSON.parse(text.substring(start, i + 1)); }catch(e){ failed = true; }
+          break;
+        }
       }
     }
+    if (parsed) return parsed;
+    if (!failed) return null; /* an unterminated span — nothing later can parse */
+    start = text.indexOf("{", start + 1);
   }
   return null;
 }
@@ -6119,7 +6298,7 @@ function readGlobalBackend(){
      Empty URL = backend not deployed yet: resolve null and the game
      runs on the mirror exactly as before. */
   if (!GLOBAL_BACKEND_URL || typeof fetch !== "function") return Promise.resolve(null);
-  return fetch(GLOBAL_BACKEND_URL, { cache:"no-store" }).then(function(r){
+  return fetch(GLOBAL_BACKEND_URL + (GLOBAL_BACKEND_URL.indexOf("?") === -1 ? "?" : "&") + "cb=" + Date.now(), { cache:"no-store" }).then(function(r){
     if (!r.ok) return null;
     return r.text();
   }).then(function(text){
@@ -6166,7 +6345,7 @@ function backfillChampionAnimal(){
   }
   stamp(globalBoard);
   stamp(allTimeTop);
-  weeklyWinners.forEach(function(w){ stamp(w && w.top); });
+  weeklyWinners.forEach(function(w){ stamp(w && w.top); stamp(w && w.extra); });
   return changed;
 }
 /* pull the shared record; resolves true if any store answered. The two
@@ -6183,7 +6362,21 @@ function backfillChampionAnimal(){
    written back so both stores converge on the weekly format. If no
    store answers, the last known boards stay on screen, flagged stale
    for the leaderboard panel. */
-function fetchGlobal(){
+/* store traffic runs through one chain — fetchGlobal and pushBoard
+   never interleave their read-merge-write cycles, so two saves (or
+   a fetch and a save) can't clobber each other. A call made while an
+   op is running queues behind it with its own arguments; the
+   converge push inside fetchGlobal calls the inner push directly,
+   so it never waits on itself. A failed op resolves false, never
+   rejects, so the chain — and every caller waiting on it — survives. */
+var storeChain = Promise.resolve();
+function runStoreOp(fn){
+  var run = function(){ try{ return Promise.resolve(fn()); }catch(e){ return Promise.resolve(false); } };
+  storeChain = storeChain.then(run, run);
+  return storeChain;
+}
+function fetchGlobal(){ return runStoreOp(fetchGlobalInner); }
+function fetchGlobalInner(){
   return Promise.all([readGlobalBackend(), readGlobalMirror()]).then(function(records){
     var reached = false;
     var candidates = [];
@@ -6265,18 +6458,13 @@ function fetchGlobal(){
     /* privacy enforcement on the merged record: entries belonging
        to a blocked identity (by device id or by name) never show
        or survive, and a private device's own entries are stripped
-       from its known state — the next save writes the stripped
-       record back, so nothing lingers in the stores either */
-    if (sharedBlocked.length){
-      globalBoard = globalBoard.filter(function(e){ return !entryMatchesBlocked(e); });
-      allTimeTop = allTimeTop.filter(function(e){ return !entryMatchesBlocked(e); });
-      duelEntries = duelEntries.filter(function(e){ return !entryMatchesBlocked(e); });
-      sharedPhotos = sharedPhotos.filter(function(e){ return !entryMatchesBlocked(e); });
-      weeklyWinners = weeklyWinners.map(function(w){
-        return { week:w.week, top:(w.top || []).filter(function(e){ return !entryMatchesBlocked(e); }) };
-      }).filter(function(w){ return w.top.length; });
-    }
-    if (isPrivate()) applyPrivateStripping();
+       from its known state. Either strip forces the convergence
+       push below, so the stores heal on this fetch instead of
+       waiting for somebody's next save — a block that only lived
+       in memory would come straight back on the next fetch. */
+    var stripped = applyBlockedFiltering();
+    if (isPrivate() && applyPrivateStripping()) stripped = true;
+    if (stripped && coopOpen && typeof renderCoop === "function") renderCoop(); /* a blocked player's game may have flashed in the lobby before the filter ran */
     syncPrivateUI(); /* the owner's lock may have arrived with this record */
     if (globalBoard.length){
       globalBest = globalBoard[0].score;
@@ -6308,7 +6496,12 @@ function fetchGlobal(){
     var duelResync = false;
     if (!isPrivate() && duelMy && duelMy.score > 0 && (duelMy.w === currentDuelWeekendId() || duelMy.w === lastDuelWeekendId())){
       var myDevId = duelMy.d || getDeviceId();
-      var sameRun = function(e){ return e.w === duelMy.w && (e.name === duelMy.name || (e.d && e.d === myDevId)); };
+      /* the run is mine when the device id matches — a run under my
+         name from ANOTHER device is not mine, and a legacy run with
+         no device id falls back to the name. The old "name OR device"
+         test let somebody else's run under my name count as my run
+         being stored, so my run was never re-sent. */
+      var sameRun = function(e){ return e.w === duelMy.w && ((e.d && e.d === myDevId) || (!e.d && e.name === duelMy.name)); };
       var inStore = storeDuel.some(sameRun);
       if (!inStore){
         if (!duelEntries.some(sameRun)){
@@ -6325,8 +6518,8 @@ function fetchGlobal(){
       }
     }
     var convergePush = null;
-    if (dirty || duelResync) convergePush = pushBoard(globalBoard, allTimeTop); /* converge the stores — best effort */
-    else if (!isPrivate() && myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) convergePush = pushBoard(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up (never while private: the photo stays on this device only) */
+    if (dirty || duelResync || stripped) convergePush = pushBoardInner(globalBoard, allTimeTop); /* converge the stores — best effort */
+    else if (!isPrivate() && myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) convergePush = pushBoardInner(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up (never while private: the photo stays on this device only) */
     if (duelResync && convergePush) convergePush.then(function(ok){
       if (ok && duelMy){ duelMy.shared = true; saveDuelMy(); if (duelOpen) renderDuel(); }
     });
@@ -6358,6 +6551,10 @@ function fetchGlobal(){
    GLOBAL_BACKEND_URL is empty (backend not deployed yet) the backend
    write is skipped and the mirror carries the save alone. */
 function pushBoard(boardToPush, allTimeToPush){
+  var b = boardToPush, a = allTimeToPush;
+  return runStoreOp(function(){ return pushBoardInner(b, a); });
+}
+function pushBoardInner(boardToPush, allTimeToPush){
   if (typeof fetch !== "function") return Promise.resolve(false);
   /* entries carry the player's profile animal as "a" when they
      have one, and their device id as "d" when the entry carries
@@ -6366,6 +6563,7 @@ function pushBoard(boardToPush, allTimeToPush){
     var o = { n:e.name, s:e.score };
     if (e.a) o.a = e.a;
     if (e.d) o.d = e.d;
+    if (e.lvl) o.lvl = e.lvl;
     return o;
   }
   function attempt(){
@@ -6415,8 +6613,8 @@ function pushBoard(boardToPush, allTimeToPush){
         mergedCoop = mergedCoop.filter(function(g){ return !coopGameHasBlocked(g); });
         mergedPhotos = mergedPhotos.filter(function(e){ return !entryMatchesBlocked(e); });
         winnersMerged = winnersMerged.map(function(w){
-          return { week:w.week, top:(w.top || []).filter(function(e){ return !entryMatchesBlocked(e); }) };
-        }).filter(function(w){ return w.top.length; });
+          return filterWinnersEntry(w, function(e){ return !entryMatchesBlocked(e); });
+        }).filter(function(w){ return w.top.length || (w.extra && w.extra.length); });
       }
       if (isPrivate()){
         mergedBoard = mergedBoard.filter(function(e){ return !entryIsOwn(e); });
@@ -6425,11 +6623,19 @@ function pushBoard(boardToPush, allTimeToPush){
         mergedCoop = mergedCoop.filter(function(g){ return g.createdBy !== getDeviceId(); });
         mergedPhotos = mergedPhotos.filter(function(e){ return !entryIsOwn(e); });
         winnersMerged = winnersMerged.map(function(w){
-          return { week:w.week, top:(w.top || []).filter(function(e){ return !entryIsOwn(e); }) };
-        }).filter(function(w){ return w.top.length; });
+          return filterWinnersEntry(w, function(e){ return !entryIsOwn(e); });
+        }).filter(function(w){ return w.top.length || (w.extra && w.extra.length); });
       }
-      /* the merged duel / winners / photos become this device's known
-         state too, so the panels and the cache converge with the stores */
+      /* the merged record becomes this device's known state too —
+         board and all-time included, not just duel / winners /
+         photos — so the panels and the cache converge with the
+         stores on every save instead of staying stale until the
+         next fetch */
+      globalBoard = mergedBoard;
+      allTimeTop = mergedAllTime;
+      boardWeek = wk;
+      if (globalBoard.length){ globalBest = globalBoard[0].score; globalName = globalBoard[0].name; }
+      else { globalBest = 0; globalName = ""; }
       duelEntries = mergedDuel;
       coopGames = mergedCoop;
       weeklyWinners = winnersMerged;
@@ -6438,7 +6644,9 @@ function pushBoard(boardToPush, allTimeToPush){
       var champ = mergedBoard.length ? mergedBoard[0] : { name:"", score:0 };
       var payload = mergedBoard.map(storeEntry);
       var winnersPayload = winnersMerged.map(function(w){
-        return { w:w.week, top:w.top.map(storeEntry) };
+        var o = { w:w.week, top:w.top.map(storeEntry) };
+        if (w.extra && w.extra.length) o.extra = w.extra.map(storeEntry);
+        return o;
       });
       var allPayload = mergedAllTime.map(storeEntry);
       /* duel runs ride in the same record, so a leaderboard write can
@@ -6454,7 +6662,9 @@ function pushBoard(boardToPush, allTimeToPush){
       /* profile photos ride in the record too — on the mirror only
          (see the note above); a score write there can never wipe them */
       var photosPayload = mergedPhotos.map(function(e){
-        return { n:e.name, p:e.p, ts:e.ts, id:e.id };
+        var o = { n:e.name, p:e.p, ts:e.ts, id:e.id };
+        if (e.d) o.d = e.d; /* the device id rides the photo, so a shared name can never claim or strip somebody else's picture */
+        return o;
       });
       /* the owner's blocklist rides in the same record on both
          stores ({n, d} per entry), so every device reads it with
@@ -6477,7 +6687,12 @@ function pushBoard(boardToPush, allTimeToPush){
     });
   }
   return attempt().then(function(res){
-    if (res[0] && res[1]) return true;
+    /* the mirror accepted it and the backend either accepted it or
+       isn't deployed yet — done, no retry. The old fast path needed
+       BOTH stores to say yes, and the backend promise is always
+       false while the URL is empty, so every mirror-only save ran
+       the whole read-merge-write twice. */
+    if (res[1] && (res[0] || !GLOBAL_BACKEND_URL)) return true;
     /* a store refused (or timed out) — one full retry on a fresh
        read + merge; the merge is union-based, so a retry can never
        duplicate or drop an entry, even if the first attempt's write
@@ -6524,15 +6739,27 @@ function $(id){ return document.getElementById(id); }
    one more thing that can interfere with the next rapid press. */
 function bindFastTap(el, fn){
   if (!el) return;
-  var swallowArmedAt = -10000;
+  /* a press held past the old 1500 ms swallow window used to let its
+     trailing click through and fire twice. The flag has no window
+     now: the pointerdown arms it, the click it trails swallows it.
+     The pointerup timeout is only a safety net for a press whose
+     click never arrives (cancelled mid-press): it clears the flag
+     so a later real tap isn't swallowed. */
+  var swallowNextClick = false, swallowTimer = null;
   el.addEventListener("pointerdown", function(e){
     e.preventDefault();
-    swallowArmedAt = performance.now();
+    swallowNextClick = true;
+    if (swallowTimer){ clearTimeout(swallowTimer); swallowTimer = null; }
     fn(e);
   });
+  el.addEventListener("pointerup", function(){
+    if (swallowTimer) clearTimeout(swallowTimer);
+    swallowTimer = setTimeout(function(){ swallowNextClick = false; swallowTimer = null; }, 300);
+  });
   el.addEventListener("click", function(e){
-    if (performance.now() - swallowArmedAt < 1500){
-      swallowArmedAt = -10000; /* one-shot: only the handled press's own trailing click is swallowed */
+    if (swallowNextClick){
+      swallowNextClick = false;
+      if (swallowTimer){ clearTimeout(swallowTimer); swallowTimer = null; }
       return;
     }
     fn(e);
@@ -6864,7 +7091,8 @@ function applyBossAtmosphere(){
    • Materials — how every block is drawn (board, Next and Hold).
      Crystal is the base look everyone starts with; Wood, Marble,
      Neon, Candy, Metal, Obsidian, Rose Gold, Emerald, Sapphire and
-     Rainbow unlock by playing. Nine more — Angbao, Firecracker and Jade blocks,
+     Rainbow unlock by playing, and Champion Gold unlocks by winning
+     a season. Nine more — Angbao, Firecracker and Jade blocks,
      Lantern Festival, Lion Dance and Fireworks Night backgrounds,
      Red & Gold, Lantern String and Dragon Scale frames — are earned
      only by playing during
@@ -6917,7 +7145,7 @@ var ACHIEVEMENTS = [
   { id:"first-tetris",    name:"First Tetris",    desc:"Clear 4 lines at once",                         stat:"tetrises",      need:1,      item:"neon" },
   { id:"line-master",     name:"Line Master",     desc:"Clear 100 lines in total",                      stat:"totalLines",    need:100,    item:"marble" },
   { id:"high-scorer",     name:"High Scorer",     desc:"Score 10,000 in one game",                      stat:"bestScore",     need:10000,  item:"candy" },
-  { id:"level-up",        name:"Level Up",        desc:"Reach level 5",                                 stat:"bestLevel",     need:5,      item:"space" },
+  { id:"level-up",        name:"Level Up",        desc:"Reach level 5 in one game",                                 stat:"bestLevel",     need:5,      item:"space" },
   { id:"deep-diver",      name:"Deep Diver",      desc:"Clear 50 lines in one game",                    stat:"bestLinesGame", need:50,     item:"ocean" },
   { id:"streak",          name:"Streak",          desc:"Play 3 days in a row",                          stat:"streak",        need:3,      item:"meadow" },
   { id:"style-collector", name:"Style Collector", desc:"Unlock 3 wardrobe items",                       stat:"items",         need:3,      item:"bamboo" },
@@ -6928,7 +7156,7 @@ var ACHIEVEMENTS = [
   { id:"night-owl",       name:"Night Owl",       desc:"Finish a game after midnight",                  stat:"nightGames",    need:1,      item:"rosegold" },
   { id:"back-to-back",    name:"Back-to-Back",    desc:"Get 2 Tetrises in a row",                       stat:"bestB2B",       need:2,      item:"emerald" },
   { id:"century",         name:"Century",         desc:"Clear 100 lines in one game",                   stat:"bestLinesGame", need:100,    item:"sapphire" },
-  { id:"speedster",       name:"Speedster",       desc:"Reach level 10",                                stat:"bestLevel",     need:10,     item:"sunset" },
+  { id:"speedster",       name:"Speedster",       desc:"Reach level 10 in one game",                                stat:"bestLevel",     need:10,     item:"sunset" },
   { id:"sharpshooter",    name:"Sharpshooter",    desc:"Get 10 T-spins in total",                       stat:"totalTspins",   need:10,     item:"blossom" },
   { id:"comeback-kid",    name:"Comeback Kid",    desc:"Clear 20 lines after reaching level 8",         stat:"bestLateLines", need:20,     item:"crystal" },
   { id:"social-star",     name:"Social Star",     desc:"Make the weekly Top 15 board",                  stat:"boardMade",     need:1,      item:"floral" },
@@ -6944,7 +7172,7 @@ function achOf(item){ return ACH_BY_ITEM[item.id] || null; }
 function condOf(item){
   var a = achOf(item);
   if (a) return { stat:a.stat, need:a.need, label:"🏆 " + a.name + " — " + a.desc };
-  if (item.level) return { stat:"level", need:item.level, label:"Reach level " + item.level };
+  if (item.level) return { stat:"level", need:item.level, label:"Reach player level " + item.level };
   return item.unlock;
 }
 var MATERIAL_CATALOG = [
@@ -6962,7 +7190,7 @@ var MATERIAL_CATALOG = [
   /* level materials — animated finishes, earned only by levelling up */
   { id:"prism",   name:"Prism",   level:3 },
   { id:"ember",   name:"Ember",   level:6 },
-  { id:"aurora",  name:"Aurora",  level:10 },
+  { id:"borealis", name:"Aurora",  level:10 },
   { id:"tide",    name:"Tide",    level:18 },
   { id:"opal",    name:"Opal",    level:25 },
   { id:"solar",   name:"Solar",   level:35 },
@@ -6973,7 +7201,7 @@ var MATERIAL_CATALOG = [
   { id:"jade",        name:"Jade",        cny:true, unlock:unlockCond("cnyScore", 10000, "Score 10,000 during CNY") }
 ];
 var BG_CATALOG = [
-  { id:"forest", name:"Forest", unlock:unlockCond("bestLevel", 5, "Reach level 5") },
+  { id:"forest", name:"Forest", unlock:unlockCond("bestLevel", 5, "Reach level 5 in one game") },
   { id:"space",  name:"Space",  ach:"level-up" },
   { id:"ocean",  name:"Ocean",  ach:"deep-diver" },
   { id:"meadow", name:"Meadow", ach:"streak" },
@@ -7074,7 +7302,7 @@ function loadStats(){
     stats.bestLateLines = cleanCount(s.bestLateLines);
     stats.boardMade = cleanCount(s.boardMade);
     if (Array.isArray(s.seasonWins)) stats.seasonWins = s.seasonWins.map(function(n){ return parseInt(n, 10); }).filter(function(n, i, arr){ return isFinite(n) && n >= 1 && n <= 999 && arr.indexOf(n) === i; });
-    if (Array.isArray(s.days)) stats.days = s.days.filter(function(d){ return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(-120);
+    if (Array.isArray(s.days)) stats.days = s.days.filter(function(d){ return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(-1825);
   }catch(e){ /* storage unavailable — stats live for this session only */ }
 }
 function saveStats(){ try{ localStorage.setItem(LS_STATS, JSON.stringify(stats)); }catch(e){} }
@@ -7116,11 +7344,13 @@ function loadPlayerXp(){
     checkUnlocks(true); /* the backfilled level may already earn items */
   }
 }
-function awardXp(n){
+function awardXp(n, bonus){
   if (!n) return;
   var before = playerLevel();
   totalXp += n;
-  gameXpEarned += n;
+  /* bonus XP (weekly crowns, season wins) is earned, but it is not
+     this game's XP — it must not land in the game-over "+N XP" line */
+  if (!bonus) gameXpEarned += n;
   savePlayerXp();
   var after = playerLevel();
   if (after > before){
@@ -7162,7 +7392,7 @@ function statVal(key){
   return stats[key] || 0;
 }
 /* ---------- CNY unlockables — seasonal progress ----------
-   Ten wardrobe items earned only during Chinese New Year
+   Nine wardrobe items earned only during Chinese New Year
    (Jan–Feb, seasonKind "cny"), by playing: games, lines cleared
    and total score, counted on this device only. The record holds
    the season year plus the three counters; a new year starts
@@ -7218,7 +7448,7 @@ function recordGameStats(){
   var t = todayStr();
   if (stats.days.indexOf(t) === -1){
     stats.days.push(t);
-    if (stats.days.length > 120) stats.days = stats.days.slice(-120);
+    if (stats.days.length > 1825) stats.days = stats.days.slice(-1825);
   }
   saveStats();
   recordCnyProgress(); /* this game's CNY progress, if it is Jan–Feb */
@@ -7237,8 +7467,9 @@ function countMyCrowns(){
 function refreshCrowns(){
   var c = countMyCrowns();
   if (c > stats.crowns){
-    /* each new weekly crown is worth a flat +50 XP */
-    awardXp((c - stats.crowns) * 50);
+    /* each new weekly crown is worth a flat +50 XP — bonus XP, not
+       this game's, so it stays out of the game-over "+N XP" line */
+    awardXp((c - stats.crowns) * 50, true);
     stats.crowns = c; saveStats();
   }
   checkUnlocks(true);
@@ -7251,11 +7482,18 @@ function isUnlocked(id){ return !!unlockedSet[id]; }
 var styleSel = { material:"crystal", bg:"", frame:"", animal:"", profileFrame:"" };
 var curMaterial = "crystal"; /* the finish drawCell paints right now */
 var wdOpen = false, wdSection = "style", wdSub = "pieces", wdOpenPress = null;
+/* an id in the saved unlocked list is only trusted when it names a
+   real wardrobe item — a season frame (gold-sN) or a profile frame
+   (crown-sN) — so a corrupt or hand-edited record can't smuggle in
+   junk that later unlock checks would treat as real */
+function isKnownUnlockId(id){
+  return typeof id === "string" && !!(findItem(MATERIAL_CATALOG, id) || findItem(BG_CATALOG, id) || findItem(FRAME_CATALOG, id) || isSeasonFrameId(id) || isProfileFrameId(id));
+}
 function loadStyle(){
   try{
     var s = JSON.parse(localStorage.getItem(LS_STYLE) || "null");
     if (s){
-      if (Array.isArray(s.unlocked)) s.unlocked.forEach(function(id){ if (typeof id === "string") unlockedSet[id] = true; });
+      if (Array.isArray(s.unlocked)) s.unlocked.forEach(function(id){ if (isKnownUnlockId(id)) unlockedSet[id] = true; });
       styleSel.animal = cleanAnimal(s.animal);
       if (s.material === "crystal" || (findItem(MATERIAL_CATALOG, s.material) && isUnlocked(s.material))) styleSel.material = s.material;
       if (s.bg && findItem(BG_CATALOG, s.bg) && isUnlocked(s.bg)) styleSel.bg = s.bg;
@@ -7364,6 +7602,17 @@ function checkSeasonRewards(){
   var cur = currentDuelWeekendId();
   var live = isDuelLive();
   var won = seasonsWon();
+  /* self-healing: a season in stats.seasonWins always owns its
+     wardrobe items — if unlockedSet lost them (a reset, an old
+     save), re-add them here instead of leaving season cards the
+     wardrobe shows but can't equip */
+  var healed = false;
+  won.forEach(function(n){
+    if (!unlockedSet["gold-s" + n]){ unlockedSet["gold-s" + n] = true; healed = true; }
+    if (!unlockedSet["crown-s" + n]){ unlockedSet["crown-s" + n] = true; healed = true; }
+  });
+  if (won.length > 0 && !unlockedSet["champgold"]){ unlockedSet["champgold"] = true; healed = true; }
+  if (healed) saveStyle();
   var fresh = [];
   Object.keys(weekends).forEach(function(w){
     if (w > cur) return; /* a future weekend (clock skew) can't be won yet */
@@ -7389,8 +7638,9 @@ function checkSeasonRewards(){
     unlockedSet["gold-s" + n] = true;
     unlockedSet["crown-s" + n] = true;
   });
-  /* each season won is worth a flat +25 XP */
-  awardXp(fresh.length * 25);
+  /* each season won is worth a flat +25 XP — bonus XP, not this
+     game's, so it stays out of the game-over "+N XP" line */
+  awardXp(fresh.length * 25, true);
   if (firstEver) unlockedSet["champgold"] = true;
   saveStats();
   saveStyle();
@@ -7784,7 +8034,7 @@ function drawCellMaterial(ctx, px, py, s, type){
   var x = px + 1, y = py + 1, w = s - 2, h = s - 2;
   /* the clock, only when an animated level or CNY material is worn —
      the static finishes never read it */
-  var now = (curMaterial === "prism" || curMaterial === "ember" || curMaterial === "aurora" ||
+  var now = (curMaterial === "prism" || curMaterial === "ember" || curMaterial === "borealis" ||
              curMaterial === "tide" || curMaterial === "opal" || curMaterial === "solar" ||
              curMaterial === "void" || curMaterial === "angbao" || curMaterial === "firecracker" ||
              curMaterial === "jade") ? performance.now() : 0;
@@ -8125,7 +8375,7 @@ function drawCellMaterial(ctx, px, py, s, type){
     ctx.beginPath(); ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, re2);
     ctx.strokeStyle = "#7a2d05"; ctx.lineWidth = 1.6; ctx.stroke();
   }
-  else if (curMaterial === "aurora"){
+  else if (curMaterial === "borealis"){
     var ra = Math.max(3, s * 0.14);
     ctx.beginPath(); ctx.roundRect(x, y, w, h, ra);
     ctx.save(); ctx.clip();
@@ -8491,8 +8741,7 @@ function equipAnimal(a){
      goes — the same removal Remove photo does, just without its
      status line (the pick itself is the feedback) */
   if (a && currentMyPhoto()){
-    var nm = myName || (myLocalPhoto ? myLocalPhoto.name : "");
-    if (nm) sharedPhotos = sharedPhotos.filter(function(e){ return e.name !== nm; });
+    sharedPhotos = sharedPhotos.filter(function(e){ return !entryIsOwn(e); }); /* only MY photo goes — a shared name never takes somebody else's picture with it */
     myLocalPhoto = null;
     saveMyLocalPhoto();
     saveGlobalCache();
@@ -8524,11 +8773,11 @@ function renderWdId(){
   }
   var nm = $("wdIdName");
   if (nm) nm.textContent = myName || "You";
-  var look = $("wdIdLook");
+  var look = $("wdWinLines");
   if (look){
     /* the win lines replace the look line: one line per category
        won, in the same type, colour and size as the look line
-       (the .wd-id-look children inherit it). With no wins at
+       (the .wd-win-lines children inherit it). With no wins at
        all, the line stays empty. */
     var soloWins = Math.max(countMyCrowns(), stats.crowns || 0);
     var duelWins = seasonsWon().length;
@@ -8900,6 +9149,9 @@ function hidePhotoBusy(){
   if (el) el.hidden = true;
 }
 function openPhotoEditor(url, natW, natH){
+  /* a second pick while the editor is open replaces the first photo —
+     revoke the old object URL first, or it leaks */
+  if (cropState && cropState.url && cropState.url !== url){ try{ URL.revokeObjectURL(cropState.url); }catch(e){} }
   var img = $("photoImg");
   img.src = url;
   cropState = { url:url, natW:natW, natH:natH, zoom:1, x:0, y:0, pointers:{} , pinchD:0 };
@@ -9078,7 +9330,7 @@ function useCroppedPhoto(){
   useBtn.textContent = "Saving…";
   showPhotoBusy("Saving your photo…");
   $("photoStatus").textContent = "Saving your photo to the shared board…";
-  var entry = { name:name, p:data, ts:Date.now(), id:photoNewId() };
+  var entry = { name:name, p:data, ts:Date.now(), id:photoNewId(), d:getDeviceId() };
   /* the new photo goes in ALONGSIDE the old one; the old one is
      only dropped after the read-back below proves the new landed */
   sharedPhotos = normalizePhotos(sharedPhotos.concat([entry]));
@@ -9094,13 +9346,15 @@ function useCroppedPhoto(){
       if (wdOpen) renderWardrobe();
       return;
     }
-    Promise.all([readGlobalPrimary(), readGlobalMirror()]).then(function(recs){
+    Promise.all([readGlobalBackend(), readGlobalMirror()]).then(function(recs){
       var landed = recs.some(function(r){
         return r && (r.photos || []).some(function(e){ return e.id === entry.id; });
       });
       if (landed){
-        /* confirmed live — now the old photo can go */
-        sharedPhotos = sharedPhotos.filter(function(e){ return !(e.name === name && e.id !== entry.id); });
+        /* confirmed live — now the old photo can go (only MY old
+           photos under the name — a shared name never takes
+           somebody else's picture with it) */
+        sharedPhotos = sharedPhotos.filter(function(e){ return !(e.name === name && e.id !== entry.id && entryIsOwn(e)); });
         if (myLocalPhoto && myLocalPhoto.id !== entry.id) myLocalPhoto = entry;
         saveGlobalCache();
         refreshPhotoDisplays();
@@ -9117,13 +9371,15 @@ function useCroppedPhoto(){
 function removeMyPhoto(){
   var nm = myName || (myLocalPhoto ? myLocalPhoto.name : "");
   if (!nm) return;
-  sharedPhotos = sharedPhotos.filter(function(e){ return e.name !== nm; });
+  sharedPhotos = sharedPhotos.filter(function(e){ return !entryIsOwn(e); }); /* only MY photo goes — a shared name never takes somebody else's picture with it */
   myLocalPhoto = null;
   saveMyLocalPhoto();
   saveGlobalCache();
   refreshPhotoDisplays();
   photoStatusMsg = "Photo removed."; /* the animal stayed None — uploading retired it, removing the photo does not bring it back */
-  pushBoard(globalBoard, allTimeTop);
+  pushBoard(globalBoard, allTimeTop).then(function(ok){
+    if (!ok){ photoStatusMsg = "Photo removed here, but the shared board didn't get it — it'll come back on the next refresh."; if (wdOpen) renderWardrobe(); }
+  });
   if (wdOpen) renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -9552,11 +9808,20 @@ var bossBgmWatchMs = 0;     /* the boss-track watchdog's throttle accumulator (s
    use. */
 var bossBuffers = {};       /* boss kind -> its decoded AudioBuffer (each boss caches its own) */
 var bossDecodingKinds = {}; /* boss kind -> true while that kind's decodeAudioData is in flight */
+var bossBgmFailures = {};   /* boss kind -> { n, nextAt }: a failed track backs off (5s, doubling to 5 min) instead of being refetched at 2 Hz by the watchdog */
 var bossSrcNode = null;     /* the live looping source node, or null when stopped */
 var bossGainNode = null;    /* created with the first source, reused after */
 function ensureBossBuffer(kind, onReady){
   if (bossBuffers[kind]){ if (onReady) onReady(bossBuffers[kind]); return; }
   if (bossDecodingKinds[kind]) return; /* the in-flight load calls startBossBGM again when it lands */
+  /* a failed track stays failed for a while — without this, the
+     500 ms watchdog below would refetch a dead URL twice a second
+     for the whole fight (and a phone on a flaky connection would
+     burn battery and data on it). The backoff doubles per failure
+     (5 s, 10 s, 20 s …) and caps at 5 minutes; a later success
+     clears it. */
+  var prevFail = bossBgmFailures[kind];
+  if (prevFail && Date.now() < prevFail.nextAt){ if (onReady) onReady(null); return; }
   var url = BOSS_BGM[kind] || null;
   if (!url || typeof fetch !== "function") return;
   var ctx = null;
@@ -9565,7 +9830,7 @@ function ensureBossBuffer(kind, onReady){
   bossDecodingKinds[kind] = true;
   var done = function(buf){
     bossDecodingKinds[kind] = false;
-    if (buf) bossBuffers[kind] = buf;
+    if (buf){ bossBuffers[kind] = buf; delete bossBgmFailures[kind]; }
     /* start only if the fight that asked for the track is still
        the live one — a load that lands after the fight ended
        (or after the player moved to another boss) just leaves the
@@ -9573,7 +9838,16 @@ function ensureBossBuffer(kind, onReady){
     if (buf && bossBgmPlaying && bossMode && bgmOn && state === "playing" && (bossKind || "spaceship") === kind) startBossBGM();
     if (onReady) onReady(buf || null);
   };
-  var fail = function(){ bossDecodingKinds[kind] = false; };
+  /* a failed load must still answer its waiter — the old fail()
+     never called onReady, so a caller waiting on the buffer (the
+     fight-start path) hung silently on a dead track. The backoff
+     above keeps the retry from becoming a 2 Hz refetch loop. */
+  var fail = function(){
+    bossDecodingKinds[kind] = false;
+    var n = (prevFail ? prevFail.n : 0) + 1;
+    bossBgmFailures[kind] = { n:n, nextAt:Date.now() + Math.min(300000, 5000 * Math.pow(2, n - 1)) };
+    if (onReady) onReady(null);
+  };
   fetch(url).then(function(res){
     if (!res || !res.ok) throw new Error("boss track fetch failed");
     return res.arrayBuffer();
@@ -9642,7 +9916,7 @@ function resetBossBGM(){
      from the top */
   stopBossBGM();
 }
-/* warm the tracks up BEFORE any fight needs them: fetching and
+/* warm the track up BEFORE its fight needs it: fetching and
    decoding a boss track takes a moment, and asking for that inside
    startGame() — on a phone webview that may be throttling a
    background tab, with the player's tap already spent — is how a
@@ -9652,18 +9926,19 @@ function resetBossBGM(){
    load starts when the mode picker or boss selector opens (see
    openModePicker / openBossSelector): by the time a boss is picked
    the buffer is normally cached and playBossBuffer() starts the
-   track the same instant the fight does. A failed load is retried
-   the next time a picker opens or a fight starts — that kind's
-   buffer stays missing, so warmBossBGM() simply tries again; once
-   it lands, this is a no-op for the rest of the session. */
-function warmBossBGM(){
-  /* every boss's track is warmed, not just the current kind's: the
-     selector offers all eight fights, any pick is one tap away, and
-     each kind caches its own buffer, so warming one never evicts
-     the other. ensureBossBuffer no-ops for kinds already decoded
-     or loading, so calling this whenever a picker opens stays
-     cheap after the first time. */
-  for (var k in BOSS_BGM) ensureBossBuffer(k, function(){});
+   track the same instant the fight does. Only the one kind that is
+   most likely to be picked is warmed — the last fight's boss (or
+   the spaceship on a fresh device). Warming all eight at once used
+   to decode ~240 MB of audio the moment a picker opened, most of
+   it never played; a different pick just decodes on fight start,
+   the way it already did when the warm missed. A failed load is
+   retried the next time a picker opens or a fight starts — that
+   kind's buffer stays missing, so warmBossBGM() simply tries
+   again once the backoff has passed; once it lands, this is a
+   no-op for the rest of the session. */
+function warmBossBGM(kind){
+  var k = kind || bossKind || "spaceship";
+  ensureBossBuffer(k, function(){});
 }
 function startSynthBGM(){
   /* boss-fight lockout, at the synth's own front door: during a
@@ -9715,6 +9990,7 @@ function updateAudioPills(){
 /* ---------- action flash (TETRIS!, T-SPIN!, combos…) ---------- */
 function flash(text){
   var el = $("actionFlash");
+  if (!el) return;
   el.textContent = text;
   el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
 }
@@ -9864,6 +10140,7 @@ function tryRotate(dir){
   }
 }
 function softDropStep(){
+  if (state !== "playing" || !current) return false; /* no piece on screen (start screen, paused, over) — nothing to drop, and collides() would throw on a null piece */
   if (!collides(current, 0, 1)){ current.y++; score += 1; dropCounter = 0; updateHUD(); return true; }
   return false;
 }
@@ -9995,8 +10272,10 @@ function scoreClear(n, tspin, rows){
     base = [400, 800, 1200, 1600][n] || 400;
     label = ["T-SPIN", "T-SPIN SINGLE", "T-SPIN DOUBLE", "T-SPIN TRIPLE"][n] || "T-SPIN";
   } else if (tspin === "mini"){
-    base = n === 1 ? 200 : 100;
-    label = n === 1 ? "T-SPIN MINI SINGLE" : "T-SPIN MINI";
+    /* guideline mini table: Single 200, Double 400, Triple 800 —
+       the old code paid 100 for anything past a single */
+    base = [0, 200, 400, 800][n] || 200;
+    label = ["", "T-SPIN MINI SINGLE", "T-SPIN MINI DOUBLE", "T-SPIN MINI TRIPLE"][n] || "T-SPIN MINI";
     if (n >= 1) difficult = true;
   } else {
     base = [0, 100, 300, 500, 800][n];
@@ -10054,8 +10333,11 @@ function scoreClear(n, tspin, rows){
     damageBoss(dmg);
   }
   /* a boss fight never levels up and never speeds up — the level
-     (and with it gravity and the score multiplier) stays at 1 */
-  var newLevel = bossMode ? level : Math.floor(lines / 10) + 1;
+     (and with it gravity and the score multiplier) stays at 1.
+     A co-op turn never levels up either: lines is the TEAM total,
+     so one clear could jump level 1 → 3, change the theme mid-turn
+     and feed best-level stats that belong to solo games */
+  var newLevel = (bossMode || coopMode) ? level : Math.floor(lines / 10) + 1;
   if (newLevel > level){
     level = newLevel;
     applyLevelTheme(level);
@@ -10190,8 +10472,17 @@ function landBossShot(){
   var s = bossShot;
   bossShot = null;
   if (!s || !board) return;
+  /* the killing clear already landed — a parting shot never steals
+     the win (the win lands in finishLock once the rows finish
+     clearing, up to 150 ms after the boss hits 0 HP) */
+  if (bossPendingWin) return;
+  /* re-measure the stack at landing, not at fire time: the column
+     may have grown (a lock mid-flight) or shrunk (lines cleared)
+     since the shot was fired — landing on the live stack never
+     overwrites settled blocks and never floats with a gap */
+  var y = bossColumnTargetY(s.x);
   for (var i = 0; i < 4; i++){
-    var r = s.targetY + i;
+    var r = y + i;
     if (r >= 0 && r < TOTAL) board[r][s.x] = "B";
   }
   buzz(30);
@@ -10199,7 +10490,7 @@ function landBossShot(){
   var wrap = document.querySelector(".board-wrap");
   if (wrap){ wrap.classList.remove("boss-hit"); void wrap.offsetWidth; wrap.classList.add("boss-hit"); }
   /* the column was stacked to the very top — the shot buries the board */
-  if (s.targetY <= 1 && state === "playing") gameOver();
+  if (y <= 1 && state === "playing") gameOver();
 }
 /* ---------- the snowman's attacks ----------
    Two clocks run side by side (updateSnowmanBoss): the snowman's
@@ -10223,6 +10514,10 @@ function snowShotCanFall(s){
 }
 function landSnowShot(s){
   if (!s || !board) return;
+  /* the killing clear already landed — a parting shot never steals
+     the win (same window as the spaceship's bar: the win lands in
+     finishLock once the rows finish clearing) */
+  if (bossPendingWin) return;
   /* the shape's top edge decides the bury check, not just the cells
      that landed inside the board: a shape stopped above a column
      that is already stacked to the very top never gets a cell in,
@@ -10266,6 +10561,7 @@ function throwElfVolley(){
   if (soundOn) beep(320, 0.1, "square", 0.035, 0);
 }
 function updateSnowmanBoss(dt){
+  var now = Date.now();
   /* falling projectiles first — several can be in the air at once,
      unlike the spaceship's single bar */
   for (var i = snowShots.length - 1; i >= 0; i--){
@@ -10279,16 +10575,8 @@ function updateSnowmanBoss(dt){
     }
   }
   if (bossPendingWin) return; /* the fight is already won — no parting throws */
-  snowmanTimerMs += dt;
-  if (snowmanTimerMs >= SNOWMAN_ATTACK_MS){
-    snowmanTimerMs = 0;
-    throwSnowBlock();
-  }
-  elfTimerMs += dt;
-  if (elfTimerMs >= ELF_ATTACK_MS){
-    elfTimerMs = 0;
-    throwElfVolley();
-  }
+  if (bossClockDue("snowman", SNOWMAN_ATTACK_MS, now)) throwSnowBlock();
+  if (bossClockDue("elf", ELF_ATTACK_MS, now)) throwElfVolley();
 }
 /* ---------- Nian Shou's attacks ----------
    One clock (updateNianBoss): one attack every 15 s, alternating a
@@ -10371,6 +10659,9 @@ function nianBurst(s){
   if (start < 0) start = 0;
   if (start + 4 >= COLS) start = COLS - 5;
   var cols = [start, start + 2, start + 4];
+  /* the killing clear already landed — a parting burst never steals
+     the win (same window as the other projectiles' landings) */
+  if (bossPendingWin) return;
   for (var i = 0; i < cols.length; i++){
     var c = cols[i];
     var sy = s.y - 1;
@@ -10384,6 +10675,7 @@ function nianBurst(s){
   if (wrap){ wrap.classList.remove("boss-hit"); void wrap.offsetWidth; wrap.classList.add("boss-hit"); }
 }
 function updateNianBoss(dt){
+  var now = Date.now();
   /* falling projectiles first — firecrackers and rubble alike,
      plus the blocks a burst just scattered */
   var shots = nianShots;
@@ -10407,9 +10699,7 @@ function updateNianBoss(dt){
   /* the heaved row's flash fades fast too */
   if (heaveFlashMs > 0) heaveFlashMs = Math.max(0, heaveFlashMs - dt);
   if (bossPendingWin) return; /* the fight is already won — no parting throws */
-  nianTimerMs += dt;
-  if (nianTimerMs >= nianAttackMs()){
-    nianTimerMs = 0;
+  if (bossClockDue("nian", nianAttackMs(), now)){
     if (nianNextRoar) throwNianRoar(); else throwNianBarrage();
     nianNextRoar = !nianNextRoar;
   }
@@ -10420,7 +10710,7 @@ function updateNianBoss(dt){
    instead of a breath. The breath is a 3-wide horizontal flame bar
    that falls from the top and settles as F cells, with the flame
    whoosh (sfxFireBreath); for 5 s after it
-   lands it BURNS (burnLeftMs) — while it burns, a player block
+   lands it BURNS (bossEffects.burn) — while it burns, a player block
    placed directly on a burning cell turns black and disappears
    (see lockPiece), and the fire CLIMBS the columns above the bar
    one row at a time, eating every settled block so nothing is left
@@ -10428,14 +10718,16 @@ function updateNianBoss(dt){
    ember (E) cells, cleared by normal line clears. The veil quadruples
    the foreground clouds and turns them solid, hiding the playing
    field for 16 s — the player keeps playing blind. Hard mode: the
-   breath is 4 columns wide instead of 3, and the veil is PERMANENT
-   once summoned — the clouds stay for the rest of the fight, so
-   from the first veil (~36 s) the player fights blind to the end.
+   breath is 4 columns wide instead of 3, and the veil lingers
+   18 s once summoned instead of 16 s.
    No enrage. */
 function dragonBreathCells(){ return bossHardMode ? [[0,0],[1,0],[2,0],[3,0]] : [[0,0],[1,0],[2,0]]; }
 function throwDragonBreath(){
   if (!board || bossPendingWin) return;
-  var col = Math.floor(Math.random() * (COLS - dragonBreathCells().length));
+  /* every start 0..COLS-len is reachable — the old (COLS - len)
+     left the last column a permanent safe zone (start 0..6 for a
+     3-wide breath, 0..5 for 4-wide, so column 9 could never burn) */
+  var col = Math.floor(Math.random() * (COLS - dragonBreathCells().length + 1));
   dragonShots.push({ cells:dragonBreathCells(), x:col, y:-1, acc:0, type:"F" });
   var dr = $("bossDragonWrap");
   if (dr){ dr.classList.remove("firing"); void dr.offsetWidth; dr.classList.add("firing"); }
@@ -10450,8 +10742,8 @@ function startVeil(){
      pointer-events:none, so the player keeps moving, rotating
      and locking pieces blind. A second summons while one is up
      is a no-op — the clouds are already there. */
-  if (veilLeftMs > 0) return; /* already veiled — never stack a second veil on top */
-  veilLeftMs = bossHardMode ? VEIL_HARD_MS : VEIL_MS;
+  if (bossEffectLeft("veil") > 0) return; /* already veiled — never stack a second veil on top */
+  bossEffectStart("veil", bossHardMode ? VEIL_HARD_MS : VEIL_MS);
   var box = $("dragonCloudLayer");
   if (box){
     box.classList.add("veil");
@@ -10474,7 +10766,7 @@ function startVeil(){
 function clearVeil(){
   /* the veil is over (or the fight ended): the extra clouds go and
      the layer goes back to its faint 8 */
-  veilLeftMs = 0;
+  bossEffectEnd("veil");
   var box = $("dragonCloudLayer");
   if (box) box.classList.remove("veil");
   for (var i = veilCloudEls.length - 1; i >= 0; i--){
@@ -10488,10 +10780,7 @@ function tickVeil(dt){
   /* one veil clock tick: the veil counts down from 16 s (18 s in
      hard mode) and lifts; clearVeil on reset / victory ends it
      early either way. */
-  if (veilLeftMs > 0){
-    veilLeftMs -= dt;
-    if (veilLeftMs <= 0) clearVeil();
-  }
+  if (bossEffects.veil && Date.now() >= bossEffects.veil) clearVeil();
 }
 function throwDragonVeil(){
   if (!board || bossPendingWin) return;
@@ -10504,7 +10793,7 @@ function dragonBurnEats(r, c){
   /* a cell placed directly on a burning flame cell turns black and
      vanishes — true only mid-burn, in a dragon fight, with a live
      flame cell directly below */
-  return !!(bossMode && bossKind === "dragon" && burnLeftMs > 0 && board[r + 1] && board[r + 1][c] === "F");
+  return !!(bossMode && bossKind === "dragon" && bossEffectLeft("burn") > 0 && board[r + 1] && board[r + 1][c] === "F");
 }
 function dragonBurnOut(){
   /* the 5 s are up — the flame bar stops burning and is ordinary
@@ -10513,6 +10802,7 @@ function dragonBurnOut(){
   for (var r = 0; r < TOTAL; r++) for (var c = 0; c < COLS; c++) if (board[r][c] === "F") board[r][c] = "E";
 }
 function updateDragonBoss(dt){
+  var now = Date.now();
   var shots = dragonShots;
   for (var i = shots.length - 1; i >= 0; i--){
     var s = shots[i];
@@ -10524,13 +10814,13 @@ function updateDragonBoss(dt){
       else {
         landSnowShot(s);
         if (s.type === "F"){
-          burnLeftMs = DRAGON_BURN_MS; /* the landed bar burns for 5 s */
+          bossEffectStart("burn", DRAGON_BURN_MS); /* the landed bar burns for 5 s */
           burnClimbRow = s.y;
           /* the climb covers exactly the bar's columns — 3 normally,
              4 in hard mode — read from the shot's own cells */
           burnClimbCols = [];
           for (var ci2 = 0; ci2 < s.cells.length; ci2++) burnClimbCols.push(s.x + s.cells[ci2][0]);
-          burnClimbY = s.y - 1; burnClimbMs = 0; /* the fire climbs from just above the bar */
+          burnClimbY = s.y - 1; bossClocks.burnClimb = 0; /* the fire climbs from just above the bar — the climb clock re-arms on its first tick */
         }
         dragonShots.splice(i, 1);
         break;
@@ -10539,10 +10829,7 @@ function updateDragonBoss(dt){
     if (dragonShots !== shots) return; /* a landing buried the board — gameOver reset the arrays, so stop here */
   }
   /* the burn clock: while it runs, player blocks placed on a burning cell vanish */
-  if (burnLeftMs > 0){
-    burnLeftMs -= dt;
-    if (burnLeftMs <= 0){ burnLeftMs = 0; dragonBurnOut(); }
-  }
+  if (bossEffects.burn && Date.now() >= bossEffects.burn){ bossEffectEnd("burn"); dragonBurnOut(); }
   /* the climbing burn: while the bar burns, the fire climbs the
      columns above it one row at a time (180 ms a row), eating every
      settled block it reaches so nothing is left hanging. The fire
@@ -10553,28 +10840,24 @@ function updateDragonBoss(dt){
      shifts the flame down, and the climb must follow it, not the
      landing row. It stops when the burn ends, or when the flame
      cells are cleared — then there is no fire left to climb from. */
-  if (burnLeftMs > 0){
+  if (bossEffectLeft("burn") > 0){
     var barRowNow = -1;
     for (var ci = 0; ci < burnClimbCols.length; ci++){
       for (var rr = 0; rr < TOTAL; rr++){
         if (board[rr] && board[rr][burnClimbCols[ci]] === "F" && rr > barRowNow) barRowNow = rr;
       }
     }
-    if (barRowNow < 0){ burnClimbY = -1; burnClimbMs = 0; }
+    if (barRowNow < 0){ burnClimbY = -1; bossClocks.burnClimb = 0; }
     else {
-      if (burnClimbY >= 0){
-        burnClimbMs += dt;
-        while (burnClimbMs >= 180 && burnClimbY >= 0){
-          burnClimbMs -= 180;
-          for (var cc = 0; cc < burnClimbCols.length; cc++){
-            var ccol = burnClimbCols[cc];
-            if (board[burnClimbY] && board[burnClimbY][ccol]){
-              board[burnClimbY][ccol] = null;
-              burnFlash.push({ r:burnClimbY, c:ccol, ms:160 });
-            }
+      if (burnClimbY >= 0 && bossClockDue("burnClimb", 180, now)){
+        for (var cc = 0; cc < burnClimbCols.length; cc++){
+          var ccol = burnClimbCols[cc];
+          if (board[burnClimbY] && board[burnClimbY][ccol]){
+            board[burnClimbY][ccol] = null;
+            burnFlash.push({ r:burnClimbY, c:ccol, ms:160 });
           }
-          burnClimbY--;
         }
+        burnClimbY--;
       }
       /* the swept region: every row the fire already passed (the
          whole column once the front has reached the top) — any
@@ -10600,9 +10883,7 @@ function updateDragonBoss(dt){
      clouds go back to faint. */
   tickVeil(dt);
   if (bossPendingWin) return; /* the fight is already won — no parting attacks */
-  dragonTimerMs += dt;
-  if (dragonTimerMs >= DRAGON_ATTACK_MS){
-    dragonTimerMs = 0;
+  if (bossClockDue("dragon", DRAGON_ATTACK_MS, now)){
     dragonAttackCount++;
     if (dragonAttackCount % 3 === 0) throwDragonVeil(); else throwDragonBreath();
   }
@@ -10631,6 +10912,7 @@ function throwKrakenBolt(){
   if (kf){ kf.classList.remove("go"); void kf.offsetWidth; kf.classList.add("go"); }
 }
 function updateKrakenBoss(dt){
+  var now = Date.now();
   for (var i = krakenShots.length - 1; i >= 0; i--){
     var s = krakenShots[i];
     s.acc += dt;
@@ -10643,20 +10925,11 @@ function updateKrakenBoss(dt){
   }
   /* the ink clock-down runs even on the winning clear, so a preview
      hidden as the fight ends still comes back */
-  if (inkHideMs > 0){
-    inkHideMs -= dt;
-    if (inkHideMs <= 0){ inkHideMs = 0; drawSide(); }
-  }
+  if (bossEffects.inkHide && Date.now() >= bossEffects.inkHide){ bossEffectEnd("inkHide"); drawSide(); }
   if (bossPendingWin) return; /* the fight is already won — no parting bolts */
-  krakenTimerMs += dt;
-  if (krakenTimerMs >= krakenBoltMs()){
-    krakenTimerMs = 0;
-    throwKrakenBolt();
-  }
-  inkTimerMs += dt;
-  if (inkTimerMs >= krakenInkMs()){
-    inkTimerMs = 0;
-    inkHideMs = KRAKEN_INK_HIDE_MS;
+  if (bossClockDue("kraken", krakenBoltMs(), now)) throwKrakenBolt();
+  if (bossClockDue("ink", krakenInkMs(), now)){
+    bossEffectStart("inkHide", KRAKEN_INK_HIDE_MS);
     drawSide();
     sfxSplat(); /* the smear's splat — silent when the Sound toggle is off */
   }
@@ -10693,7 +10966,7 @@ function petalCanDrift(p, dir){
   return true;
 }
 function startSakuraWind(){
-  sakuraWindLeftMs = SAKURA_WIND_LEN_MS;
+  bossEffectStart("sakuraWind", SAKURA_WIND_LEN_MS);
   var fox = $("bossSakuraWrap");
   if (fox){ fox.classList.remove("firing"); void fox.offsetWidth; fox.classList.add("firing"); }
   sfxWindGust(); /* the audio cue — silent when the Sound toggle is off */
@@ -10702,22 +10975,14 @@ function startSakuraWind(){
   updateSakuraWindIndicator();
 }
 function updateSakuraBoss(dt){
+  var now = Date.now();
   /* the wind clocks run first: the gust clock-down runs even on
      the winning clear, so a gust can never stick past the end of
      the fight, and the 15 s call clock keeps running through a
      gust, so gusts land on 15, 30, 45… seconds. No new gust is
      called once the fight is won. */
-  if (!bossPendingWin){
-    sakuraWindTimerMs += dt;
-    if (sakuraWindTimerMs >= SAKURA_WIND_MS){
-      sakuraWindTimerMs = 0;
-      if (sakuraWindLeftMs <= 0) startSakuraWind();
-    }
-  }
-  if (sakuraWindLeftMs > 0){
-    sakuraWindLeftMs -= dt;
-    if (sakuraWindLeftMs <= 0){ sakuraWindLeftMs = 0; updateSakuraWindIndicator(); }
-  }
+  if (!bossPendingWin && bossClockDue("sakuraWind", SAKURA_WIND_MS, now) && bossEffectLeft("sakuraWind") <= 0) startSakuraWind();
+  if (bossEffects.sakuraWind && Date.now() >= bossEffects.sakuraWind){ bossEffectEnd("sakuraWind"); updateSakuraWindIndicator(); }
   /* while the wind blows the step shrinks to a quarter of the
      normal shower step — every petal in the air drops four times
      as fast until the gust dies down */
@@ -10745,9 +11010,7 @@ function updateSakuraBoss(dt){
     }
   }
   if (bossPendingWin) return; /* the fight is already won — no parting petals */
-  sakuraTimerMs += dt;
-  if (sakuraTimerMs >= sakuraPetalMs()){
-    sakuraTimerMs = 0;
+  if (bossClockDue("sakura", sakuraPetalMs(), now)){
     throwSakuraPetal();
     if (bossHardMode) throwSakuraPetal(); /* hard mode: 2 petals per shower */
   }
@@ -10762,13 +11025,11 @@ function updateSakuraBoss(dt){
    even on the winning clear, so a surge can never stick past
    the end of the fight. */
 function updateMadScientistBoss(dt){
-  if (madSurgeLeftMs > 0){
-    madSurgeLeftMs -= dt;
-    if (madSurgeLeftMs <= 0){
-      madSurgeLeftMs = 0;
-      updateMadIndicator();
-      if (!bossPendingWin && state === "playing") flash("SPEED BACK TO NORMAL");
-    }
+  var now = Date.now();
+  if (bossEffects.madSurge && Date.now() >= bossEffects.madSurge){
+    bossEffectEnd("madSurge");
+    updateMadIndicator();
+    if (!bossPendingWin && state === "playing") flash("SPEED BACK TO NORMAL");
   }
   /* hard mode's acid blocks fall first — several can be in the air
      at once, like the other bosses' projectiles. When one locks it
@@ -10796,9 +11057,7 @@ function updateMadScientistBoss(dt){
     }
   }
   if (bossPendingWin) return; /* the fight is already won — no parting tricks */
-  madSwapTimerMs += dt;
-  if (madSwapTimerMs >= MAD_SWAP_MS){
-    madSwapTimerMs = 0;
+  if (bossClockDue("madSwap", MAD_SWAP_MS, now)){
     /* one random control is TOGGLED: if it was normal it becomes
        swapped, if it was already swapped it returns to normal.
        LR and AB are independent — toggling one never touches the
@@ -10817,11 +11076,9 @@ function updateMadScientistBoss(dt){
     updateMadIndicator();
     drawSide(); /* the Hold lock grey belongs on whichever button holds now */
   }
-  madSurgeTimerMs += dt;
-  if (madSurgeTimerMs >= MAD_SURGE_MS){
-    madSurgeTimerMs = 0;
-    if (Math.random() < 0.5 && madSurgeLeftMs <= 0){
-      madSurgeLeftMs = MAD_SURGE_LEN_MS;
+  if (bossClockDue("madSurge", MAD_SURGE_MS, now)){
+    if (Math.random() < 0.5 && bossEffectLeft("madSurge") <= 0){
+      bossEffectStart("madSurge", MAD_SURGE_LEN_MS);
       if (soundOn) beep(140, 0.3, "sawtooth", 0.05, 0);
       buzz(50);
       flash("⚡ SPEED UP! +4 LEVELS");
@@ -10830,11 +11087,7 @@ function updateMadScientistBoss(dt){
   }
   /* hard mode only: the acid clock — 2 acid blocks every 20 s */
   if (bossHardMode){
-    madAcidTimerMs += dt;
-    if (madAcidTimerMs >= MAD_ACID_MS){
-      madAcidTimerMs = 0;
-      throwMadAcid();
-    }
+    if (bossClockDue("madAcid", MAD_ACID_MS, now)) throwMadAcid();
   }
 }
 /* ---------- the arctic mammoth's quake ----------
@@ -10883,6 +11136,7 @@ function mammothQuake(){
   }
 }
 function updateMammothBoss(dt){
+  var now = Date.now();
   /* falling ice blocks first — several can be in the air at once,
      unlike the spaceship's single bar */
   for (var i = mammothShots.length - 1; i >= 0; i--){
@@ -10899,13 +11153,10 @@ function updateMammothBoss(dt){
      clocks and shoves the falling piece downwind once a second */
   if (bossHardMode) tickMammothWind(dt);
   if (bossPendingWin) return; /* the fight is already won — no parting quakes */
-  mammothTimerMs += dt;
-  if (mammothTimerMs >= MAMMOTH_QUAKE_MS){
-    mammothTimerMs = 0;
-    mammothQuake();
-  }
+  if (bossClockDue("mammoth", MAMMOTH_QUAKE_MS, now)) mammothQuake();
 }
 function updateBoss(dt){
+  var now = Date.now();
   if (bossKind === "scientist"){ updateMadScientistBoss(dt); return; }
   if (bossKind === "snowman"){ updateSnowmanBoss(dt); return; }
   if (bossKind === "kraken"){ updateKrakenBoss(dt); return; }
@@ -10932,17 +11183,18 @@ function updateBoss(dt){
     var guard = 0;
     while (bossShot && bossShot.acc >= 28 && guard++ < 40){
       bossShot.acc -= 28;
+      /* the stack moves under a falling bar — re-measure its
+         landing row every step, like the other bosses' shots
+         re-check the stack, so the bar stops on the live stack
+         instead of passing through a lock or floating over a clear */
+      bossShot.targetY = bossColumnTargetY(bossShot.x);
       if (bossShot.y < bossShot.targetY) bossShot.y++;
       else landBossShot();
     }
     return;
   }
   if (bossPendingWin) return; /* the fight is already won — no parting shots */
-  bossTimerMs += dt;
-  if (bossTimerMs >= bossAttackMs()){
-    bossTimerMs = 0;
-    fireBossShot();
-  }
+  if (bossClockDue("spaceship", bossAttackMs(), now)) fireBossShot();
 }
 /* the win screen — the game-over overlay restyled for a victory:
    confetti and fanfare, the fight's stats, and no leaderboard
@@ -10952,11 +11204,13 @@ function bossVictory(){
   stopBGM();
   clearPausedSnapshot();
   state = "over";
-  bossMode = false; bossShot = null; bossBeamShots = []; bossTimerMs = 0; snowShots = []; snowmanTimerMs = 0; elfTimerMs = 0; krakenShots = []; krakenTimerMs = 0; inkTimerMs = 0; inkHideMs = 0; sakuraPetals = []; sakuraTimerMs = 0; mammothShots = []; mammothTimerMs = 0; mammothQuakeCount = 0; mammothWindTimerMs = 0; mammothWindLeftMs = 0; mammothWindPushMs = 0; mammothWindDir = 1; nianShots = []; nianTimerMs = 0; nianNextRoar = false; dragonShots = []; dragonTimerMs = 0; dragonAttackCount = 0; burnLeftMs = 0; burnFlash = []; nianBlasts = []; heaveFlashMs = 0; veilLeftMs = 0; burnClimbY = -1; burnClimbMs = 0; clearVeil(); resetMadScientist(); resetSakuraWind(); bossSuppressBoard = true;
+  bossMode = false; bossShot = null; bossBeamShots = []; resetBossDeadlines(); snowShots = []; krakenShots = []; sakuraPetals = []; mammothShots = []; mammothQuakeCount = 0; mammothWindDir = 1; nianShots = []; nianNextRoar = false; dragonShots = []; dragonAttackCount = 0; burnFlash = []; nianBlasts = []; heaveFlashMs = 0; burnClimbY = -1; bossClocks.burnClimb = 0; clearVeil(); resetMadScientist(); resetSakuraWind(); bossSuppressBoard = true;
   markBossBeaten(bossKind); /* the crown in the boss selector is the trophy — this score never reaches any board */
   updateModeUI();
   updatePauseBtn();
-  if (score > localBest){ localBest = score; saveLocalScore(); }
+  /* no localBest here: a boss score never earned a place on the
+     Normal board, so it must not rank against it (the old line
+     wrote every boss win into this device's hi score) */
   recordGameStats();
   /* beating a boss is worth a flat +30 XP, on top of the game's own XP */
   awardXp(30);
@@ -11097,8 +11351,21 @@ function applyLevelTheme(lv){
   rootStyle.setProperty("--board", t.board);
   rootStyle.setProperty("--lvl-a", t.a);
   rootStyle.setProperty("--lvl-b", t.b);
+  boardBgCache = null; /* the level theme just changed the board colour — drawBoard re-reads it once on the next frame */
   var tint = $("levelTint");
   if (tint) tint.style.backgroundColor = t.tint;
+}
+/* the board's background colour, read from the CSS variable once and
+   cached — getComputedStyle forces a style recalc, and calling it on
+   every frame (60×/s) was the single biggest per-frame cost. It
+   changes only when a level theme lands (applyLevelTheme, above) or
+   the colour scheme flips, and both invalidate the cache. */
+var boardBgCache = null;
+if (window.matchMedia){
+  var schemeQ = window.matchMedia("(prefers-color-scheme: dark)");
+  var schemeRefresh = function(){ boardBgCache = null; };
+  if (schemeQ.addEventListener) schemeQ.addEventListener("change", schemeRefresh);
+  else if (schemeQ.addListener) schemeQ.addListener(schemeRefresh);
 }
 
 /* ================= rendering ================= */
@@ -11365,7 +11632,8 @@ function drawCell(ctx, px, py, s, type, opts){
 function drawBoard(){
   var w = boardCv.width, h = boardCv.height;
   bctx.clearRect(0, 0, w, h);
-  bctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--board") || "#372a33";
+  if (boardBgCache === null) boardBgCache = getComputedStyle(document.documentElement).getPropertyValue("--board") || "#372a33";
+  bctx.fillStyle = boardBgCache;
   bctx.fillRect(0, 0, w, h);
   /* grid */
   bctx.strokeStyle = "rgba(255,255,255,.055)"; bctx.lineWidth = 1;
@@ -11628,13 +11896,25 @@ function renderOverCompare(){
   if (!el) return;
   el.textContent = "Local best " + localBest.toLocaleString("en-US") + " · Global best " + globalBest.toLocaleString("en-US") + (globalBest > 0 ? " · " + (globalName || "Anonymous") : "");
 }
+/* the HUD is written every frame while playing — six textContent
+   writes a frame, 360 a second, almost all of them the same value
+   the last frame wrote. Each cell is now written only when its
+   value actually changed, so a quiet frame costs nothing. */
+var hudCache = {};
+function setHudText(id, value){
+  var s = String(value);
+  if (hudCache[id] === s) return;
+  hudCache[id] = s;
+  var el = $(id);
+  if (el) el.textContent = s;
+}
 function updateHUD(){
-  $("uiScore").textContent = score.toLocaleString("en-US");
-  $("uiLocal").textContent = localBest.toLocaleString("en-US");
-  $("uiGlobal").textContent = globalBest.toLocaleString("en-US");
-  $("uiGlobalName").textContent = globalBest > 0 ? "by " + (globalName || "Anonymous") : "No champion yet";
-  $("uiLevel").textContent = level;
-  $("uiLines").textContent = lines;
+  setHudText("uiScore", score.toLocaleString("en-US"));
+  setHudText("uiLocal", localBest.toLocaleString("en-US"));
+  setHudText("uiGlobal", globalBest.toLocaleString("en-US"));
+  setHudText("uiGlobalName", globalBest > 0 ? "by " + (globalName || "Anonymous") : "No champion yet");
+  setHudText("uiLevel", level);
+  setHudText("uiLines", lines);
 }
 function resetGame(){
   board = emptyBoard();
@@ -11649,20 +11929,21 @@ function resetGame(){
   pendingBoardScore = 0; pendingIsChampion = false;
   maxCombo = 0; tspinCount = 0; piecesPlaced = 0; playMs = 0; tetrisGame = 0; perfectClearGame = 0; gameXpEarned = 0;
   tetrisRun = 0; tetrisRunBest = 0; lateLinesGame = 0;
-  bossHp = bossMaxHp(bossKind); bossTimerMs = 0; bossShot = null; bossPendingWin = false; bossBeamShots = [];
+  bossHp = bossMaxHp(bossKind); resetBossDeadlines(); bossShot = null; bossPendingWin = false; bossBeamShots = [];
   /* duel modifier per-run state — the armed modifier itself
      (duelMod) survives resetGame: startDuelRun armed it before
      startGame, and only a non-duel start clears it */
+  duelModsApplied = false;
   goldBoard = emptyGoldBoard();
   marbleBoard = emptyMarbleBoard();
   modUsesLeft = 0; modNextBomb = false; modNextMini = false;
   modTetrisScore = 0; lockScoreBefore = 0; lastLockGain = 0;
   undoStack = [];
   gameOverWasDuel = false;
-  snowShots = []; snowmanTimerMs = 0; elfTimerMs = 0;
-  krakenShots = []; krakenTimerMs = 0; inkTimerMs = 0; inkHideMs = 0;
-  sakuraPetals = []; sakuraTimerMs = 0;
-  nianShots = []; nianTimerMs = 0; nianNextRoar = false; dragonShots = []; dragonTimerMs = 0; dragonAttackCount = 0; burnLeftMs = 0; burnFlash = []; nianBlasts = []; heaveFlashMs = 0; veilLeftMs = 0; burnClimbY = -1; burnClimbMs = 0; clearVeil();
+  snowShots = [];
+  krakenShots = [];
+  sakuraPetals = [];
+  nianShots = []; nianNextRoar = false; dragonShots = []; dragonAttackCount = 0; burnFlash = []; nianBlasts = []; heaveFlashMs = 0; burnClimbY = -1; bossClocks.burnClimb = 0; clearVeil();
   resetMammoth();
   resetMadScientist(); resetSakuraWind();
   updateBossUI();
@@ -11692,6 +11973,16 @@ function updatePauseBtn(){
   }
 }
 function startGame(){
+  /* a board claim still settling from the game that just ended:
+     settle it FIRST, on the last-known record, instead of letting
+     resetGame zero it — a replay inside the 1.8 s settle window
+     used to silently discard the claim. If the finished game
+     earned a claim, the prompt is showing now and the new game
+     waits for it (claim it or skip it, then tap Start again). */
+  if (state === "over" && !championChecked){
+    checkBoardClaim();
+    if (pendingBoardScore > 0) return;
+  }
   /* a duel start (startDuelRun) arms duelMode + the seeded RNG just
      before calling here; every other start is a normal game and
      clears any duel state, so a duel can never leak into free play */
@@ -11702,7 +11993,7 @@ function startGame(){
   coopMode = false; coopGame = null;
   /* same arming pattern for a boss start (startBossRun): every other
      start is not a boss fight and clears the boss state */
-  if (!bossStartPending){ bossMode = false; bossShot = null; bossBeamShots = []; snowShots = []; krakenShots = []; sakuraPetals = []; mammothShots = []; nianShots = []; dragonShots = []; mammothTimerMs = 0; mammothQuakeCount = 0; mammothWindTimerMs = 0; mammothWindLeftMs = 0; mammothWindPushMs = 0; mammothWindDir = 1; inkHideMs = 0; resetMadScientist(); resetSakuraWind(); }
+  if (!bossStartPending){ bossMode = false; bossShot = null; bossBeamShots = []; snowShots = []; krakenShots = []; sakuraPetals = []; mammothShots = []; nianShots = []; dragonShots = []; mammothQuakeCount = 0; mammothWindDir = 1; resetMadScientist(); resetSakuraWind(); }
   bossStartPending = false;
   bossSuppressBoard = false;
   clearPausedSnapshot(); /* a fresh start discards any held paused game */
@@ -11764,6 +12055,11 @@ function gameOver(){
     var dEntry = { w:dw, name:dName, score:score, team:duelRunTeam === "B" ? "B" : "A", ts:dTs, d:getDeviceId() };
     if (styleSel.animal && !currentMyPhoto()) dEntry.a = styleSel.animal; /* never alongside a photo — a photo replaces the animal entirely */
     duelMy = { w:dw, team:dEntry.team, score:score, name:dName, ts:dTs, d:dEntry.d };
+    /* a 0-score run can never land in the shared record
+       (normalizeDuel drops it), so there is nothing to re-send:
+       count it as recorded at once instead of leaving the panel
+       promising a re-send that can never succeed */
+    if (score <= 0) duelMy.shared = true;
     saveDuelMy();
     duelEntries = normalizeDuel(duelEntries.concat([dEntry]));
     saveGlobalCache();
@@ -11788,7 +12084,7 @@ function gameOver(){
      stays off the Normal boards like it never fed them */
   var wasBoss = bossMode;
   if (wasBoss){
-    bossMode = false; bossShot = null; bossBeamShots = []; bossTimerMs = 0; snowShots = []; snowmanTimerMs = 0; elfTimerMs = 0; krakenShots = []; krakenTimerMs = 0; inkTimerMs = 0; inkHideMs = 0; sakuraPetals = []; sakuraTimerMs = 0; mammothShots = []; mammothTimerMs = 0; mammothQuakeCount = 0; mammothWindTimerMs = 0; mammothWindLeftMs = 0; mammothWindPushMs = 0; mammothWindDir = 1; nianShots = []; nianTimerMs = 0; nianNextRoar = false; dragonShots = []; dragonTimerMs = 0; dragonAttackCount = 0; burnLeftMs = 0; burnFlash = []; nianBlasts = []; heaveFlashMs = 0; veilLeftMs = 0; burnClimbY = -1; burnClimbMs = 0; clearVeil(); resetMadScientist(); resetSakuraWind(); bossSuppressBoard = true;
+    bossMode = false; bossShot = null; bossBeamShots = []; resetBossDeadlines(); snowShots = []; krakenShots = []; sakuraPetals = []; mammothShots = []; mammothQuakeCount = 0; mammothWindDir = 1; nianShots = []; nianNextRoar = false; dragonShots = []; dragonAttackCount = 0; burnFlash = []; nianBlasts = []; heaveFlashMs = 0; burnClimbY = -1; bossClocks.burnClimb = 0; clearVeil(); resetMadScientist(); resetSakuraWind(); bossSuppressBoard = true;
     var obv2 = $("ovDuel");
     if (obv2){
       obv2.textContent = bossKind === "snowman"
@@ -11813,8 +12109,10 @@ function gameOver(){
   updateModeUI(); /* a finished duel run hands the Mode section back to Normal */
   updatePauseBtn();
   updateModBtn();
-  /* this device's own hi score always updates silently */
-  if (score > localBest){ localBest = score; saveLocalScore(); }
+  /* this device's own hi score always updates silently — Normal
+     games only: a duel or boss score never earned a place on the
+     Normal board, so it must not rank against it */
+  if (!wasDuel && !wasBoss && score > localBest){ localBest = score; saveLocalScore(); }
   /* lifetime stats feed the wardrobe unlocks — anything this game
      earned is announced over the game-over screen */
   recordGameStats();
@@ -11978,12 +12276,10 @@ function claimGlobal(){
     saveBtn.disabled = false;
     saveBtn.textContent = "Save";
     if (ok){
-      globalBoard = newBoard;
-      allTimeTop = newAllTime;
-      if (globalBoard.length){
-        globalBest = globalBoard[0].score;
-        globalName = globalBoard[0].name;
-      }
+      /* the push already adopted the merged board (which includes
+         this claim) into globalBoard/allTimeTop — don't overwrite
+         it with the pre-merge snapshot, or concurrent rows from
+         other devices would vanish from view until the next fetch */
       pendingBoardScore = 0;
       pendingIsChampion = false;
       myName = name;
@@ -12014,16 +12310,23 @@ function skipGlobal(){
   pendingIsChampion = false;
   $("championPrompt").hidden = true;
 }
+var pausedAtMs = 0; /* when the current pause began — the boss deadlines shift by this on resume */
 function togglePause(force){
   if (state !== "playing" && state !== "paused") return;
   var toPause = typeof force === "boolean" ? force : state === "playing";
   if (toPause && state === "playing"){
     state = "paused";
+    pausedAtMs = Date.now();
     stopBGM();
     $("pauseOverlay").hidden = false;
     updatePauseBtn();
     savePausedSnapshot(); /* Normal only — savePausedSnapshot itself refuses duels */
   } else if (!toPause && state === "paused"){
+    /* the boss deadlines sat still while paused — shift them by
+       the pause length, or every attack whose deadline passed
+       during the pause would fire the instant the game resumes */
+    if (pausedAtMs) shiftBossDeadlines(Date.now() - pausedAtMs);
+    pausedAtMs = 0;
     state = "playing";
     $("pauseOverlay").hidden = true;
     updatePauseBtn();
@@ -12100,7 +12403,7 @@ function loop(ts){
     }
     updateHUD();
   }
-  if (board) drawBoard();
+  if (board && state === "playing") drawBoard(); /* the board is static while paused, over or waiting — redrawing it 60×/s there was pure waste. Every path that changes the board while not playing (reset, snapshot restore, a co-op turn loading) repaints it explicitly. */
 }
 requestAnimationFrame(loop);
 
@@ -12127,10 +12430,34 @@ document.addEventListener("keydown", function(e){
      but an Escape or arrow press off a slider must not reach the
      game either) */
   if (typeof btnCfgOpen !== "undefined" && btnCfgOpen) return;
+  /* …and the mode picker — Space/Enter here must pick a mode, not
+     start a Normal game behind the panel */
+  if (typeof modePickerOpen !== "undefined" && modePickerOpen) return;
+  /* …and the boss selector — same: a pick, not a game start */
+  if (typeof bossPickerOpen !== "undefined" && bossPickerOpen) return;
+  /* …and the changelog — it shows over a finished game, and Space
+     would otherwise start a new one behind it */
+  if (typeof changelogOpen !== "undefined" && changelogOpen) return;
+  /* …and the credits */
+  if (typeof creditsOpen !== "undefined" && creditsOpen) return;
+  /* …and the weekly summary */
+  if (typeof weeklySummaryOpen !== "undefined" && weeklySummaryOpen) return;
+  /* …and the champion-name prompt — Space on a focused Save button
+     must save the name, not start a game behind the prompt */
+  if (typeof namePromptOpen !== "undefined" && namePromptOpen) return;
+  /* …and Settings — it pauses the game on open, and P/Escape would
+     otherwise resume it behind the panel, Space/Enter start one */
+  if (typeof settingsOpen !== "undefined" && settingsOpen) return;
+  /* …and the Admin panel — it opens over a paused game, same as Settings */
+  if (typeof adminOpen !== "undefined" && adminOpen) return;
+  /* …and the co-op lobby — Space/Enter would otherwise start a
+     Normal game behind it (a waiting turn closes the lobby first,
+     so the Space-to-start-turn path is untouched) */
+  if (typeof coopOpen !== "undefined" && coopOpen) return;
   var k = e.key;
   if (["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"," "].indexOf(k) !== -1) e.preventDefault();
   if (k === "p" || k === "P" || k === "Escape"){ if (state === "playing" || state === "paused") togglePause(); return; }
-  if (state === "ready" && (k === " " || k === "Enter")){ startGame(); return; }
+  if (state === "ready" && (k === " " || k === "Enter")){ if (coopMode) coopReady(); else startGame(); return; }
   if (state === "over" && (k === " " || k === "Enter")){ startGame(); return; }
   if (state !== "playing") return;
   if (e.repeat){
@@ -12204,7 +12531,7 @@ function releaseAllInputs(){
   setDas(0);
 }
 function bindHoldButton(id, onTap, repeatable, onRelease, isDir){
-  var el = $(id), t1 = null, t2 = null, activePointer = null, swallowArmedAt = -10000;
+  var el = $(id), t1 = null, t2 = null, activePointer = null, swallowNextClick = false, swallowTimer = null;
   function release(){
     if (activePointer === null) return;
     activePointer = null;
@@ -12212,12 +12539,18 @@ function bindHoldButton(id, onTap, repeatable, onRelease, isDir){
     if (t2){ clearInterval(t2); t2 = null; }
     el.classList.remove("pressed");
     if (onRelease) onRelease();
+    /* the trailing click (if one comes) is swallowed by the flag
+       the press armed; the timeout only clears it if no click
+       arrives, so a later real tap is never swallowed */
+    if (swallowTimer) clearTimeout(swallowTimer);
+    swallowTimer = setTimeout(function(){ swallowNextClick = false; swallowTimer = null; }, 300);
   }
   allHoldReleasers.push(release);
   if (isDir) dirHoldReleasers.push(release);
   function start(e){
     e.preventDefault();
-    swallowArmedAt = performance.now();
+    swallowNextClick = true;
+    if (swallowTimer){ clearTimeout(swallowTimer); swallowTimer = null; }
     if (activePointer !== null){
       /* one finger per button — a repeat press from the SAME finger
          is ignored. But a press from a NEW pointer while the tracked
@@ -12234,7 +12567,10 @@ function bindHoldButton(id, onTap, repeatable, onRelease, isDir){
     el.classList.add("pressed");
     onTap();
     if (repeatable){
-      t1 = setTimeout(function(){ t1 = null; t2 = setInterval(onTap, ARR + 30); }, DAS);
+      /* the repeat runs at the keyboard's ARR — touch used to repeat
+         at ARR + 30, a quarter of the keyboard's speed, so the same
+         hold felt different on phone and keyboard */
+      t1 = setTimeout(function(){ t1 = null; t2 = setInterval(onTap, ARR); }, DAS);
     }
   }
   function end(e){
@@ -12255,7 +12591,11 @@ function bindHoldButton(id, onTap, repeatable, onRelease, isDir){
      double-fires — and a click with no token behind it (keyboard)
      simply taps, like the rail buttons. */
   el.addEventListener("click", function(){
-    if (performance.now() - swallowArmedAt < 1500){ swallowArmedAt = -10000; return; }
+    if (swallowNextClick){
+      swallowNextClick = false;
+      if (swallowTimer){ clearTimeout(swallowTimer); swallowTimer = null; }
+      return;
+    }
     onTap();
     if (onRelease) onRelease();
   });
@@ -12328,13 +12668,18 @@ $("championName").addEventListener("keydown", function(e){
 });
 $("resumeBtn").addEventListener("click", function(){ togglePause(false); });
 $("coopReadyBtn").addEventListener("click", coopReady);
+$("coopLeaveBtn").addEventListener("click", coopLeaveTurn);
 var resumeSavedBtnEl = $("resumeSavedBtn");
 if (resumeSavedBtnEl) resumeSavedBtnEl.addEventListener("click", function(){ if (soundOn) sfx.ui(); restorePausedSnapshot(); });
 var discardSavedBtnEl = $("discardSavedBtn");
 if (discardSavedBtnEl) discardSavedBtnEl.addEventListener("click", function(){ if (soundOn) sfx.ui(); clearPausedSnapshot(); });
 bindFastTap($("restartBtn"), function(){ startGame(); });
 bindFastTap($("pauseBtn"), function(){
-  if (state === "ready" || state === "over") startGame(); else togglePause();
+  /* a waiting co-op turn starts with "I'm ready", not with a fresh
+     Normal game — the old path called startGame() here, which
+     cleared the turn and stranded the game */
+  if (state === "ready" && coopMode) coopReady();
+  else if (state === "ready" || state === "over") startGame(); else togglePause();
 });
 var bgmBtnEl = $("bgmBtn");
 if (bgmBtnEl) bindFastTap(bgmBtnEl, function(){
@@ -12500,14 +12845,11 @@ function renderAdminList(){
 }
 /* strip every blocked identity's rows from the in-memory shared
    state after a block lands — pushBoard's save-time filter does
-   the same in the stores as the record is written out */
+   the same in the stores as the record is written out. One code
+   path now: applyBlockedFiltering covers board, all-time, archived
+   podiums + bench, duel runs, photos and co-op games alike. */
 function stripBlockedEntries(){
-  globalBoard = globalBoard.filter(function(e){ return !entryMatchesBlocked(e); });
-  allTimeTop = allTimeTop.filter(function(e){ return !entryMatchesBlocked(e); });
-  duelEntries = duelEntries.filter(function(e){ return !entryMatchesBlocked(e); });
-  sharedPhotos = sharedPhotos.filter(function(e){ return !entryMatchesBlocked(e); });
-  if (globalBoard.length){ globalBest = globalBoard[0].score; globalName = globalBoard[0].name; }
-  else { globalBest = 0; globalName = ""; }
+  applyBlockedFiltering();
   saveGlobalCache();
   updateHUD();
 }
@@ -12533,6 +12875,17 @@ function adminBlockByName(rawName){
   scan(allTimeTop);
   scan(duelEntries);
   weeklyWinners.forEach(function(w){ scan(w && w.top); });
+  /* an owner can never block themselves — by captured device id or
+     by their own current name — or the block would lock the admin
+     out of their own game with no way back in */
+  if (captured && OWNER_DEVICE_IDS.indexOf(captured) !== -1){
+    if (status) status.textContent = "That's one of the owner's devices — it can't be blocked.";
+    return;
+  }
+  if (myName && name.toLowerCase() === myName.toLowerCase()){
+    if (status) status.textContent = "That's your own name — it can't be blocked.";
+    return;
+  }
   sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:name, deviceId:captured }]));
   saveGlobalCache();
   stripBlockedEntries();
@@ -12566,6 +12919,10 @@ function adminBlockByDeviceId(raw){
   }
   if (sharedBlocked.some(function(b){ return b.deviceId === dv; })){
     if (status) status.textContent = "That device is already blocked.";
+    return;
+  }
+  if (OWNER_DEVICE_IDS.indexOf(dv) !== -1){
+    if (status) status.textContent = "That's one of the owner's devices — it can't be blocked.";
     return;
   }
   sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:"", deviceId:dv }]));
@@ -12611,6 +12968,11 @@ if (adminBtnEl){
 function openSettings(ev){
   syncSettingsStates();
   settingsOpen = true;
+  /* Settings pauses a running game — the board kept falling under
+     the panel, and a settings change mid-fight was a surprise.
+     Closing Settings leaves the game paused; Resume is one tap on
+     the rail button. */
+  if (state === "playing") togglePause();
   /* same opening-press guard as the Me hub and the duel panel:
      the backdrop appears under the finger at pointerdown, so the
      tap's own trailing click would land on it and close Settings
@@ -13168,6 +13530,7 @@ function closeDuel(){
    board ends the game for everyone. */
 var coopMode = false;    /* a co-op turn is in progress on the board */
 var coopGame = null;     /* the game the turn belongs to */
+var coopTurnVersion = 0; /* that game's version when the turn started — the finish only writes while it still matches (see coopFinishTurn) */
 var coopStatusMsg = "";
 function coopEl(tag, cls, text){
   var el = document.createElement(tag);
@@ -13267,6 +13630,15 @@ function coopGameCard(g, mine){
         card.appendChild(play);
       } else {
         card.appendChild(coopEl("p", "duel-note", "Waiting for " + coopTurnPlayerName(g) + "'s turn."));
+        /* a turn that has waited past the timeout can be passed by
+           anyone else in the game, so one stalled player never
+           blocks the board forever (see coopPassTurn) */
+        if (Date.now() - g.updated > COOP_TURN_TIMEOUT_MS){
+          var pass = coopEl("button", "coop-btn", "Pass turn");
+          pass.type = "button";
+          pass.addEventListener("click", function(){ coopPassTurn(g.id); });
+          card.appendChild(pass);
+        }
       }
     }
   } else if (g.state === "lobby"){
@@ -13303,6 +13675,13 @@ function renderCoop(){
   }
   var mine = coopMyGames();
   var open = coopOpenGames();
+  /* a turn that arrived while the lobby sat open gets a banner at
+     the top — the poll below keeps the lobby live, so the card
+     below is never more than a poll behind */
+  var myTurn = mine.filter(function(g){ return coopIsMyTurn(g); });
+  if (myTurn.length){
+    body.appendChild(coopEl("p", "coop-status", "▶ It's your turn in " + myTurn.length + (myTurn.length === 1 ? " game" : " games") + " — tap Play your turn on the card below."));
+  }
   body.appendChild(coopEl("div", "coop-section", "Your games"));
   if (!mine.length) body.appendChild(coopEl("p", "duel-note",
     "No co-op games yet — create one below, or join an open game."));
@@ -13317,6 +13696,7 @@ function renderCoop(){
   create.addEventListener("click", function(){ coopCreateGame(); });
   body.appendChild(create);
 }
+var coopPollTimer = null; /* the lobby's 30 s refresh — cleared when the lobby closes */
 function openCoop(){
   if (coopOpen) return;
   coopOpen = true;
@@ -13325,11 +13705,16 @@ function openCoop(){
   $("coopBackdrop").hidden = false;
   $("coopPanel").hidden = false;
   fetchGlobal(); /* refresh — fetchGlobal re-renders the panel when it lands */
+  /* the lobby stays live while it is open: a turn handed to this
+     player (or a game joined, started or passed) shows up within
+     a poll instead of only on close and reopen */
+  if (!coopPollTimer) coopPollTimer = setInterval(function(){ if (coopOpen) fetchGlobal(); }, 30000);
   if (soundOn) sfx.ui();
 }
 function closeCoop(){
   if (!coopOpen) return;
   coopOpen = false;
+  if (coopPollTimer){ clearInterval(coopPollTimer); coopPollTimer = null; }
   $("coopBackdrop").hidden = true;
   $("coopPanel").hidden = true;
 }
@@ -13346,7 +13731,7 @@ function coopCreateGame(){
     id:"coop-" + getDeviceId() + "-" + now,
     createdBy:getDeviceId(), by:name, createdAt:now, updated:now,
     state:"lobby", players:[coopNewPlayer(name)], turn:0,
-    board:coopEmptyRows(), score:0, lines:0, pstats:{}, overBy:""
+    board:coopEmptyRows(), score:0, lines:0, pstats:{}, overBy:"", v:0
   };
   coopGames = normalizeCoop(coopGames.concat([g]));
   coopStatusMsg = "Game created — waiting for players to join.";
@@ -13368,6 +13753,7 @@ function coopJoinGame(id){
   if (g.players.some(function(p){ return p.d === dev; })){ coopStatusMsg = "You're already in this game."; renderCoop(); return; }
   if (g.players.length >= COOP_MAX_PLAYERS){ coopStatusMsg = "That game is full."; renderCoop(); return; }
   g.players.push(coopNewPlayer(name));
+  g.v = (g.v || 0) + 1;
   g.updated = Date.now();
   coopGames = normalizeCoop(coopGames);
   coopStatusMsg = "You joined " + g.by + "'s game.";
@@ -13385,6 +13771,7 @@ function coopLeaveGame(id){
     coopGames = coopGames.filter(function(x){ return x.id !== id; });
     coopStatusMsg = "Game removed — you were the last player.";
   } else {
+    g.v = (g.v || 0) + 1;
     g.updated = Date.now();
     coopGames = normalizeCoop(coopGames);
     coopStatusMsg = "You left " + g.by + "'s game.";
@@ -13400,6 +13787,7 @@ function coopStartGame(id){
   if (g.players.length < 2){ coopStatusMsg = "Need at least 2 players to start."; renderCoop(); return; }
   g.state = "playing";
   g.turn = 0; /* the first in join order takes the first piece */
+  g.v = (g.v || 0) + 1;
   g.updated = Date.now();
   coopGames = normalizeCoop(coopGames);
   coopStatusMsg = "Game started — " + g.players[0].name + " takes the first piece.";
@@ -13413,13 +13801,14 @@ function coopPlayTurn(id){
   closeCoop();
   coopMode = true;
   coopGame = g;
+  coopTurnVersion = g.v || 0; /* the finish only writes while the game is still on this version */
   /* a co-op turn is its own mode — the local Normal / Duel / Boss
      game is set aside, the way a mode switch sets one aside (a
      paused Normal game keeps its snapshot and can still resume) */
   duelMode = false; duelRng = null; duelRunTeam = ""; duelRunName = ""; duelMod = null; duelStartPending = false;
   bossMode = false; bossStartPending = false;
   bossShot = null; snowShots = []; krakenShots = []; sakuraPetals = []; mammothShots = []; nianShots = []; dragonShots = [];
-  mammothTimerMs = 0; mammothQuakeCount = 0; inkHideMs = 0; resetMadScientist(); resetSakuraWind();
+  mammothQuakeCount = 0; resetMadScientist(); resetSakuraWind();
   bossSuppressBoard = false;
   resetGame(); /* a fresh slate — the board is reloaded from the game record below */
   board = coopDecodeBoard(g.board);
@@ -13442,11 +13831,13 @@ function coopPlayTurn(id){
   bgmStepIdx = 0; stopBGM(); resetBossBGM(); /* the music starts with the turn, on "I'm ready" */
   drawSide(); /* the Next preview shows the piece "I'm ready" will deal */
   updateHUD();
+  if (typeof drawBoard === "function") drawBoard(); /* the waiting board is painted once here — the main loop skips redraws while not playing, so without this the shared board would stay blank until the turn starts */
   updateModBtn();
 }
 /* "I'm ready" — the turn itself starts: the piece falls and the
-   music starts. Only this button starts a turn; the pause rail
-   button stays inert while the turn is waiting. */
+   music starts. The rail Start button and Space/Enter route here
+   too while a turn is waiting (see the pauseBtn handler and the
+   keydown handler), and Leave steps away without playing. */
 function coopReady(){
   if (!coopMode || state !== "ready") return;
   $("coopReadyOverlay").hidden = true;
@@ -13457,49 +13848,89 @@ function coopReady(){
   updateHUD();
   updateModBtn();
 }
+/* "Leave" — step away from a waiting turn without playing it: the
+   turn stays with this player in the shared record (nobody else
+   can take it), and this device goes back to the start screen. */
+function coopLeaveTurn(){
+  if (!coopMode || state !== "ready") return;
+  $("coopReadyOverlay").hidden = true;
+  coopMode = false; coopGame = null;
+  resetGame(); /* back to a fresh start screen — the shared game is untouched */
+  state = "ready";
+  $("startOverlay").hidden = false;
+  updateModeUI(); updatePauseBtn(); updateHUD(); updateModBtn();
+}
 /* the lock has fully settled — credit it to this player, sync the
    board, and pass the turn. If no piece can spawn on the settled
    board, the game is over for everyone (the spawn test mirrors
-   spawn()'s own top-out check). */
+   spawn()'s own top-out check). The write is guarded: the turn may
+   have moved while this device played it — a pass from another
+   phone, or a finish from a stale copy — so the fresh record is
+   fetched first and the turn only writes when its version still
+   matches the one the turn started from. Otherwise the turn is
+   already gone and writing would resurrect it over whoever moved
+   it on. The player goes back to the lobby at once ("Syncing your
+   turn…") and the write lands behind them. */
 function coopFinishTurn(lockLines, lockGain){
   var g = coopGame;
   if (!g){ coopMode = false; state = "ready"; updatePauseBtn(); return; }
+  /* capture the turn's results now — the guarded write below runs
+     after a fetch, and the live board may have moved on by then */
   var dev = getDeviceId();
-  var ps = g.pstats[dev] || { pieces:0, lines:0, score:0 };
-  ps.pieces += 1;
-  ps.lines += lockLines;
-  ps.score += lockGain;
-  g.pstats[dev] = ps;
-  g.board = coopEncodeBoard();
-  g.score = score;
-  g.lines = lines;
-  g.updated = Date.now();
+  var boardNow = coopEncodeBoard();
+  var scoreNow = score, linesNow = lines;
   var test = makePiece(queue.length ? queue[0] : "T");
   var toppedOut = false;
   if (collides(test, 0, 0)){
     test.y--;
     if (collides(test, 0, 0)) toppedOut = true;
   }
-  if (toppedOut){
-    g.overBy = dev;
-    coopGames = normalizeCoop(coopGames);
-    coopGameOver();
-    return;
-  }
-  g.turn = (g.turn + 1) % g.players.length;
-  coopGames = normalizeCoop(coopGames);
-  var nextName = g.players[g.turn] ? g.players[g.turn].name : "";
+  var gameId = g.id;
+  var myVersion = coopTurnVersion;
   coopMode = false;
   coopGame = null;
   state = "ready";
   updatePauseBtn();
-  coopStatusMsg = "Your turn is done — it's " + nextName + "'s turn now.";
-  pushCoop().then(function(){ if (coopOpen) renderCoop(); });
+  coopStatusMsg = "Syncing your turn…";
   openCoop();
   renderCoop();
+  fetchGlobal().then(function(){
+    var fresh = coopGameById(gameId);
+    if (!fresh || fresh.state !== "playing" || (fresh.v || 0) !== myVersion){
+      coopStatusMsg = "This turn already moved on — the game changed while you played.";
+      if (coopOpen) renderCoop();
+      return;
+    }
+    var ps = fresh.pstats[dev] || { pieces:0, lines:0, score:0 };
+    ps.pieces += 1;
+    ps.lines += lockLines;
+    ps.score += lockGain;
+    fresh.pstats[dev] = ps;
+    fresh.board = boardNow;
+    fresh.score = scoreNow;
+    fresh.lines = linesNow;
+    fresh.updated = Date.now();
+    fresh.v = (fresh.v || 0) + 1;
+    if (toppedOut){
+      fresh.state = "over";
+      fresh.overBy = dev;
+      coopGames = normalizeCoop(coopGames);
+      coopStatusMsg = "Game over — the board topped out.";
+    } else {
+      fresh.turn = (fresh.turn + 1) % fresh.players.length;
+      coopGames = normalizeCoop(coopGames);
+      var nextName = fresh.players[fresh.turn] ? fresh.players[fresh.turn].name : "";
+      coopStatusMsg = "Your turn is done — it's " + nextName + "'s turn now.";
+    }
+    pushCoop().then(function(){ if (coopOpen) renderCoop(); });
+    if (coopOpen) renderCoop();
+  });
 }
 /* the game is over for everyone — the board topped out on the
-   current turn. The end screen is the lobby's per-player table. */
+   current turn. The end screen is the lobby's per-player table.
+   Guarded like the finish: the turn may have moved while this
+   device played it, and writing a stale board over the game that
+   already moved on would resurrect a finished game. */
 function coopGameOver(){
   var g = coopGame;
   coopMode = false;
@@ -13507,17 +13938,52 @@ function coopGameOver(){
   state = "ready";
   updatePauseBtn();
   if (!g) return;
-  /* normalizeCoop rebuilds the game objects on every merge, so the
-     held reference may be stale — re-fetch by id before mutating */
-  var fresh = coopGameById(g.id) || g;
-  fresh.state = "over";
-  if (!fresh.overBy) fresh.overBy = getDeviceId();
-  fresh.updated = Date.now();
-  coopGames = normalizeCoop(coopGames);
-  coopStatusMsg = "Game over — the board topped out.";
-  pushCoop().then(function(){ if (coopOpen) renderCoop(); });
+  var gameId = g.id;
+  var myVersion = coopTurnVersion;
+  coopStatusMsg = "Syncing…";
   openCoop();
   renderCoop();
+  fetchGlobal().then(function(){
+    var fresh = coopGameById(gameId);
+    if (!fresh || fresh.state !== "playing" || (fresh.v || 0) !== myVersion){
+      coopStatusMsg = "This turn already moved on — the game changed while you played.";
+      if (coopOpen) renderCoop();
+      return;
+    }
+    fresh.state = "over";
+    if (!fresh.overBy) fresh.overBy = getDeviceId();
+    fresh.updated = Date.now();
+    fresh.v = (fresh.v || 0) + 1;
+    coopGames = normalizeCoop(coopGames);
+    coopStatusMsg = "Game over — the board topped out.";
+    pushCoop().then(function(){ if (coopOpen) renderCoop(); });
+    if (coopOpen) renderCoop();
+  });
+}
+/* pass a turn that has waited past the timeout: anyone else in the
+   game can move it along, so one stalled player never blocks the
+   board forever. Verified against the fresh record first — the
+   lobby's copy may be up to a poll behind, and passing a turn that
+   already moved would skip the player who has it now. */
+function coopPassTurn(id){
+  coopStatusMsg = "Passing the turn…";
+  renderCoop();
+  fetchGlobal().then(function(){
+    var g = coopGameById(id);
+    if (!g || g.state !== "playing" || coopIsMyTurn(g) || Date.now() - g.updated <= COOP_TURN_TIMEOUT_MS){
+      coopStatusMsg = "That turn already moved on — nothing to pass.";
+      if (coopOpen) renderCoop();
+      return;
+    }
+    var passedName = coopTurnPlayerName(g);
+    g.turn = (g.turn + 1) % g.players.length;
+    g.updated = Date.now();
+    g.v = (g.v || 0) + 1;
+    coopGames = normalizeCoop(coopGames);
+    coopStatusMsg = "Passed " + passedName + "'s turn — it's " + coopTurnPlayerName(g) + "'s turn now.";
+    pushCoop().then(function(){ if (coopOpen) renderCoop(); });
+    if (coopOpen) renderCoop();
+  });
 }
 function duelEl(tag, cls, text){
   var el = document.createElement(tag);
@@ -13692,7 +14158,7 @@ function renderDuel(){
   body.innerHTML = "";
   var note = $("duelNote");
   if (note) note.hidden = !boardStale;
-  body.appendChild(duelEl("p", "duel-note", "Team Duel runs can't be paused and restored — this session only."));
+  body.appendChild(duelEl("p", "duel-note", "Team Duel runs can't be restored across sessions — this session only."));
   var live = isDuelLive();
   if (live){
     var w = currentDuelWeekendId();
@@ -13756,8 +14222,9 @@ function renderDuel(){
     body.appendChild(duelEl("p", "duel-note",
       "Everyone plays the same pieces — score this run once. Normal runs don't count."));
     /* the weekend's modifier, from the wheel — a reminder for a
-       player who skipped the wheel */
-    var wm = wheelModifierFor(w);
+       player who skipped the wheel (the shown value when there is
+       one, so the reminder matches what the run will arm) */
+    var wm = wheelShownFor(w) || wheelModifierFor(w);
     body.appendChild(duelEl("p", "duel-note",
       "🎡 This weekend: " + wm.mod.name + " — your value: " + modValueText(wm.mod, wm.value)));
     var nameInput = null;
@@ -13848,7 +14315,7 @@ function startDuelRun(team, name){
     try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
   }
   duelMode = true;
-  duelMod = wheelModifierFor(currentDuelWeekendId()); /* the weekend's modifier, with this player's rank-scaled value */
+  duelMod = wheelShownFor(currentDuelWeekendId()) || wheelModifierFor(currentDuelWeekendId()); /* the weekend's modifier, with this player's rank-scaled value — the one the wheel showed, when it showed one */
   duelRng = duelMulberry32(duelHashSeed("tetoris-duel-" + currentDuelWeekendId()));
   duelStartPending = true;
   closeDuel();
@@ -13924,6 +14391,14 @@ function renderModePicker(){
   if (bossOpt) bossOpt.classList.toggle("on", isBoss);
   var coopOpt = $("modeOptCoop");
   if (coopOpt) coopOpt.classList.toggle("on", isCoop);
+  /* a waiting co-op turn gets a tag on the Co-op option, so the
+     picker itself says "your turn" without opening the lobby */
+  var coopTag = document.querySelector("#modeOptCoop .mode-opt-tag");
+  if (coopTag){
+    var myTurn = coopGames.some(function(g){ return coopIsMyTurn(g); });
+    coopTag.textContent = myTurn ? "Your turn!" : "Current";
+    coopTag.classList.toggle("turn", myTurn && !isCoop);
+  }
   var desc = $("modeDuelDesc");
   if (desc) desc.textContent = isDuelLive()
     ? "Weekend Team Duel — live now! Pick a team and play your one run."
@@ -14470,9 +14945,56 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.5";
+var APP_VERSION = "1.6";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.6", notes:[
+    "Tetoris is now an installable app — add it to your home screen and keep playing offline once it has loaded, with a new purple T icon.",
+    "Easier to read: stronger text contrast on buttons and tags, and you can pinch-zoom the page now.",
+    "Boss music now loads only the boss you picked, and a track that fails to load waits longer before retrying instead of hammering the connection.",
+    "Smoother play: the board only redraws while a game is running, and the score display updates only when a number changes.",
+    "Boss attacks now run on real time, so a pause or a slow frame no longer bunches their attacks together.",
+    "Co-op lobby refreshes itself, tells you when it's your turn, and lets another player pass a turn that has waited over a day.",
+    "Opening Settings pauses a running game, and keyboard shortcuts no longer fire while Settings, Admin or the co-op lobby is open.",
+    "Tidied up: removed a pile of dead code, fixed small copy mistakes, and made the small copy and version buttons easier to tap.",
+    "Fixed: the Resume button no longer gets cut off, the Mad Scientist lab bubbles finally rise one by one instead of all together, and level goals now say whether they mean one game or your player level.",
+    "Fixed: the What's new button opens the latest notes even after you've read them, and the game column no longer spills past the screen edge on narrow phones."
+  ] },
+  { version:"1.5.3", notes:[
+    "Fixed: a killing blow can no longer be stolen — a boss projectile landing in the same moment as the winning clear no longer turns a win into a loss.",
+    "Fixed: the spaceship's laser bar now lands on the stack as it is when it lands, instead of overwriting blocks you locked mid-flight or floating over lines you cleared.",
+    "Fixed: Yu Long's fire breath can now reach the last column — it used to leave column 9 as a permanent safe zone.",
+    "Fixed: a T-Spin Mini Double now pays 400 (was 100), with the right label — and a Mini Triple pays 800.",
+    "Fixed: replaying right after a game over no longer silently discards a leaderboard claim — the claim prompt comes first now.",
+    "Fixed: a Team Duel run that scores 0 no longer sits in 'not counted yet' forever — it counts as recorded at once.",
+    "Fixed: on a waiting co-op turn, the rail button and Space/Enter now start your turn instead of abandoning it for a Normal game — and there's a Leave button if you'd rather step away.",
+    "Fixed: co-op turns no longer level up from the team's total lines — the level stays flat for the whole game.",
+    "Fixed: your local best now only counts Normal games — a duel or boss score can no longer show a rank it never earned on the Normal board.",
+    "Fixed: the Team Duel modifier your run uses is now the one the wheel showed you — a late score landing between the spin and the run can't change its value any more. Tied ranks break deterministically too.",
+    "Fixed: resuming a paused game now validates the saved game properly and starts it clean — no stray duel powers, golden cells or undos from an earlier game leaking in.",
+    "Fixed: 'Ghost.' and 'ghost.' are now the same player in the Team Duel — a different capitalisation no longer counts as a second run in one weekend.",
+    "Fixed: season rewards you already earned now heal themselves — if a past season's frame or crown went missing from your wardrobe, it comes back on the next load.",
+    "Fixed: the game-over screen's '+N XP' now shows only what that game earned — crown and season XP still count toward your total, just not in that line."
+  ] },
+  { version:"1.5.2", notes:[
+    "Fixed: every save now writes once instead of twice — a save no longer retries for a backend that isn't there yet.",
+    "Fixed: the board and the all-time top 3 now update right after a save, instead of staying stale until the next refresh.",
+    "Fixed: blocking a player now hides their scores, photos and co-op games everywhere at once — including from the on-device copy shown before the stores answer — and the stores heal on the next refresh.",
+    "Fixed: your own scores and photo are now matched to your device, not just your name — another player using your name can no longer hide or remove them.",
+    "Fixed: the Team Duel now re-sends a lost run only when it's really missing — another player's run under your name no longer counts as yours.",
+    "Fixed: two saves, or a save and a refresh, can no longer trip over each other — shared-board traffic runs one at a time now.",
+    "Fixed: your photo now carries your device with it, so it survives a name change and can't be removed by someone else's upload.",
+    "The Admin panel now says plainly that blocks are a family-trust control, not security — and the owner can no longer block their own device by accident."
+  ] },
+  { version:"1.5.1", notes:[
+    "Last Week popup: the Top 3 now sits in its own fixed spot at the top, so it never scrolls — only the Team Duel part below it scrolls.",
+    "Last Week Top 3 now always shows three: if a duplicate score ever eats a podium spot again, the next-highest score steps in.",
+    "Fixed: the Last Week backup scores now actually reach the shared board, so the podium backfill works on every device, not just the one that saved it — level badges on leaderboard rows survive the trip too.",
+    "Fixed: uploading a profile photo no longer hangs the editor after saving.",
+    "Fixed: the Down button no longer crashes on the start screen or scores while the game is paused.",
+    "Fixed: the level backfill no longer overwrites your equipped style on first launch.",
+    "Fixed: the Aurora blocks now unlock at level 10 as intended — they were sharing an id with the Aurora background, so levelling up never unlocked them."
+  ] },
   { version:"1.5", notes:[
     "Top 3 ranks now wear gold, silver and bronze crowns with the number on them, so every name lines up.",
     "Weekend Team Duel now opens with a spin wheel on your first Duel click of the weekend — one shared modifier per weekend, scaled by last week's duel rank.",
@@ -14485,7 +15007,7 @@ var CHANGELOG_ENTRIES = [
     "Yu Long (Jade Dragon) (120 HP) breathes a 3-wide flame bar whose fire climbs the columns above it for 5 seconds, and every third attack a thick cloud veil hides the board for 16 seconds.",
     "Chinese New Year unlockables: nine new wardrobe items — Angbao, Firecracker and Jade blocks, Lantern Festival, Lion Dance and Fireworks Night backgrounds, and Red & Gold, Lantern String and Dragon Scale frames — earned by playing during Chinese New Year (1 Jan – 28 Feb). Nian Shou and Yu Long arrive on 1 Jan 2027.",
     "The weekly leaderboard now shows at most 3 rows per player name — your best 3 scores, whatever device you played them on.",
-    "Boss Hard Mode: flip the Hard Mode toggle in the boss selector — every boss gets tougher: more HP, faster and extra attacks, and the dragon's cloud veil lingers 18 s. The selector turns dark red while Hard Mode is on. Hard Mode unlocks per boss once you've beaten that boss on Normal.",
+    "Boss Hard Mode: flip the Hard Mode toggle in the boss selector — every boss gets tougher: more HP (except Yu Long, already at 120), faster and extra attacks, and the dragon's cloud veil lingers 18 s. The selector turns dark red while Hard Mode is on. Hard Mode unlocks per boss once you've beaten that boss on Normal.",
     "Fixed: your weekly best score showing twice — the same score under your name now shows once, however it was saved."
   ] },
   { version:"1.4.2", notes:[
@@ -14639,10 +15161,10 @@ function changelogEntriesToShow(seen){
   }
   return out;
 }
-function renderChangelog(seen){
+function renderChangelog(list){
   var body = $("changelogBody");
   body.innerHTML = "";
-  changelogEntriesToShow(seen).forEach(function(entry){
+  list.forEach(function(entry){
     var wrap = document.createElement("div");
     wrap.className = "cl-entry";
     var ver = document.createElement("span");
@@ -14660,10 +15182,15 @@ function renderChangelog(seen){
     body.appendChild(wrap);
   });
 }
-function openChangelog(){
+function openChangelog(manual){
   if (changelogOpen) return;
-  if (!changelogEntriesToShow(seenVersion()).length) return; /* no entry for this version — nothing to show */
-  renderChangelog(seenVersion());
+  /* a manual tap (the version button) re-opens the latest notes even
+     after they've been read — otherwise the button goes dead until
+     the next version ships */
+  var list = changelogEntriesToShow(seenVersion());
+  if (!list.length && manual) list = CHANGELOG_ENTRIES.slice(0, 1);
+  if (!list.length) return; /* no entry for this version — nothing to show */
+  renderChangelog(list);
   changelogOpen = true;
   if (state === "playing") togglePause(true);
   $("changelogBackdrop").hidden = false;
@@ -14719,7 +15246,7 @@ if (versionBtnEl){
   versionBtnEl.addEventListener("click", function(){
     if (soundOn) sfx.ui();
     if (settingsOpen) closeSettings(); /* the tag lives in Settings — swap panels, don't stack them */
-    openChangelog();
+    openChangelog(true);
   });
 }
 /* tiny copy icons beside the Device ID value and the version
@@ -14774,8 +15301,8 @@ if (versionCopyBtnEl){
    the A and B buttons. Each slider runs −5…+5 in whole steps; 0
    is the standard layout and every step is 5% — except the D-pad
    gap and the A / B gap, which step 10% per level (−50%…+50%). The levels become
-   CSS factors (--bc-sizef / --bc-gapf / --bc-absizef /
-   --bc-abgapf) and a measured pixel shift
+   CSS factors (--bc-sizef / --bc-gapf / --bc-absizef) and a
+   measured pixel shift
    (--bc-midshift) on :root, so the real controller bar and the
    popup's live preview — same markup, same classes — follow
    together, the moment a slider moves. */
@@ -14880,7 +15407,8 @@ function applyBtnCfg(){
   root.setProperty("--bc-sizef", String(btnCfgFactor(btnCfg.size)));
   root.setProperty("--bc-gapf", String(btnCfgFactor(btnCfg.gap, 0.10)));
   root.setProperty("--bc-absizef", String(btnCfgFactor(btnCfg.abSize)));
-  root.setProperty("--bc-abgapf", String(btnCfgFactor(btnCfg.abGap, 0.10)));
+  /* the A / B gap has no CSS variable — btnCfgApplyAB() below turns
+     it into --ab-h / --ab-v pixel offsets */
   btnCfgApplyAB(); /* slider 5's px offsets — before the mid-gap measure, which reads the cluster's width */
   btnCfgMeasureShift();
   syncBtnCfgUI();
@@ -14943,8 +15471,11 @@ function maybeShowChangelog(){
   }
   /* poll gently until the coast is clear: no tour, picker or panel
      open, and no game in progress — then show it exactly once */
+  var changelogPolls = 0;
   changelogTimer = setInterval(function(){
-    if (changelogOpen){ clearInterval(changelogTimer); changelogTimer = null; return; }
+    /* ~3 min of waiting, then give up for the session: the version
+       button still opens the changelog, and it retries next launch */
+    if (changelogOpen || ++changelogPolls > 200){ clearInterval(changelogTimer); changelogTimer = null; return; }
     if (tutorialOpen || controlChoiceOpen) return;
     if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || weeklySummaryOpen || adminOpen || namePromptOpen) return;
     if (!$("photoPanel").hidden) return;
@@ -15011,18 +15542,22 @@ function weeklySummaryData(){
   return { top:lastWeekTop3(), duelWeekend:dw, duelEntries:entries };
 }
 function renderWeeklySummary(data){
+  /* the Top 3 lives in the fixed #weeklyTop spot above the scroll
+     area, so the podium never scrolls — only the Team Duel part
+     in #weeklyBody scrolls below it */
+  var top = $("weeklyTop");
   var body = $("weeklyBody");
+  top.innerHTML = "";
   body.innerHTML = "";
   $("weeklySub").textContent = weekLabel(prevWeekId());
-  body.appendChild(duelEl("div", "lb-sub", "🏆 Weekly Top 3"));
+  top.appendChild(duelEl("div", "lb-sub", "🏆 Weekly Top 3"));
   if (data.top.length){
     var list = duelEl("ul", "lb-list");
     data.top.forEach(function(e, i){
       var li = document.createElement("li");
       li.className = "lb-row r" + (i + 1) + (myName && e.name === myName ? " mine" : "");
       var rank = duelEl("span", "lb-rank", "");
-      if (i < 3) rank.innerHTML = rankCrownSvg(i + 1);
-      else rank.textContent = String(i + 1);
+      rank.innerHTML = rankCrownSvg(i + 1); /* data.top is the Top 3, so i is always < 3 */
       var name = duelEl("span", "lb-name");
       var ph = photoFor(e.name);
       if (ph){
@@ -15040,9 +15575,9 @@ function renderWeeklySummary(data){
       li.appendChild(rank); li.appendChild(name); li.appendChild(sc);
       list.appendChild(li);
     });
-    body.appendChild(list);
+    top.appendChild(list);
   } else {
-    body.appendChild(duelEl("p", "duel-none", "No weekly scores last week."));
+    top.appendChild(duelEl("p", "duel-none", "No weekly scores last week."));
   }
   body.appendChild(duelEl("div", "lb-sub ws-sec", "⚔ Team Duel · " + duelWeekendLabel(data.duelWeekend)));
   if (!data.duelEntries.length){
@@ -15092,8 +15627,11 @@ function maybeShowWeeklySummary(reached){
   /* poll gently until the coast is clear: no tour, picker or panel
      open (the changelog included — it gets first turn), and no game
      in progress — then show it exactly once */
+  var weeklySummaryPolls = 0;
   weeklySummaryTimer = setInterval(function(){
-    if (weeklySummaryOpen || weeklySummarySeen()){ clearInterval(weeklySummaryTimer); weeklySummaryTimer = null; return; }
+    /* ~3 min of waiting, then give up for the session — it retries
+       next launch, and the summary is only missed, never lost */
+    if (weeklySummaryOpen || weeklySummarySeen() || ++weeklySummaryPolls > 200){ clearInterval(weeklySummaryTimer); weeklySummaryTimer = null; return; }
     if (tutorialOpen || controlChoiceOpen) return;
     if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || adminOpen || namePromptOpen) return;
     if (!$("photoPanel").hidden) return;
@@ -15185,8 +15723,8 @@ loadBossBeaten(); /* bosses beaten on this device — crowns in the boss selecto
 loadBossHardMode(); /* hard mode toggle for boss fights — saved per device */
 loadStats();   /* lifetime stats — the wardrobe unlock progress */
 loadCnyProgress(); /* this year's CNY progress — the seasonal unlock counters */
+loadStyle();   /* unlocked items + the style currently worn — FIRST, so the XP backfill below never saves over it with the default look */
 loadPlayerXp(); /* player level & XP — backfills from lifetime stats on first run */
-loadStyle();   /* unlocked items + the style currently worn */
 applyStyle();  /* paint the background overlay and board frame */
 refreshCrowns(); /* crowns already visible in the cached winners count silently */
 checkSeasonRewards(); /* seasons already closed in the cached duel record grant their rewards (and toast) on load */
@@ -15219,6 +15757,19 @@ if (savedSnap) showResumeOffer(savedSnap);
 function nudgeFirstPaint(){ window.dispatchEvent(new Event("resize")); }
 window.addEventListener("load", function(){ requestAnimationFrame(nudgeFirstPaint); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ requestAnimationFrame(nudgeFirstPaint); });
+/* the service worker — offline play (see sw.js): the shell is cached
+   on install, boss tracks join the cache the first time each plays.
+   Best-effort: a file:// open or a browser without workers just
+   skips it, and a failed registration is silent — the game works
+   exactly as before, just without the offline shell. */
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    try{
+      var reg = navigator.serviceWorker.register("sw.js");
+      if (reg && reg.catch) reg.catch(function(){});
+    }catch(e){}
+  });
+}
 /* first-time players get the guided tour — shown once, then remembered
    on this device — followed on a first game by the control picker and
    its scheme tutorial, which drops straight into a running game.
