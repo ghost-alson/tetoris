@@ -38,7 +38,8 @@
     status.textContent = "No saved Tetoris board found on this device — nothing to clean.";
     return;
   }
-  function countRows(list){ return (list || []).filter(function(e){ return e && e.n === NAME; }).length; }
+  function isTest(e){ return e && (e.n === NAME || e.name === NAME); }
+  function countRows(list){ return (list || []).filter(isTest).length; }
   var found = countRows(cache.board) + countRows(cache.alltime);
   (cache.winners || []).forEach(function(w){ found += countRows(w.top) + countRows(w.extra); });
   if (!found) {
@@ -49,7 +50,7 @@
   go.disabled = false;
   go.onclick = function(){
     go.disabled = true;
-    function strip(list){ return (list || []).filter(function(e){ return !(e && e.n === NAME); }); }
+    function strip(list){ return (list || []).filter(function(e){ return !isTest(e); }); }
     var removed = 0;
     removed += (cache.board || []).length - strip(cache.board).length;
     cache.board = strip(cache.board);
