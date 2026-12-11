@@ -40,6 +40,9 @@
         --bg:#fff6ec; --bg-soft:#ffeef3; --panel:#ffffff; --panel-edge:#f3ddd2;
         --ink:#46302c; --muted:#6d4c41; --accent:#ff7d9c; --accent-deep:#c2185b; --on-accent:#46302c;
         --accent2:#3f9fd2; --board:#372a33; --board-edge:#241b22;
+        /* D-pad buttons keep this fixed colour at every level — only
+           the board itself follows the level theme (Alson, 2026-12-11) */
+        --dpad:#372a33; --dpad-edge:#241b22;
         --chip:#fff1e4; --good:#3d9d63;
         --shadow:0 10px 28px rgba(150,80,60,.14);
         color-scheme: light;
@@ -49,6 +52,7 @@
           --bg:#211820; --bg-soft:#2a1e28; --panel:#2e2330; --panel-edge:#463447;
           --ink:#ffeee6; --muted:#c4a49d; --accent:#ff8fab; --accent-deep:#ff7d9c; --on-accent:#2b1a20;
           --accent2:#6ec1e8; --board:#1c141c; --board-edge:#0f0a10;
+          --dpad:#1c141c; --dpad-edge:#0f0a10;
           --chip:#3a2a33; --shadow:0 10px 28px rgba(0,0,0,.4);
           color-scheme: dark;
         }
@@ -368,11 +372,26 @@
          which put the groups in wildly different places on
          different-sized phones.) */
       .controller{
-        display:flex; align-items:center; justify-content:space-between; gap:14.4px;
+        /* group geometry lives on the bar (inherited by both groups)
+           so the bar can total the groups' width — including every
+           Button Configuration enlargement — and give back edge
+           inset when they need it: the inset is 10% as always, but
+           never so much that enlarged groups spill outside the
+           dock. At the extreme sliders on a 320px phone the inset
+           floors at 4px and the A button still ends inside. */
+        --dp-pitch:81.2px; --dp-btn:77px; --dp-font:1.42rem;
+        --ab-cw:176.1px; --ab-ch:138.5px; --ab-btn:87.2px; --ab-font:1.54rem; --ab-small:.54rem; --ab-r:.8496;
+        --ab-dx:calc(var(--ab-cw) - var(--ab-btn)); --ab-dy:calc(var(--ab-ch) - var(--ab-btn));
+        --dp-track:max(calc(var(--dp-btn) * var(--bc-sizef, 1) * .72), calc(var(--dp-pitch) * var(--bc-gapf, 1) + var(--dp-btn) * (1 - var(--bc-gapf, 1)) * .7071));
+        --ab-w:calc(var(--ab-btn) * var(--bc-absizef, 1) + var(--ab-h, var(--ab-dx)));
+        --groups-w:calc(var(--dp-track) * 3 + var(--ab-w));
+        --ctl-gap:14.4px; --ctl-inset-cap:10%;
+        display:flex; align-items:center; justify-content:space-between; gap:var(--ctl-gap);
         touch-action:none;
         background:var(--panel);
         border:2px solid var(--panel-edge); border-radius:21.6px; box-shadow:var(--shadow);
-        padding:14.4px 10%;
+        padding-block:14.4px;
+        padding-inline:min(var(--ctl-inset-cap), max(4px, calc((100% - var(--groups-w) - var(--ctl-gap) - 4px) / 2)));
       }
       /* D-pad — left group, anchored under the left thumb (see the
          positioning-model note on .controller above).
@@ -403,17 +422,16 @@
            third slider: the two groups shift apart / together by
            that many px each, as a transform, so the layout anchors
            and the 10% side inset stay exactly where they are. */
-        --dp-pitch:81.2px; --dp-btn:77px; --dp-font:1.42rem;
         display:grid; gap:0; flex:0 0 auto;
-        grid-template-columns:repeat(3, max(calc(var(--dp-btn) * var(--bc-sizef, 1) * .72), calc(var(--dp-pitch) * var(--bc-gapf, 1) + var(--dp-btn) * (1 - var(--bc-gapf, 1)) * .7071)));
-        grid-template-rows:repeat(3, max(calc(var(--dp-btn) * var(--bc-sizef, 1) * .72), calc(var(--dp-pitch) * var(--bc-gapf, 1) + var(--dp-btn) * (1 - var(--bc-gapf, 1)) * .7071)));
+        grid-template-columns:repeat(3, var(--dp-track));
+        grid-template-rows:repeat(3, var(--dp-track));
         justify-items:center; align-items:center;
         transform:translateX(calc(var(--bc-midshift, 0px) * -1));
       }
       .dpad-btn{
         width:calc(var(--dp-btn) * var(--bc-sizef, 1)); height:calc(var(--dp-btn) * var(--bc-sizef, 1)); min-height:calc(var(--dp-btn) * var(--bc-sizef, 1)); border-radius:50%; cursor:pointer;
-        font-size:calc(var(--dp-font) * var(--bc-sizef, 1)); line-height:1; background:var(--board); color:#fff; border:none;
-        border-bottom:3.8px solid var(--board-edge);
+        font-size:calc(var(--dp-font) * var(--bc-sizef, 1)); line-height:1; background:var(--dpad); color:#fff; border:none;
+        border-bottom:3.8px solid var(--dpad-edge);
         display:flex; align-items:center; justify-content:center;
         user-select:none; -webkit-user-select:none; touch-action:none; padding:0;
       }
@@ -549,10 +567,8 @@
            fallbacks below keep that same standard layout.
            --bc-midshift still moves the whole cluster (see
            .dpad above). */
-        --ab-cw:176.1px; --ab-ch:138.5px; --ab-btn:87.2px; --ab-font:1.54rem; --ab-small:.54rem; --ab-r:.8496;
-        --ab-dx:calc(var(--ab-cw) - var(--ab-btn)); --ab-dy:calc(var(--ab-ch) - var(--ab-btn));
         position:relative; flex:0 0 auto;
-        width:calc(var(--ab-btn) * var(--bc-absizef, 1) + var(--ab-h, var(--ab-dx)));
+        width:var(--ab-w);
         height:calc(var(--ab-btn) * var(--bc-absizef, 1) + var(--ab-v, var(--ab-dy)));
         transform:translateX(var(--bc-midshift, 0px));
       }
@@ -2444,15 +2460,13 @@
            A / B proportions (cluster = ~2.02 x ~1.59 button sizes)
            stay identical, so the layout is the same composition at
            every width. */
-        .controller{ padding:10.8px 10%; gap:14.4px; border-radius:18px; }
-        .dpad{ --dp-pitch:66.5px; --dp-btn:62.5px; --dp-font:1.27rem; }
-        .ab-cluster{ --ab-cw:155.6px; --ab-ch:122.3px; --ab-btn:77px; --ab-font:1.41rem; --ab-r:.8488; }
+        .controller{ padding-block:10.8px; border-radius:18px; }
+        .controller{ --dp-pitch:66.5px; --dp-btn:62.5px; --dp-font:1.27rem; --ab-cw:155.6px; --ab-ch:122.3px; --ab-btn:77px; --ab-font:1.41rem; --ab-r:.8488; }
       }
       /* mid-size phones: the D-pad and A / B buttons still share
          one row, shrunk a step so neither gets squeezed */
       @media (max-width:560px){
-        .dpad{ --dp-pitch:57.2px; --dp-btn:58.1px; --dp-font:1.20rem; }
-        .ab-cluster{ --ab-cw:145.4px; --ab-ch:114.6px; --ab-btn:71.8px; --ab-font:1.29rem; --ab-r:.8433; }
+        .controller{ --dp-pitch:57.2px; --dp-btn:58.1px; --dp-font:1.20rem; --ab-cw:145.4px; --ab-ch:114.6px; --ab-btn:71.8px; --ab-font:1.29rem; --ab-r:.8433; }
       }
       @media (max-width:440px){
         .panel{ width:84px; }
@@ -2464,18 +2478,183 @@
            ~1.28 width-to-height ratio) trim a few px here to keep
            the cluster inside the bar instead of spilling past the
            screen edge */
-        .controller{ padding:9px 10%; gap:9px; }
-        .dpad{ --dp-pitch:49.9px; --dp-btn:55.3px; --dp-font:1.12rem; }
-        .ab-cluster{ --ab-cw:133.4px; --ab-ch:104.3px; --ab-btn:68.4px; --ab-font:1.20rem; --ab-small:.46rem; --ab-r:.9211; }
+        .controller{ padding-block:9px; --ctl-gap:9px; }
+        .controller{ --dp-pitch:49.9px; --dp-btn:55.3px; --dp-font:1.12rem; --ab-cw:133.4px; --ab-ch:104.3px; --ab-btn:68.4px; --ab-font:1.20rem; --ab-small:.46rem; --ab-r:.9211; }
       }
       /* the narrowest phones: everything shrinks a step so the
          D-pad and the A / B buttons still share the one row
          without pushing anything off the bar */
       @media (max-width:380px){
-        .controller{ padding:9px 10%; }
-        .dpad{ --dp-pitch:46.2px; --dp-btn:50.9px; --dp-font:1.10rem; }
-        .ab-cluster{ --ab-cw:118.9px; --ab-ch:93.2px; --ab-btn:61.6px; --ab-font:1.12rem; --ab-r:.9414; }
+        .controller{ padding-block:9px; }
+        .controller{ --dp-pitch:46.2px; --dp-btn:50.9px; --dp-font:1.10rem; --ab-cw:118.9px; --ab-ch:93.2px; --ab-btn:61.6px; --ab-font:1.12rem; --ab-r:.9414; }
       }
+
+      /* ---------- responsive overhaul (1.13) ----------
+         One sizing system for the play screen, replacing the old
+         width-only steps that left tall phones with an empty bottom
+         quarter and let the controller spill off the narrowest
+         screens:
+         1. The app is a full-height column — stage flexes, dock sits
+            at the bottom — so spare height is shared above and below
+            the rail / board / panel row instead of pooling under the
+            controls. The row itself is a grid whose single track is
+            centred in that slack (align-content) while every item
+            starts at the track top (align-items:start): the left
+            rail and right panel therefore always top-align with the
+            board frame, at every size. The dock keeps its sticky
+            pin for the cases where content is taller than the
+            screen (short screens, enlarged Button Configuration
+            buttons), and is explicitly width:100% — as a flex-column
+            item with auto side margins it otherwise shrink-wraps to
+            the controller's intrinsic width, which excludes the
+            percentage edge padding and pushed the A button outside
+            the dock's right edge.
+         2. The board is sized by width AND height: the smaller of
+            its cap, the width left after the fixed chrome (rail +
+            gaps + side panel), and half the height left after the
+            vertical chrome (--chrome-h: body padding + stage decor
+            headroom + board frame + dock), with a floor under the
+            height term. On tall phones the width still binds, so
+            the board is exactly the size it was; on short phone
+            screens (foldable cover, small phones) it shrinks to fit
+            instead of pushing the game into a scroll. Wide screens
+            (foldable inner, tablet, desktop) compose like the live
+            game always did — wider panel and rail, board cap
+            360px, and a 300-320px floor so the board stays tall
+            even when the browser chrome eats height; a short wide
+            window scrolls a little rather than shrinking the board,
+            as before.
+         3. The controller geometry stays stepped in px (Button
+            Configuration reads those values back to compute its
+            slider offsets), with two narrower steps added so the
+            D-pad and A / B groups fit inside the bar down to 300px
+            wide — below ~350px they used to overflow the bar and
+            clip at the screen edge. */
+      body{ display:flex; flex-direction:column; }
+      .app{
+        --board-cap:360px; --board-w:calc(100vw - 316px);
+        --board-h:calc((100dvh - var(--chrome-h)) / 2); --board-floor:320px;
+        --chrome-base:80px; --dock-m:14px; --dock-h:277px;
+        --chrome-h:calc(var(--chrome-base) + var(--dock-m) + var(--dock-h) + env(safe-area-inset-bottom));
+        flex:1 1 auto; width:100%;
+        display:flex; flex-direction:column;
+      }
+      /* swipe & tap play: no dock to reserve height for, so the
+         board may use that space too */
+      .app:has(#controllerBar[hidden]){ --dock-h:0px; --dock-m:0px; }
+      .controls-dock:has(#controllerBar[hidden]){ margin-top:0; }
+      .stage{
+        flex:1 1 auto; display:grid;
+        grid-template-columns:auto auto auto;
+        justify-content:center; align-items:start; align-content:center;
+      }
+      .controls-dock{ flex:0 0 auto; width:100%; }
+      #board{ width:max(150px, min(var(--board-cap), var(--board-w), max(var(--board-floor), var(--board-h)))); }
+      /* wide screens: the live composition, scaled up — wider
+         panel with bigger Next / Hold previews, a slightly larger
+         rail, and less decor headroom above the board */
+      @media (min-width:761px){
+        .stage{ gap:14px; padding-top:40px; }
+        .panel{ width:184px; padding:12px; }
+        #holdCanvas{ width:140px; height:98px; }
+        #nextCanvas{ width:140px; height:98px; }
+        .profile-avatar-btn{ width:64px; height:64px; min-height:64px; }
+        .icon-sound-btn{ width:46px; height:46px; min-height:46px; }
+      }
+      /* foldable-inner widths: the board floor steps down a touch
+         so a short browser viewport scrolls only slightly */
+      @media (max-width:900px){
+        .app{ --board-floor:300px; }
+      }
+      @media (max-width:760px){
+        .app{ --board-cap:300px; --board-w:calc(100vw - 180px); --board-floor:150px; --chrome-base:72px; --dock-h:226px; }
+      }
+      @media (max-width:560px){
+        .app{ --dock-h:198px; }
+      }
+      @media (max-width:440px){
+        .app{ --board-w:calc(100vw - 168px); --dock-h:172px; }
+      }
+      @media (max-width:380px){
+        .app{ --dock-h:161px; }
+      }
+      /* the narrowest phones: the 10% edge inset gives back a
+         little width and both groups step down, so the bar fits
+         inside the screen down to 300px instead of spilling */
+      @media (max-width:350px){
+        .app{ --dock-h:153px; }
+        .controller{ padding-block:9px; --ctl-gap:9px; --ctl-inset-cap:7%; }
+        .controller{ --dp-pitch:43.5px; --dp-btn:48.2px; --dp-font:1.08rem; --ab-cw:114px; --ab-ch:89.8px; --ab-btn:59px; --ab-font:1.14rem; --ab-small:.46rem; --ab-r:.9360; }
+      }
+      @media (max-width:310px){
+        .app{ --dock-h:145px; }
+        .controller{ --dp-pitch:41px; --dp-btn:45.5px; --dp-font:1.04rem; --ab-cw:106px; --ab-ch:83.5px; --ab-btn:55px; --ab-font:1.08rem; --ab-r:.9420; }
+      }
+      /* short screens: the side panel is the tall pole on narrow
+         phones (taller than the board), so it compacts first —
+         smaller Next / Hold previews and tighter sections keep
+         Level & Lines on screen without a scroll */
+      @media (max-height:700px) and (max-width:760px){
+        .panel{ padding:6px; }
+        .side-section + .side-section{ margin-top:6px; }
+        #holdCanvas{ width:64px; height:46px; }
+        #nextCanvas{ width:64px; height:46px; }
+        .score-box{ padding:4px; }
+        .score-cell{ padding:2px; }
+        .side-stats .ss{ padding:4px 2px; }
+      }
+      /* very short screens (landscape phones, half-open foldables):
+         phone-sized chrome whatever the width, so the board and
+         controls share the little height there is. Widths under
+         441px already use phone chrome from the width steps. */
+      @media (max-height:520px) and (min-width:441px){
+        body{ padding:6px 6px calc(8px + env(safe-area-inset-bottom)); }
+        .app{
+          --board-cap:300px; --board-w:calc(100vw - 180px); --board-floor:150px;
+          --chrome-base:58px; --dock-h:172px;
+          --board-h:calc((100dvh - var(--chrome-h)) / 2);
+        }
+        .stage{ gap:7px; padding-top:34px; }
+        .panel{ width:96px; padding:6px; border-radius:14px; }
+        .panel h3{ font-size:.66rem; }
+        #holdCanvas{ width:64px; height:46px; }
+        #nextCanvas{ width:64px; height:46px; }
+        .board-wrap{ padding:5px; border-radius:14px; }
+        .side-stats{ gap:4px; }
+        .side-stats .ss{ padding:4px 2px; }
+        .score-box{ padding:4px; }
+        .score-cell{ padding:2px; }
+        .score-cell .v{ font-size:min(1.05rem, 23cqw); }
+        .score-cell.hero .v{ font-size:min(1.2rem, 26cqw); }
+        .score-cell.global .v{ font-size:min(1.08rem, 23cqw); }
+        .score-cell .by{ font-size:min(.54rem, 8.6cqw); }
+        .score-cell .k{ font-size:min(.54rem, 9cqw); }
+        .icon-sound-btn{ width:36px; height:36px; min-height:36px; font-size:1rem; }
+        #bgmBtn{ font-size:1.65rem; }
+        .profile-avatar-btn{ width:48px; height:48px; min-height:48px; font-size:1.6rem; border-width:2.5px; }
+        .sound-rail{ gap:6px; }
+        .season-garland{ height:24px; top:-23px; }
+        .controller{ padding-block:9px; --ctl-gap:9px; border-radius:18px; }
+        .controller{ --dp-pitch:49.9px; --dp-btn:55.3px; --dp-font:1.12rem; --ab-cw:133.4px; --ab-ch:104.3px; --ab-btn:68.4px; --ab-font:1.20rem; --ab-small:.46rem; --ab-r:.9211; }
+      }
+      /* side-panel labels never wrap — on the narrow cover-screen
+         panel "GLOBAL HI SCORE" broke over two lines; the label
+         shrinks and tightens instead */
+      .score-cell .k, .mode-box .mode-k, .side-stats .ss .k{ white-space:nowrap; }
+      @media (max-width:760px){
+        .score-cell .k{ font-size:min(.52rem, 8.4cqw); letter-spacing:.03em; }
+      }
+      /* Me Style sub-tabs share the row by label length like the
+         main tabs, and shrink with the viewport — equal shares at a
+         fixed size squeezed "Profile Frame" on narrow phones */
+      .wd-tabs .lb-tab{
+        font-size:clamp(.68rem, 3.4vw, .78rem); min-width:0;
+      }
+      .wd-tabs .lb-tab:nth-child(1){ flex:0.85 1 0; }
+      .wd-tabs .lb-tab:nth-child(2){ flex:1.2 1 0; }
+      .wd-tabs .lb-tab:nth-child(3){ flex:0.75 1 0; }
+      .wd-tabs .lb-tab:nth-child(4){ flex:1.35 1 0; }
+      .wd-tabs .lb-tab:nth-child(5){ flex:0.85 1 0; }
     </style>
   </head>
   <body>
@@ -12007,7 +12186,71 @@ function drawSparkle(ctx, cx, cy, sz){
   ctx.closePath(); ctx.fill();
   ctx.restore();
 }
+/* ---------- cell sprite cache (1.13 performance pass) ----------
+   drawBoard repaints the whole board every animation frame while
+   playing, and a crystal cell costs ~15 canvas operations
+   (clip, gradient, facets, shine, sparkle with shadowBlur) — a
+   late-game stack is 150+ cells, which is where weaker phones
+   feel pieces lag. A static cell never changes between frames,
+   so at board size it is painted once into a small offscreen
+   sprite and blitted with drawImage after that: pixel-identical,
+   a fraction of the cost. Animated finishes (gold, marble,
+   Mini, bomb, dragon flame, acid, the animated materials) still
+   paint directly every frame — there are only ever a few.
+   The sprite carries padding so glows (neon, spaceship laser)
+   are not clipped at the cell edge; draw order is unchanged, so
+   a glow still paints over the neighbour drawn before it,
+   exactly as the direct painting did. */
+var CELL_SPRITE_PAD = 14;
+var cellSpriteCache = {};
+var cellSpriteMaterial = null;
+var ANIMATED_MATERIALS = { prism:1, ember:1, borealis:1, tide:1, opal:1, solar:1, void:1, angbao:1, firecracker:1, jade:1 };
+function cellSpriteKey(type, opts){
+  if (opts.gold || opts.marble) return null; /* animated specials */
+  if (opts.ghost) return "ghost|" + type;
+  if (type === "B" || type === "W" || type === "K" || type === "P" ||
+      type === "M" || type === "N" || type === "R" || type === "E")
+    return "boss|" + type; /* F (flame) and A (acid) animate — direct */
+  if (type === "F" || type === "A") return null; /* flame flickers, acid bubbles rise */
+  if (type === "MINI" || type === "BOMB") return null;
+  if (ANIMATED_MATERIALS[curMaterial]) return null;
+  return "cell|" + type + "|" + (opts.settled ? "s" : "a");
+}
+function makeCellSprite(type, opts){
+  try{
+    var cv = document.createElement("canvas");
+    cv.width = CELL + CELL_SPRITE_PAD * 2;
+    cv.height = CELL + CELL_SPRITE_PAD * 2;
+    drawCellPaint(cv.getContext("2d"), CELL_SPRITE_PAD, CELL_SPRITE_PAD, CELL, type, opts);
+    return cv;
+  }catch(e){ return null; }
+}
 function drawCell(ctx, px, py, s, type, opts){
+  opts = opts || {};
+  if (s === CELL && typeof document !== "undefined"){
+    var key = cellSpriteKey(type, opts);
+    if (key){
+      /* the cache holds one material's sprites at a time — a
+         wardrobe preview that paints in another finish simply
+         refills it, and the game refills it back */
+      if (cellSpriteMaterial !== curMaterial){
+        cellSpriteCache = {};
+        cellSpriteMaterial = curMaterial;
+      }
+      var spr = cellSpriteCache[key];
+      if (spr === undefined){
+        spr = makeCellSprite(type, opts);
+        cellSpriteCache[key] = spr;
+      }
+      if (spr){
+        ctx.drawImage(spr, px - CELL_SPRITE_PAD, py - CELL_SPRITE_PAD);
+        return;
+      }
+    }
+  }
+  drawCellPaint(ctx, px, py, s, type, opts);
+}
+function drawCellPaint(ctx, px, py, s, type, opts){
   opts = opts || {};
   var def = PIECES[type];
   /* Golden Goose: the def swap here only colours the ghost
@@ -12261,16 +12504,39 @@ function drawCell(ctx, px, py, s, type, opts){
   }
   ctx.restore();
 }
+/* the board's static backdrop (fill + grid) as one cached layer,
+   keyed by the board colour — repainting 28 grid strokes and a
+   full-canvas fill every frame was small but pure waste */
+var boardBgLayer = null, boardBgLayerKey = null;
 function drawBoard(){
   var w = boardCv.width, h = boardCv.height;
-  bctx.clearRect(0, 0, w, h);
   if (boardBgCache === null) boardBgCache = getComputedStyle(document.documentElement).getPropertyValue("--board") || "#372a33";
-  bctx.fillStyle = boardBgCache;
-  bctx.fillRect(0, 0, w, h);
-  /* grid */
-  bctx.strokeStyle = "rgba(255,255,255,.055)"; bctx.lineWidth = 1;
-  for (var c = 1; c < COLS; c++){ bctx.beginPath(); bctx.moveTo(c * CELL, 0); bctx.lineTo(c * CELL, h); bctx.stroke(); }
-  for (var r = 1; r < ROWS; r++){ bctx.beginPath(); bctx.moveTo(0, r * CELL); bctx.lineTo(w, r * CELL); bctx.stroke(); }
+  var bgKey = boardBgCache + "|" + w + "x" + h;
+  if (boardBgLayerKey !== bgKey){
+    boardBgLayerKey = bgKey;
+    boardBgLayer = null;
+    try{
+      var bgCv = document.createElement("canvas");
+      bgCv.width = w; bgCv.height = h;
+      var bgCtx = bgCv.getContext("2d");
+      bgCtx.fillStyle = boardBgCache;
+      bgCtx.fillRect(0, 0, w, h);
+      bgCtx.strokeStyle = "rgba(255,255,255,.055)"; bgCtx.lineWidth = 1;
+      for (var gc = 1; gc < COLS; gc++){ bgCtx.beginPath(); bgCtx.moveTo(gc * CELL, 0); bgCtx.lineTo(gc * CELL, h); bgCtx.stroke(); }
+      for (var gr = 1; gr < ROWS; gr++){ bgCtx.beginPath(); bgCtx.moveTo(0, gr * CELL); bgCtx.lineTo(w, gr * CELL); bgCtx.stroke(); }
+      boardBgLayer = bgCv;
+    }catch(e){ boardBgLayer = null; }
+  }
+  if (boardBgLayer){
+    bctx.drawImage(boardBgLayer, 0, 0);
+  } else {
+    bctx.clearRect(0, 0, w, h);
+    bctx.fillStyle = boardBgCache;
+    bctx.fillRect(0, 0, w, h);
+    bctx.strokeStyle = "rgba(255,255,255,.055)"; bctx.lineWidth = 1;
+    for (var c = 1; c < COLS; c++){ bctx.beginPath(); bctx.moveTo(c * CELL, 0); bctx.lineTo(c * CELL, h); bctx.stroke(); }
+    for (var r = 1; r < ROWS; r++){ bctx.beginPath(); bctx.moveTo(0, r * CELL); bctx.lineTo(w, r * CELL); bctx.stroke(); }
+  }
   /* settled */
   for (var y = BUFFER; y < TOTAL; y++)
     for (var x = 0; x < COLS; x++){
@@ -13089,6 +13355,49 @@ function togglePause(force){
   updateModBtn();
 }
 
+/* ---------- unchanged-frame skip (1.13 performance pass) ----------
+   The falling piece moves in discrete steps, so at low levels
+   most animation frames would repaint an identical board.
+   boardFrameSig fingerprints everything drawBoard would paint;
+   the main loop skips the repaint when the fingerprint is
+   unchanged. Anything animated (special finishes, boss
+   projectiles and effects, the line-clear flash, wind) returns
+   null — always repaint. Explicit drawBoard() calls elsewhere
+   (reset, co-op turn loading) are untouched and always paint. */
+var lastBoardSig = null;
+function boardFrameSig(){
+  if (clearingRows || bossShot || heaveFlashMs > 0) return null;
+  if ((snowShots && snowShots.length) || (krakenShots && krakenShots.length) ||
+      (sakuraPetals && sakuraPetals.length) || (mammothShots && mammothShots.length) ||
+      (nianShots && nianShots.length) || (dragonShots && dragonShots.length) ||
+      (madAcidShots && madAcidShots.length) || (burnFlash && burnFlash.length) ||
+      (nianBlasts && nianBlasts.length)) return null;
+  if (typeof mammothWinding === "function" && mammothWinding()) return null;
+  if (ANIMATED_MATERIALS[curMaterial]) return null;
+  if (current && (current.golden || current.marble ||
+      current.type === "MINI" || current.type === "BOMB")) return null;
+  var hash = 2166136261;
+  function mix(n){ hash ^= n; hash = Math.imul(hash, 16777619); }
+  for (var y = 0; y < TOTAL; y++)
+    for (var x = 0; x < COLS; x++){
+      var t = board[y][x];
+      if (t){
+        if (t === "F" || t === "A" || t === "MINI" || t === "BOMB") return null;
+        if (goldBoard[y][x] || marbleBoard[y][x]) return null;
+        mix(t.charCodeAt(0) * 31 + t.length);
+      } else mix(0);
+    }
+  var sig = hash + "|" + curMaterial + "|" + boardBgCache;
+  if (current){
+    /* the piece's actual cells, not just x/y — a rotation changes
+       the shape in place */
+    var pts = cellsOf(current);
+    for (var i = 0; i < pts.length; i++) mix(pts[i][0] * 64 + pts[i][1] + 4096);
+    sig += "|" + current.type + "," + hash + "," + ghostY() + "," + (collides(current, 0, 1) ? 1 : 0);
+  } else sig += "|none";
+  return sig;
+}
+
 /* ================= main loop — gravity, DAS/ARR, lock delay ================= */
 var lastTs = 0;
 function loop(ts){
@@ -13156,7 +13465,19 @@ function loop(ts){
     }
     updateHUD();
   }
-  if (board && state === "playing") drawBoard(); /* the board is static while paused, over or waiting — redrawing it 60×/s there was pure waste. Every path that changes the board while not playing (reset, snapshot restore, a co-op turn loading) repaints it explicitly. */
+  if (board && state === "playing"){
+    /* repaint only when the picture actually changed (see
+       boardFrameSig) — the board is static while paused, over or
+       waiting, and between the falling piece's discrete steps it
+       is static while playing too. Every path that changes the
+       board while not playing (reset, snapshot restore, a co-op
+       turn loading) repaints it explicitly. */
+    var sig = boardFrameSig();
+    if (sig === null || sig !== lastBoardSig){
+      drawBoard();
+      lastBoardSig = sig;
+    }
+  }
 }
 requestAnimationFrame(loop);
 
@@ -15747,9 +16068,15 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.12";
+var APP_VERSION = "1.13";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.13", notes:[
+    "The layout now fills your screen: on tall phones the board and controls spread out to use the full height, with no empty gap left at the bottom.",
+    "Small, narrow and short screens fit better too — the controls stay inside their bar on the narrowest phones, and the board sizes itself to the screen instead of pushing things off it.",
+    "Smoother play on older phones: settled blocks are now drawn once and reused, and the board no longer repaints itself when nothing has changed.",
+    "The D-pad keeps its colour at every level now — only the board changes with the level theme."
+  ] },
   { version:"1.12", notes:[
     "Your name now comes with a transfer code, kept in Settings. Keep it somewhere safe: enter it on a new phone and your name and place on the board move with you. Scores now save with your code, so nobody else can overwrite the shared board.",
     "First-load popups now take turns — Last Week results first, then What's new — so they never stack on top of each other.",
@@ -16232,10 +16559,19 @@ function btnCfgMeasureShift(){
   var ab = src.querySelector(".ab-cluster");
   if (!dp || !ab) return;
   var cs = getComputedStyle(src);
-  var inner = src.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+  var inner = src.clientWidth - padL - padR;
   var gap0 = inner - dp.offsetWidth - ab.offsetWidth;
-  if (!(gap0 > 0)) return;
+  if (!(gap0 > 0)){
+    /* no middle gap to widen (enlarged groups on a narrow bar):
+       no shift, so the groups can never be pushed outside the dock */
+    document.documentElement.style.setProperty("--bc-midshift", "0px");
+    return;
+  }
   var shift = (btnCfgFactor(btnCfg.mid) - 1) * gap0 / 2;
+  /* containment: the outward shift may eat into the edge inset
+     but never past it — both groups stay inside the dock */
+  shift = Math.min(shift, Math.max(0, Math.min(padL, padR) - 2));
   document.documentElement.style.setProperty("--bc-midshift", shift.toFixed(1) + "px");
 }
 function btnCfgPct(level, stepPct){
