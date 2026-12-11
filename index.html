@@ -1071,10 +1071,11 @@
       .season-layer svg{ display:block; }
       /* pine garland — the one long, thick green stripe kept along
          the top of the frame (the LED strips that hung with it are gone) */
-      /* lifted into the stage headroom: the garland and its dangling
-         charms finish above the board frame's inner edge, so the
-         top row of the playfield is never covered */
-      .season-garland{ position:absolute; left:-4px; top:-26px; width:calc(100% + 8px); height:30px; overflow:visible; }
+      /* draped over the board's top edge (lowered 18px at Alson's
+         word, 2026-12-12, after the 1.12 lift left it floating):
+         the swag sits on the frame and the charms dangle over the
+         top row of the playfield */
+      .season-garland{ position:absolute; left:-4px; top:-8px; width:calc(100% + 8px); height:30px; overflow:visible; }
       /* the garland swaps with the season — the pine garland shows
          in the Christmas season and hides in CNY, where the board
          keeps no garland at all (the CNY decor lives in the
@@ -2450,7 +2451,7 @@
         .profile-avatar-btn{ width:48px; height:48px; min-height:48px; font-size:1.6rem; border-width:2.5px; }
         .profile-avatar-btn.is-empty #profileAvatarEmoji{ font-size:1.3rem; }
         .sound-rail{ gap:6px; }
-        .season-garland{ height:24px; top:-23px; }
+        .season-garland{ height:24px; top:-5px; }
         .stage{ padding-top:44px; }
         .overlay .big{ font-size:1.45rem; }
         /* phones: SAME positioning model as the wide bar (see the
@@ -2633,7 +2634,7 @@
         #bgmBtn{ font-size:1.65rem; }
         .profile-avatar-btn{ width:48px; height:48px; min-height:48px; font-size:1.6rem; border-width:2.5px; }
         .sound-rail{ gap:6px; }
-        .season-garland{ height:24px; top:-23px; }
+        .season-garland{ height:24px; top:-5px; }
         .controller{ padding-block:9px; --ctl-gap:9px; border-radius:18px; }
         .controller{ --dp-pitch:49.9px; --dp-btn:55.3px; --dp-font:1.12rem; --ab-cw:133.4px; --ab-ch:104.3px; --ab-btn:68.4px; --ab-font:1.20rem; --ab-small:.46rem; --ab-r:.9211; }
       }
@@ -16068,9 +16069,12 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.13";
+var APP_VERSION = "1.13.1";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.13.1", notes:[
+    "The Christmas garland drapes over the top of the board again, charms and all."
+  ] },
   { version:"1.13", notes:[
     "The layout now fills your screen: on tall phones the board and controls spread out to use the full height, with no empty gap left at the bottom.",
     "Small, narrow and short screens fit better too — the controls stay inside their bar on the narrowest phones, and the board sizes itself to the screen instead of pushing things off it.",
