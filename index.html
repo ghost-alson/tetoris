@@ -3514,6 +3514,25 @@
       <button class="control-choice-keep" id="namePromptSkip" type="button">Skip for now</button>
     </section>
 
+    <!-- skip-claim confirm — a player with no name on this device
+         hits a high score, then tries to leave (retry, another mode,
+         a co-op turn, closing the tab) before saving it: ask first,
+         so the score is never thrown away by accident. Dismissing
+         the dialog keeps the score and returns to the name prompt. -->
+    <div class="control-choice-backdrop" id="claimConfirmBackdrop" hidden></div>
+    <section class="control-choice-card" id="claimConfirmCard" hidden role="dialog" aria-modal="true" aria-labelledby="claimConfirmTitle">
+      <h2 id="claimConfirmTitle">Skip this high score?</h2>
+      <p id="claimConfirmText">You placed #N on this week's board. Enter a name to save it — or skip it and the score is gone for good.</p>
+      <div class="control-choice-grid">
+        <button class="choice-btn" id="claimConfirmKeep" type="button">
+          <span class="choice-text"><span class="choice-name">Keep my score</span><span class="choice-desc">Go back and enter a name to save it.</span></span>
+        </button>
+        <button class="choice-btn" id="claimConfirmSkip" type="button">
+          <span class="choice-text"><span class="choice-name">Skip it</span><span class="choice-desc">Throw the score away and carry on.</span></span>
+        </button>
+      </div>
+    </section>
+
 <script>
 "use strict";
 /* ================= Tetoris — modern guideline rules ================= */
@@ -11983,6 +12002,13 @@ function startGame(){
     checkBoardClaim();
     if (pendingBoardScore > 0) return;
   }
+  /* a named player's claim already saved itself; an unnamed player's
+     pending claim must not be thrown away by a tap on Play again —
+     ask first, and only start once they've chosen */
+  if (claimWouldBeLost()){
+    confirmClaimExit(function(){ startGame(); });
+    return;
+  }
   /* a duel start (startDuelRun) arms duelMode + the seeded RNG just
      before calling here; every other start is a normal game and
      clears any duel state, so a duel can never leak into free play */
@@ -12203,14 +12229,14 @@ function checkBoardClaim(){
     $("cpTitle").textContent = "★ Claim the crown ★";
     $("cpSub").textContent = "Enter your name to take the top spot on this week's board.";
     showChampionCelebration();
-    showNameClaim();
+    claimOrPrompt();
   } else if (score > 0 && (globalBoard.length < BOARD_SIZE || score > globalBoard[globalBoard.length - 1].score)){
     pendingBoardScore = score;
     var rank = 1;
     globalBoard.forEach(function(e){ if (e.score > score) rank++; });
     $("cpTitle").textContent = "🏆 You made this week's Top 15!";
     $("cpSub").textContent = "You placed #" + rank + " on this week's board — enter your name to be listed.";
-    showNameClaim();
+    claimOrPrompt();
   } else {
     cp.hidden = true;
   }
@@ -12224,6 +12250,18 @@ function showNameClaim(){
   $("championName").value = myName || "";
   $("championPrompt").hidden = false;
   setTimeout(function(){ try{ $("championName").focus(); }catch(e){} }, 60);
+}
+/* a qualifying score, claimed without a tap when the player already
+   has a name on this device — the prompt only appears when there is
+   no name to save under (or the saved name is taken by another
+   device, so they need to pick a different one). */
+function claimOrPrompt(){
+  if (myName && !nameTakenByOther(myName)){
+    $("championName").value = myName;
+    claimGlobal();
+  } else {
+    showNameClaim();
+  }
 }
 function showChampionCelebration(){
   var banner = $("championBanner");
@@ -12248,10 +12286,13 @@ function claimGlobal(){
   if (!name) name = "Anonymous";
   if (nameTakenByOther(name)){
     /* another device already owns this name — refuse the save
-       and keep the prompt open so they can pick another one */
+       and keep the prompt open so they can pick another one (the
+       prompt is unhidden here too: an auto-save that hits a taken
+       name must still be seen, not swallowed silently) */
     var takenDone = $("championDone");
     takenDone.textContent = NAME_TAKEN_MSG;
     takenDone.hidden = false;
+    $("championPrompt").hidden = false;
     return;
   }
   var entry = { name:name, score:pendingBoardScore, d:getDeviceId() }; /* this device's id rides the entry — the per-device cap (W49+) counts it, whatever name was claimed */
@@ -12279,7 +12320,11 @@ function claimGlobal(){
       /* the push already adopted the merged board (which includes
          this claim) into globalBoard/allTimeTop — don't overwrite
          it with the pre-merge snapshot, or concurrent rows from
-         other devices would vanish from view until the next fetch */
+         other devices would vanish from view until the next fetch.
+         The prompt panel is unhidden here: an auto-save never
+         opened it, so the "You're #N" result would otherwise be
+         invisible to the player. */
+      $("championPrompt").hidden = false;
       pendingBoardScore = 0;
       pendingIsChampion = false;
       myName = name;
@@ -12297,7 +12342,10 @@ function claimGlobal(){
       if (soundOn) sfx.level();
       if (lbOpen) renderBoard();
     } else {
-      /* nothing was written anywhere — keep the claim open for a retry */
+      /* nothing was written anywhere — keep the claim open for a retry
+         (and unhide the prompt panel, so a failed auto-save is seen
+         with its retry message instead of vanishing silently) */
+      $("championPrompt").hidden = false;
       done.textContent = "Couldn't reach the shared board — check your connection and tap Save to try again.";
       done.hidden = false;
     }
@@ -12310,6 +12358,60 @@ function skipGlobal(){
   pendingIsChampion = false;
   $("championPrompt").hidden = true;
 }
+/* the skip-claim confirm — a pending board claim would be thrown
+   away by leaving (retry, a mode switch, a co-op turn, closing the
+   tab). Named players never see it: their claim saves itself. */
+var claimConfirmOpen = false, claimConfirmProceed = null;
+function claimWouldBeLost(){
+  return state === "over" && pendingBoardScore > 0 && !claimSaving;
+}
+function confirmClaimExit(proceed){
+  /* nothing pending, or the auto-save is already writing it — the
+     exit goes ahead and the score is safe either way */
+  if (!claimWouldBeLost()){ proceed(); return; }
+  claimConfirmProceed = proceed;
+  var rank = 1;
+  globalBoard.forEach(function(e){ if (e.score > pendingBoardScore) rank++; });
+  $("claimConfirmText").textContent = pendingIsChampion
+    ? "You beat the global best — the crown is yours if you enter a name. Skip it and the score is gone for good."
+    : "You placed #" + rank + " on this week's board. Enter a name to save it — or skip it and the score is gone for good.";
+  claimConfirmOpen = true;
+  $("claimConfirmBackdrop").hidden = false;
+  $("claimConfirmCard").hidden = false;
+  if (soundOn) sfx.ui();
+}
+function hideClaimConfirm(){
+  if (!claimConfirmOpen) return;
+  claimConfirmOpen = false;
+  claimConfirmProceed = null;
+  $("claimConfirmBackdrop").hidden = true;
+  $("claimConfirmCard").hidden = true;
+}
+/* "Keep my score" — dismiss the confirm and put the player back at
+   the name prompt, with the field focused. */
+function claimConfirmKeep(){
+  if (soundOn) sfx.ui();
+  hideClaimConfirm();
+  $("championPrompt").hidden = false;
+  setTimeout(function(){ try{ $("championName").focus(); }catch(e){} }, 60);
+}
+$("claimConfirmKeep").addEventListener("click", claimConfirmKeep);
+$("claimConfirmBackdrop").addEventListener("click", claimConfirmKeep);
+/* "Skip it" — the player really wants to throw the score away:
+   discard the claim, then carry out the exit they asked for. */
+$("claimConfirmSkip").addEventListener("click", function(){
+  if (soundOn) sfx.ui();
+  var proceed = claimConfirmProceed;
+  hideClaimConfirm();
+  skipGlobal();
+  if (proceed) proceed();
+});
+/* closing the tab with an unsaved high score — the browser asks
+   first, the same way it would for any unsaved work. Only while a
+   claim is actually pending; an auto-save in flight is safe. */
+window.addEventListener("beforeunload", function(e){
+  if (claimWouldBeLost()){ e.preventDefault(); e.returnValue = ""; }
+});
 var pausedAtMs = 0; /* when the current pause began — the boss deadlines shift by this on resume */
 function togglePause(force){
   if (state !== "playing" && state !== "paused") return;
@@ -12455,6 +12557,12 @@ document.addEventListener("keydown", function(e){
      so the Space-to-start-turn path is untouched) */
   if (typeof coopOpen !== "undefined" && coopOpen) return;
   var k = e.key;
+  /* …and the skip-claim confirm — Space/Enter must not start a game
+     behind it, and Escape means "keep my score" */
+  if (typeof claimConfirmOpen !== "undefined" && claimConfirmOpen){
+    if (k === "Escape") claimConfirmKeep();
+    return;
+  }
   if (["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"," "].indexOf(k) !== -1) e.preventDefault();
   if (k === "p" || k === "P" || k === "Escape"){ if (state === "playing" || state === "paused") togglePause(); return; }
   if (state === "ready" && (k === " " || k === "Enter")){ if (coopMode) coopReady(); else startGame(); return; }
@@ -13796,6 +13904,12 @@ function coopStartGame(id){
 }
 /* ---- playing a turn ---- */
 function coopPlayTurn(id){
+  /* a pending board claim would be wiped by the fresh board below —
+     ask first, and only take the turn once they've chosen */
+  if (claimWouldBeLost()){
+    confirmClaimExit(function(){ coopPlayTurn(id); });
+    return;
+  }
   var g = coopGameById(id);
   if (!g || g.state !== "playing" || !coopIsMyTurn(g)) return;
   closeCoop();
@@ -14945,9 +15059,13 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.6";
+var APP_VERSION = "1.7";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.7", notes:[
+    "High scores now save themselves when the game already knows your name — no more tapping Save after a good run.",
+    "No name yet? A good score won't slip away by accident any more — Play again or switching modes asks first whether you really want to skip it."
+  ] },
   { version:"1.6", notes:[
     "Tetoris is now an installable app — add it to your home screen and keep playing offline once it has loaded, with a new purple T icon.",
     "Easier to read: stronger text contrast on buttons and tags, and you can pinch-zoom the page now.",
