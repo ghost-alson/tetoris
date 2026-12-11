@@ -680,6 +680,14 @@
       }
       .control-choice-card[hidden]{ display:none; }
       .control-choice-card h2{ font-family:"Baloo 2",sans-serif; font-size:1.45rem; line-height:1.15; margin:5px 0 8px; }
+      /* the update prompt — a small toast at the top of the screen,
+         above the game but below the modals, so it never covers a
+         dialog. Panel colours keep it readable in both themes. */
+      .update-banner{ position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:70; display:flex; align-items:center; gap:8px; max-width:calc(100vw - 20px); padding:8px 8px 8px 14px; border-radius:999px; background:var(--panel); color:var(--ink); border:2px solid var(--accent-deep); box-shadow:0 4px 16px rgba(0,0,0,.25); font-weight:800; font-size:.85rem; }
+      .update-banner[hidden]{ display:none; }
+      .update-banner-text{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .update-banner-btn{ flex:0 0 auto; border:0; border-radius:999px; padding:6px 12px; background:var(--accent); color:var(--on-accent); font-weight:900; font-size:.85rem; cursor:pointer; }
+      .update-banner-dismiss{ flex:0 0 auto; border:0; background:transparent; color:var(--muted); font-size:1rem; line-height:1; padding:4px 6px; cursor:pointer; }
       .control-choice-card p{ margin:0 0 14px; font-size:.92rem; line-height:1.5; font-weight:700; color:var(--ink); }
       .control-choice-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
       .choice-btn{
@@ -3532,6 +3540,16 @@
         </button>
       </div>
     </section>
+
+    <!-- update prompt — a new release is ready: one tap reloads
+         into it. Never appears unless an update exists; never
+         reloads on its own; a tap during a game waits until the
+         game is over and any high-score claim is settled. -->
+    <div class="update-banner" id="updateBanner" hidden role="status">
+      <span class="update-banner-text">A new version of Tetoris is here!</span>
+      <button class="update-banner-btn" id="updateNowBtn" type="button">Update</button>
+      <button class="update-banner-dismiss" id="updateDismissBtn" type="button" aria-label="Dismiss update">✕</button>
+    </div>
 
 <script>
 "use strict";
@@ -12199,6 +12217,7 @@ function checkBoardClaim(){
     championChecked = true;
     var cpB = $("championPrompt");
     if (cpB) cpB.hidden = true;
+    maybeReloadForUpdate();
     return;
   }
   /* duel runs are their own contest now — since the wheel, their
@@ -12209,6 +12228,7 @@ function checkBoardClaim(){
     championChecked = true;
     var cpD = $("championPrompt");
     if (cpD) cpD.hidden = true;
+    maybeReloadForUpdate();
     return;
   }
   if (isPrivate()){
@@ -12217,6 +12237,7 @@ function checkBoardClaim(){
     championChecked = true;
     var cpP = $("championPrompt");
     if (cpP) cpP.hidden = true;
+    maybeReloadForUpdate();
     return;
   }
   championChecked = true;
@@ -12242,6 +12263,7 @@ function checkBoardClaim(){
   }
   renderOverCompare();
   updateHUD();
+  maybeReloadForUpdate();
 }
 function showNameClaim(){
   $("championForm").hidden = false;
@@ -12351,12 +12373,14 @@ function claimGlobal(){
     }
     renderOverCompare();
     updateHUD();
+    maybeReloadForUpdate();
   });
 }
 function skipGlobal(){
   pendingBoardScore = 0;
   pendingIsChampion = false;
   $("championPrompt").hidden = true;
+  maybeReloadForUpdate();
 }
 /* the skip-claim confirm — a pending board claim would be thrown
    away by leaving (retry, a mode switch, a co-op turn, closing the
@@ -15059,9 +15083,12 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.7";
+var APP_VERSION = "1.8";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.8", notes:[
+    "A new version of Tetoris now tells you it's here — tap Update in the little banner at the top and you're on the latest version, no more double-refresh. It never interrupts a game: a tap mid-game waits until the game is over."
+  ] },
   { version:"1.7", notes:[
     "High scores now save themselves when the game already knows your name — no more tapping Save after a good run.",
     "No name yet? A good score won't slip away by accident any more — Play again or switching modes asks first whether you really want to skip it."
@@ -15875,6 +15902,69 @@ if (savedSnap) showResumeOffer(savedSnap);
 function nudgeFirstPaint(){ window.dispatchEvent(new Event("resize")); }
 window.addEventListener("load", function(){ requestAnimationFrame(nudgeFirstPaint); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ requestAnimationFrame(nudgeFirstPaint); });
+/* the update prompt — a new release should reach every player
+   without anyone having to double-refresh. The browser only checks
+   for a new service worker on navigation (and at most once a day
+   on its own), so the game asks for a check itself: on load, when
+   the tab comes back to the foreground, and every 15 minutes while
+   open. A check is one tiny fetch of sw.js; unchanged, nothing
+   happens. When a new worker installs, a small banner offers the
+   update — one tap reloads into the new version. Nothing reloads
+   on its own, and a tap during a game waits until the game is over
+   (and any high-score claim is settled) so a run is never lost
+   to an update. */
+var swReg = null, updateBannerShown = false, updateReloadPending = false;
+var UPDATE_CHECK_MS = 15 * 60 * 1000;
+function updateSafeToReload(){
+  return (state === "ready" || state === "over") && pendingBoardScore === 0 && !claimSaving && !claimConfirmOpen;
+}
+function maybeReloadForUpdate(){
+  if (!updateReloadPending) return;
+  if (!updateSafeToReload()) return;
+  updateReloadPending = false;
+  try{ location.reload(); }catch(e){}
+}
+function showUpdateBanner(){
+  if (updateBannerShown) return;
+  updateBannerShown = true;
+  var b = $("updateBanner"); if (b) b.hidden = false;
+  if (soundOn) sfx.ui();
+}
+function hideUpdateBanner(){
+  updateBannerShown = false;
+  var b = $("updateBanner"); if (b) b.hidden = true;
+}
+function requestUpdateReload(){
+  /* tapped Update: reload now if nothing would be lost, otherwise
+     arm the reload for the next safe moment and say so on the
+     button — the banner stays up so the armed state is visible */
+  if (updateSafeToReload()){
+    try{ location.reload(); }catch(e){}
+    return;
+  }
+  updateReloadPending = true;
+  var btn = $("updateNowBtn");
+  if (btn) btn.textContent = "Will update after this game";
+}
+function watchUpdateWorker(w){
+  if (!w) return;
+  if (w.state !== "installing"){ showUpdateBanner(); return; }
+  w.addEventListener("statechange", function(){
+    if (w.state === "installed") showUpdateBanner();
+  });
+}
+function checkForUpdate(){
+  try{ if (swReg && swReg.update) swReg.update().catch(function(){}); }catch(e){}
+}
+$("updateNowBtn").addEventListener("click", function(){
+  if (soundOn) sfx.ui();
+  requestUpdateReload();
+});
+$("updateDismissBtn").addEventListener("click", function(){
+  if (soundOn) sfx.ui();
+  updateReloadPending = false;
+  hideUpdateBanner();
+});
 /* the service worker — offline play (see sw.js): the shell is cached
    on install, boss tracks join the cache the first time each plays.
    Best-effort: a file:// open or a browser without workers just
@@ -15885,6 +15975,21 @@ if ("serviceWorker" in navigator){
     try{
       var reg = navigator.serviceWorker.register("sw.js");
       if (reg && reg.catch) reg.catch(function(){});
+      if (reg && reg.then) reg.then(function(r){
+        swReg = r || null;
+        if (!r) return;
+        /* a new worker is already waiting from an earlier load */
+        if (r.waiting) showUpdateBanner();
+        watchUpdateWorker(r.installing);
+        if (r.addEventListener) r.addEventListener("updatefound", function(){
+          watchUpdateWorker(r.installing);
+        });
+        checkForUpdate();
+        setInterval(checkForUpdate, UPDATE_CHECK_MS);
+        document.addEventListener("visibilitychange", function(){
+          if (!document.hidden) checkForUpdate();
+        });
+      });
     }catch(e){}
   });
 }
