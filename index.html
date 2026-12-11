@@ -1981,6 +1981,21 @@
       }
       .stat-v{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.35rem; line-height:1.1; }
       .stat-k{ font-size:.7rem; font-weight:800; letter-spacing:.04em; color:var(--muted); margin-top:3px; text-transform:uppercase; }
+      .hist-list{ display:flex; flex-direction:column; gap:5px; }
+      .hist-row{ display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:10px; background:var(--chip); border:1.5px solid transparent; }
+      .hist-rank{ font-family:"Baloo 2",sans-serif; font-weight:800; width:40px; flex:0 0 40px; text-align:center; color:var(--muted); }
+      .hist-main{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+      .hist-score{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.05rem; }
+      .hist-meta{ font-size:.78rem; font-weight:700; color:var(--muted); white-space:nowrap; }
+      .hist-pager{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+      .hist-page-btn{
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; cursor:pointer;
+        border:2px solid var(--panel-edge); background:var(--chip); color:var(--ink);
+        border-radius:999px; padding:7px 14px; min-height:38px;
+      }
+      .hist-page-btn:active{ transform:scale(.97); }
+      .hist-page-btn:disabled{ opacity:.32; cursor:default; }
+      .hist-page-label{ font-weight:800; font-size:.85rem; color:var(--muted); }
 
       /* ---------- unlock toast ---------- */
       .unlock-toast{
@@ -2925,10 +2940,11 @@
 
     <!-- Me — the player's profile hub, anchored near the top like
          the leaderboard so it expands downwards. An identity header
-         card (animal, name, best score, board rank) sits above three
+         card (animal, name, best score, board rank) sits above four
          sections: Style (piece materials, background silhouettes,
          board frames and the profile animal, as sub-tabs),
-         Achievements and Stats. Nothing is owned at the start beyond
+         Achievements, Stats and History (the last 50 Normal games
+         on this device). Nothing is owned at the start beyond
          the base look: every item is locked until it is earned by
          playing (profile animals excepted — all sixteen are
          available from the get-go). -->
@@ -2959,6 +2975,7 @@
         <button class="lb-tab on" id="wdSecStyle" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Style</button>
         <button class="lb-tab" id="wdSecAch" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Achievements</button>
         <button class="lb-tab" id="wdSecStats" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Stats</button>
+        <button class="lb-tab" id="wdSecHistory" type="button" role="tab" aria-controls="wdBody" aria-selected="false">History</button>
       </div>
       <div class="lb-tabs wd-tabs" id="wdSubTabs" role="tablist" aria-label="Style categories">
         <button class="lb-tab on" id="wdTabPieces" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Pieces</button>
@@ -3890,13 +3907,16 @@ function cleanWeekId(v){
    Every board / duel entry this device submits from now on
    carries the id as "d". From week 2026-W49 onward (the week
    of Season 2), the weekly board keeps at most BOARD_PER_NAME
-   entries per player name — that name's best 3 scores, however
-   many devices they were claimed on, and whether or not the
-   rows carry a device id. Week 2026-W48 and earlier keep the
-   old behaviour with NO cap: S1's board is never retroactively
-   capped or collapsed. */
+   entries per player name, however many devices they were
+   claimed on, and whether or not the rows carry a device id.
+   The cap was 3 (that name's best 3 scores) until 1.11, when
+   it dropped to 1 — one record per person on the weekly
+   Top 15, their best score each, so there is room for
+   everyone as more players join. Week 2026-W48 and earlier
+   keep the old behaviour with NO cap: S1's board is never
+   retroactively capped or collapsed. */
 var LS_DEVICE_ID = "tetoris_device_id";
-var BOARD_PER_NAME = 3;
+var BOARD_PER_NAME = 1;
 var CAP_START_WEEK = "2026-W49";
 var deviceId = "";
 function cleanDeviceId(v){
@@ -7343,6 +7363,54 @@ function loadStats(){
   }catch(e){ /* storage unavailable — stats live for this session only */ }
 }
 function saveStats(){ try{ localStorage.setItem(LS_STATS, JSON.stringify(stats)); }catch(e){} }
+/* ---------- personal game history (this device only) ----------
+   The last HISTORY_KEEP finished Normal games, newest first,
+   shown under Me → History with pagination. Boss, duel and
+   co-op games never land here — this is the player's own
+   Normal-mode story, kept locally and never shared. A game
+   abandoned mid-play is not recorded: gameOver() is the only
+   way in, and historyRecorded (reset by resetGame) makes the
+   record exactly-once per finished game. */
+var LS_HISTORY = "tetoris_history";
+var HISTORY_KEEP = 50;
+var HISTORY_PAGE_SIZE = 10;
+var gameHistory = [];
+var historyPage = 0;
+var historyRecorded = false;
+function cleanHistoryEntry(e){
+  if (!e || typeof e !== "object") return null;
+  var t = parseInt(e.ts, 10);
+  if (!isFinite(t) || t <= 0) return null;
+  return { score:cleanScore(e.score), lines:cleanScore(e.lines), ts:t };
+}
+function loadHistory(){
+  try{
+    var raw = JSON.parse(localStorage.getItem(LS_HISTORY) || "[]");
+    gameHistory = Array.isArray(raw) ? raw.map(cleanHistoryEntry).filter(Boolean).slice(0, HISTORY_KEEP) : [];
+  }catch(e){ gameHistory = []; }
+}
+function saveHistory(){ try{ localStorage.setItem(LS_HISTORY, JSON.stringify(gameHistory)); }catch(e){} }
+function recordHistoryGame(){
+  if (historyRecorded) return;
+  historyRecorded = true;
+  gameHistory.unshift({ score:cleanScore(score), lines:cleanScore(lines), ts:Date.now() });
+  if (gameHistory.length > HISTORY_KEEP) gameHistory = gameHistory.slice(0, HISTORY_KEEP);
+  saveHistory();
+}
+function historyPages(list){
+  return Math.max(1, Math.ceil(list.length / HISTORY_PAGE_SIZE));
+}
+function historySlice(list, page){
+  var p = Math.min(Math.max(0, page | 0), historyPages(list) - 1);
+  return list.slice(p * HISTORY_PAGE_SIZE, p * HISTORY_PAGE_SIZE + HISTORY_PAGE_SIZE);
+}
+/* "11 Dec, 15:42" — the year joins only when it is not this year */
+function fmtHistoryDate(ts){
+  var d = new Date(ts);
+  var date = d.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+  if (d.getFullYear() !== new Date().getFullYear()) date += " " + d.getFullYear();
+  return date + ", " + d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+}
 /* ---------- player level & XP ----------
    A persistent level that grows with every game, on this device
    only (like the lifetime stats). XP comes from playing, not just
@@ -8617,17 +8685,19 @@ function drawCellMaterial(ctx, px, py, s, type){
      plus the player's progress toward it.
    • Achievements — a grid of badge cards, closest to done first,
      earned ones last in gold.
-   • Stats — the lifetime numbers as big readable cards. */
+   • Stats — the lifetime numbers as big readable cards.
+   • History — the last 50 Normal games on this device, newest
+     first, ten to a page. */
 function openWardrobe(tab, ev){
   /* an optional name opens Me straight on that spot: a Style
      sub-tab ("pieces" / "bg" / "frame" / "profile") or a section
-     ("ach" / "stats") — the profile avatar button in the rail uses
+     ("ach" / "stats" / "history") — the profile avatar button in the rail uses
      "profile" to land on the Animal picker. Click handlers that
      pass an event object are ignored, so the existing
      addEventListener("click", openWardrobe) wiring keeps working. */
   var want = null;
   if (typeof tab === "string"){
-    if (tab === "ach" || tab === "stats") want = { sec:tab };
+    if (tab === "ach" || tab === "stats" || tab === "history") want = { sec:tab };
     else if (["pieces", "bg", "frame", "profile", "pframe"].indexOf(tab) !== -1) want = { sec:"style", sub:tab };
   }
   if (wdOpen){
@@ -8854,7 +8924,7 @@ function renderWdId(){
   if (nxt) nxt.textContent = lv.into.toLocaleString("en-US") + " / " + lv.need.toLocaleString("en-US") + " XP";
 }
 function renderWardrobe(){
-  [["wdSecStyle", "style"], ["wdSecAch", "ach"], ["wdSecStats", "stats"]].forEach(function(pair){
+  [["wdSecStyle", "style"], ["wdSecAch", "ach"], ["wdSecStats", "stats"], ["wdSecHistory", "history"]].forEach(function(pair){
     var btn = $(pair[0]);
     if (!btn) return;
     var on = wdSection === pair[1];
@@ -8877,6 +8947,7 @@ function renderWardrobe(){
   body.scrollTop = 0;
   if (wdSection === "ach") renderWdAchievements(body);
   else if (wdSection === "stats") renderWdStats(body);
+  else if (wdSection === "history") renderWdHistory(body);
   else if (wdSub === "pieces") renderWdPieces(body);
   else if (wdSub === "bg") renderWdBackgrounds(body);
   else if (wdSub === "frame") renderWdFrames(body);
@@ -9585,6 +9656,82 @@ function renderWdStats(body){
   });
   body.appendChild(grid);
 }
+/* the History section — this device's last Normal games, newest
+   first, HISTORY_PAGE_SIZE to a page with prev/next paging */
+function renderWdHistory(body){
+  var note = document.createElement("p");
+  note.className = "wd-note";
+  note.textContent = "Your last " + HISTORY_KEEP + " Normal games on this device, newest first.";
+  body.appendChild(note);
+  if (!gameHistory.length){
+    var empty = document.createElement("p");
+    empty.className = "wd-note";
+    empty.textContent = "No Normal games yet — your finished games will appear here.";
+    body.appendChild(empty);
+    return;
+  }
+  var pages = historyPages(gameHistory);
+  if (historyPage > pages - 1) historyPage = pages - 1;
+  if (historyPage < 0) historyPage = 0;
+  var list = document.createElement("div");
+  list.className = "hist-list";
+  historySlice(gameHistory, historyPage).forEach(function(e, i){
+    var row = document.createElement("div");
+    row.className = "hist-row";
+    var rank = document.createElement("span");
+    rank.className = "hist-rank";
+    rank.textContent = "#" + (historyPage * HISTORY_PAGE_SIZE + i + 1);
+    var main = document.createElement("span");
+    main.className = "hist-main";
+    var sc = document.createElement("span");
+    sc.className = "hist-score";
+    sc.textContent = e.score.toLocaleString("en-US");
+    var meta = document.createElement("span");
+    meta.className = "hist-meta";
+    meta.textContent = e.lines + (e.lines === 1 ? " line" : " lines") + " · " + fmtHistoryDate(e.ts);
+    main.appendChild(sc);
+    main.appendChild(meta);
+    row.appendChild(rank);
+    row.appendChild(main);
+    list.appendChild(row);
+  });
+  body.appendChild(list);
+  if (pages > 1){
+    var pager = document.createElement("div");
+    pager.className = "hist-pager";
+    var prev = document.createElement("button");
+    prev.type = "button";
+    prev.className = "hist-page-btn";
+    prev.textContent = "‹ Prev";
+    prev.disabled = historyPage <= 0;
+    prev.setAttribute("aria-label", "Newer games");
+    prev.addEventListener("click", function(){
+      if (historyPage <= 0) return;
+      historyPage--;
+      renderWardrobe();
+      if (soundOn) sfx.ui();
+    });
+    var label = document.createElement("span");
+    label.className = "hist-page-label";
+    label.textContent = "Page " + (historyPage + 1) + " of " + pages;
+    var next = document.createElement("button");
+    next.type = "button";
+    next.className = "hist-page-btn";
+    next.textContent = "Next ›";
+    next.disabled = historyPage >= pages - 1;
+    next.setAttribute("aria-label", "Older games");
+    next.addEventListener("click", function(){
+      if (historyPage >= pages - 1) return;
+      historyPage++;
+      renderWardrobe();
+      if (soundOn) sfx.ui();
+    });
+    pager.appendChild(prev);
+    pager.appendChild(label);
+    pager.appendChild(next);
+    body.appendChild(pager);
+  }
+}
 /* lifetime play time reads in hours once it passes one ("2h 15m") */
 function fmtTotalTime(ms){
   var mins = Math.floor(ms / 60000);
@@ -9605,11 +9752,12 @@ if (wdBackdropEl) wdBackdropEl.addEventListener("click", function(e){
   }
   closeWardrobe();
 });
-[["wdSecStyle", "style"], ["wdSecAch", "ach"], ["wdSecStats", "stats"]].forEach(function(pair){
+[["wdSecStyle", "style"], ["wdSecAch", "ach"], ["wdSecStats", "stats"], ["wdSecHistory", "history"]].forEach(function(pair){
   var btn = $(pair[0]);
   if (btn) btn.addEventListener("click", function(){
     if (wdSection === pair[1]) return;
     wdSection = pair[1];
+    if (pair[1] === "history") historyPage = 0; /* History always opens on the newest games */
     renderWardrobe();
     if (soundOn) sfx.ui();
   });
@@ -11977,6 +12125,7 @@ function resetGame(){
   modTetrisScore = 0; lockScoreBefore = 0; lastLockGain = 0;
   undoStack = [];
   gameOverWasDuel = false;
+  historyRecorded = false; /* this game may earn its history entry when it ends */
   snowShots = [];
   krakenShots = [];
   sakuraPetals = [];
@@ -12157,6 +12306,9 @@ function gameOver(){
      games only: a duel or boss score never earned a place on the
      Normal board, so it must not rank against it */
   if (!wasDuel && !wasBoss && score > localBest){ localBest = score; saveLocalScore(); }
+  /* personal history: finished Normal games only — boss and duel
+     runs never land in it (co-op returned at the top) */
+  if (!wasDuel && !wasBoss) recordHistoryGame();
   /* lifetime stats feed the wardrobe unlocks — anything this game
      earned is announced over the game-over screen */
   recordGameStats();
@@ -12209,6 +12361,33 @@ function gameOver(){
    and the New Champion banner — then the name prompt to claim the
    crown. A score that only reaches the top 15 gets the same prompt,
    without the fireworks. Anything else gets no prompt. */
+/* Would this score actually appear on the weekly board? The board
+   keeps one record per person now, so a player who already holds
+   their row only claims again by beating that row — a lower score
+   gets no prompt, no auto-save and no skip-claim confirm, because
+   there is nothing to save. A player with no row yet claims when
+   the board has room or the score beats its lowest row. The
+   player's own row is matched by their saved name, folded to
+   lower case like the board cap; a legacy row with no device id
+   counts as theirs, while a same-name row carrying another
+   device's id does not (that name is taken, so they would claim
+   under a new name instead). */
+function weeklyClaimEligible(claimScore){
+  if (!(claimScore > 0)) return false;
+  var own = null;
+  if (myName){
+    var target = String(myName).trim().toLowerCase();
+    var mine = getDeviceId();
+    for (var i = 0; i < globalBoard.length; i++){
+      var e = globalBoard[i];
+      if (!e || String(e.name || "").trim().toLowerCase() !== target) continue;
+      if (e.d && e.d !== mine) continue;
+      if (!own || e.score > own.score) own = e;
+    }
+  }
+  if (own) return claimScore > own.score;
+  return globalBoard.length < BOARD_SIZE || claimScore > globalBoard[globalBoard.length - 1].score;
+}
 function checkBoardClaim(){
   if (championChecked || state !== "over") return;
   /* boss runs are their own mode — their scores never take a place
@@ -12251,7 +12430,7 @@ function checkBoardClaim(){
     $("cpSub").textContent = "Enter your name to take the top spot on this week's board.";
     showChampionCelebration();
     claimOrPrompt();
-  } else if (score > 0 && (globalBoard.length < BOARD_SIZE || score > globalBoard[globalBoard.length - 1].score)){
+  } else if (weeklyClaimEligible(score)){
     pendingBoardScore = score;
     var rank = 1;
     globalBoard.forEach(function(e){ if (e.score > score) rank++; });
@@ -15083,9 +15262,14 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.9";
+var APP_VERSION = "1.11";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.11", notes:[
+    "The weekly Top 15 now keeps one record per person — your best score each — so there's room for everyone as more players join. The All-Time Top 3 is unchanged.",
+    "Your last 50 Normal games now live under Me → History, newest first, kept on this device.",
+    "The high-score prompt now only appears when your score actually makes the board."
+  ] },
   { version:"1.9", notes:[
     "Scores now live on our own backend instead of the borrowed storage bins — same scores, same board, just a proper home for them. Every save still goes to the mirror too, so nothing is lost if the new home ever hiccups."
   ] },
@@ -15870,6 +16054,7 @@ loadDuelMy();  /* this device's recorded duel run, if any */
 loadBossBeaten(); /* bosses beaten on this device — crowns in the boss selector */
 loadBossHardMode(); /* hard mode toggle for boss fights — saved per device */
 loadStats();   /* lifetime stats — the wardrobe unlock progress */
+loadHistory(); /* personal Normal-game history — Me → History */
 loadCnyProgress(); /* this year's CNY progress — the seasonal unlock counters */
 loadStyle();   /* unlocked items + the style currently worn — FIRST, so the XP backfill below never saves over it with the default look */
 loadPlayerXp(); /* player level & XP — backfills from lifetime stats on first run */
