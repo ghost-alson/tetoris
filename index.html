@@ -12,7 +12,7 @@
          below pins scripts/styles to this page, fonts to Google Fonts, and
          network calls to those two stores, so injected markup or a
          tampered score record cannot load or phone out anywhere else. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.restful-api.dev https://extendsclass.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.restful-api.dev https://extendsclass.com https://tetoris-backend.11gh0st-dev.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3849,7 +3849,7 @@ function restorePausedSnapshot(){
 var LS_LOCAL = "tetoris_local_hi", LS_GCACHE = "tetoris_global_cache", LS_MYNAME = "tetoris_my_name";
 var BOARD_SIZE = 15; /* the shared weekly leaderboard keeps the top 15 scores */
 var WINNERS_KEEP = 13; /* past weekly podiums kept in the record — about three months */
-var GLOBAL_BACKEND_URL = ""; /* TO-FILL-IN at deploy time: the Cloudflare Worker record URL, e.g. https://tetoris-backend.<subdomain>.workers.dev/record — empty means the backend is not deployed yet and the game uses the mirror only */
+var GLOBAL_BACKEND_URL = "https://tetoris-backend.11gh0st-dev.workers.dev/record"; /* The Cloudflare Worker record URL (live since 1.9) — empty means the backend is not deployed yet and the game uses the mirror only */
 var GLOBAL_MIRROR_URL = "https://extendsclass.com/api/json-storage/bin/fbbabad"; /* fallback until the backend is proven, then removed */
 var claimSaving = false, championChecked = false;
 /* The shared stores are public and world-writable by design (no accounts,
@@ -15083,9 +15083,12 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.8";
+var APP_VERSION = "1.9";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.9", notes:[
+    "Scores now live on our own backend instead of the borrowed storage bins — same scores, same board, just a proper home for them. Every save still goes to the mirror too, so nothing is lost if the new home ever hiccups."
+  ] },
   { version:"1.8", notes:[
     "A new version of Tetoris now tells you it's here — tap Update in the little banner at the top and you're on the latest version, no more double-refresh. It never interrupts a game: a tap mid-game waits until the game is over."
   ] },
