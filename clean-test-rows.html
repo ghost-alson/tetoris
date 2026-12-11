@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tetoris — remove test scores</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #fff6ec; color: #3a2a2e; margin: 0; padding: 24px 18px 48px; }
+  .card { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 4px 24px rgba(58,42,46,.12); }
+  h1 { font-size: 22px; margin: 0 0 10px; }
+  p { line-height: 1.55; margin: 10px 0; }
+  button { display: block; width: 100%; margin-top: 18px; padding: 14px; font-size: 17px; font-weight: 700; color: #fff; background: #ff7aa8; border: 0; border-radius: 12px; cursor: pointer; }
+  button:disabled { background: #d8c9cc; cursor: default; }
+  #done { font-weight: 700; color: #2e7d32; }
+  .note { font-size: 14px; color: #7a5c60; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Remove test scores</h1>
+  <p>This page removes the <b>preview-test</b> scores (300, 256, 240) from this device's saved Tetoris board. It touches nothing else — your scores, name and settings stay exactly as they are.</p>
+  <p class="note">Open this page in the same browser you play Tetoris in (Chrome on your phone), so it can reach the game's saved data.</p>
+  <p id="status">Checking this device's saved board…</p>
+  <button id="go" disabled>Remove the test scores</button>
+  <p id="done"></p>
+  <p class="note">After tapping, go back to the Tetoris tab and reload it — the board will be clean.</p>
+</div>
+<script>
+(function(){
+  var KEY = "tetoris_global_cache";
+  var NAME = "preview-test";
+  var status = document.getElementById("status");
+  var go = document.getElementById("go");
+  var done = document.getElementById("done");
+  var cache = null;
+  try { cache = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { cache = null; }
+  if (!cache || !Array.isArray(cache.board)) {
+    status.textContent = "No saved Tetoris board found on this device — nothing to clean.";
+    return;
+  }
+  function countRows(list){ return (list || []).filter(function(e){ return e && e.n === NAME; }).length; }
+  var found = countRows(cache.board) + countRows(cache.alltime);
+  (cache.winners || []).forEach(function(w){ found += countRows(w.top) + countRows(w.extra); });
+  if (!found) {
+    status.textContent = "No test scores in this device's saved board — already clean.";
+    return;
+  }
+  status.textContent = "Found " + found + " test score" + (found === 1 ? "" : "s") + " on this device. Tap the button to remove them.";
+  go.disabled = false;
+  go.onclick = function(){
+    go.disabled = true;
+    function strip(list){ return (list || []).filter(function(e){ return !(e && e.n === NAME); }); }
+    var removed = 0;
+    removed += (cache.board || []).length - strip(cache.board).length;
+    cache.board = strip(cache.board);
+    removed += (cache.alltime || []).length - strip(cache.alltime).length;
+    cache.alltime = strip(cache.alltime);
+    (cache.winners || []).forEach(function(w){
+      if (w.top){ removed += w.top.length - strip(w.top).length; w.top = strip(w.top); }
+      if (w.extra){ removed += w.extra.length - strip(w.extra).length; w.extra = strip(w.extra); }
+    });
+    try {
+      localStorage.setItem(KEY, JSON.stringify(cache));
+      status.textContent = "Cleaned.";
+      done.textContent = "Done — removed " + removed + " test score" + (removed === 1 ? "" : "s") + ". Now go back to the Tetoris tab and reload it; the board will be clean.";
+    } catch (e) {
+      done.textContent = "Couldn't save the cleaned board (" + e.message + "). Nothing was changed.";
+    }
+  };
+})();
+</script>
+</body>
+</html>
