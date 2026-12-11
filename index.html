@@ -752,6 +752,12 @@
       .lb-panel[hidden]{ display:none; }
       .lb-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
       .lb-head h2{ font-family:"Baloo 2",sans-serif; font-size:1.3rem; line-height:1.1; margin:0; }
+      /* leaderboard header at phone widths: the title and board tabs
+         stay on one line each, and the week cycler is a fixed
+         arrow / label / arrow grid so the label never squeezes the
+         back control into a stray-looking glyph */
+      #lbPanel .lb-head h2{ white-space:nowrap; font-size:clamp(1.12rem, 5.6vw, 1.3rem); }
+      #lbPanel .lb-tabs .lb-tab{ min-width:0; white-space:nowrap; }
       .lb-close{
         width:38px; height:38px; min-height:38px; border-radius:50%; cursor:pointer; flex:0 0 auto;
         border:2px solid var(--panel-edge); background:var(--chip); color:var(--ink); font-size:1rem; line-height:1;
@@ -771,9 +777,9 @@
       .lb-tab:active{ transform:scale(.97); }
       /* week cycler: sits on the weekly board — ‹ steps back one week
          (that week's top 3), › steps forward again toward this week */
-      .lb-week-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
+      .lb-week-nav{ display:grid; grid-template-columns:40px minmax(0, 1fr) 40px; align-items:center; gap:8px; margin:0 0 8px; }
       .lb-week-nav[hidden]{ display:none; }
-      .lb-week-label{ flex:1 1 auto; text-align:center; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; line-height:1.2; }
+      .lb-week-label{ min-width:0; text-align:center; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; line-height:1.2; }
       .lb-week-label .wk-count{ display:block; font-family:"Nunito",sans-serif; font-size:.66rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:1px; }
       .lb-week-arrow{
         width:40px; height:40px; min-height:40px; border-radius:50%; cursor:pointer; flex:0 0 auto;
@@ -782,7 +788,8 @@
         display:flex; align-items:center; justify-content:center; padding:0 0 2px;
       }
       .lb-week-arrow:active{ transform:scale(.93); }
-      .lb-week-arrow:disabled{ opacity:.32; cursor:default; }
+      .lb-week-arrow:not(:disabled){ border-color:var(--accent); box-shadow:inset 0 -3px 0 var(--accent); }
+      .lb-week-arrow:disabled{ opacity:.45; border-style:dashed; cursor:default; }
       .lb-week-arrow:disabled:active{ transform:none; }
       .lb-list{ list-style:none; margin:0; padding:0; overflow-y:auto; display:flex; flex-direction:column; gap:5px; }
       .lb-row{ display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:10px; background:var(--chip); border:1.5px solid transparent; }
@@ -1048,7 +1055,10 @@
       .season-layer svg{ display:block; }
       /* pine garland — the one long, thick green stripe kept along
          the top of the frame (the LED strips that hung with it are gone) */
-      .season-garland{ position:absolute; left:-4px; top:-11px; width:calc(100% + 8px); height:32px; overflow:visible; }
+      /* lifted into the stage headroom: the garland and its dangling
+         charms finish above the board frame's inner edge, so the
+         top row of the playfield is never covered */
+      .season-garland{ position:absolute; left:-4px; top:-26px; width:calc(100% + 8px); height:30px; overflow:visible; }
       /* the garland swaps with the season — the pine garland shows
          in the Christmas season and hides in CNY, where the board
          keeps no garland at all (the CNY decor lives in the
@@ -1899,7 +1909,20 @@
       .wd-level-next{ font-size:.72rem; font-weight:800; color:var(--muted); white-space:nowrap; }
       /* the three main sections, then the smaller Style sub-tabs */
       .wd-main-tabs{ margin:0 0 10px; }
-      .wd-main-tabs .lb-tab{ font-size:.92rem; padding:9px 4px; min-height:42px; }
+      /* four section tabs share the row by label length (Achievements
+         gets the widest share) and shrink with the viewport instead
+         of wrapping; inactive tabs keep full-strength ink on the
+         chip colour, the active one is the pink pill with a deep
+         underline — the two states cannot be confused */
+      .wd-main-tabs .lb-tab{
+        font-size:clamp(.72rem, 3.2vw, .92rem); padding:9px 2px; min-height:42px;
+        min-width:0; white-space:nowrap; color:var(--ink);
+      }
+      .wd-main-tabs .lb-tab:nth-child(1){ flex:0.78 1 0; }
+      .wd-main-tabs .lb-tab:nth-child(2){ flex:1.58 1 0; }
+      .wd-main-tabs .lb-tab:nth-child(3){ flex:0.78 1 0; }
+      .wd-main-tabs .lb-tab:nth-child(4){ flex:0.98 1 0; }
+      .wd-main-tabs .lb-tab.on{ box-shadow:inset 0 -3px 0 var(--accent-deep); }
       /* Style sub-tabs are plain text with an underline marking the
          active one — deliberately not pills, so this second level
          reads clearly differently from the section pills above it */
@@ -1919,6 +1942,33 @@
       .wd-note{ margin:0 0 10px; font-size:.82rem; font-weight:700; color:var(--muted); line-height:1.45; }
       .wd-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
       .wd-grid.animals{ grid-template-columns:repeat(4, 1fr); }
+      /* animal picker scroll cue: a small pill that sticks to the
+         bottom of the Me body while more animals sit below the
+         fold, and fades away once the end is reached (wdGrid
+         toggles .is-hidden from the body's scroll position) */
+      .wd-scroll-cue{
+        position:sticky; bottom:2px; z-index:3; width:max-content;
+        margin:8px auto 0; padding:4px 12px; pointer-events:none;
+        border:2px solid var(--panel-edge); border-radius:999px;
+        background:var(--panel); color:var(--accent-deep);
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.74rem; line-height:1.3;
+        box-shadow:0 4px 14px rgba(0,0,0,.18);
+        transition:opacity .2s ease, transform .2s ease;
+      }
+      @media (prefers-color-scheme: dark){ .wd-scroll-cue{ color:var(--accent); } }
+      .wd-scroll-cue.is-hidden{ opacity:0; transform:translateY(4px); }
+      /* the empty choice (None / Plain) is a deliberate choice, not a
+         missing tile: dashed edge and a faint hatch in the preview */
+      .wd-card-empty{ border-style:dashed; }
+      .wd-card-empty .wd-preview{
+        background:repeating-linear-gradient(45deg, var(--panel) 0 8px, var(--chip) 8px 16px);
+      }
+      .wd-animal.wd-animal-none{
+        display:inline-flex; align-items:center; justify-content:center;
+        min-height:1.9rem; padding:0 10px; border:2px dashed var(--panel-edge);
+        border-radius:999px; color:var(--muted);
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.72rem; line-height:1.2;
+      }
       .wd-card{
         position:relative; border:2px solid var(--panel-edge); background:var(--chip);
         border-radius:14px; padding:10px; cursor:pointer; text-align:center;
@@ -2052,6 +2102,19 @@
       .wd-photo-btn:active{ transform:scale(.97); }
       .wd-photo-status{ margin:2px 0 10px; font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.45; }
       .wd-photo-status:empty{ display:none; }
+      /* transfer code popup, opened from its chevron row in Settings:
+         two tidy groups — your code, then the new-phone form —
+         split by a divider, with the status line at the foot */
+      .lb-backdrop.transfer-backdrop{ z-index:118; }
+      .lb-panel.transfer-panel{ z-index:122; }
+      .transfer-body{ overflow-y:auto; padding:2px; }
+      .transfer-box{ margin:0; padding:14px; border:2px solid var(--panel-edge); border-radius:16px; background:var(--chip); text-align:left; }
+      .transfer-heading{ font-size:.72rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 2px 8px; }
+      .transfer-code{ display:block; text-align:center; font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:800; font-size:1rem; letter-spacing:.05em; background:var(--panel); border:2px dashed var(--panel-edge); border-radius:12px; padding:10px 8px; margin:0 0 8px; word-break:break-all; }
+      .transfer-note{ font-size:.78rem; font-weight:700; color:var(--muted); line-height:1.4; text-align:center; margin:8px 2px 0; }
+      .transfer-divider{ border:none; border-top:2px solid var(--panel-edge); margin:14px 0; }
+      .transfer-box .wd-photo-btn{ width:100%; }
+      .transfer-status{ margin:10px 2px 0; font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.45; text-align:center; }
       /* ---------- photo crop editor ----------
          The picked image sits inside a circular window: drag to move
          it, slide (or pinch) to zoom, then Use This Photo renders the
@@ -2371,7 +2434,7 @@
         .profile-avatar-btn{ width:48px; height:48px; min-height:48px; font-size:1.6rem; border-width:2.5px; }
         .profile-avatar-btn.is-empty #profileAvatarEmoji{ font-size:1.3rem; }
         .sound-rail{ gap:6px; }
-        .season-garland{ height:26px; top:-9px; }
+        .season-garland{ height:24px; top:-23px; }
         .stage{ padding-top:44px; }
         .overlay .big{ font-size:1.45rem; }
         /* phones: SAME positioning model as the wide bar (see the
@@ -3176,8 +3239,9 @@
          Music, Sound, Haptics and Controller toggles live here now
          (the same buttons, ids and behaviour they had on the rail),
          each as a labelled row with its on/off state spelled out.
-         Below the toggles sit the Button Configuration entry, then
-         the Credits entry and, right below it, the tiny version
+         Below the toggles sit Private Mode, the Button
+         Configuration entry, the Transfer code entry, then the
+         Credits entry and, right below it, the tiny version
          tag. -->
     <div class="lb-backdrop" id="settingsBackdrop" hidden></div>
     <section class="lb-panel settings-panel" id="settingsPanel" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -3217,15 +3281,20 @@
         <span class="settings-label">Private Mode<span class="settings-sub">Your scores stay on this device only — never on the shared board.</span><span class="settings-sub private-lock-note" id="privateLockNote" hidden>Turned on by the game owner — only they can turn it off.</span></span>
         <span class="settings-state" id="privateState">Off</span>
       </div>
-      <!-- Button Configuration entry — below the toggle rows, above
-           Credits. Tapping it closes Settings and opens the Button
+      <!-- Button Configuration entry — below Private Mode, above
+           Transfer code. Tapping it closes Settings and opens the Button
            Configuration popup: five sliders that tune the button
            controller (D-pad size, D-pad gap, D-pad ↔ A/B gap,
            A/B size, A/B gap) on this device. -->
       <div class="btncfg-entry"><button type="button" id="btnCfgBtn" aria-haspopup="dialog">Button Configuration<span class="credits-chevron" aria-hidden="true">›</span></button></div>
+      <!-- Transfer code entry — below Button Configuration, above
+           Credits. Tapping it closes Settings and opens the transfer
+           code popup: the player's own code with a copy button, plus
+           the enter-a-code form for moving their name to this device. -->
+      <div class="btncfg-entry"><button type="button" id="transferCodeBtn" aria-haspopup="dialog">Transfer code<span class="credits-chevron" aria-hidden="true">›</span></button></div>
       <!-- Admin entry — owner device only (rendered by syncPrivateUI
            only when this device's id is in OWNER_DEVICE_IDS), below
-           Button Configuration and above Credits, in the same entry
+           Transfer code and above Credits, in the same entry
            style. Tapping it closes Settings and opens the Admin
            popup: the shared blocklist. -->
       <div class="btncfg-entry" id="adminEntry" hidden><button type="button" id="adminBtn" aria-haspopup="dialog">Admin<span class="credits-chevron" aria-hidden="true">›</span></button></div>
@@ -3453,7 +3522,7 @@
     </section>
 
     <!-- admin — owner device only, opened from the Admin entry in
-         the Settings panel (below Button Configuration, above
+         the Settings panel (below Transfer code, above
          Credits). The shared blocklist: each entry is a name plus
          the device id captured from that name's existing board /
          duel rows, or a device id on its own (blocked by UUID,
@@ -3477,9 +3546,32 @@
           <input type="text" id="adminBlockDevice" maxlength="64" autocomplete="off" spellcheck="false" placeholder="123e4567-e89b-12d3-a456-426614174000" aria-labelledby="adminDeviceLabel" />
           <button class="admin-add-btn" id="adminBlockDeviceAdd" type="button">Block</button>
         </div>
+        <p class="admin-field-label" id="adminReissueLabel">Reissue a transfer code</p>
+        <div class="admin-add-row">
+          <input type="text" id="adminReissueName" maxlength="16" autocomplete="off" placeholder="Player name" aria-labelledby="adminReissueLabel" />
+          <button class="admin-add-btn" id="adminReissueBtn" type="button">Reissue</button>
+        </div>
+        <div class="admin-add-row">
+          <input type="password" id="adminReissueKey" autocomplete="off" placeholder="Owner key (set on the server)" aria-label="Owner key" />
+        </div>
+        <p class="admin-note">Reissuing kills the player's old code at once and shows a fresh one here to hand over — they enter it in Settings. The owner key is checked on the server; this panel on its own proves nothing.</p>
+        <p class="admin-status" id="adminReissueResult" role="status" hidden></p>
         <p class="admin-status" id="adminStatus" role="status"></p>
         <div id="adminList"></div>
       </div>
+    </section>
+
+    <!-- transfer code — opened from the Transfer code entry in
+         Settings, between Button Configuration and Credits. The
+         player's own code with a copy button, plus the enter-a-code
+         form for moving their name to this device. -->
+    <div class="lb-backdrop transfer-backdrop" id="transferBackdrop" hidden></div>
+    <section class="lb-panel transfer-panel" id="transferPanel" hidden role="dialog" aria-modal="true" aria-labelledby="transferTitle">
+      <div class="lb-head">
+        <h2 id="transferTitle">Transfer code</h2>
+        <button class="lb-close" id="transferClose" type="button" aria-label="Close transfer code">✕</button>
+      </div>
+      <div class="transfer-body" id="transferCodePopupBody"></div>
     </section>
 
     <!-- first-time tutorial -->
@@ -3537,6 +3629,7 @@
       <p class="name-prompt-err" id="namePromptErr" hidden></p>
       <button class="bigbtn name-prompt-save" id="namePromptSave" type="button">Save name</button>
       <button class="control-choice-keep" id="namePromptSkip" type="button">Skip for now</button>
+      <p class="name-prompt-err">Moving from another phone? Skip, then enter your transfer code in Settings.</p>
     </section>
 
     <!-- skip-claim confirm — a player with no name on this device
@@ -3868,6 +3961,7 @@ var BOARD_SIZE = 15; /* the shared weekly leaderboard keeps the top 15 scores */
 var WINNERS_KEEP = 13; /* past weekly podiums kept in the record — about three months */
 var GLOBAL_BACKEND_URL = "https://tetoris-backend.11gh0st-dev.workers.dev/record"; /* The Cloudflare Worker record URL (live since 1.9) — empty means the backend is not deployed yet and the game uses the mirror only */
 var GLOBAL_MIRROR_URL = "https://extendsclass.com/api/json-storage/bin/fbbabad"; /* fallback until the backend is proven, then removed */
+var MIRROR_WRITE_ENABLED = true; /* 1.12: clean switch for the mirror dual-write. The mirror cannot check transfer codes, so at cutover Alson decides: keep it as a recovery copy, or flip this to false and write to the backend only (see phase2-runbook.md). Reads merge both stores either way. */
 var claimSaving = false, championChecked = false;
 /* The shared stores are public and world-writable by design (no accounts,
    no keys), so anything read back from them — or from the on-device cache
@@ -3996,6 +4090,298 @@ function nameTakenByOther(name){
   if (sharedPhotos.some(hit)) return true;
   return weeklyWinners.some(function(w){ return (w.top || []).some(hit); });
 }
+/* ---------- transfer codes (1.12) ----------
+   A claimed name comes with a transfer code, issued by the
+   backend and kept on this device (tetoris_transfer_code, with
+   the name it belongs to). Saves to the backend carry the code,
+   so the server only accepts writes from the name's owner;
+   entering the code on a new device moves the name there (and
+   rotates the code, so the old copy dies). The code is shown
+   in Settings, with a copy button and the enter-a-
+   code form for a new phone. Everything here degrades kindly:
+   if the code endpoints cannot be reached, play and saving
+   carry on exactly as before (the mirror still takes every
+   save) and the code request retries on a later load or save;
+   a code the server rejects (e.g. a fresh one was reissued)
+   stops being sent and says so plainly instead of failing in
+   a loop. Private Mode never requests a code — nothing shared
+   leaves the device while it is on. */
+var LS_TRANSFER_CODE = "tetoris_transfer_code", LS_TRANSFER_NAME = "tetoris_transfer_name", LS_OWNER_KEY = "tetoris_owner_key";
+var transferCode = "", transferName = "", transferStatusMsg = "";
+var transferInFlight = false, transferLastTry = 0, transferClaimBlockedKey = "", transferBackendRejected = false;
+var transferOpen = false;
+function cleanTransferCodeInput(v){
+  return String(v == null ? "" : v).toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+}
+function formatTransferCode(v){
+  var raw = cleanTransferCodeInput(v), parts = [];
+  for (var i = 0; i < raw.length; i += 5) parts.push(raw.slice(i, i + 5));
+  return parts.join("-");
+}
+function isWellFormedTransferCode(v){
+  return /^[0-9ABCDEFGHJKMNPQRSTVWXYZ]{20}$/.test(cleanTransferCodeInput(v));
+}
+function loadTransferCode(){
+  try{
+    transferCode = formatTransferCode(localStorage.getItem(LS_TRANSFER_CODE) || "");
+    transferName = cleanChampionName(localStorage.getItem(LS_TRANSFER_NAME));
+    if (!isWellFormedTransferCode(transferCode)){ transferCode = ""; transferName = ""; }
+  }catch(e){ transferCode = ""; transferName = ""; }
+}
+function saveTransferCode(name, code){
+  transferName = cleanChampionName(name);
+  transferCode = formatTransferCode(code);
+  transferBackendRejected = false;
+  transferClaimBlockedKey = "";
+  try{
+    localStorage.setItem(LS_TRANSFER_CODE, transferCode);
+    localStorage.setItem(LS_TRANSFER_NAME, transferName);
+  }catch(e){ /* session-only code — it still signs this session's saves */ }
+}
+function transferCodeForSave(){
+  if (transferBackendRejected || !transferCode || !myName) return "";
+  return transferName.toLowerCase() === myName.toLowerCase() ? transferCode : "";
+}
+function backendBaseUrl(){ return GLOBAL_BACKEND_URL.replace(/\/record\/?$/, ""); }
+function transferPost(path, body, headers){
+  if (!GLOBAL_BACKEND_URL || typeof fetch !== "function") return Promise.resolve({ ok:false, status:0, data:null });
+  var h = { "Content-Type":"application/json" };
+  if (headers) Object.keys(headers).forEach(function(k){ h[k] = headers[k]; });
+  return fetch(backendBaseUrl() + path, { method:"POST", headers:h, body:JSON.stringify(body) }).then(function(r){
+    return r.text().then(function(t){
+      var d = null;
+      try{ d = JSON.parse(t); }catch(e){}
+      return { ok:!!r.ok, status:r.status, data:d };
+    });
+  }).catch(function(){ return { ok:false, status:0, data:null }; });
+}
+function refreshTransferUI(){
+  if (transferOpen) renderTransferCodeSection();
+}
+/* ask the backend to issue this name's code — on first 1.12 load
+   with a saved name, and whenever a name is newly claimed.
+   Fire-and-forget: never blocks play or a save. */
+function ensureTransferCode(force){
+  if (transferInFlight || !myName || myName.toLowerCase() === "anonymous") return Promise.resolve(false);
+  if (transferCode && transferName.toLowerCase() === myName.toLowerCase()) return Promise.resolve(true);
+  if (typeof isPrivate === "function" && isPrivate()) return Promise.resolve(false);
+  var key = myName.toLowerCase() + "|" + getDeviceId();
+  if (!force && transferClaimBlockedKey === key) return Promise.resolve(false);
+  var now = Date.now();
+  if (!force && now - transferLastTry < 60000) return Promise.resolve(false);
+  transferLastTry = now;
+  transferInFlight = true;
+  var name = myName;
+  return transferPost("/code/claim", { name:name, deviceId:getDeviceId() }).then(function(res){
+    transferInFlight = false;
+    if (res.ok && res.data && res.data.code){
+      saveTransferCode(res.data.name || name, res.data.code);
+      transferStatusMsg = "Your code is ready — keep it safe.";
+      refreshTransferUI();
+      return true;
+    }
+    var code = res.data && res.data.code;
+    if (code === "already_issued" || code === "code_pending" || code === "name_bound" || code === "name_taken" || code === "blocked"){
+      transferClaimBlockedKey = key; /* a settled answer — do not retry in a loop this session */
+      transferStatusMsg = code === "already_issued"
+        ? "This name already has a transfer code. Lost it? Ask the game owner for a fresh one."
+        : code === "code_pending"
+          ? "A fresh code was issued for this name — enter it to finish moving in."
+          : code === "blocked"
+            ? "This name cannot be used on the shared board."
+            : "That name is on another device — enter its code if it's yours.";
+    } else {
+      transferStatusMsg = "Couldn't fetch your code just now — your scores still save, and we'll try again.";
+    }
+    refreshTransferUI();
+    return false;
+  });
+}
+/* after a move, this name's existing rows still carry the old
+   device's tag; adopt them onto this device (the code proved
+   the name is theirs) and write the record back, or the moved
+   identity would read as another player's forever */
+function adoptTransferredIdentity(){
+  var mine = getDeviceId(), key = myName.toLowerCase(), changed = false;
+  function adopt(list){
+    (list || []).forEach(function(e){
+      if (e && cleanChampionName(e.name).toLowerCase() === key && e.d !== mine){ e.d = mine; changed = true; }
+    });
+  }
+  adopt(globalBoard); adopt(allTimeTop); adopt(duelEntries); adopt(sharedPhotos);
+  weeklyWinners.forEach(function(w){ adopt(w.top); adopt(w.extra); });
+  coopGames.forEach(function(g){
+    (g.players || []).forEach(function(pl){
+      if (pl && cleanChampionName(pl.name).toLowerCase() === key && pl.d !== mine){ pl.d = mine; changed = true; }
+    });
+    if (g && cleanChampionName(g.by).toLowerCase() === key && g.createdBy !== mine){ g.createdBy = mine; changed = true; }
+  });
+  if (changed){ saveGlobalCache(); pushBoard(globalBoard, allTimeTop); }
+  return changed;
+}
+function applyTransferCode(rawName, rawCode){
+  var name = cleanChampionName(rawName), code = formatTransferCode(rawCode);
+  if (!name){ transferStatusMsg = "Enter your name first."; refreshTransferUI(); return Promise.resolve(false); }
+  if (!isWellFormedTransferCode(code)){ transferStatusMsg = "That code does not look complete — check it."; refreshTransferUI(); return Promise.resolve(false); }
+  transferStatusMsg = "Moving your name to this device…";
+  refreshTransferUI();
+  return transferPost("/code/transfer", { name:name, code:code, deviceId:getDeviceId() }).then(function(res){
+    if (res.ok && res.data && res.data.code){
+      myName = cleanChampionName(res.data.name || name);
+      try{ localStorage.setItem(LS_MYNAME, myName); }catch(e){}
+      saveTransferCode(myName, res.data.code);
+      transferStatusMsg = "Welcome back, " + myName + "! Your new code is above — the old one no longer works.";
+      refreshTransferUI();
+      return fetchGlobal().then(function(){ adoptTransferredIdentity(); refreshTransferUI(); return true; });
+    }
+    var c = res.data && res.data.code;
+    transferStatusMsg = c === "invalid_code"
+      ? "That name and code do not match — check both."
+      : c === "blocked"
+        ? "This name cannot be moved here."
+        : "Couldn't finish the move — check your connection and try again.";
+    refreshTransferUI();
+    return false;
+  });
+}
+/* a coded save the backend refused: stop sending the code this
+   session and say why, kindly — the mirror still holds the
+   score, so nothing is lost while the player sorts it out */
+function noteBackendWriteResult(res){
+  if (!res || res.ok || transferBackendRejected) return;
+  if (res.status === 401){
+    transferBackendRejected = true;
+    transferStatusMsg = "Your saved code is no longer valid — a fresh one may have been issued. Scores still save; enter the newest code here to reconnect.";
+    refreshTransferUI();
+  } else if (res.status === 403){
+    transferBackendRejected = true;
+    transferStatusMsg = "That save was not accepted as this player. Your score still saved to the mirror — reopening the game usually fixes it.";
+    refreshTransferUI();
+  }
+}
+/* the transfer-code popup body: your code up top, the
+   new-phone form below a divider, status at the foot */
+function renderTransferCodeSection(){
+  var host = $("transferCodePopupBody");
+  if (!host) return;
+  host.innerHTML = "";
+  var box = document.createElement("div");
+  box.className = "transfer-box";
+  var hasCode = !!(transferCode && myName && transferName.toLowerCase() === myName.toLowerCase());
+  var canGet = !hasCode && !!(myName && myName.toLowerCase() !== "anonymous");
+  if (hasCode || canGet){
+    var head = document.createElement("p");
+    head.className = "transfer-heading";
+    head.textContent = "Your code";
+    box.appendChild(head);
+    if (hasCode){
+      var codeEl = document.createElement("span");
+      codeEl.className = "transfer-code";
+      codeEl.textContent = transferCode;
+      box.appendChild(codeEl);
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "wd-photo-btn ghost";
+      copyBtn.textContent = "Copy";
+      copyBtn.addEventListener("click", function(){ copyPlainValue(transferCode, copyBtn); });
+      box.appendChild(copyBtn);
+    } else {
+      var getBtn = document.createElement("button");
+      getBtn.type = "button";
+      getBtn.className = "wd-photo-btn";
+      getBtn.textContent = "Get my code";
+      getBtn.addEventListener("click", function(){ ensureTransferCode(true); });
+      box.appendChild(getBtn);
+    }
+    var note = document.createElement("p");
+    note.className = "transfer-note";
+    note.textContent = "Keep it safe and don't share it — it moves your name to a new phone.";
+    box.appendChild(note);
+    var divider = document.createElement("hr");
+    divider.className = "transfer-divider";
+    box.appendChild(divider);
+  }
+  var formHead = document.createElement("p");
+  formHead.className = "transfer-heading";
+  formHead.textContent = "New phone?";
+  box.appendChild(formHead);
+  var nameRow = document.createElement("div");
+  nameRow.className = "admin-add-row";
+  var nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.maxLength = 16;
+  nameInput.autocomplete = "off";
+  nameInput.placeholder = "Your name";
+  nameInput.setAttribute("aria-label", "Your name");
+  nameInput.value = myName || "";
+  nameRow.appendChild(nameInput);
+  box.appendChild(nameRow);
+  var codeRow = document.createElement("div");
+  codeRow.className = "admin-add-row";
+  var codeInput = document.createElement("input");
+  codeInput.type = "text";
+  codeInput.autocomplete = "off";
+  codeInput.spellcheck = false;
+  codeInput.placeholder = "XXXXX-XXXXX-XXXXX-XXXXX";
+  codeInput.setAttribute("aria-label", "Transfer code");
+  codeRow.appendChild(codeInput);
+  box.appendChild(codeRow);
+  var moveBtn = document.createElement("button");
+  moveBtn.type = "button";
+  moveBtn.className = "wd-photo-btn";
+  moveBtn.textContent = "Move my name here";
+  moveBtn.addEventListener("click", function(){ applyTransferCode(nameInput.value, codeInput.value); });
+  box.appendChild(moveBtn);
+  if (transferStatusMsg){
+    var st = document.createElement("p");
+    st.className = "transfer-status";
+    st.textContent = transferStatusMsg;
+    box.appendChild(st);
+  }
+  host.appendChild(box);
+}
+/* owner panel: issue a fresh code for a player who lost theirs.
+   The server checks the owner key; the panel alone is not proof
+   of anything (see the note in the panel). */
+function adminReissueCode(){
+  var status = $("adminStatus");
+  var out = $("adminReissueResult");
+  var name = cleanChampionName($("adminReissueName").value);
+  var key = $("adminReissueKey").value.trim();
+  if (!name){ if (status) status.textContent = "Enter the player's name first."; return; }
+  if (!key){ if (status) status.textContent = "Enter the owner key first — it is checked on the server."; return; }
+  try{ localStorage.setItem(LS_OWNER_KEY, key); }catch(e){}
+  if (status) status.textContent = "Issuing a fresh code for " + name + "…";
+  if (out) out.hidden = true;
+  transferPost("/code/reissue", { name:name }, { "X-Tetoris-Owner-Key":key }).then(function(res){
+    if (res.ok && res.data && res.data.code){
+      if (status) status.textContent = "Fresh code issued for " + res.data.name + " — their old code no longer works.";
+      if (out){
+        out.textContent = "";
+        var span = document.createElement("span");
+        span.textContent = "Give " + res.data.name + " this code to enter in Settings: " + res.data.code + " ";
+        out.appendChild(span);
+        var copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "admin-unblock";
+        copyBtn.textContent = "Copy code";
+        copyBtn.addEventListener("click", function(){ copyPlainValue(res.data.code, copyBtn); });
+        out.appendChild(copyBtn);
+        out.hidden = false;
+      }
+      return;
+    }
+    var c = res.data && res.data.code;
+    if (status) status.textContent = c === "bad_owner_key"
+      ? "The owner key did not match — nothing was issued."
+      : c === "reissue_not_configured"
+        ? "Reissue is not set up on the server yet — see the runbook."
+        : c === "blocked"
+          ? "That name is blocked — unblock it before reissuing its code."
+          : "The fresh code could not be issued just now — check the connection and try again.";
+  });
+}
+
 /* ---------- private mode + owner blocklist ----------
    Private Mode (Settings, directly beneath Controller): a
    self-service switch kept on this device (tetoris_private).
@@ -6243,6 +6629,7 @@ function loadScores(){
       globalBoard = normalizeBoard(null, globalBest, globalName);
     }
     myName = cleanChampionName(localStorage.getItem(LS_MYNAME));
+    loadTransferCode();
     loadMyLocalPhoto();
     /* this device's own photo joins the known set at once, so it
        shows before the stores answer and rides the next write back
@@ -6581,6 +6968,7 @@ function fetchGlobalInner(){
       if (ok && duelMy){ duelMy.shared = true; saveDuelMy(); if (duelOpen) renderDuel(); }
     });
     if (lbOpen) renderBoard();
+    ensureTransferCode(); /* a named player without a code gets one issued now the record is known */
     return true;
   });
 }
@@ -6613,6 +7001,7 @@ function pushBoard(boardToPush, allTimeToPush){
 }
 function pushBoardInner(boardToPush, allTimeToPush){
   if (typeof fetch !== "function") return Promise.resolve(false);
+  if (myName && !transferCodeForSave()) ensureTransferCode(); /* retry a missing code alongside saves — never blocks one */
   /* entries carry the player's profile animal as "a" when they
      have one, and their device id as "d" when the entry carries
      one — the id is what the per-device cap counts (W49+) */
@@ -6732,14 +7121,31 @@ function pushBoardInner(boardToPush, allTimeToPush){
         if (b.deviceId) o.d = b.deviceId;
         return o;
       });
-      var backend = GLOBAL_BACKEND_URL ? fetch(GLOBAL_BACKEND_URL, {
-        method:"PUT", headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, coop:mergedCoop, photos:photosPayload, blocked:blockedPayload })
-      }).then(function(r){ return !!r.ok; }).catch(function(){ return false; }) : Promise.resolve(false); /* backend not deployed yet: skipped, the mirror carries the save */
-      var mirror = fetch(GLOBAL_MIRROR_URL, {
-        method:"PUT", headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, coop:mergedCoop, photos:photosPayload, blocked:blockedPayload })
-      }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
+      /* the backend write carries this player's transfer code
+         (1.12); without one it still saves during the rollout
+         grace, and a rejected code stops being sent (see
+         noteBackendWriteResult) while the mirror carries on */
+      var backendHeaders = { "Content-Type":"application/json" };
+      var saveCode = transferCodeForSave();
+      if (saveCode){
+        backendHeaders["X-Tetoris-Code"] = saveCode;
+        backendHeaders["X-Tetoris-Device"] = getDeviceId();
+      }
+      var recordBody = JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, coop:mergedCoop, photos:photosPayload, blocked:blockedPayload });
+      var backend = (GLOBAL_BACKEND_URL && !transferBackendRejected) ? fetch(GLOBAL_BACKEND_URL, {
+        method:"PUT", headers:backendHeaders, body:recordBody
+      }).then(function(r){
+        return r.text().then(function(t){
+          var d = null;
+          try{ d = JSON.parse(t); }catch(e){}
+          var out = { ok:!!r.ok, status:r.status, data:d };
+          noteBackendWriteResult(out);
+          return out;
+        });
+      }).catch(function(){ return { ok:false, status:0, data:null }; }) : Promise.resolve({ ok:false, status:0, data:null });
+      var mirror = MIRROR_WRITE_ENABLED ? fetch(GLOBAL_MIRROR_URL, {
+        method:"PUT", headers:{ "Content-Type":"application/json" }, body:recordBody
+      }).then(function(r){ return !!r.ok; }).catch(function(){ return false; }) : Promise.resolve(false);
       return Promise.all([backend, mirror]);
     });
   }
@@ -6749,13 +7155,13 @@ function pushBoardInner(boardToPush, allTimeToPush){
        BOTH stores to say yes, and the backend promise is always
        false while the URL is empty, so every mirror-only save ran
        the whole read-merge-write twice. */
-    if (res[1] && (res[0] || !GLOBAL_BACKEND_URL)) return true;
+    if ((res[0].ok && (res[1] || !MIRROR_WRITE_ENABLED)) || (res[1] && (!GLOBAL_BACKEND_URL || transferBackendRejected))) return true;
     /* a store refused (or timed out) — one full retry on a fresh
        read + merge; the merge is union-based, so a retry can never
        duplicate or drop an entry, even if the first attempt's write
        actually landed behind a timeout */
     return attempt().then(function(res2){
-      return !!(res[0] || res[1] || res2[0] || res2[1]);
+      return !!(res[0].ok || res[1] || res2[0].ok || res2[1]);
     });
   });
 }
@@ -8808,6 +9214,22 @@ function wdGrid(body, animals){
   var g = document.createElement("div");
   g.className = "wd-grid" + (animals ? " animals" : "");
   body.appendChild(g);
+  if (animals){
+    /* the picker is taller than the panel on most phones — say so,
+       with a sticky pill that hides itself at the end of the grid */
+    var cue = document.createElement("div");
+    cue.className = "wd-scroll-cue";
+    cue.setAttribute("aria-hidden", "true");
+    cue.textContent = "⌄ More animals below";
+    body.appendChild(cue);
+    var syncCue = function(){
+      var more = body.scrollHeight - body.clientHeight - body.scrollTop > 12;
+      cue.classList.toggle("is-hidden", !more);
+    };
+    body.onscroll = syncCue;
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(syncCue);
+    else setTimeout(syncCue, 0);
+  }
   return g;
 }
 /* a strip of four blocks painted in the given material */
@@ -8986,6 +9408,7 @@ function renderWdPieces(body){
 function renderWdBackgrounds(body){
   var grid = wdGrid(body, false);
   var base = wdCardEl();
+  base.classList.add("wd-card-empty");
   if (!styleSel.bg){ base.classList.add("selected"); wdTagEl(base); }
   var bp = document.createElement("div"); bp.className = "wd-preview wd-bgprev";
   var btxt = document.createElement("span"); btxt.className = "wd-none"; btxt.textContent = "Plain";
@@ -9041,6 +9464,7 @@ function framePreviewEl(frameId){
 function renderWdFrames(body){
   var grid = wdGrid(body, false);
   var base = wdCardEl();
+  base.classList.add("wd-card-empty");
   if (!styleSel.frame){ base.classList.add("selected"); wdTagEl(base); }
   var bp = document.createElement("div"); bp.className = "wd-preview tall";
   bp.appendChild(framePreviewEl(""));
@@ -9114,6 +9538,7 @@ function renderWdProfileFrames(body){
   var won = seasonsWon();
   var grid = wdGrid(body, false);
   var none = wdCardEl();
+  none.classList.add("wd-card-empty");
   none.setAttribute("aria-label", "None");
   if (!styleSel.profileFrame){ none.classList.add("selected"); wdTagEl(none); }
   none.appendChild(pframePreviewEl(0));
@@ -9176,9 +9601,10 @@ function renderWdProfile(body){
   }
   var grid = wdGrid(body, true);
   var none = wdCardEl();
+  none.classList.add("wd-card-empty");
   none.setAttribute("aria-label", "None");
   if (!styleSel.animal){ none.classList.add("selected"); wdTagEl(none); }
-  var ne = document.createElement("div"); ne.className = "wd-animal"; ne.textContent = "—";
+  var ne = document.createElement("div"); ne.className = "wd-animal wd-animal-none"; ne.textContent = "None";
   none.appendChild(ne);
   wdWire(none, function(){ equipAnimal(""); });
   grid.appendChild(none);
@@ -9427,6 +9853,7 @@ function useCroppedPhoto(){
     }
     myName = name;
     try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
+    ensureTransferCode();
   }
   var data = cropToDataURL();
   if (!data){
@@ -11728,6 +12155,16 @@ function drawCell(ctx, px, py, s, type, opts){
      above always keeps the crystal outline, whatever is worn) */
   if (curMaterial !== "crystal"){
     drawCellMaterial(ctx, px, py, s, type);
+    if (opts.settled){
+      /* settled regular blocks read deeper than the falling piece:
+         a wash of the piece's own colour over the material, so the
+         stack stays saturated against the dark board (boss attack
+         pieces returned above and keep their own colours) */
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+      ctx.globalAlpha = 0.16; ctx.fillStyle = def.color; ctx.fill();
+      ctx.globalAlpha = 0.35; ctx.strokeStyle = def.dark; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
     return;
   }
@@ -11736,12 +12173,22 @@ function drawCell(ctx, px, py, s, type, opts){
   ctx.save();
   ctx.clip();
 
-  /* base jewel gradient — light catches top-left, depth at bottom-right */
+  /* base jewel gradient — light catches top-left, depth at bottom-right.
+     A settled block uses far less white in the mix than the falling
+     piece, so the stack reads deep and saturated on the dark board
+     instead of pale, and the active piece still stands out. */
   var grad = ctx.createLinearGradient(x, y, x + w, y + h);
-  grad.addColorStop(0, mixWhite(def.color, 0.74));
-  grad.addColorStop(0.34, mixWhite(def.color, 0.30));
-  grad.addColorStop(0.62, def.color);
-  grad.addColorStop(1, def.dark);
+  if (opts.settled){
+    grad.addColorStop(0, mixWhite(def.color, 0.38));
+    grad.addColorStop(0.34, mixWhite(def.color, 0.12));
+    grad.addColorStop(0.62, def.color);
+    grad.addColorStop(1, def.dark);
+  } else {
+    grad.addColorStop(0, mixWhite(def.color, 0.74));
+    grad.addColorStop(0.34, mixWhite(def.color, 0.30));
+    grad.addColorStop(0.62, def.color);
+    grad.addColorStop(1, def.dark);
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(x, y, w, h);
 
@@ -11755,25 +12202,25 @@ function drawCell(ctx, px, py, s, type, opts){
   ctx.fillStyle = "rgba(0,0,0,.09)";
   ctx.beginPath(); ctx.moveTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(ix + iw, iy + ih); ctx.lineTo(ix + iw, iy); ctx.closePath(); ctx.fill();
   /* bright facets (top + left) */
-  ctx.fillStyle = "rgba(255,255,255,.48)";
+  ctx.fillStyle = opts.settled ? "rgba(255,255,255,.26)" : "rgba(255,255,255,.48)";
   ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(ix + iw, iy); ctx.lineTo(ix, iy); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.22)";
+  ctx.fillStyle = opts.settled ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.22)";
   ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ix, iy); ctx.lineTo(ix, iy + ih); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill();
 
   /* centre table — flat, polished face of the crystal */
-  ctx.fillStyle = mixWhite(def.color, 0.54);
+  ctx.fillStyle = mixWhite(def.color, opts.settled ? 0.22 : 0.54);
   ctx.fillRect(ix, iy, iw, ih);
-  ctx.fillStyle = "rgba(255,255,255,.42)";
+  ctx.fillStyle = opts.settled ? "rgba(255,255,255,.20)" : "rgba(255,255,255,.42)";
   ctx.fillRect(ix, iy, iw, ih * 0.52);
-  ctx.fillStyle = "rgba(255,255,255,.14)";
+  ctx.fillStyle = opts.settled ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.14)";
   ctx.fillRect(ix, iy + ih * 0.52, iw, ih * 0.48);
 
   /* diagonal prism shine */
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(-0.58); ctx.translate(-cx, -cy);
-  ctx.fillStyle = "rgba(255,255,255,.20)";
+  ctx.fillStyle = opts.settled ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.20)";
   ctx.fillRect(x - w * 0.15, y + h * 0.10, w * 1.3, h * 0.17);
-  ctx.fillStyle = "rgba(255,255,255,.09)";
+  ctx.fillStyle = opts.settled ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.09)";
   ctx.fillRect(x - w * 0.15, y + h * 0.36, w * 1.3, h * 0.10);
   ctx.restore();
 
@@ -11834,7 +12281,7 @@ function drawBoard(){
         bctx.fillStyle = "rgba(255,255,255,.92)";
         bctx.beginPath(); bctx.roundRect(x * CELL + 1, (y - BUFFER) * CELL + 1, CELL - 2, CELL - 2, CELL * 0.18); bctx.fill();
       } else {
-        drawCell(bctx, x * CELL, (y - BUFFER) * CELL, CELL, t, goldBoard[y][x] ? { gold:true } : marbleBoard[y][x] ? { marble:true } : undefined);
+        drawCell(bctx, x * CELL, (y - BUFFER) * CELL, CELL, t, goldBoard[y][x] ? { gold:true } : marbleBoard[y][x] ? { marble:true } : { settled:true });
       }
     }
   /* the spaceship's falling shot — a vertical 4-block bar (drawn as
@@ -12530,6 +12977,7 @@ function claimGlobal(){
       pendingIsChampion = false;
       myName = name;
       try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
+      ensureTransferCode();
       saveGlobalCache();
       /* Social Star — claiming a place on the board earns it on the
          spot, announced like any other achievement */
@@ -12755,6 +13203,8 @@ document.addEventListener("keydown", function(e){
   if (typeof settingsOpen !== "undefined" && settingsOpen) return;
   /* …and the Admin panel — it opens over a paused game, same as Settings */
   if (typeof adminOpen !== "undefined" && adminOpen) return;
+  /* …and the transfer-code popup — same paused-game swap from Settings */
+  if (typeof transferOpen !== "undefined" && transferOpen) return;
   /* …and the co-op lobby — Space/Enter would otherwise start a
      Normal game behind it (a waiting turn closes the lobby first,
      so the Space-to-start-turn path is untouched) */
@@ -13250,6 +13700,10 @@ function adminBlockByDeviceId(raw){
 function openAdmin(){
   if (adminOpen || !isOwnerAdmin()) return;
   adminOpen = true;
+  try{
+    var savedKey = localStorage.getItem(LS_OWNER_KEY);
+    if (savedKey) $("adminReissueKey").value = savedKey;
+  }catch(e){}
   if (state === "playing") togglePause(true);
   renderAdminList();
   $("adminBackdrop").hidden = false;
@@ -13268,12 +13722,39 @@ var adminBlockAddEl = $("adminBlockAdd");
 if (adminBlockAddEl) adminBlockAddEl.addEventListener("click", function(){ adminBlockByName($("adminBlockName").value); });
 var adminBlockDeviceAddEl = $("adminBlockDeviceAdd");
 if (adminBlockDeviceAddEl) adminBlockDeviceAddEl.addEventListener("click", function(){ adminBlockByDeviceId($("adminBlockDevice").value); });
+var adminReissueBtnEl = $("adminReissueBtn");
+if (adminReissueBtnEl) adminReissueBtnEl.addEventListener("click", adminReissueCode);
 var adminBtnEl = $("adminBtn");
 if (adminBtnEl){
   adminBtnEl.addEventListener("click", function(){
     if (soundOn) sfx.ui();
     if (settingsOpen) closeSettings(); /* the entry lives in Settings — swap panels, don't stack them */
     openAdmin();
+  });
+}
+function openTransferCode(){
+  if (transferOpen) return;
+  transferOpen = true;
+  if (state === "playing") togglePause(true);
+  renderTransferCodeSection(); /* current code, status and move form */
+  $("transferBackdrop").hidden = false;
+  $("transferPanel").hidden = false;
+}
+function closeTransferCode(){
+  if (!transferOpen) return;
+  transferOpen = false;
+  $("transferBackdrop").hidden = true;
+  $("transferPanel").hidden = true;
+  if (soundOn) sfx.ui();
+}
+$("transferClose").addEventListener("click", closeTransferCode);
+$("transferBackdrop").addEventListener("click", closeTransferCode);
+var transferCodeBtnEl = $("transferCodeBtn");
+if (transferCodeBtnEl){
+  transferCodeBtnEl.addEventListener("click", function(){
+    if (soundOn) sfx.ui();
+    if (settingsOpen) closeSettings(); /* the entry lives in Settings — swap panels, don't stack them */
+    openTransferCode();
   });
 }
 function openSettings(ev){
@@ -13652,10 +14133,8 @@ function renderBoard(){
     if (newerBtn) newerBtn.disabled = lbWeekBack <= 0;
     if (lbWeekBack === 0){
       $("lbWeekLabel").textContent = weekLabel(boardWeek || currentWeekId());
-      $("lbWeekCount").textContent = weeklyWinners.length
-        ? "This week · ‹ steps back through past weeks"
-        : "This week";
-      if (sub) sub.textContent = "Top 15 · " + weekLabel(boardWeek || currentWeekId()) + " · Resets Monday";
+      $("lbWeekCount").textContent = "This week";
+      if (sub) sub.textContent = "Top 15 · Resets Monday";
       if (!globalBoard.length){
         var empty = document.createElement("li");
         empty.className = "lb-empty";
@@ -13688,7 +14167,7 @@ function renderBoard(){
       var w = weeklyWinners[lbWeekBack - 1];
       $("lbWeekLabel").textContent = weekLabel(w.week);
       $("lbWeekCount").textContent = "Past week " + lbWeekBack + " of " + weeklyWinners.length;
-      if (sub) sub.textContent = "Top 3 · " + weekLabel(w.week) + " · That week's winners";
+      if (sub) sub.textContent = "Top 3 · That week's winners";
       w.top.forEach(function(e, i){ list.appendChild(buildLbRow(e, i)); });
       /* under the podium: that week's Team Duel result (finished
          weekends only — renderLbDuelHistory guards the rest) */
@@ -13868,6 +14347,7 @@ function coopResolveName(){
   if (nameTakenByOther(name)){ coopStatusMsg = NAME_TAKEN_MSG; return ""; }
   myName = name;
   try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
+  ensureTransferCode();
   return name;
 }
 function coopTurnPlayerName(g){
@@ -14630,6 +15110,7 @@ function startDuelRun(team, name){
   if (name && name !== "Anonymous"){
     myName = name;
     try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
+    ensureTransferCode();
   }
   duelMode = true;
   duelMod = wheelShownFor(currentDuelWeekendId()) || wheelModifierFor(currentDuelWeekendId()); /* the weekend's modifier, with this player's rank-scaled value — the one the wheel showed, when it showed one */
@@ -15218,6 +15699,10 @@ document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){ e.preventDefault(); closeNamePrompt(); } /* Escape = Skip for now */
     return;
   }
+  if (typeof transferOpen !== "undefined" && transferOpen){
+    if (e.key === "Escape"){ e.preventDefault(); closeTransferCode(); }
+    return;
+  }
   if (btnCfgOpen){
     if (e.key === "Escape"){ e.preventDefault(); closeBtnCfg(); }
     return;
@@ -15262,9 +15747,15 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.11";
+var APP_VERSION = "1.12";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.12", notes:[
+    "Your name now comes with a transfer code, kept in Settings. Keep it somewhere safe: enter it on a new phone and your name and place on the board move with you. Scores now save with your code, so nobody else can overwrite the shared board.",
+    "First-load popups now take turns — Last Week results first, then What's new — so they never stack on top of each other.",
+    "Me is easier to browse: clearer section tabs that stay on one line, a scroll cue in the animal picker, and empty choices that look like choices.",
+    "Settled blocks are deeper and easier to read, the festive garland sits above the board instead of over it, and the leaderboard header is tidier on narrow phones."
+  ] },
   { version:"1.11", notes:[
     "The weekly Top 15 now keeps one record per person — your best score each — so there's room for everyone as more players join. The All-Time Top 3 is unchanged.",
     "Your last 50 Normal games now live under Me → History, newest first, kept on this device.",
@@ -15473,6 +15964,67 @@ var CHANGELOG_ENTRIES = [
 ];
 var changelogOpen = false;
 var changelogTimer = null;
+/* first-load popups take turns through one queue: Last Week first
+   (it is the time-sensitive one), then What's new. Neither is ever
+   shown over the other, and neither is dropped — an entry waits
+   while a panel, the tour or a game is in the way, and the next
+   one opens as soon as the first is dismissed. */
+var startupPopupQueue = [];
+var startupPopupActive = null;
+var startupPopupTimer = null;
+var weeklySummaryDecisionDone = false;
+function startupPopupBusy(){
+  if (tutorialOpen || controlChoiceOpen) return true;
+  if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || weeklySummaryOpen || adminOpen || transferOpen || namePromptOpen) return true;
+  var photo = $("photoPanel");
+  if (photo && !photo.hidden) return true;
+  return state === "playing";
+}
+function queueStartupPopup(name, openFn){
+  if (startupPopupActive === name) return;
+  for (var i = 0; i < startupPopupQueue.length; i++){
+    if (startupPopupQueue[i].name === name) return;
+  }
+  startupPopupQueue.push({ name:name, open:openFn, polls:0 });
+  pumpStartupPopupQueue();
+}
+function pumpStartupPopupQueue(){
+  if (!startupPopupActive && startupPopupQueue.length && !startupPopupBusy()){
+    startupPopupQueue.sort(function(a, b){
+      return (a.name === "weekly" ? 0 : 1) - (b.name === "weekly" ? 0 : 1);
+    });
+    var next = startupPopupQueue.shift();
+    startupPopupActive = next.name;
+    if (next.open() === false){
+      startupPopupActive = null;
+      pumpStartupPopupQueue();
+      return;
+    }
+  }
+  if (startupPopupQueue.length && !startupPopupTimer){
+    startupPopupTimer = setInterval(function(){
+      if (!startupPopupActive){
+        startupPopupQueue = startupPopupQueue.filter(function(entry){
+          return ++entry.polls <= 200; /* ~3 min blocked, then it retries next launch — seen flags are only set on show */
+        });
+      } /* while the first popup is being read, the next one simply waits its turn */
+      if (!startupPopupQueue.length){
+        clearInterval(startupPopupTimer);
+        startupPopupTimer = null;
+        return;
+      }
+      pumpStartupPopupQueue();
+    }, 900);
+  }
+  if (!startupPopupQueue.length && startupPopupTimer){
+    clearInterval(startupPopupTimer);
+    startupPopupTimer = null;
+  }
+}
+function finishStartupPopup(name){
+  if (startupPopupActive === name) startupPopupActive = null;
+  pumpStartupPopupQueue();
+}
 function seenVersion(){
   try{ return localStorage.getItem(LS_SEEN_VERSION); }catch(e){ return null; }
 }
@@ -15515,18 +16067,23 @@ function renderChangelog(list){
   });
 }
 function openChangelog(manual){
-  if (changelogOpen) return;
+  if (changelogOpen) return true;
+  if (manual && (weeklySummaryOpen || startupPopupActive === "weekly")){
+    queueStartupPopup("changelog", function(){ return openChangelog(true); });
+    return true;
+  }
   /* a manual tap (the version button) re-opens the latest notes even
      after they've been read — otherwise the button goes dead until
      the next version ships */
   var list = changelogEntriesToShow(seenVersion());
   if (!list.length && manual) list = CHANGELOG_ENTRIES.slice(0, 1);
-  if (!list.length) return; /* no entry for this version — nothing to show */
+  if (!list.length) return false; /* no entry for this version — nothing to show */
   renderChangelog(list);
   changelogOpen = true;
   if (state === "playing") togglePause(true);
   $("changelogBackdrop").hidden = false;
   $("changelogPanel").hidden = false;
+  return true;
 }
 function closeChangelog(){
   if (!changelogOpen) return;
@@ -15535,6 +16092,7 @@ function closeChangelog(){
   $("changelogPanel").hidden = true;
   markVersionSeen(); /* dismissed = read: not shown again until the next version */
   if (soundOn) sfx.ui();
+  finishStartupPopup("changelog");
 }
 $("changelogClose").addEventListener("click", closeChangelog);
 $("changelogOk").addEventListener("click", closeChangelog);
@@ -15801,19 +16359,18 @@ function maybeShowChangelog(){
     markVersionSeen(); /* this version has no changelog entry — baseline silently, no popup */
     return;
   }
-  /* poll gently until the coast is clear: no tour, picker or panel
-     open, and no game in progress — then show it exactly once */
+  /* join the startup queue once the Last Week decision is known,
+     so the weekly results always get their turn first. If the
+     shared record takes unusually long to answer (~18 s), join
+     anyway rather than lose the popup for the session — the queue
+     still stops the two ever stacking. The queue itself waits for
+     a clear coast: no tour, picker or panel open, no game running. */
   var changelogPolls = 0;
   changelogTimer = setInterval(function(){
-    /* ~3 min of waiting, then give up for the session: the version
-       button still opens the changelog, and it retries next launch */
     if (changelogOpen || ++changelogPolls > 200){ clearInterval(changelogTimer); changelogTimer = null; return; }
-    if (tutorialOpen || controlChoiceOpen) return;
-    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || weeklySummaryOpen || adminOpen || namePromptOpen) return;
-    if (!$("photoPanel").hidden) return;
-    if (state === "playing") return;
+    if (!weeklySummaryDecisionDone && changelogPolls <= 20) return;
     clearInterval(changelogTimer); changelogTimer = null;
-    openChangelog();
+    queueStartupPopup("changelog", function(){ return openChangelog(); });
   }, 900);
 }
 
@@ -15930,13 +16487,14 @@ function renderWeeklySummary(data){
   }
 }
 function openWeeklySummary(data){
-  if (weeklySummaryOpen) return;
+  if (weeklySummaryOpen) return true;
   renderWeeklySummary(data);
   weeklySummaryOpen = true;
   markWeeklySummarySeen(); /* shown = seen for this week, however it is dismissed */
   if (state === "playing") togglePause(true);
   $("weeklyBackdrop").hidden = false;
   $("weeklyPanel").hidden = false;
+  return true;
 }
 function closeWeeklySummary(){
   if (!weeklySummaryOpen) return;
@@ -15945,32 +16503,24 @@ function closeWeeklySummary(){
   $("weeklyPanel").hidden = true;
   markWeeklySummarySeen();
   if (soundOn) sfx.ui();
+  finishStartupPopup("weekly");
 }
 $("weeklyClose").addEventListener("click", closeWeeklySummary);
 $("weeklyOk").addEventListener("click", closeWeeklySummary);
 $("weeklyBackdrop").addEventListener("click", closeWeeklySummary);
 function maybeShowWeeklySummary(reached){
-  if (weeklySummarySeen()) return;
+  if (weeklySummarySeen()){ weeklySummaryDecisionDone = true; return; }
   var data = weeklySummaryData();
   if (!data.top.length && !data.duelEntries.length){
     if (reached) markWeeklySummarySeen(); /* the stores answered and there is genuinely nothing to summarise — skip this week */
+    weeklySummaryDecisionDone = true;
     return;
   }
-  /* poll gently until the coast is clear: no tour, picker or panel
-     open (the changelog included — it gets first turn), and no game
-     in progress — then show it exactly once */
-  var weeklySummaryPolls = 0;
-  weeklySummaryTimer = setInterval(function(){
-    /* ~3 min of waiting, then give up for the session — it retries
-       next launch, and the summary is only missed, never lost */
-    if (weeklySummaryOpen || weeklySummarySeen() || ++weeklySummaryPolls > 200){ clearInterval(weeklySummaryTimer); weeklySummaryTimer = null; return; }
-    if (tutorialOpen || controlChoiceOpen) return;
-    if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || adminOpen || namePromptOpen) return;
-    if (!$("photoPanel").hidden) return;
-    if (state === "playing") return;
-    clearInterval(weeklySummaryTimer); weeklySummaryTimer = null;
-    openWeeklySummary(data);
-  }, 900);
+  /* first in the startup queue — ahead of What's new. The queue
+     waits politely until no tour, picker or panel is open and no
+     game is running, then shows it exactly once. */
+  queueStartupPopup("weekly", function(){ return openWeeklySummary(data); });
+  weeklySummaryDecisionDone = true;
 }
 
 /* ================= first-launch name step =================
@@ -16032,6 +16582,7 @@ function saveNamePrompt(){
   err.hidden = true;
   myName = name;
   try{ localStorage.setItem(LS_MYNAME, name); }catch(e){}
+  ensureTransferCode();
   if (soundOn) sfx.ui();
   closeNamePrompt();
 }
