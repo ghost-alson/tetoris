@@ -5142,6 +5142,53 @@ var OWNER_DEVICE_IDS = [
 var privateSelf = false;
 try{ privateSelf = localStorage.getItem(LS_PRIVATE) === "1"; }catch(e){ /* storage unavailable — session defaults to off */ }
 var sharedBlocked = []; /* the shared blocklist: [{name, deviceId}] */
+/* Owner unblocks (1.2.1): the blocklist unions from both stores on
+   every load and save, which used to resurrect entries the owner
+   had just removed — the stored copies re-added them before the
+   write landed. The owner device now remembers its removals
+   (persisted, 30-day expiry) and mergeBlockedList filters them
+   out of every union, so the owner's list is authoritative on
+   both store writes. Non-owner devices never hold removals, so
+   their saves still union and cannot shrink the list. Removals
+   clear once a write confirms on both stores; if the mirror
+   write fails they stay, and the next owner save heals it. */
+var LS_BLOCK_REMOVALS = "tetoris_block_removals";
+var ownerBlockRemovals = [];
+try{
+  var rawRemovals = JSON.parse(localStorage.getItem(LS_BLOCK_REMOVALS) || "[]");
+  if (Array.isArray(rawRemovals)) ownerBlockRemovals = rawRemovals.filter(function(r){
+    return r && typeof r.key === "string" && r.key && Date.now() - (r.ts || 0) < 30 * 24 * 3600 * 1000;
+  });
+}catch(e){ ownerBlockRemovals = []; }
+function blockedEntryKey(b){
+  return (b && b.name ? b.name.toLowerCase() : "") + "|" + (b && b.deviceId ? b.deviceId : "");
+}
+function saveBlockRemovals(){
+  try{ localStorage.setItem(LS_BLOCK_REMOVALS, JSON.stringify(ownerBlockRemovals)); }catch(e){}
+}
+function noteOwnerBlockRemoval(b){
+  var key = blockedEntryKey(b);
+  ownerBlockRemovals = ownerBlockRemovals.filter(function(r){ return r.key !== key; });
+  ownerBlockRemovals.push({ key:key, ts:Date.now() });
+  saveBlockRemovals();
+}
+function forgetBlockRemovalsFor(name, deviceId){
+  var nk = name ? name.toLowerCase() : "";
+  ownerBlockRemovals = ownerBlockRemovals.filter(function(r){
+    var parts = r.key.split("|");
+    return !(nk && parts[0] === nk) && !(deviceId && parts[1] === deviceId);
+  });
+  saveBlockRemovals();
+}
+function mergeBlockedList(pool){
+  var list = normalizeBlocked(pool);
+  if (ownerBlockRemovals.length && typeof isOwnerAdmin === "function" && isOwnerAdmin()){
+    var removed = {};
+    ownerBlockRemovals.forEach(function(r){ removed[r.key] = 1; });
+    list = list.filter(function(b){ return !removed[blockedEntryKey(b)]; });
+  }
+  return list;
+}
 function normalizeBlocked(list){
   var out = [], seen = {};
   if (Array.isArray(list)) list.forEach(function(e){
@@ -7617,7 +7664,7 @@ function fetchGlobalInner(){
        device has seen (either store, or its own cache) merges in */
     var blockedPool = [];
     candidates.forEach(function(r){ blockedPool = blockedPool.concat(r.blocked || []); });
-    sharedBlocked = normalizeBlocked(blockedPool);
+    sharedBlocked = mergeBlockedList(blockedPool); /* owner removals stay removed */
     var live = [], liveSeen = {};
     var dirty = false; /* a legacy record or a week rollover — write the merged record back */
     candidates.forEach(function(r){
@@ -7808,7 +7855,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
       var mergedDuel = normalizeDuel(duelPool);
       var mergedCoop = normalizeCoop(coopPool);
       var mergedPhotos = normalizePhotos(photoPool);
-      sharedBlocked = normalizeBlocked(blockedPool); /* the blocklist unions on every save, like everything else */
+      sharedBlocked = mergeBlockedList(blockedPool); /* unions on every save — minus owner removals (1.2.1) */
       /* privacy enforcement at the write: a blocked identity's
          entries (by device id, and by name for blocklisted names)
          are stripped from the merged record, and while THIS device
@@ -7922,6 +7969,9 @@ function pushBoardInner(boardToPush, allTimeToPush){
        BOTH stores to say yes, and the backend promise is always
        false while the URL is empty, so every mirror-only save ran
        the whole read-merge-write twice. */
+    if (res[0].ok && (res[1] || !MIRROR_WRITE_ENABLED) && ownerBlockRemovals.length){
+      ownerBlockRemovals = []; saveBlockRemovals(); /* both stores carry the owner's list now */
+    }
     if ((res[0].ok && (res[1] || !MIRROR_WRITE_ENABLED)) || (res[1] && (!GLOBAL_BACKEND_URL || transferBackendRejected))) return true;
     /* a store refused (or timed out) — one full retry on a fresh
        read + merge; the merge is union-based, so a retry can never
@@ -17019,13 +17069,21 @@ function renderAdminList(){
     un.className = "admin-unblock";
     un.textContent = "Unblock";
     un.addEventListener("click", function(){
+      noteOwnerBlockRemoval(b); /* before the write, so the union cannot resurrect it */
       sharedBlocked = sharedBlocked.filter(function(x){ return !(x.name === b.name && x.deviceId === b.deviceId); });
       saveGlobalCache();
-      pushBoard(globalBoard, allTimeTop);
-      $("adminStatus").textContent = "Unblocked " + label + " — their Private Mode lock is lifted.";
       renderAdminList();
       syncPrivateUI();
       if (soundOn) sfx.ui();
+      var st = $("adminStatus");
+      if (st) st.textContent = "Unblocking " + label + "…";
+      pushBoard(globalBoard, allTimeTop).then(function(ok){
+        renderAdminList();
+        if (!st) return;
+        st.textContent = ok
+          ? "Unblocked " + label + " — their Private Mode lock is lifted."
+          : "Couldn't reach the shared record — " + label + " is unblocked on this device and will sync on the next save. Tap Unblock again to retry now.";
+      });
     });
     row.appendChild(nm);
     row.appendChild(un);
@@ -17075,6 +17133,7 @@ function adminBlockByName(rawName){
     if (status) status.textContent = "That's your own name — it can't be blocked.";
     return;
   }
+  forgetBlockRemovalsFor(name, captured);
   sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:name, deviceId:captured }]));
   saveGlobalCache();
   stripBlockedEntries();
@@ -17114,6 +17173,7 @@ function adminBlockByDeviceId(raw){
     if (status) status.textContent = "That's one of the owner's devices — it can't be blocked.";
     return;
   }
+  forgetBlockRemovalsFor("", dv);
   sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:"", deviceId:dv }]));
   saveGlobalCache();
   stripBlockedEntries();
@@ -19176,9 +19236,15 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.2.0";
+var APP_VERSION = "1.2.1";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  /* 1.2.1 shipped silently at Alson's word — no patch notes.
+     The empty-notes entry stays so release order still knows
+     1.2.1 is newer than 1.2.0; changelogEntriesToShow filters
+     empty entries out, so no What's-new popup fires for it and
+     older devices still get the 1.2.0 notes. */
+  { version:"1.2.1", notes:[] },
   { version:"1.2.0", notes:[
     "Your Me card can wear a banner now: pick a preset scene, or upload your own photo and drag and zoom it into place. Find it in Me, under Style, then Banner.",
     "Tap any player on the leaderboard or in the duel lists to see their profile — their own Me page, with banner, title, wins, level, best score, equipped style, titles, boss crowns and duel team.",
@@ -19492,11 +19558,11 @@ function markVersionSeen(){
    silent and the version is baselined instead. (An unknown version
    still gets everything, since the walk never meets it.) */
 function changelogEntriesToShow(seen){
-  if (!seen) return CHANGELOG_ENTRIES.slice(0, 1);
   var out = [];
   for (var i = 0; i < CHANGELOG_ENTRIES.length; i++){
-    if (CHANGELOG_ENTRIES[i].version === seen) break;
-    out.push(CHANGELOG_ENTRIES[i]);
+    if (seen && CHANGELOG_ENTRIES[i].version === seen) break;
+    if (CHANGELOG_ENTRIES[i].notes.length) out.push(CHANGELOG_ENTRIES[i]);
+    if (!seen && out.length) break;
   }
   return out;
 }
@@ -19549,7 +19615,10 @@ function openChangelog(manual){
      after they've been read — otherwise the button goes dead until
      the next version ships */
   var list = changelogEntriesToShow(seenVersion());
-  if (!list.length && manual) list = CHANGELOG_ENTRIES.slice(0, 1);
+  if (!list.length && manual){
+    var latest = CHANGELOG_ENTRIES.filter(function(e){ return e.notes.length; })[0];
+    list = latest ? [latest] : [];
+  }
   if (!list.length) return false; /* no entry for this version — nothing to show */
   renderChangelog(list);
   changelogOpen = true;
