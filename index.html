@@ -192,9 +192,9 @@
          never steals a tap meant for the button next door. */
       .icon-sound-btn::after{ content:""; position:absolute; inset:-5px; border-radius:50%; }
       /* profile avatar — a bigger circle at the very top of the rail,
-         showing the animal picked in the wardrobe's Profile tab.
-         Tapping it opens the wardrobe straight on that tab. It is a
-         door, not a toggle, so it never greys out like the toggles. */
+         showing the animal picked in Me, under Style. Tapping it
+         opens Me on its home cards. It is a door, not a toggle, so
+         it never greys out like the toggles. */
       .profile-avatar-btn{
         position:relative;
         width:58px; height:58px; min-height:58px; border-radius:50%; cursor:pointer;
@@ -812,6 +812,24 @@
       .lb-row .lb-rank{ font-family:"Baloo 2",sans-serif; font-weight:800; width:40px; flex:0 0 40px; text-align:center; display:flex; align-items:center; justify-content:center; }
       .lb-row .lb-rank svg{ width:30px; height:27.5px; display:block; }
       .lb-row .lb-name{ flex:1 1 auto; min-width:0; font-weight:800; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      /* the who-block: name line + the worn title as one quiet
+         small line under it — no pill, the same in every list */
+      .lb-row .lb-who{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; }
+      .lb-row .lb-who .lb-name{ flex:0 1 auto; }
+      .lb-row .lb-title{ font-size:.68rem; font-weight:700; color:var(--accent-deep); opacity:.78; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .wd-id-title{ font-size:.68rem; font-weight:700; color:var(--accent-deep); opacity:.82; line-height:1.3; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .title-list{ display:flex; flex-direction:column; gap:6px; }
+      .title-row{
+        display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:12px;
+        background:var(--chip); border:2px solid var(--panel-edge); cursor:pointer;
+      }
+      .title-row.selected{ border-color:var(--accent); box-shadow:inset 0 -3px 0 var(--accent); }
+      .title-row.locked{ cursor:default; color:var(--muted); }
+      .title-main{ flex:1 1 auto; min-width:0; }
+      .title-name{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.98rem; line-height:1.2; }
+      .title-desc{ font-size:.76rem; font-weight:700; color:var(--muted); line-height:1.35; }
+      .title-side{ flex:0 0 auto; font-size:.76rem; font-weight:800; color:var(--accent-deep); white-space:nowrap; }
+      .title-row.locked .title-side{ color:var(--muted); }
       .lb-row .lb-score{ font-family:"Baloo 2",sans-serif; font-weight:800; flex:0 0 auto; }
       /* podium: gold #1, silver #2, bronze #3 — ranks 4–15 stay plain */
       .lb-row.r1{ background:linear-gradient(135deg, rgba(255,217,61,.55), rgba(255,181,46,.32)); border-color:#d9a812; }
@@ -1894,13 +1912,21 @@
       .wd-panel[hidden]{ display:none; }
       .wd-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
       .wd-head h2{ font-family:"Baloo 2",sans-serif; font-size:1.3rem; line-height:1.1; margin:0; }
-      /* identity header card: animal, name, current look, best score
-         and board rank — the at-a-glance summary above the sections */
-      .wd-id{
-        display:flex; align-items:center; gap:12px; margin-bottom:12px;
-        border:2px solid var(--panel-edge); background:var(--chip);
-        border-radius:16px; padding:10px 12px;
+      /* the Me home hero (1.14 redesign): a pink gradient profile
+         card — animal, name, the worn title as one quiet line, best
+         score and board rank, the Solo / Team / Boss win counts as
+         number-over-label cells (no emojis — the title carries one),
+         and the level XP bar along the bottom */
+      .wd-hero{
+        margin-bottom:12px; border-radius:18px; padding:14px; color:#fff;
+        background:linear-gradient(135deg,#f49ac1,#e5639a);
+        box-shadow:0 10px 26px rgba(229,99,154,.30);
       }
+      @media (prefers-color-scheme: dark){
+        .wd-hero{ background:linear-gradient(135deg,#c2185b,#8e2450); box-shadow:0 10px 26px rgba(0,0,0,.4); }
+      }
+      .wd-hero-row{ display:flex; align-items:center; gap:12px; }
+      .wd-hero .wd-id-avatar{ border-color:#f7c948; background:rgba(255,255,255,.28); }
       .wd-id-avatar{
         position:relative;
         width:56px; height:56px; min-height:56px; border-radius:50%; flex:0 0 auto; cursor:pointer;
@@ -1909,37 +1935,58 @@
       }
       .wd-id-avatar:active{ transform:scale(.94); }
       .wd-id-main{ flex:1 1 auto; min-width:0; text-align:left; }
-      .wd-id-name{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.15rem; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      .wd-win-lines{ font-size:.74rem; font-weight:700; color:var(--muted); line-height:1.35; margin-top:2px; }
+      .wd-id-name{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.19rem; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .wd-hero .wd-id-title{ color:#fff; opacity:.92; font-size:.75rem; }
       .wd-id-side{ flex:0 0 auto; text-align:right; }
-      .wd-id-best{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.3rem; line-height:1.05; color:var(--accent-deep); }
-      @media (prefers-color-scheme: dark){ .wd-id-best{ color:var(--accent); } }
-      .wd-id-bestk{ font-size:.58rem; font-weight:900; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
-      .wd-id-rank{ font-size:.72rem; font-weight:800; margin-top:3px; }
-      /* the player level row under the identity card: level, the XP
-         bar to the next level, and the XP count */
-      .wd-level{ display:flex; align-items:center; gap:8px; margin-bottom:12px; border:2px solid var(--panel-edge); background:var(--chip); border-radius:12px; padding:8px 12px; }
-      .wd-level-label{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; color:var(--accent-deep); white-space:nowrap; }
-      @media (prefers-color-scheme: dark){ .wd-level-label{ color:var(--accent); } }
-      .wd-xpbar{ flex:1 1 auto; height:10px; border-radius:999px; background:var(--panel-edge); overflow:hidden; }
-      .wd-xpbar i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#ffd23f,#e0ac1e); }
-      .wd-level-next{ font-size:.72rem; font-weight:800; color:var(--muted); white-space:nowrap; }
-      /* the three main sections, then the smaller Style sub-tabs */
-      .wd-main-tabs{ margin:0 0 10px; }
-      /* four section tabs share the row by label length (Achievements
-         gets the widest share) and shrink with the viewport instead
-         of wrapping; inactive tabs keep full-strength ink on the
-         chip colour, the active one is the pink pill with a deep
-         underline — the two states cannot be confused */
-      .wd-main-tabs .lb-tab{
-        font-size:clamp(.72rem, 3.2vw, .92rem); padding:9px 2px; min-height:42px;
-        min-width:0; white-space:nowrap; color:var(--ink);
+      .wd-id-best{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.19rem; line-height:1.05; }
+      .wd-id-bestk{ font-size:.58rem; font-weight:900; letter-spacing:.09em; text-transform:uppercase; opacity:.85; }
+      /* the win counts: three cells, number over uppercase label,
+         always all three (0 allowed) so the hero never changes shape */
+      .wd-trio{ display:flex; gap:8px; margin-top:11px; }
+      .wd-trio-cell{ flex:1 1 0; background:rgba(255,255,255,.30); border-radius:12px; padding:7px 4px; text-align:center; }
+      .wd-trio-cell b{ font-family:"Baloo 2",sans-serif; font-size:1rem; display:block; line-height:1.1; }
+      .wd-trio-cell span{ font-size:.6rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.9; }
+      /* the level row along the hero's bottom edge */
+      .wd-hero-xp{ margin-top:11px; }
+      .wd-hero-xp-row{ display:flex; justify-content:space-between; gap:8px; font-size:.69rem; font-weight:800; }
+      .wd-level-label{ white-space:nowrap; }
+      .wd-level-next{ white-space:nowrap; opacity:.9; }
+      .wd-xpbar{ height:7px; border-radius:999px; background:rgba(255,255,255,.45); overflow:hidden; margin-top:4px; }
+      .wd-xpbar i{ display:block; height:100%; border-radius:999px; background:#fff; }
+      /* a section opened from a home card: back arrow + title */
+      .wd-sec-bar{ display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+      .wd-sec-bar[hidden]{ display:none; }
+      .wd-back{
+        flex:0 0 auto; width:36px; height:36px; border-radius:50%; cursor:pointer;
+        border:2px solid var(--panel-edge); background:var(--chip); color:var(--ink);
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.15rem; line-height:1;
+        display:flex; align-items:center; justify-content:center; padding:0 0 2px;
       }
-      .wd-main-tabs .lb-tab:nth-child(1){ flex:0.78 1 0; }
-      .wd-main-tabs .lb-tab:nth-child(2){ flex:1.58 1 0; }
-      .wd-main-tabs .lb-tab:nth-child(3){ flex:0.78 1 0; }
-      .wd-main-tabs .lb-tab:nth-child(4){ flex:0.98 1 0; }
-      .wd-main-tabs .lb-tab.on{ box-shadow:inset 0 -3px 0 var(--accent-deep); }
+      .wd-back:active{ transform:scale(.94); }
+      .wd-sec-title{ font-family:"Baloo 2",sans-serif; font-size:1.12rem; font-weight:800; margin:0; }
+      /* the home cards: two columns, Stats wide. Headers are clean
+         text labels only — no emoji icons (Alson, 2026-12-12) */
+      .me-cards{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .me-card{
+        border:2px solid var(--panel-edge); background:var(--chip); color:var(--ink);
+        border-radius:16px; padding:12px; cursor:pointer; text-align:left;
+        font:inherit; min-height:86px; display:flex; flex-direction:column;
+      }
+      .me-card:active{ transform:scale(.98); }
+      .me-card.wide{ grid-column:1 / -1; min-height:0; }
+      .me-card-label{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; line-height:1.15; }
+      .me-card-big{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.19rem; line-height:1.15; color:var(--accent-deep); margin-top:3px; }
+      @media (prefers-color-scheme: dark){ .me-card-big{ color:var(--accent); } }
+      .me-card-sub{ font-size:.72rem; font-weight:700; color:var(--muted); line-height:1.35; margin-top:2px; }
+      @media (max-width:380px){
+        .wd-hero{ padding:12px; }
+        .wd-hero .wd-id-avatar{ width:48px; height:48px; min-height:48px; font-size:1.6rem; }
+        .wd-id-name{ font-size:1.05rem; }
+        .wd-id-best{ font-size:1.05rem; }
+        .wd-hero .wd-id-title{ font-size:.66rem; }
+      }
+      .me-card-graph{ display:block; width:100%; margin-top:8px; border-radius:10px;
+        background:linear-gradient(180deg, rgba(255,125,156,.22), rgba(255,125,156,.05)); }
       /* Style sub-tabs are plain text with an underline marking the
          active one — deliberately not pills, so this second level
          reads clearly differently from the section pills above it */
@@ -2050,6 +2097,38 @@
       .stat-k{ font-size:.7rem; font-weight:800; letter-spacing:.04em; color:var(--muted); margin-top:3px; text-transform:uppercase; }
       .hist-list{ display:flex; flex-direction:column; gap:5px; }
       .hist-row{ display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:10px; background:var(--chip); border:1.5px solid transparent; }
+      /* Stats extras (1.14): the score graph and days-played heatmap */
+      .wd-sec-head{ font-family:"Baloo 2",sans-serif; font-size:.95rem; font-weight:800; margin:16px 0 8px; color:var(--ink); }
+      .score-graph-wrap{ background:var(--chip); border:1.5px solid var(--panel-edge); border-radius:12px; padding:8px 6px 2px; }
+      .score-graph{ display:block; width:100%; }
+      .graph-note{ margin-top:6px; }
+      .heatmap-wrap{ background:var(--chip); border:1.5px solid var(--panel-edge); border-radius:12px; padding:10px; }
+      .heatmap-months{ display:grid; gap:3px; margin-bottom:4px; }
+      .heatmap-months span{ font-size:.6rem; font-weight:800; color:var(--muted); line-height:1; overflow:visible; white-space:nowrap; }
+      .heatmap{ display:grid; grid-template-rows:repeat(7, 1fr); grid-auto-flow:column; gap:3px; }
+      .hm-cell{ aspect-ratio:1; border-radius:3px; background:var(--panel); border:1px solid var(--panel-edge); }
+      .hm-cell.played{ background:var(--accent); border-color:var(--accent-deep); }
+      .hm-cell.future{ background:transparent; border-color:transparent; }
+      /* Unwrapped (1.14): the recap card, cycler and popup */
+      .uw-cycler{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; }
+      .uw-cycler-label{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1rem; }
+      .uw-card{
+        border-radius:18px; padding:18px 14px 14px; color:#fff;
+        background:linear-gradient(150deg,#ff8fab 0%,#c2185b 55%,#6a1b9a 100%);
+        box-shadow:0 10px 26px rgba(194,24,91,.30); margin:0 0 10px;
+      }
+      .uw-card-head{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.25rem; text-align:center; line-height:1.2; }
+      .uw-card-who{ text-align:center; font-weight:800; font-size:.92rem; opacity:.92; margin-top:2px; }
+      .uw-card-empty{ text-align:center; font-weight:700; font-size:.88rem; line-height:1.5; margin:12px 6px 6px; }
+      .uw-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+      .uw-tile{ background:rgba(255,255,255,.14); border-radius:12px; padding:10px 6px 8px; text-align:center; }
+      .uw-v{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.3rem; line-height:1.1; }
+      .uw-k{ font-size:.68rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; opacity:.85; margin-top:2px; }
+      .uw-fine{ font-size:.7rem; font-weight:700; opacity:.8; text-align:center; line-height:1.45; margin:12px 8px 2px; }
+      .uw-save-btn{ width:100%; margin:0 0 6px; }
+      .uw-body{ overflow-y:auto; padding:2px; }
+      .uw-actions{ display:flex; gap:8px; margin-top:10px; }
+      .uw-actions .bigbtn{ flex:1 1 0; }
       .hist-rank{ font-family:"Baloo 2",sans-serif; font-weight:800; width:40px; flex:0 0 40px; text-align:center; color:var(--muted); }
       .hist-main{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
       .hist-score{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.05rem; }
@@ -3197,28 +3276,34 @@
         <h2 id="wdTitle">Me</h2>
         <button class="lb-close" id="wdClose" type="button" aria-label="Close Me">✕</button>
       </div>
-      <div class="wd-id">
-        <button class="wd-id-avatar" id="wdIdAvatar" type="button" aria-label="Change your profile animal" title="Change your profile animal"><img class="avatar-photo" id="wdIdImg" alt="" hidden /><span id="wdIdEmoji">👤</span></button>
-        <div class="wd-id-main">
-          <div class="wd-id-name" id="wdIdName">You</div>
-          <div class="wd-win-lines" id="wdWinLines"></div>
+      <div class="wd-hero" id="wdHero">
+        <div class="wd-hero-row">
+          <button class="wd-id-avatar" id="wdIdAvatar" type="button" aria-label="Change your profile animal" title="Change your profile animal"><img class="avatar-photo" id="wdIdImg" alt="" hidden /><span id="wdIdEmoji">👤</span></button>
+          <div class="wd-id-main">
+            <div class="wd-id-name" id="wdIdName">You</div>
+            <div class="wd-id-title" id="wdIdTitle" hidden></div>
+          </div>
+          <div class="wd-id-side">
+            <div class="wd-id-best" id="wdIdBest">—</div>
+            <div class="wd-id-bestk">Best</div>
+          </div>
         </div>
-        <div class="wd-id-side">
-          <div class="wd-id-best" id="wdIdBest">—</div>
-          <div class="wd-id-bestk">Best score</div>
-          <div class="wd-id-rank" id="wdIdRank"></div>
+        <div class="wd-trio">
+          <div class="wd-trio-cell"><b id="wdTrioSolo">0</b><span>Solo</span></div>
+          <div class="wd-trio-cell"><b id="wdTrioTeam">0</b><span>Team</span></div>
+          <div class="wd-trio-cell"><b id="wdTrioBoss">0</b><span>Boss</span></div>
+        </div>
+        <div class="wd-hero-xp" id="wdIdLevel">
+          <div class="wd-hero-xp-row">
+            <span class="wd-level-label" id="wdIdLevelLabel">Level 1</span>
+            <span class="wd-level-next" id="wdIdLevelNext"></span>
+          </div>
+          <div class="wd-xpbar"><i id="wdIdXpFill"></i></div>
         </div>
       </div>
-      <div class="wd-level" id="wdIdLevel">
-        <span class="wd-level-label" id="wdIdLevelLabel">Level 1</span>
-        <div class="wd-xpbar"><i id="wdIdXpFill"></i></div>
-        <span class="wd-level-next" id="wdIdLevelNext"></span>
-      </div>
-      <div class="lb-tabs wd-main-tabs" role="tablist" aria-label="Me sections">
-        <button class="lb-tab on" id="wdSecStyle" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Style</button>
-        <button class="lb-tab" id="wdSecAch" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Achievements</button>
-        <button class="lb-tab" id="wdSecStats" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Stats</button>
-        <button class="lb-tab" id="wdSecHistory" type="button" role="tab" aria-controls="wdBody" aria-selected="false">History</button>
+      <div class="wd-sec-bar" id="wdSecBar" hidden>
+        <button class="wd-back" id="wdBack" type="button" aria-label="Back to Me home">‹</button>
+        <h3 class="wd-sec-title" id="wdSecTitle"></h3>
       </div>
       <div class="lb-tabs wd-tabs" id="wdSubTabs" role="tablist" aria-label="Style categories">
         <button class="lb-tab on" id="wdTabPieces" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Pieces</button>
@@ -3561,6 +3646,23 @@
       <div class="ws-top" id="weeklyTop"></div>
       <div class="ws-body" id="weeklyBody"></div>
       <button class="bigbtn ws-gotit" id="weeklyOk" type="button">Got it</button>
+    </section>
+
+    <!-- Unwrapped — the monthly / yearly recap popup. Shown once on
+         the first launch after a month (or year) with real play
+         rolls over, queued after Last Week and What's new. The
+         same card lives in Me → Unwrapped all month. -->
+    <div class="lb-backdrop uw-backdrop" id="unwrappedBackdrop" hidden></div>
+    <section class="lb-panel uw-panel" id="unwrappedPanel" hidden role="dialog" aria-modal="true" aria-labelledby="unwrappedTitle">
+      <div class="lb-head">
+        <h2 id="unwrappedTitle">🎁 Unwrapped</h2>
+        <button class="lb-close" id="unwrappedClose" type="button" aria-label="Close Unwrapped">✕</button>
+      </div>
+      <div class="uw-body" id="unwrappedBody"></div>
+      <div class="uw-actions">
+        <button class="bigbtn uw-save" id="unwrappedSave" type="button">Save picture</button>
+        <button class="bigbtn uw-gotit" id="unwrappedOk" type="button">Got it</button>
+      </div>
     </section>
 
     <!-- credits — every credit in the game lives in this one popup:
@@ -3923,7 +4025,7 @@ var boardWeek = "";           /* ISO week id ("2026-W48") the live board belongs
 var weeklyWinners = [];       /* past weeks' podiums: [{week, top:[{name, score} ×3]}], newest week first */
 var allTimeTop = [];          /* the all-time top 3 — never resets */
 var myName = "";              /* this player's last claimed leaderboard name (this device) */
-var maxCombo = 0, tspinCount = 0, piecesPlaced = 0, playMs = 0, tetrisGame = 0, perfectClearGame = 0; /* per-game stats for the game-over screen (tetrisGame & perfectClearGame also feed the wardrobe unlocks) */
+var maxCombo = 0, tspinCount = 0, tspinDoubleGame = 0, piecesPlaced = 0, playMs = 0, tetrisGame = 0, perfectClearGame = 0; /* per-game stats for the game-over screen (tetrisGame & perfectClearGame also feed the wardrobe unlocks) */
 var tetrisRun = 0, tetrisRunBest = 0, lateLinesGame = 0; /* per-game trackers for the Back-to-Back (consecutive Tetrises) and Comeback Kid (lines cleared at level 8+) achievements */
 var state = "ready"; /* ready | playing | paused | over */
 var dropCounter, lockCounter, lockResets, lastMoveWasRotate, lastKickIndex;
@@ -3961,7 +4063,7 @@ function savePausedSnapshot(){
       holdType: holdType || null, holdUsed: !!holdUsed,
       current: { type:current.type, shape:current.shape.map(function(r){ return r.slice(); }), rot:current.rot, x:current.x, y:current.y },
       score:score, lines:lines, level:level, combo:combo, b2b:!!b2b,
-      maxCombo:maxCombo, tspinCount:tspinCount, piecesPlaced:piecesPlaced, playMs:playMs,
+      maxCombo:maxCombo, tspinCount:tspinCount, tspinDoubleGame:tspinDoubleGame, piecesPlaced:piecesPlaced, playMs:playMs,
       tetrisGame:tetrisGame, perfectClearGame:perfectClearGame,
       tetrisRun:tetrisRun, tetrisRunBest:tetrisRunBest, lateLinesGame:lateLinesGame,
       dropCounter:dropCounter || 0, lockCounter:lockCounter || 0, lockResets:lockResets || 0,
@@ -4021,6 +4123,7 @@ function loadPausedSnapshot(){
   if (!num(s.combo, -1, 999999) || Math.floor(s.combo) !== s.combo) return bad();
   if (!num(s.playMs, 0, 86400000)) return bad();
   if (!num(s.maxCombo, 0, 999999) || !num(s.tspinCount, 0, 999999) || !num(s.piecesPlaced, 0, 999999)) return bad();
+  if (s.tspinDoubleGame != null && !num(s.tspinDoubleGame, 0, 999999)) return bad(); /* absent in pre-1.14 snapshots */
   if (s.clearingRows !== null && !Array.isArray(s.clearingRows)) return bad();
   if (Array.isArray(s.clearingRows)){
     for (var cr = 0; cr < s.clearingRows.length; cr++){
@@ -4098,7 +4201,7 @@ function restorePausedSnapshot(){
   holdType = s.holdType; holdUsed = s.holdUsed;
   current = { type:s.current.type, shape:s.current.shape.map(function(r){ return r.slice(); }), rot:s.current.rot, x:s.current.x, y:s.current.y };
   score = s.score; lines = s.lines; level = s.level; combo = s.combo; b2b = s.b2b;
-  maxCombo = s.maxCombo || 0; tspinCount = s.tspinCount || 0; piecesPlaced = s.piecesPlaced || 0; playMs = s.playMs || 0;
+  maxCombo = s.maxCombo || 0; tspinCount = s.tspinCount || 0; tspinDoubleGame = s.tspinDoubleGame || 0; piecesPlaced = s.piecesPlaced || 0; playMs = s.playMs || 0;
   tetrisGame = s.tetrisGame || 0; perfectClearGame = s.perfectClearGame || 0;
   tetrisRun = s.tetrisRun || 0; tetrisRunBest = s.tetrisRunBest || 0; lateLinesGame = s.lateLinesGame || 0;
   dropCounter = s.dropCounter || 0; lockCounter = s.lockCounter || 0; lockResets = s.lockResets || 0;
@@ -5672,6 +5775,26 @@ function markBossBeaten(kind){
   if (kind && !bossBeaten[kind]){ bossBeaten[kind] = true; saveBossBeaten(); }
   refreshBossCrowns();
 }
+/* Hard Mode wins, tracked from 1.14 for the flex titles (Dragon
+   Slayer, Boss Slayer) — earlier Hard wins were never recorded, so
+   they cannot be credited honestly; the count starts now. */
+var LS_BOSS_HARD_BEATEN = "tetoris_boss_hard_beaten";
+var bossHardBeaten = {};
+function loadBossHardBeaten(){
+  bossHardBeaten = {};
+  try{
+    var d = JSON.parse(localStorage.getItem(LS_BOSS_HARD_BEATEN) || "null");
+    if (d && typeof d === "object" && !Array.isArray(d)){
+      for (var k in d){ if (d[k] === true && /^[a-z0-9_-]{1,24}$/.test(k)) bossHardBeaten[k] = true; }
+    }
+  }catch(e){ bossHardBeaten = {}; }
+}
+function saveBossHardBeaten(){
+  try{ localStorage.setItem(LS_BOSS_HARD_BEATEN, JSON.stringify(bossHardBeaten)); }catch(e){}
+}
+function markBossHardBeaten(kind){
+  if (kind && !bossHardBeaten[kind]){ bossHardBeaten[kind] = true; saveBossHardBeaten(); }
+}
 function refreshBossCrowns(){
   var c = document.getElementById("bossCrownSpaceship");
   if (c) c.hidden = !bossBeaten.spaceship;
@@ -5758,6 +5881,8 @@ function normalizeDuel(list){
     var o = { w:w, name:n, score:s, team:team };
     var av = cleanAnimal(e.a);
     if (av) o.a = av;
+    var tv = cleanTitle(e.tt);
+    if (tv) o.tt = tv;
     var dv = cleanDeviceId(e.d != null ? e.d : (e.device != null ? e.device : e.deviceId));
     if (dv) o.d = dv;
     var rts = Number(e.ts); /* when the run was recorded, if the entry carries it */
@@ -6263,7 +6388,7 @@ function takeGameSnapshot(){
     holdType: holdType, holdUsed: holdUsed, holdMarble: holdMarble,
     current: { type:current.type, shape:current.shape.map(function(r){ return r.slice(); }), rot:current.rot, x:current.x, y:current.y, golden: !!current.golden, marble: !!current.marble },
     score:score, lines:lines, level:level, combo:combo, b2b:!!b2b,
-    maxCombo:maxCombo, tspinCount:tspinCount, piecesPlaced:piecesPlaced, playMs:playMs,
+    maxCombo:maxCombo, tspinCount:tspinCount, tspinDoubleGame:tspinDoubleGame, piecesPlaced:piecesPlaced, playMs:playMs,
     tetrisGame:tetrisGame, perfectClearGame:perfectClearGame,
     tetrisRun:tetrisRun, tetrisRunBest:tetrisRunBest, lateLinesGame:lateLinesGame,
     modTetrisScore:modTetrisScore, lastLockGain:lastLockGain,
@@ -6284,7 +6409,7 @@ function restoreGameSnapshot(s){
   if (s.current.golden) current.golden = true;
   if (s.current.marble) current.marble = true;
   score = s.score; lines = s.lines; level = s.level; combo = s.combo; b2b = s.b2b;
-  maxCombo = s.maxCombo; tspinCount = s.tspinCount; piecesPlaced = s.piecesPlaced; playMs = s.playMs;
+  maxCombo = s.maxCombo; tspinCount = s.tspinCount; tspinDoubleGame = s.tspinDoubleGame || 0; piecesPlaced = s.piecesPlaced; playMs = s.playMs;
   tetrisGame = s.tetrisGame; perfectClearGame = s.perfectClearGame;
   tetrisRun = s.tetrisRun; tetrisRunBest = s.tetrisRunBest; lateLinesGame = s.lateLinesGame;
   modTetrisScore = s.modTetrisScore; lastLockGain = s.lastLockGain;
@@ -6688,6 +6813,8 @@ function normalizeTopList(list, cap, onePerIdentity){
       if (!kept.a && av2) kept.a = av2;
       var lv2 = cleanLevel(e.lvl);
       if (!kept.lvl && lv2) kept.lvl = lv2;
+      var tt2 = cleanTitle(e.tt);
+      if (!kept.tt && tt2) kept.tt = tt2;
       return;
     }
     var o = { name:n, score:s };
@@ -6695,6 +6822,8 @@ function normalizeTopList(list, cap, onePerIdentity){
     if (av) o.a = av;
     var lv = cleanLevel(e.lvl); /* the player's level when the score was claimed */
     if (lv) o.lvl = lv;
+    var tt = cleanTitle(e.tt); /* the player's worn title, when the entry carries one */
+    if (tt) o.tt = tt;
     if (dv) o.d = dv;
     seen[key] = o;
     out.push(o);
@@ -6868,7 +6997,7 @@ function extractJsonObject(text){
    keys are read leniently: {n, s} or {name/player, score}. */
 function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
   var out = [], seen = {};
-  function add(n, s, a, d){
+  function add(n, s, a, d, tt){
     s = cleanScore(s); n = cleanChampionName(n);
     if (s <= 0) return;
     var dv = cleanDeviceId(d);
@@ -6884,12 +7013,16 @@ function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
       if (!kept.d && dv) kept.d = dv;
       var av2 = cleanAnimal(a);
       if (!kept.a && av2) kept.a = av2;
+      var tt2 = cleanTitle(tt);
+      if (!kept.tt && tt2) kept.tt = tt2;
       return;
     }
     var o = { name:n, score:s };
     var av = cleanAnimal(a);
     if (av) o.a = av;
     if (dv) o.d = dv;
+    var tv = cleanTitle(tt);
+    if (tv) o.tt = tv;
     seen[key] = o;
     out.push(o);
   }
@@ -6897,7 +7030,7 @@ function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
     if (!e) return;
     add(e.n != null ? e.n : (e.name != null ? e.name : e.player),
         e.s != null ? e.s : e.score, e.a,
-        e.d != null ? e.d : (e.device != null ? e.device : e.deviceId));
+        e.d != null ? e.d : (e.device != null ? e.device : e.deviceId), e.tt);
   });
   add(champName, champScore, null, champDeviceId);
   out.sort(function(a, b){ return b.score - a.score; });
@@ -7190,6 +7323,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
     if (e.a) o.a = e.a;
     if (e.d) o.d = e.d;
     if (e.lvl) o.lvl = e.lvl;
+    if (e.tt) o.tt = e.tt;
     return o;
   }
   function attempt(){
@@ -7266,6 +7400,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
       coopGames = mergedCoop;
       weeklyWinners = winnersMerged;
       sharedPhotos = mergedPhotos;
+      applyOwnTitle(); /* own rows carry the currently worn title into the write */
       saveGlobalCache();
       var champ = mergedBoard.length ? mergedBoard[0] : { name:"", score:0 };
       var payload = mergedBoard.map(storeEntry);
@@ -7283,6 +7418,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
         if (e.a) o.a = e.a;
         if (e.ts) o.ts = e.ts;
         if (e.d) o.d = e.d;
+        if (e.tt) o.tt = e.tt;
         return o;
       });
       /* profile photos ride in the record too — on the mirror only
@@ -7516,6 +7652,13 @@ function seasonKind(d){
 function cnyContentOpen(d){
   var t = d || new Date();
   return t.getTime() >= new Date(2027, 0, 1).getTime();
+}
+/* the Christmas unlockables' season — December only (the festive
+   decor runs Nov–Dec, but the December set is earned in December).
+   Takes a Date so it can be tested, like seasonKind. */
+function xmasSeasonOpen(d){
+  var t = d || new Date();
+  return t.getMonth() === 11;
 }
 function applySeason(d){
   var kind = seasonKind(d || new Date());
@@ -7818,6 +7961,64 @@ function condOf(item){
   if (item.level) return { stat:"level", need:item.level, label:"Reach player level " + item.level };
   return item.unlock;
 }
+/* ---------- titles ----------
+   A quiet line under the player's name — Me, the leaderboard, the
+   duel lists — earned from the lifetime stats and worn one at a
+   time (or none), picked in Me, under Titles. No pill, no badge: the same small line everywhere. The
+   standard ten are within a regular player's reach; the flex ten
+   are the really-hard tier. Earned is derived from the stats, so
+   a title can never be un-earned, and most are retroactive the
+   moment 1.14 lands. Two flex conditions needed new tracking —
+   Hard boss wins and T-spin doubles count from 1.14 on, since
+   neither was recorded before. The equipped title's id rides the
+   player's own shared entries as "tt", so other players see it. */
+var TITLES = [
+  { id:"rising-star",     emoji:"🌱", name:"Rising Star",       desc:"Reach Player Level 5",                      stat:"level",            need:5 },
+  { id:"tetris-machine",  emoji:"🧱", name:"Tetris Machine",    desc:"Clear 100 Tetrises in total",               stat:"tetrises",         need:100 },
+  { id:"combo-artist",    emoji:"✨", name:"Combo Artist",      desc:"Land a 9x combo in one game",               stat:"bestCombo",        need:9 },
+  { id:"hardened",        emoji:"🎖", name:"Hardened",          desc:"Defeat 6 different bosses",                 stat:"bossWins",         need:6 },
+  { id:"duel-champion",   emoji:"🏆", name:"Duel Champion",     desc:"Win a Team Duel season",                    stat:"seasonWins",       need:1 },
+  { id:"weekly-royalty",  emoji:"♛", name:"Weekly Royalty",    desc:"Finish #1 on the weekly board",             stat:"crowns",           need:1 },
+  { id:"marathoner",      emoji:"🐢", name:"Marathoner",        desc:"Play 100 games",                            stat:"games",            need:100 },
+  { id:"crystal-collector", emoji:"💎", name:"Crystal Collector", desc:"Unlock 10 wardrobe items",                stat:"items",            need:10 },
+  { id:"sharpshooter",    emoji:"🎯", name:"Sharpshooter",      desc:"Hold a 30% Tetris rate over your last 50 games", stat:"tetrisRate", need:30 },
+  { id:"night-owl",       emoji:"🌙", name:"Night Owl",         desc:"Finish a game after midnight",              stat:"nightGames",       need:1 },
+  /* the middle tier — medium-hard, between standard and flex */
+  { id:"high-roller",     emoji:"🃏", name:"High Roller",       desc:"Score 250,000 in a single game",            stat:"bestScore",        need:250000, mid:true },
+  { id:"seasoned",        emoji:"🏅", name:"Seasoned",          desc:"Win 3 Team Duel seasons",                   stat:"seasonWins",       need:3,      mid:true },
+  { id:"devoted",         emoji:"🗓️", name:"Devoted",           desc:"Play on 14 days in a row",                  stat:"streak",           need:14,     mid:true },
+  { id:"spin-doctor",     emoji:"🌀", name:"Spin Doctor",       desc:"Get 25 T-spins in total",                   stat:"totalTspins",      need:25,     mid:true },
+  { id:"kitsunes-bane",   emoji:"🦊", name:"Kitsune's Bane",    desc:"Defeat the Sakura Kitsune on Hard Mode",    stat:"kitsuneHard",      need:1,      mid:true },
+  { id:"shipbreaker",     emoji:"🛸", name:"Shipbreaker",       desc:"Defeat TR41X on Hard Mode",                 stat:"spaceshipHard",    need:1,      mid:true },
+  { id:"winters-end",     emoji:"⛄", name:"Winter's End",      desc:"Defeat the Abominable Snowman on Hard Mode", stat:"snowmanHard",     need:1,      mid:true },
+  { id:"kraken-tamer",    emoji:"🦑", name:"Kraken Tamer",      desc:"Defeat the Bermuda Kraken on Hard Mode",    stat:"krakenHard",       need:1,      mid:true },
+  { id:"the-antidote",    emoji:"🧪", name:"The Antidote",      desc:"Defeat Moras on Hard Mode",                 stat:"scientistHard",    need:1,      mid:true },
+  { id:"mammoth-hunter",  emoji:"🦣", name:"Mammoth Hunter",    desc:"Defeat the Mammoth on Hard Mode",           stat:"mammothHard",      need:1,      mid:true },
+  { id:"nians-dread",     emoji:"🧨", name:"Nian's Dread",      desc:"Defeat Nian Shou on Hard Mode",             stat:"nianHard",         need:1,      mid:true },
+  /* the flex tier — really hard, on purpose */
+  { id:"tetoris-god",     emoji:"🔱", name:"Tetoris God",       desc:"Score 1,000,000 in a single game",          stat:"bestScore",        need:1000000, flex:true },
+  { id:"living-legend",   emoji:"🌟", name:"Living Legend",     desc:"Score 750,000 in a single game",            stat:"bestScore",        need:750000,  flex:true },
+  { id:"dragon-slayer",   emoji:"🐉", name:"Dragon Slayer",     desc:"Defeat Yu Long on Hard Mode",               stat:"dragonHard",       need:1,       flex:true },
+  { id:"dynasty",         emoji:"🏯", name:"Dynasty",           desc:"Win 5 Team Duel seasons",                   stat:"seasonWins",       need:5,       flex:true },
+  { id:"undisputed",      emoji:"👑", name:"Undisputed",        desc:"Finish #1 on the weekly board 4 weeks in a row", stat:"crownStreak", need:4,     flex:true },
+  { id:"boss-slayer",     emoji:"⚔", name:"Boss Slayer",       desc:"Defeat every boss on Hard Mode",            stat:"bossHardWins",     need:8,       flex:true },
+  { id:"tspin-grandmaster", emoji:"🧠", name:"T-Spin Grandmaster", desc:"Land 50 T-spin doubles in total",        stat:"totalTspinDoubles", need:50,     flex:true },
+  { id:"iron-streak",     emoji:"🔥", name:"Iron Streak",       desc:"Play on 30 days in a row",                  stat:"streak",           need:30,      flex:true },
+  { id:"combo-deity",     emoji:"⚡", name:"Combo Deity",       desc:"Land a 15x combo in one game",              stat:"bestCombo",        need:15,      flex:true },
+  { id:"tetris-factory",  emoji:"🏭", name:"Tetris Factory",    desc:"Clear 30 Tetrises in a single game",        stat:"bestTetrisesGame", need:30,      flex:true },
+  { id:"lucky-7",         emoji:"🍀", name:"Lucky 7",           desc:"Finish a game on exactly 77,777 or 777,777", stat:"lucky7",         need:1,       flex:true }
+];
+var TITLE_BY_ID = {};
+TITLES.forEach(function(t){ TITLE_BY_ID[t.id] = t; });
+function findTitle(id){ return TITLE_BY_ID[id] || null; }
+/* shared entries are untrusted: a title is only ever one of the
+   known ids — anything else is dropped, never rendered */
+function cleanTitle(v){ return (typeof v === "string" && TITLE_BY_ID[v]) ? v : ""; }
+function titleText(id){
+  var t = findTitle(id);
+  return t ? t.emoji + " " + t.name : "";
+}
+function titleEarned(t){ return !!t && statVal(t.stat) >= t.need; }
 var MATERIAL_CATALOG = [
   { id:"wood",     name:"Wood",      ach:"first-game" },
   { id:"marble",   name:"Marble",    ach:"line-master" },
@@ -7841,7 +8042,10 @@ var MATERIAL_CATALOG = [
   /* CNY materials — earned only by playing during Chinese New Year (Jan–Feb) */
   { id:"angbao",      name:"Angbao",      cny:true, unlock:unlockCond("cnyGames", 1, "Play 1 game during CNY") },
   { id:"firecracker", name:"Firecracker", cny:true, unlock:unlockCond("cnyGames", 3, "Play 3 games during CNY") },
-  { id:"jade",        name:"Jade",        cny:true, unlock:unlockCond("cnyScore", 10000, "Score 10,000 during CNY") }
+  { id:"jade",        name:"Jade",        cny:true, unlock:unlockCond("cnyScore", 10000, "Score 10,000 during CNY") },
+  /* Christmas materials — earned only by playing in December */
+  { id:"candycane",   name:"Candy Cane",  xmas:true, unlock:unlockCond("xmasGames", 1, "Play 1 game in December") },
+  { id:"gingerbread", name:"Gingerbread", xmas:true, unlock:unlockCond("xmasScore", 10000, "Score 10,000 in December") }
 ];
 var BG_CATALOG = [
   { id:"forest", name:"Forest", unlock:unlockCond("bestLevel", 5, "Reach level 5 in one game") },
@@ -7867,6 +8071,8 @@ var BG_CATALOG = [
   { id:"lanternfest", name:"Lantern Festival", cny:true, unlock:unlockCond("cnyLines", 50, "Clear 50 lines during CNY") },
   { id:"liondance",   name:"Lion Dance",       cny:true, unlock:unlockCond("cnyLines", 100, "Clear 100 lines during CNY") },
   { id:"fireworks",   name:"Fireworks Night",  cny:true, unlock:unlockCond("cnyLines", 150, "Clear 150 lines during CNY") },
+  /* Christmas background — earned only by playing in December */
+  { id:"silentnight", name:"Silent Night",     xmas:true, unlock:unlockCond("xmasLines", 50, "Clear 50 lines in December") },
   /* level backgrounds — earned only by levelling up */
   { id:"dusk",      name:"Dusk",            level:2 },
   { id:"lagoon",    name:"Lagoon",          level:5 },
@@ -7899,7 +8105,9 @@ var FRAME_CATALOG = [
   /* CNY frames — earned only by playing during Chinese New Year (Jan–Feb) */
   { id:"redgold",       name:"Red & Gold",     cny:true, unlock:unlockCond("cnyLines", 20, "Clear 20 lines during CNY") },
   { id:"lanternstring", name:"Lantern String", cny:true, unlock:unlockCond("cnyGames", 5, "Play 5 games during CNY") },
-  { id:"dragonscale",   name:"Dragon Scale",   cny:true, unlock:unlockCond("cnyGames", 10, "Play 10 games during CNY") }
+  { id:"dragonscale",   name:"Dragon Scale",   cny:true, unlock:unlockCond("cnyGames", 10, "Play 10 games during CNY") },
+  /* Christmas frame — earned only by playing in December */
+  { id:"holly",         name:"Holly",          xmas:true, unlock:unlockCond("xmasLines", 20, "Clear 20 lines in December") }
 ];
 function findItem(cat, id){ for (var i = 0; i < cat.length; i++) if (cat[i].id === id) return cat[i]; return null; }
 function findAnyItem(id){
@@ -7920,7 +8128,7 @@ function rewardText(a){
 
 /* ---------- lifetime stats (this device only) ---------- */
 var stats = { games:0, totalLines:0, tetrises:0, bestScore:0, bestLinesGame:0, bestLevel:0, crowns:0,
-              totalMs:0, bestMs:0, bestCombo:0, bestTetrisesGame:0, perfectClears:0, nightGames:0,
+              totalMs:0, bestMs:0, bestCombo:0, bestTetrisesGame:0, perfectClears:0, nightGames:0, totalTspinDoubles:0, lucky7:0,
               totalTspins:0, bestB2B:0, bestLateLines:0, boardMade:0, days:[], seasonWins:[] };
 function cleanCount(v){ var n = parseInt(v, 10); return (isFinite(n) && n > 0) ? Math.min(n, 999999999) : 0; }
 function loadStats(){
@@ -7941,6 +8149,8 @@ function loadStats(){
     stats.perfectClears = cleanCount(s.perfectClears);
     stats.nightGames = cleanCount(s.nightGames);
     stats.totalTspins = cleanCount(s.totalTspins);
+    stats.totalTspinDoubles = cleanCount(s.totalTspinDoubles);
+    stats.lucky7 = cleanCount(s.lucky7);
     stats.bestB2B = cleanCount(s.bestB2B);
     stats.bestLateLines = cleanCount(s.bestLateLines);
     stats.boardMade = cleanCount(s.boardMade);
@@ -7951,7 +8161,7 @@ function loadStats(){
 function saveStats(){ try{ localStorage.setItem(LS_STATS, JSON.stringify(stats)); }catch(e){} }
 /* ---------- personal game history (this device only) ----------
    The last HISTORY_KEEP finished Normal games, newest first,
-   shown under Me → History with pagination. Boss, duel and
+   shown at the foot of Me → Stats, with pagination. Boss, duel and
    co-op games never land here — this is the player's own
    Normal-mode story, kept locally and never shared. A game
    abandoned mid-play is not recorded: gameOver() is the only
@@ -7967,7 +8177,16 @@ function cleanHistoryEntry(e){
   if (!e || typeof e !== "object") return null;
   var t = parseInt(e.ts, 10);
   if (!isFinite(t) || t <= 0) return null;
-  return { score:cleanScore(e.score), lines:cleanScore(e.lines), ts:t };
+  var o = { score:cleanScore(e.score), lines:cleanScore(e.lines), ts:t };
+  /* 1.14 entries also carry the game's Tetrises, best combo, pieces
+     placed and length, for the Stats graph and rates. Older entries
+     simply lack them — every reader treats a missing field as
+     "not recorded", never as zero play. */
+  var tet = cleanScore(e.tetrises); if (tet) o.tetrises = tet;
+  var cmb = cleanScore(e.combo); if (cmb) o.combo = cmb;
+  var pcs = cleanScore(e.pieces); if (pcs) o.pieces = pcs;
+  var ms = cleanScore(e.ms); if (ms) o.ms = ms;
+  return o;
 }
 function loadHistory(){
   try{
@@ -7979,7 +8198,12 @@ function saveHistory(){ try{ localStorage.setItem(LS_HISTORY, JSON.stringify(gam
 function recordHistoryGame(){
   if (historyRecorded) return;
   historyRecorded = true;
-  gameHistory.unshift({ score:cleanScore(score), lines:cleanScore(lines), ts:Date.now() });
+  var entry = { score:cleanScore(score), lines:cleanScore(lines), ts:Date.now() };
+  if (tetrisGame > 0) entry.tetrises = tetrisGame;
+  if (maxCombo > 0) entry.combo = maxCombo;
+  if (piecesPlaced > 0) entry.pieces = piecesPlaced;
+  if (playMs > 0) entry.ms = Math.round(playMs);
+  gameHistory.unshift(entry);
   if (gameHistory.length > HISTORY_KEEP) gameHistory = gameHistory.slice(0, HISTORY_KEEP);
   saveHistory();
 }
@@ -7996,6 +8220,67 @@ function fmtHistoryDate(ts){
   var date = d.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
   if (d.getFullYear() !== new Date().getFullYear()) date += " " + d.getFullYear();
   return date + ", " + d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+}
+/* the score graph's points: the kept history oldest → newest (the
+   stored list is newest first), plus the peak for scaling. Pure, so
+   the shape can be tested without a canvas. */
+function historyGraphData(list){
+  var pts = (list || []).slice().reverse().map(function(e){ return e.score; });
+  var max = 0;
+  pts.forEach(function(s){ if (s > max) max = s; });
+  return { points:pts, max:max };
+}
+/* rates over the kept history: Tetris rate is the share of cleared
+   lines that came from Tetrises (4 lines each); pieces per minute
+   needs both pieces and time recorded. Entries from before 1.14
+   carry neither, so each rate counts only the games that recorded
+   what it needs — and says how many those were. */
+function historyRates(list){
+  var tetLines = 0, tetrises = 0, tetGames = 0;
+  var pieces = 0, ms = 0, paceGames = 0, bestCombo = 0;
+  (list || []).forEach(function(e){
+    /* a 1.14 entry proves itself by carrying pieces or time; only
+       those games feed the Tetris rate, so pre-1.14 lines (whose
+       Tetrises were never recorded) can't dilute it */
+    if (typeof e.pieces === "number" || typeof e.ms === "number"){
+      tetGames++;
+      tetLines += e.lines;
+      tetrises += e.tetrises || 0;
+    }
+    if (typeof e.pieces === "number" && typeof e.ms === "number" && e.ms > 0){
+      paceGames++;
+      pieces += e.pieces;
+      ms += e.ms;
+    }
+    if ((e.combo || 0) > bestCombo) bestCombo = e.combo;
+  });
+  return {
+    tetrisRate: tetLines > 0 ? Math.round(tetrises * 4 / tetLines * 100) : null,
+    tetrisGames: tetGames,
+    ppm: ms > 0 ? Math.round(pieces / (ms / 60000) * 10) / 10 : null,
+    paceGames: paceGames,
+    bestCombo: bestCombo
+  };
+}
+/* the days-played heatmap: the last `weeks` Monday-first weeks
+   ending with the current one, one cell per day. `days` is the
+   lifetime stats' played-days list ("YYYY-MM-DD"); cells after
+   today are marked future so the grid can leave them blank.
+   Pure — `today` is injectable for tests. */
+function activityHeatmap(days, weeks, today){
+  var played = {};
+  (days || []).forEach(function(d){ played[d] = true; });
+  var t = today ? new Date(today.getFullYear(), today.getMonth(), today.getDate()) : new Date();
+  t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  var dow = (t.getDay() + 6) % 7; /* Mon = 0 */
+  var monday = new Date(t.getFullYear(), t.getMonth(), t.getDate() - dow - (weeks - 1) * 7);
+  var cells = [];
+  for (var i = 0; i < weeks * 7; i++){
+    var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    var key = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    cells.push({ date:key, played:!!played[key], future:d > t, month:d.getMonth() });
+  }
+  return cells;
 }
 /* ---------- player level & XP ----------
    A persistent level that grows with every game, on this device
@@ -8079,6 +8364,25 @@ function statVal(key){
   if (key === "cnyGames") return cnyProgress.games;
   if (key === "cnyLines") return cnyProgress.lines;
   if (key === "cnyScore") return cnyProgress.score;
+  if (key === "xmasGames") return xmasProgress.games;
+  if (key === "xmasLines") return xmasProgress.lines;
+  if (key === "xmasScore") return xmasProgress.score;
+  if (key === "bossWins") return Object.keys(bossBeaten).length;
+  if (key === "bossHardWins") return Object.keys(bossHardBeaten).length;
+  if (key === "dragonHard") return bossHardBeaten.dragon ? 1 : 0;
+  if (key === "kitsuneHard") return bossHardBeaten.sakura ? 1 : 0;
+  if (key === "spaceshipHard") return bossHardBeaten.spaceship ? 1 : 0;
+  if (key === "snowmanHard") return bossHardBeaten.snowman ? 1 : 0;
+  if (key === "krakenHard") return bossHardBeaten.kraken ? 1 : 0;
+  if (key === "scientistHard") return bossHardBeaten.scientist ? 1 : 0;
+  if (key === "mammothHard") return bossHardBeaten.mammoth ? 1 : 0;
+  if (key === "nianHard") return bossHardBeaten.nian ? 1 : 0;
+  if (key === "crowns") return Math.max(stats.crowns || 0, countMyCrowns());
+  if (key === "crownStreak") return bestCrownStreak();
+  if (key === "tetrisRate"){
+    var r = historyRates(gameHistory);
+    return (r.tetrisRate !== null && r.tetrisGames >= 10) ? r.tetrisRate : 0;
+  }
   if (key === "items") return (typeof unlockedSet !== "undefined" && unlockedSet) ? Object.keys(unlockedSet).length : 0;
   return stats[key] || 0;
 }
@@ -8118,9 +8422,214 @@ function recordCnyProgress(d){
   cnyProgress.score += score;
   saveCnyProgress();
 }
+/* ---------- Christmas unlockables — seasonal progress ----------
+   Four wardrobe items earned only in December, by playing: games,
+   lines cleared and total score, counted on this device only.
+   The record holds the season year plus the three counters; a new
+   year starts fresh, so last December's progress never counts —
+   the CNY pattern, one month instead of two. */
+var LS_XMAS = "tetoris_xmas";
+var xmasProgress = { year:0, games:0, lines:0, score:0 };
+function loadXmasProgress(){
+  try{
+    var s = JSON.parse(localStorage.getItem(LS_XMAS) || "null");
+    if (s && isFinite(s.year) && isFinite(s.games) && isFinite(s.lines) && isFinite(s.score)){
+      xmasProgress = { year:Math.floor(s.year), games:Math.max(0, Math.floor(s.games)),
+                       lines:Math.max(0, Math.floor(s.lines)), score:Math.max(0, Math.floor(s.score)) };
+    }
+  }catch(e){}
+  /* a new year starts fresh — last December's progress never counts */
+  var y = new Date().getFullYear();
+  if (xmasProgress.year !== y){ xmasProgress = { year:y, games:0, lines:0, score:0 }; saveXmasProgress(); }
+}
+function saveXmasProgress(){ try{ localStorage.setItem(LS_XMAS, JSON.stringify(xmasProgress)); }catch(e){} }
+/* fold one finished game into the Christmas counters — only in
+   December, so a game in November or January counts nothing.
+   Takes a Date so it can be tested. recordGameStats calls this,
+   so Normal, Duel and Boss games all count — co-op earns no
+   stats, so it does not. */
+function recordXmasProgress(d){
+  var t = d || new Date();
+  if (!xmasSeasonOpen(t)) return;
+  var y = t.getFullYear();
+  if (xmasProgress.year !== y) xmasProgress = { year:y, games:0, lines:0, score:0 };
+  xmasProgress.games++;
+  xmasProgress.lines += lines;
+  xmasProgress.score += score;
+  saveXmasProgress();
+}
+/* ---------- Unwrapped — monthly + yearly recaps ----------
+   Per-month aggregates on this device only: games, lines, total
+   and best score, Tetrises, boss wins, Team Duel seasons won and
+   days played. Every finished game that earns stats folds in
+   (Normal, Duel and Boss; co-op earns none). The first run seeds
+   the months the kept History and played-days list can honestly
+   speak for — Normal games only, marked seeded so the card can
+   say counting started part-way — and nothing is invented.
+   Thirteen months are kept, so last December survives into the
+   January yearly recap. */
+var LS_MONTHLY = "tetoris_monthly";
+var MONTHLY_KEEP = 13;
+var monthlyData = { months:{}, seenMonth:"", seenYear:0 };
+function monthKeyOf(d){
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2);
+}
+function prevMonthKey(d){
+  var t = d || new Date();
+  return monthKeyOf(new Date(t.getFullYear(), t.getMonth() - 1, 1));
+}
+function monthLabel(key){
+  var p = String(key || "").split("-");
+  var names = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var m = parseInt(p[1], 10);
+  return (names[m - 1] || key) + " " + p[0];
+}
+function cleanMonthAgg(m){
+  if (!m || typeof m !== "object") return null;
+  var o = {
+    games:cleanCount(m.games), lines:cleanCount(m.lines), score:cleanCount(m.score),
+    best:cleanCount(m.best), tetrises:cleanCount(m.tetrises),
+    bossWins:cleanCount(m.bossWins), duelWins:cleanCount(m.duelWins),
+    days:cleanCount(m.days)
+  };
+  if (typeof m.lastDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(m.lastDay)) o.lastDay = m.lastDay;
+  if (m.seeded) o.seeded = true;
+  return o;
+}
+function pruneMonthly(){
+  var keys = Object.keys(monthlyData.months).sort().reverse().slice(0, MONTHLY_KEEP);
+  var keep = {};
+  keys.forEach(function(k){ keep[k] = monthlyData.months[k]; });
+  monthlyData.months = keep;
+}
+function saveMonthly(){
+  try{ localStorage.setItem(LS_MONTHLY, JSON.stringify(monthlyData)); }catch(e){}
+}
+/* first run: build the months History + played-days can speak for.
+   History holds Normal games only and at most 50 of them, so a
+   seeded month undercounts a busy one — it is marked seeded and
+   the card says so in small print. Days come from the lifetime
+   played-days list, which covers every mode. */
+function seedMonthly(){
+  monthlyData = { months:{}, seenMonth:"", seenYear:0 };
+  function aggFor(key){
+    if (!monthlyData.months[key]){
+      monthlyData.months[key] = { games:0, lines:0, score:0, best:0, tetrises:0,
+                                  bossWins:0, duelWins:0, days:0, seeded:true };
+    }
+    return monthlyData.months[key];
+  }
+  gameHistory.forEach(function(e){
+    var a = aggFor(monthKeyOf(new Date(e.ts)));
+    a.games++;
+    a.lines += e.lines;
+    a.score += e.score;
+    if (e.score > a.best) a.best = e.score;
+    a.tetrises += e.tetrises || 0;
+  });
+  stats.days.forEach(function(d){
+    var a = aggFor(d.slice(0, 7));
+    a.days++;
+    if (!a.lastDay || d > a.lastDay) a.lastDay = d;
+  });
+  /* a past month/year with real play is due its popup on this
+     first 1.14 launch; an empty one baselines silently so a fresh
+     player is never greeted by an empty recap */
+  var pm = prevMonthKey();
+  if (!monthlyData.months[pm] || !monthlyData.months[pm].games) monthlyData.seenMonth = pm;
+  var py = new Date().getFullYear() - 1;
+  if (!yearAgg(py).games) monthlyData.seenYear = py;
+  pruneMonthly();
+  saveMonthly();
+}
+function loadMonthly(){
+  var found = false;
+  try{
+    var s = JSON.parse(localStorage.getItem(LS_MONTHLY) || "null");
+    if (s && s.months && typeof s.months === "object"){
+      monthlyData = { months:{}, seenMonth:"", seenYear:0 };
+      Object.keys(s.months).forEach(function(k){
+        if (!/^\d{4}-\d{2}$/.test(k)) return;
+        var a = cleanMonthAgg(s.months[k]);
+        if (a) monthlyData.months[k] = a;
+      });
+      if (typeof s.seenMonth === "string" && /^\d{4}-\d{2}$/.test(s.seenMonth)) monthlyData.seenMonth = s.seenMonth;
+      var sy = parseInt(s.seenYear, 10);
+      if (isFinite(sy) && sy >= 2000 && sy <= 9999) monthlyData.seenYear = sy;
+      found = true;
+    }
+  }catch(e){}
+  if (!found) seedMonthly();
+  else pruneMonthly();
+}
+function monthAgg(key){
+  return monthlyData.months[key] || { games:0, lines:0, score:0, best:0, tetrises:0, bossWins:0, duelWins:0, days:0 };
+}
+/* a year's recap is the sum of its kept months; seeded when any
+   month in it was seeded, so the small print stays honest */
+function yearAgg(year){
+  var out = { games:0, lines:0, score:0, best:0, tetrises:0, bossWins:0, duelWins:0, days:0, months:0 };
+  Object.keys(monthlyData.months).forEach(function(k){
+    if (k.slice(0, 4) !== String(year)) return;
+    var a = monthlyData.months[k];
+    out.months++;
+    out.games += a.games; out.lines += a.lines; out.score += a.score;
+    if (a.best > out.best) out.best = a.best;
+    out.tetrises += a.tetrises; out.bossWins += a.bossWins;
+    out.duelWins += a.duelWins; out.days += a.days;
+    if (a.seeded) out.seeded = true;
+  });
+  return out;
+}
+/* fold one finished game into this month's aggregate */
+function recordMonthlyGame(d, bossWon){
+  var t = d || new Date();
+  var key = monthKeyOf(t);
+  var a = monthlyData.months[key];
+  if (!a){
+    a = { games:0, lines:0, score:0, best:0, tetrises:0, bossWins:0, duelWins:0, days:0 };
+    monthlyData.months[key] = a;
+  }
+  a.games++;
+  a.lines += lines;
+  a.score += score;
+  if (score > a.best) a.best = score;
+  a.tetrises += tetrisGame;
+  if (bossWon) a.bossWins++;
+  var today = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+  if (a.lastDay !== today){ a.days++; a.lastDay = today; }
+  pruneMonthly();
+  saveMonthly();
+}
+/* Team Duel seasons are credited to the month their reward lands
+   (the first launch after the season closes) */
+function recordMonthlyDuelWins(n, d){
+  if (!n) return;
+  var key = monthKeyOf(d || new Date());
+  var a = monthlyData.months[key];
+  if (!a){
+    a = { games:0, lines:0, score:0, best:0, tetrises:0, bossWins:0, duelWins:0, days:0 };
+    monthlyData.months[key] = a;
+  }
+  a.duelWins += n;
+  pruneMonthly();
+  saveMonthly();
+}
+/* which recaps are due a popup: last month and/or last year, each
+   once, and only when there was real play to recap */
+function unwrappedDue(d){
+  var t = d || new Date();
+  var pm = prevMonthKey(t);
+  var py = t.getFullYear() - 1;
+  return {
+    month: (monthlyData.seenMonth < pm && monthAgg(pm).games > 0) ? pm : null,
+    year: (monthlyData.seenYear < py && yearAgg(py).games > 0) ? py : null
+  };
+}
 /* fold one finished game into the lifetime stats */
-function recordGameStats(){
+function recordGameStats(bossWon){
   stats.games++;
+  if (score === 77777 || score === 777777) stats.lucky7++; /* the Lucky 7 title */
   stats.totalLines += lines;
   stats.tetrises += tetrisGame;
   if (score > stats.bestScore) stats.bestScore = score;
@@ -8132,6 +8641,7 @@ function recordGameStats(){
   if (tetrisGame > stats.bestTetrisesGame) stats.bestTetrisesGame = tetrisGame;
   stats.perfectClears += perfectClearGame;
   stats.totalTspins += tspinCount;
+  stats.totalTspinDoubles += tspinDoubleGame;
   if (tetrisRunBest > stats.bestB2B) stats.bestB2B = tetrisRunBest;
   if (lateLinesGame > stats.bestLateLines) stats.bestLateLines = lateLinesGame;
   /* Night Owl: a game that ends in the small hours (midnight–5am) */
@@ -8143,6 +8653,8 @@ function recordGameStats(){
   }
   saveStats();
   recordCnyProgress(); /* this game's CNY progress, if it is Jan–Feb */
+  recordXmasProgress(); /* this game's Christmas progress, if it is December */
+  recordMonthlyGame(null, bossWon); /* this month's Unwrapped aggregate */
   /* the game's own XP: lines, Tetrises, T-spins and perfect clears.
      Boss wins, crowns and duel seasons award theirs where they happen. */
   awardXp(lines + 5 * tetrisGame + 5 * tspinCount + 10 * perfectClearGame);
@@ -8154,6 +8666,23 @@ function countMyCrowns(){
   var n = 0;
   weeklyWinners.forEach(function(w){ if (w.top && w.top[0] && w.top[0].name === myName) n++; });
   return n;
+}
+/* the longest run of consecutive finished weeks this player
+   finished #1 — read from the archived podiums (13 weeks kept),
+   so it is retroactive as far as the archive reaches. The live
+   week never counts: it hasn't finished. */
+function bestCrownStreak(){
+  if (!myName) return 0;
+  var wins = weeklyWinners.filter(function(w){
+    return w.top && w.top[0] && w.top[0].name && w.top[0].name.toLowerCase() === myName.toLowerCase();
+  }).map(function(w){ return mondayOfWeekId(w.week).getTime(); }).sort(function(a, b){ return a - b; });
+  var best = 0, run = 0, prev = null;
+  wins.forEach(function(t){
+    run = (prev !== null && Math.round((t - prev) / 604800000) === 1) ? run + 1 : 1; /* rounded: DST weeks are an hour off */
+    if (run > best) best = run;
+    prev = t;
+  });
+  return best;
 }
 function refreshCrowns(){
   var c = countMyCrowns();
@@ -8170,9 +8699,9 @@ function refreshCrowns(){
 var unlockedSet = {}; /* items genuinely earned by playing — the only
    set checkUnlocks ever writes, and the one other players live by */
 function isUnlocked(id){ return !!unlockedSet[id]; }
-var styleSel = { material:"crystal", bg:"", frame:"", animal:"", profileFrame:"" };
+var styleSel = { material:"crystal", bg:"", frame:"", animal:"", profileFrame:"", title:"" };
 var curMaterial = "crystal"; /* the finish drawCell paints right now */
-var wdOpen = false, wdSection = "style", wdSub = "pieces", wdOpenPress = null;
+var wdOpen = false, wdSection = "home", wdSub = "pieces", wdOpenPress = null, wdLastView = "";
 /* an id in the saved unlocked list is only trusted when it names a
    real wardrobe item — a season frame (gold-sN) or a profile frame
    (crown-sN) — so a corrupt or hand-edited record can't smuggle in
@@ -8190,6 +8719,8 @@ function loadStyle(){
       if (s.bg && findItem(BG_CATALOG, s.bg) && isUnlocked(s.bg)) styleSel.bg = s.bg;
       if (s.frame && isUnlocked(s.frame) && (findItem(FRAME_CATALOG, s.frame) || isSeasonFrameId(s.frame))) styleSel.frame = s.frame;
       if (s.profileFrame && isUnlocked(s.profileFrame) && isProfileFrameId(s.profileFrame)) styleSel.profileFrame = s.profileFrame;
+      styleSel.title = cleanTitle(s.title);
+      if (styleSel.title && !titleEarned(findTitle(styleSel.title))) styleSel.title = ""; /* never wear what the stats don't back */
     }
   }catch(e){ /* corrupted style record — fall back to the base look */ }
   curMaterial = styleSel.material;
@@ -8223,7 +8754,7 @@ function saveStyle(){
   try{
     localStorage.setItem(LS_STYLE, JSON.stringify({
       material:styleSel.material, bg:styleSel.bg, frame:styleSel.frame,
-      animal:styleSel.animal, profileFrame:styleSel.profileFrame, unlocked:Object.keys(unlockedSet)
+      animal:styleSel.animal, profileFrame:styleSel.profileFrame, title:styleSel.title, unlocked:Object.keys(unlockedSet)
     }));
   }catch(e){}
 }
@@ -8332,6 +8863,7 @@ function checkSeasonRewards(){
   /* each season won is worth a flat +25 XP — bonus XP, not this
      game's, so it stays out of the game-over "+N XP" line */
   awardXp(fresh.length * 25, true);
+  recordMonthlyDuelWins(fresh.length); /* the Unwrapped duel tally */
   if (firstEver) unlockedSet["champgold"] = true;
   saveStats();
   saveStyle();
@@ -8414,6 +8946,7 @@ function checkUnlocks(silent){
     cat.forEach(function(it){
       if (it.boss) return; /* boss backgrounds unlock from the boss win, below */
       if (it.cny && !cnyContentOpen()) return; /* CNY items wait for 1 Jan 2027 */
+      if (it.xmas && !xmasSeasonOpen()) return; /* Christmas items are earned in December */
       var cond = condOf(it);
       if (!unlockedSet[it.id] && statVal(cond.stat) >= cond.need){
         unlockedSet[it.id] = true;
@@ -8497,7 +9030,8 @@ var BG_SVGS = {
   /* CNY backgrounds — earned only by playing during Chinese New Year (Jan–Feb) */
   lanternfest: '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="currentColor" aria-hidden="true"><path d="M82 8 a9 9 0 1 0 4 17 a7.2 7.2 0 1 1 -4 -17 Z"/><circle cx="14" cy="18" r="1"/><circle cx="30" cy="10" r=".9"/><circle cx="52" cy="16" r=".8"/><circle cx="92" cy="34" r="1"/><circle cx="8" cy="42" r=".8"/><g><rect x="18" y="30" width="10" height="13" rx="4.5"/><rect x="20.5" y="28.4" width="5" height="1.8" rx=".9"/><rect x="20.5" y="43" width="5" height="1.8" rx=".9"/><path d="M23 44.8 v3" fill="none" stroke="currentColor" stroke-width="1"/></g><g transform="translate(48 22) scale(.8)"><rect x="0" y="0" width="10" height="13" rx="4.5"/><rect x="2.5" y="-1.6" width="5" height="1.8" rx=".9"/><rect x="2.5" y="13" width="5" height="1.8" rx=".9"/><path d="M5 14.8 v3" fill="none" stroke="currentColor" stroke-width="1"/></g><g transform="translate(72 40) scale(1.15)"><rect x="0" y="0" width="10" height="13" rx="4.5"/><rect x="2.5" y="-1.6" width="5" height="1.8" rx=".9"/><rect x="2.5" y="13" width="5" height="1.8" rx=".9"/><path d="M5 14.8 v3" fill="none" stroke="currentColor" stroke-width="1"/></g><g transform="translate(36 56) scale(.7)"><rect x="0" y="0" width="10" height="13" rx="4.5"/><rect x="2.5" y="-1.6" width="5" height="1.8" rx=".9"/><rect x="2.5" y="13" width="5" height="1.8" rx=".9"/><path d="M5 14.8 v3" fill="none" stroke="currentColor" stroke-width="1"/></g><g transform="translate(60 66) scale(.9)"><rect x="0" y="0" width="10" height="13" rx="4.5"/><rect x="2.5" y="-1.6" width="5" height="1.8" rx=".9"/><rect x="2.5" y="13" width="5" height="1.8" rx=".9"/><path d="M5 14.8 v3" fill="none" stroke="currentColor" stroke-width="1"/></g><path d="M0 100 L0 94 Q30 89 56 93 Q80 96 100 92 L100 100 Z"/></svg>',
   liondance: '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><path d="M0 100 L0 88 L14 78 L28 88 L28 100 Z"/><path d="M72 100 L72 88 L86 78 L100 88 L100 100 Z"/><path d="M0 100 L0 94 Q30 89 56 93 Q80 96 100 92 L100 100 Z"/><path d="M6 20 Q50 12 94 20" fill="none" stroke="currentColor" stroke-width="1.2"/><g><rect x="16" y="22" width="6" height="8" rx="2.8"/><rect x="17.5" y="20.6" width="3" height="1.4" rx=".7"/><rect x="17.5" y="30" width="3" height="1.4" rx=".7"/></g><g><rect x="47" y="19" width="6" height="8" rx="2.8"/><rect x="48.5" y="17.6" width="3" height="1.4" rx=".7"/><rect x="48.5" y="27" width="3" height="1.4" rx=".7"/></g><g><rect x="78" y="22" width="6" height="8" rx="2.8"/><rect x="79.5" y="20.6" width="3" height="1.4" rx=".7"/><rect x="79.5" y="30" width="3" height="1.4" rx=".7"/></g><g transform="translate(50 58)"><polygon points="0,-20 4,-11 13,-14 11,-4 20,-2 14,5 20,11 10,12 11,21 3,16 -3,21 -6,12 -15,13 -11,5 -19,0 -10,-3 -12,-12 -4,-9" opacity=".85"/><circle r="12"/><circle cx="-9" cy="-11" r="3.4"/><circle cx="9" cy="-11" r="3.4"/><ellipse cx="0" cy="4" rx="6.5" ry="4.5" opacity=".6"/><path d="M-5 6 Q0 10 5 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></g></svg>',
-  fireworks: '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><g transform="translate(26 26)"><polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/><polygon points="0,-5 1.2,-1.2 5,0 1.2,1.2 0,5 -1.2,1.2 -5,0 -1.2,-1.2" opacity=".6"/><circle cx="12" cy="-6" r="1"/><circle cx="-11" cy="7" r="1"/><circle cx="8" cy="10" r=".9"/></g><g transform="translate(70 20) scale(.8)"><polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/><circle cx="11" cy="5" r="1"/><circle cx="-10" cy="-7" r=".9"/></g><g transform="translate(52 52) scale(.6)"><polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/><circle cx="10" cy="-8" r="1"/><circle cx="-9" cy="9" r=".9"/></g><path d="M0 100 L0 82 L10 82 L10 74 L18 74 L18 84 L26 84 L26 78 L36 78 L36 100 Z"/><path d="M64 100 L64 80 L72 80 L72 72 L80 72 L80 82 L90 82 L90 76 L100 76 L100 100 Z"/></svg>'
+  fireworks: '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><g transform="translate(26 26)"><polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/><polygon points="0,-5 1.2,-1.2 5,0 1.2,1.2 0,5 -1.2,1.2 -5,0 -1.2,-1.2" opacity=".6"/><circle cx="12" cy="-6" r="1"/><circle cx="-11" cy="7" r="1"/><circle cx="8" cy="10" r=".9"/></g><g transform="translate(70 20) scale(.8)"><polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/><circle cx="11" cy="5" r="1"/><circle cx="-10" cy="-7" r=".9"/></g><g transform="translate(52 52) scale(.6)"><polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/><circle cx="10" cy="-8" r="1"/><circle cx="-9" cy="9" r=".9"/></g><path d="M0 100 L0 82 L10 82 L10 74 L18 74 L18 84 L26 84 L26 78 L36 78 L36 100 Z"/><path d="M64 100 L64 80 L72 80 L72 72 L80 72 L80 82 L90 82 L90 76 L100 76 L100 100 Z"/></svg>',
+  silentnight: '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><path d="M82 6 a10 10 0 1 0 6 17 a12.5 12.5 0 1 1 -6 -17 Z"/><g transform="translate(18 14) scale(.7)"><polygon points="0,-5 1.3,-1.3 5,0 1.3,1.3 0,5 -1.3,1.3 -5,0 -1.3,-1.3"/></g><g transform="translate(42 8) scale(.5)"><polygon points="0,-5 1.3,-1.3 5,0 1.3,1.3 0,5 -1.3,1.3 -5,0 -1.3,-1.3"/></g><g transform="translate(58 22) scale(.6)"><polygon points="0,-5 1.3,-1.3 5,0 1.3,1.3 0,5 -1.3,1.3 -5,0 -1.3,-1.3"/></g><g transform="translate(30 30) scale(.45)"><polygon points="0,-5 1.3,-1.3 5,0 1.3,1.3 0,5 -1.3,1.3 -5,0 -1.3,-1.3"/></g><circle cx="8" cy="26" r=".9"/><circle cx="50" cy="34" r=".8"/><circle cx="70" cy="40" r=".9"/><circle cx="24" cy="46" r=".7"/><circle cx="92" cy="34" r=".8"/><path d="M0 100 L0 90 Q24 82 48 88 Q74 94 100 85 L100 100 Z"/><path d="M6 92 L11 74 L8.5 74 L13 60 L10.5 60 L15 47 L19.5 60 L17 60 L21.5 74 L19 74 L24 92 Z"/><path d="M78 90 L82.5 75 L80.5 75 L84.5 63 L82.5 63 L86.5 52 L90.5 63 L88.5 63 L92.5 75 L90.5 75 L95 90 Z"/><path d="M30 94 L33.5 82 L31.8 82 L35 72 L33.4 72 L36.5 63 L39.6 72 L38 72 L41.2 82 L39.5 82 L43 94 Z"/><g><path d="M52 92 L52 80 L66 80 L66 92 Z"/><path d="M49.5 80.5 L59 72 L68.5 80.5 Z"/><rect x="62" y="73" width="3" height="6"/><rect x="56.8" y="84" width="4.4" height="8"/></g></svg>'
 };
 /* ---------- boss background previews (wardrobe cards) ----------
    The boss backgrounds themselves are the fight's own layers (the
@@ -8548,7 +9082,8 @@ var FRAME_SVGS = {
   celestial: '<svg viewBox="0 0 340 656" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="336" height="652" rx="10" fill="none" stroke="#9db8e8" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="M170 20 a15 15 0 1 0 9 28 a12 12 0 1 1 -9 -28 Z" fill="#ffe9a8"/><g fill="#ffffff"><g transform="translate(18 96)"><polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5"/></g><g transform="translate(322 150) scale(.8)"><polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5"/></g><g transform="translate(18 300) scale(.7)"><polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5"/></g><g transform="translate(322 380)"><polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5"/></g><g transform="translate(18 500) scale(.8)"><polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5"/></g><g transform="translate(322 560) scale(.65)"><polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5"/></g></g><circle cx="170" cy="330" r="1.4" fill="#fff"/><circle cx="20" cy="200" r="1.2" fill="#fff"/><circle cx="320" cy="250" r="1.3" fill="#fff"/></svg>',
   /* CNY frames — earned only by playing during Chinese New Year (Jan–Feb) */
   lanternstring: '<svg viewBox="0 0 340 656" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="336" height="652" rx="10" fill="none" stroke="#d9a812" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M10 14 H330" stroke="#d9a812" stroke-width="2" vector-effect="non-scaling-stroke"/><g fill="#d92b2b" stroke="#8f0f1d" stroke-width="1.5" vector-effect="non-scaling-stroke"><rect x="30" y="16" width="26" height="34" rx="12"/><rect x="60" y="16" width="26" height="34" rx="12"/><rect x="90" y="16" width="26" height="34" rx="12"/><rect x="120" y="16" width="26" height="34" rx="12"/><rect x="150" y="16" width="26" height="34" rx="12"/><rect x="180" y="16" width="26" height="34" rx="12"/><rect x="210" y="16" width="26" height="34" rx="12"/><rect x="240" y="16" width="26" height="34" rx="12"/><rect x="270" y="16" width="26" height="34" rx="12"/></g><g fill="#ffd23f"><rect x="40" y="12" width="6" height="4" rx="2"/><rect x="70" y="12" width="6" height="4" rx="2"/><rect x="100" y="12" width="6" height="4" rx="2"/><rect x="130" y="12" width="6" height="4" rx="2"/><rect x="160" y="12" width="6" height="4" rx="2"/><rect x="190" y="12" width="6" height="4" rx="2"/><rect x="220" y="12" width="6" height="4" rx="2"/><rect x="250" y="12" width="6" height="4" rx="2"/><rect x="280" y="12" width="6" height="4" rx="2"/></g></svg>',
-  dragonscale: '<svg viewBox="0 0 340 656" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="336" height="652" rx="10" fill="none" stroke="#1f7a4d" stroke-width="3" vector-effect="non-scaling-stroke"/><g fill="#4ecb8f" fill-opacity=".85" stroke="#1f7a4d" stroke-width="1.5" vector-effect="non-scaling-stroke"><circle cx="26" cy="8" r="14"/><circle cx="62" cy="8" r="14"/><circle cx="98" cy="8" r="14"/><circle cx="134" cy="8" r="14"/><circle cx="170" cy="8" r="14"/><circle cx="206" cy="8" r="14"/><circle cx="242" cy="8" r="14"/><circle cx="278" cy="8" r="14"/><circle cx="314" cy="8" r="14"/><circle cx="26" cy="648" r="14"/><circle cx="62" cy="648" r="14"/><circle cx="98" cy="648" r="14"/><circle cx="134" cy="648" r="14"/><circle cx="170" cy="648" r="14"/><circle cx="206" cy="648" r="14"/><circle cx="242" cy="648" r="14"/><circle cx="278" cy="648" r="14"/><circle cx="314" cy="648" r="14"/><circle cx="8" cy="26" r="14"/><circle cx="8" cy="62" r="14"/><circle cx="8" cy="98" r="14"/><circle cx="8" cy="134" r="14"/><circle cx="8" cy="170" r="14"/><circle cx="8" cy="206" r="14"/><circle cx="8" cy="242" r="14"/><circle cx="8" cy="278" r="14"/><circle cx="8" cy="314" r="14"/><circle cx="8" cy="350" r="14"/><circle cx="8" cy="386" r="14"/><circle cx="8" cy="422" r="14"/><circle cx="8" cy="458" r="14"/><circle cx="8" cy="494" r="14"/><circle cx="8" cy="530" r="14"/><circle cx="8" cy="566" r="14"/><circle cx="8" cy="602" r="14"/><circle cx="332" cy="26" r="14"/><circle cx="332" cy="62" r="14"/><circle cx="332" cy="98" r="14"/><circle cx="332" cy="134" r="14"/><circle cx="332" cy="170" r="14"/><circle cx="332" cy="206" r="14"/><circle cx="332" cy="242" r="14"/><circle cx="332" cy="278" r="14"/><circle cx="332" cy="314" r="14"/><circle cx="332" cy="350" r="14"/><circle cx="332" cy="386" r="14"/><circle cx="332" cy="422" r="14"/><circle cx="332" cy="458" r="14"/><circle cx="332" cy="494" r="14"/><circle cx="332" cy="530" r="14"/><circle cx="332" cy="566" r="14"/><circle cx="332" cy="602" r="14"/></g></svg>'
+  dragonscale: '<svg viewBox="0 0 340 656" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="336" height="652" rx="10" fill="none" stroke="#1f7a4d" stroke-width="3" vector-effect="non-scaling-stroke"/><g fill="#4ecb8f" fill-opacity=".85" stroke="#1f7a4d" stroke-width="1.5" vector-effect="non-scaling-stroke"><circle cx="26" cy="8" r="14"/><circle cx="62" cy="8" r="14"/><circle cx="98" cy="8" r="14"/><circle cx="134" cy="8" r="14"/><circle cx="170" cy="8" r="14"/><circle cx="206" cy="8" r="14"/><circle cx="242" cy="8" r="14"/><circle cx="278" cy="8" r="14"/><circle cx="314" cy="8" r="14"/><circle cx="26" cy="648" r="14"/><circle cx="62" cy="648" r="14"/><circle cx="98" cy="648" r="14"/><circle cx="134" cy="648" r="14"/><circle cx="170" cy="648" r="14"/><circle cx="206" cy="648" r="14"/><circle cx="242" cy="648" r="14"/><circle cx="278" cy="648" r="14"/><circle cx="314" cy="648" r="14"/><circle cx="8" cy="26" r="14"/><circle cx="8" cy="62" r="14"/><circle cx="8" cy="98" r="14"/><circle cx="8" cy="134" r="14"/><circle cx="8" cy="170" r="14"/><circle cx="8" cy="206" r="14"/><circle cx="8" cy="242" r="14"/><circle cx="8" cy="278" r="14"/><circle cx="8" cy="314" r="14"/><circle cx="8" cy="350" r="14"/><circle cx="8" cy="386" r="14"/><circle cx="8" cy="422" r="14"/><circle cx="8" cy="458" r="14"/><circle cx="8" cy="494" r="14"/><circle cx="8" cy="530" r="14"/><circle cx="8" cy="566" r="14"/><circle cx="8" cy="602" r="14"/><circle cx="332" cy="26" r="14"/><circle cx="332" cy="62" r="14"/><circle cx="332" cy="98" r="14"/><circle cx="332" cy="134" r="14"/><circle cx="332" cy="170" r="14"/><circle cx="332" cy="206" r="14"/><circle cx="332" cy="242" r="14"/><circle cx="332" cy="278" r="14"/><circle cx="332" cy="314" r="14"/><circle cx="332" cy="350" r="14"/><circle cx="332" cy="386" r="14"/><circle cx="332" cy="422" r="14"/><circle cx="332" cy="458" r="14"/><circle cx="332" cy="494" r="14"/><circle cx="332" cy="530" r="14"/><circle cx="332" cy="566" r="14"/><circle cx="332" cy="602" r="14"/></g></svg>',
+  holly: '<svg viewBox="0 0 340 656" preserveAspectRatio="none" aria-hidden="true"><rect x="5" y="5" width="330" height="646" rx="20" fill="none" stroke="#2e7d4f" stroke-width="3" opacity=".5"/><g transform="translate(34 40) scale(1 1)"><g fill="#2e7d4f" stroke="#1d5c38" stroke-width="1.4" stroke-linejoin="round"><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(-38)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(0)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(38)"/></g><g fill="#d92b2b" stroke="#a3121f" stroke-width="1.2"><circle cx="-6" cy="10" r="5.2"/><circle cx="5" cy="13" r="5.6"/><circle cx="0" cy="4" r="4.6"/></g><g fill="rgba(255,255,255,.75)"><circle cx="-7.6" cy="8.4" r="1.4"/><circle cx="3.4" cy="11.2" r="1.5"/><circle cx="-1.4" cy="2.6" r="1.2"/></g></g><g transform="translate(306 40) scale(-1 1)"><g fill="#2e7d4f" stroke="#1d5c38" stroke-width="1.4" stroke-linejoin="round"><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(-38)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(0)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(38)"/></g><g fill="#d92b2b" stroke="#a3121f" stroke-width="1.2"><circle cx="-6" cy="10" r="5.2"/><circle cx="5" cy="13" r="5.6"/><circle cx="0" cy="4" r="4.6"/></g><g fill="rgba(255,255,255,.75)"><circle cx="-7.6" cy="8.4" r="1.4"/><circle cx="3.4" cy="11.2" r="1.5"/><circle cx="-1.4" cy="2.6" r="1.2"/></g></g><g transform="translate(34 616) scale(1 -1)"><g fill="#2e7d4f" stroke="#1d5c38" stroke-width="1.4" stroke-linejoin="round"><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(-38)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(0)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(38)"/></g><g fill="#d92b2b" stroke="#a3121f" stroke-width="1.2"><circle cx="-6" cy="10" r="5.2"/><circle cx="5" cy="13" r="5.6"/><circle cx="0" cy="4" r="4.6"/></g><g fill="rgba(255,255,255,.75)"><circle cx="-7.6" cy="8.4" r="1.4"/><circle cx="3.4" cy="11.2" r="1.5"/><circle cx="-1.4" cy="2.6" r="1.2"/></g></g><g transform="translate(306 616) scale(-1 -1)"><g fill="#2e7d4f" stroke="#1d5c38" stroke-width="1.4" stroke-linejoin="round"><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(-38)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(0)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(38)"/></g><g fill="#d92b2b" stroke="#a3121f" stroke-width="1.2"><circle cx="-6" cy="10" r="5.2"/><circle cx="5" cy="13" r="5.6"/><circle cx="0" cy="4" r="4.6"/></g><g fill="rgba(255,255,255,.75)"><circle cx="-7.6" cy="8.4" r="1.4"/><circle cx="3.4" cy="11.2" r="1.5"/><circle cx="-1.4" cy="2.6" r="1.2"/></g></g><g transform="translate(170 30) scale(0.72 0.72)"><g fill="#2e7d4f" stroke="#1d5c38" stroke-width="1.4" stroke-linejoin="round"><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(-38)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(0)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(38)"/></g><g fill="#d92b2b" stroke="#a3121f" stroke-width="1.2"><circle cx="-6" cy="10" r="5.2"/><circle cx="5" cy="13" r="5.6"/><circle cx="0" cy="4" r="4.6"/></g><g fill="rgba(255,255,255,.75)"><circle cx="-7.6" cy="8.4" r="1.4"/><circle cx="3.4" cy="11.2" r="1.5"/><circle cx="-1.4" cy="2.6" r="1.2"/></g></g><g transform="translate(170 626) scale(0.72 -0.72)"><g fill="#2e7d4f" stroke="#1d5c38" stroke-width="1.4" stroke-linejoin="round"><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(-38)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(0)"/><path d="M0,-26 L5,-16 L12,-19 L9,-9 L16,-8 L10,1 L15,6 L6,9 L7,17 L0,12 L-7,17 L-6,9 L-15,6 L-10,1 L-16,-8 L-9,-9 L-12,-19 L-5,-16 Z" transform="rotate(38)"/></g><g fill="#d92b2b" stroke="#a3121f" stroke-width="1.2"><circle cx="-6" cy="10" r="5.2"/><circle cx="5" cy="13" r="5.6"/><circle cx="0" cy="4" r="4.6"/></g><g fill="rgba(255,255,255,.75)"><circle cx="-7.6" cy="8.4" r="1.4"/><circle cx="3.4" cy="11.2" r="1.5"/><circle cx="-1.4" cy="2.6" r="1.2"/></g></g></svg>'
 };
 function renderFrame(){
   var fl = $("frameLayer");
@@ -8571,6 +9106,7 @@ function renderFrame(){
   else if (styleSel.frame === "redgold") fl.classList.add("frame-redgold");
   else if (styleSel.frame === "lanternstring") fl.innerHTML = FRAME_SVGS.lanternstring;
   else if (styleSel.frame === "dragonscale") fl.innerHTML = FRAME_SVGS.dragonscale;
+  else if (styleSel.frame === "holly") fl.innerHTML = FRAME_SVGS.holly;
   else if (isSeasonFrameId(styleSel.frame)){
     fl.classList.add("frame-champ");
     var sbadge = document.createElement("span");
@@ -9256,6 +9792,72 @@ function drawCellMaterial(ctx, px, py, s, type){
     ctx.beginPath(); ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, rj);
     ctx.strokeStyle = "#1f7a4d"; ctx.lineWidth = 1.6; ctx.stroke();
   }
+  /* ---------- Christmas materials: the December finishes ----------
+     Static like the classic finishes, so settled cells ride the
+     sprite cache. The piece colour stays in charge — candy stripes
+     and gumdrops wear it — so pieces stay tellable apart. */
+  else if (curMaterial === "candycane"){
+    var rc2 = Math.max(3, s * 0.14);
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, rc2);
+    ctx.save(); ctx.clip();
+    /* a candy cane: creamy white sugar with diagonal stripes in
+       the piece's own colour */
+    var gc2 = ctx.createLinearGradient(x, y, x + w, y + h);
+    gc2.addColorStop(0, "#fffaf2");
+    gc2.addColorStop(0.55, mixWhite(def.color, 0.88));
+    gc2.addColorStop(1, "#fdf1e3");
+    ctx.fillStyle = gc2; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = def.color;
+    var stripeW = Math.max(3, s * 0.20), stripeGap = Math.max(6, s * 0.42);
+    for (var sx2 = -h; sx2 < w + h; sx2 += stripeGap){
+      ctx.beginPath();
+      ctx.moveTo(x + sx2, y + h);
+      ctx.lineTo(x + sx2 + stripeW, y + h);
+      ctx.lineTo(x + sx2 + stripeW + h * 0.7, y);
+      ctx.lineTo(x + sx2 + h * 0.7, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    /* a sugary gloss */
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.beginPath(); ctx.ellipse(x + w * 0.34, y + h * 0.18, w * 0.30, h * 0.09, -0.5, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, rc2);
+    ctx.strokeStyle = def.dark; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  else if (curMaterial === "gingerbread"){
+    var rg2 = Math.max(3, s * 0.14);
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, rg2);
+    ctx.save(); ctx.clip();
+    /* gingerbread: warm spiced biscuit, a dashed icing border and
+       gumdrop buttons down the middle */
+    var gg2 = ctx.createLinearGradient(x, y, x, y + h);
+    gg2.addColorStop(0, "#c07f45");
+    gg2.addColorStop(0.55, "#9c622e");
+    gg2.addColorStop(1, "#7c4a20");
+    ctx.fillStyle = gg2; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "rgba(255,235,210,.14)";
+    ctx.fillRect(x, y, w, h * 0.16);
+    ctx.strokeStyle = "rgba(255,250,240,.92)";
+    ctx.lineWidth = Math.max(1.2, s * 0.045);
+    ctx.setLineDash([Math.max(2, s * 0.09), Math.max(2, s * 0.07)]);
+    ctx.beginPath(); ctx.roundRect(x + w * 0.13, y + h * 0.13, w * 0.74, h * 0.74, rg2 * 0.7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    [0.32, 0.5, 0.68].forEach(function(fy, i){
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5, y + h * fy, Math.max(1.6, s * 0.075), 0, 7);
+      ctx.fillStyle = i === 1 ? "#fffaf2" : def.color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + w * 0.5 - s * 0.025, y + h * fy - s * 0.025, Math.max(0.6, s * 0.025), 0, 7);
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.fill();
+    });
+    ctx.restore();
+    ctx.beginPath(); ctx.roundRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5, rg2);
+    ctx.strokeStyle = "#5f3a17"; ctx.lineWidth = 1.6; ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -9275,29 +9877,33 @@ function drawCellMaterial(ctx, px, py, s, type){
    • History — the last 50 Normal games on this device, newest
      first, ten to a page. */
 function openWardrobe(tab, ev){
-  /* an optional name opens Me straight on that spot: a Style
-     sub-tab ("pieces" / "bg" / "frame" / "profile") or a section
-     ("ach" / "stats" / "history") — the profile avatar button in the rail uses
-     "profile" to land on the Animal picker. Click handlers that
-     pass an event object are ignored, so the existing
-     addEventListener("click", openWardrobe) wiring keeps working. */
+  /* Me opens on the home cards. An optional name opens straight
+     on that spot instead: a Style sub-tab ("pieces" / "bg" /
+     "frame" / "profile" / "pframe") or a section ("stats" /
+     "titles" / "ach" / "unwrapped"; "history" lands on Stats,
+     where History now lives) — the profile avatar button in the
+     rail uses "profile" to land on the Animal picker. Click
+     handlers that pass an event object are ignored, so the
+     existing addEventListener("click", openWardrobe) wiring
+     keeps working. */
   var want = null;
   if (typeof tab === "string"){
-    if (tab === "ach" || tab === "stats" || tab === "history") want = { sec:tab };
+    if (tab === "history") want = { sec:"stats" };
+    else if (tab === "ach" || tab === "stats" || tab === "titles" || tab === "unwrapped" || tab === "home") want = { sec:tab };
     else if (["pieces", "bg", "frame", "profile", "pframe"].indexOf(tab) !== -1) want = { sec:"style", sub:tab };
   }
   if (wdOpen){
     if (want && (wdSection !== want.sec || (want.sub && wdSub !== want.sub))){
       wdSection = want.sec;
       if (want.sub) wdSub = want.sub;
+      if (want.sec === "stats") historyPage = 0;
       renderWardrobe();
     }
     return;
   }
-  if (want){
-    wdSection = want.sec;
-    if (want.sub) wdSub = want.sub;
-  }
+  wdSection = want ? want.sec : "home"; /* reopening Me returns to the home cards */
+  if (want && want.sub) wdSub = want.sub;
+  if (wdSection === "stats") historyPage = 0;
   wdOpen = true;
   /* the opening press: the backdrop appears under the finger at
      pointerdown, so the tap's own trailing click would land on it
@@ -9361,6 +9967,13 @@ function wdLockEl(card, item){
     /* a CNY item before 1 Jan 2027 — visible but grayed out, with
        the arrival date instead of its goal */
     lock.textContent = "🔒 Available 1 Jan 2027";
+    card.appendChild(lock);
+    return;
+  }
+  if (item.xmas && !xmasSeasonOpen()){
+    /* a Christmas item outside December — visible, with the season
+       instead of its goal; in December the goal and progress show */
+    lock.textContent = "🔒 Available in December";
     card.appendChild(lock);
     return;
   }
@@ -9444,6 +10057,38 @@ function equipFrame(id){
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
+/* stamp the worn title onto this player's own shared rows (board,
+   all-time, archived podiums, duel runs) — name must match and the
+   row must be this device's or a legacy no-device row, so a
+   squatter's rows never gain the title. Runs on equip and inside
+   every save's merge, so a title stripped by an older build's
+   write heals on this device's next save. */
+function stampOwnTitle(list){
+  if (!Array.isArray(list) || !myName) return;
+  list.forEach(function(e){
+    if (!e || !e.name || e.name.toLowerCase() !== myName.toLowerCase()) return;
+    if (e.d && e.d !== getDeviceId()) return;
+    if (styleSel.title) e.tt = styleSel.title;
+    else delete e.tt;
+  });
+}
+function applyOwnTitle(){
+  stampOwnTitle(globalBoard);
+  stampOwnTitle(allTimeTop);
+  stampOwnTitle(duelEntries);
+  weeklyWinners.forEach(function(w){ stampOwnTitle(w.top); stampOwnTitle(w.extra); });
+}
+function equipTitle(id){
+  styleSel.title = id;
+  saveStyle();
+  applyOwnTitle();
+  saveGlobalCache();
+  if (myName && !isPrivate()) pushBoard(globalBoard, allTimeTop);
+  if (lbOpen) renderBoard();
+  if (duelOpen) renderDuel();
+  renderWardrobe();
+  if (soundOn) sfx.ui();
+}
 function equipAnimal(a){
   /* picking an animal while a photo is set swaps back to the
      animal: the two never sit alongside each other, so the photo
@@ -9463,9 +10108,8 @@ function equipAnimal(a){
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
-/* the identity header card: animal, name, the win lines (Solo /
-   Team Duel / Boss counts), best score and board rank (this week
-   first, all-time alongside) */
+/* the hero profile card: animal, name, the worn title, best score,
+   the Solo / Team / Boss win counts and the level XP bar */
 function renderWdId(){
   var av = $("wdIdAvatar");
   if (av){
@@ -9482,41 +10126,21 @@ function renderWdId(){
   }
   var nm = $("wdIdName");
   if (nm) nm.textContent = myName || "You";
-  var look = $("wdWinLines");
-  if (look){
-    /* the win lines replace the look line: one line per category
-       won, in the same type, colour and size as the look line
-       (the .wd-win-lines children inherit it). With no wins at
-       all, the line stays empty. */
-    var soloWins = Math.max(countMyCrowns(), stats.crowns || 0);
-    var duelWins = seasonsWon().length;
-    var bossWins = Object.keys(bossBeaten).length;
-    var winLines = [];
-    if (soloWins >= 1) winLines.push(soloWins + "x Solo Champion");
-    if (duelWins >= 1) winLines.push(duelWins + "x Team Duel Champion");
-    if (bossWins >= 1) winLines.push(bossWins + "x Boss Defeated");
-    look.textContent = "";
-    winLines.forEach(function(t){
-      var d = document.createElement("div");
-      d.textContent = t;
-      look.appendChild(d);
-    });
+  var ttl = $("wdIdTitle");
+  if (ttl){
+    var tt = titleText(styleSel.title);
+    ttl.textContent = tt;
+    ttl.hidden = !tt;
   }
+  /* the win counts as number-over-label cells — Solo / Team /
+     Boss, no emojis (the title line already carries one), always
+     all three so the hero keeps its shape */
+  var trioSolo = $("wdTrioSolo"), trioTeam = $("wdTrioTeam"), trioBoss = $("wdTrioBoss");
+  if (trioSolo) trioSolo.textContent = String(Math.max(countMyCrowns(), stats.crowns || 0));
+  if (trioTeam) trioTeam.textContent = String(seasonsWon().length);
+  if (trioBoss) trioBoss.textContent = String(Object.keys(bossBeaten).length);
   var best = $("wdIdBest");
   if (best) best.textContent = stats.bestScore ? stats.bestScore.toLocaleString("en-US") : "—";
-  var rank = $("wdIdRank");
-  if (rank){
-    var parts = [];
-    if (myName){
-      for (var i = 0; i < globalBoard.length; i++){
-        if (globalBoard[i].name === myName){ parts.push("#" + (i + 1) + " this week"); break; }
-      }
-      for (var j = 0; j < allTimeTop.length; j++){
-        if (allTimeTop[j].name === myName){ parts.push("#" + (j + 1) + " all time"); break; }
-      }
-    }
-    rank.textContent = parts.length ? parts.join(" · ") : "Not on the board yet";
-  }
   var lv = levelFromXp(totalXp);
   var lvlEl = $("wdIdLevelLabel");
   if (lvlEl) lvlEl.textContent = "Level " + lv.level;
@@ -9525,14 +10149,12 @@ function renderWdId(){
   var nxt = $("wdIdLevelNext");
   if (nxt) nxt.textContent = lv.into.toLocaleString("en-US") + " / " + lv.need.toLocaleString("en-US") + " XP";
 }
+var WD_SECTION_TITLES = { stats:"Stats", titles:"Titles", ach:"Achievements", style:"Style", unwrapped:"Unwrapped" };
 function renderWardrobe(){
-  [["wdSecStyle", "style"], ["wdSecAch", "ach"], ["wdSecStats", "stats"], ["wdSecHistory", "history"]].forEach(function(pair){
-    var btn = $(pair[0]);
-    if (!btn) return;
-    var on = wdSection === pair[1];
-    btn.classList.toggle("on", on);
-    btn.setAttribute("aria-selected", on ? "true" : "false");
-  });
+  var secBar = $("wdSecBar");
+  if (secBar) secBar.hidden = wdSection === "home";
+  var secTitle = $("wdSecTitle");
+  if (secTitle) secTitle.textContent = WD_SECTION_TITLES[wdSection] || "";
   var subTabs = $("wdSubTabs");
   if (subTabs) subTabs.hidden = wdSection !== "style";
   [["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"], ["wdTabPFrame", "pframe"]].forEach(function(pair){
@@ -9545,16 +10167,204 @@ function renderWardrobe(){
   renderWdId();
   var body = $("wdBody");
   if (!body) return;
+  /* scroll resets when the view changes, not on every re-render —
+     equipping a title or paging History keeps your place */
+  var view = wdSection + "/" + wdSub;
+  var keepScroll = view === wdLastView ? body.scrollTop : 0;
+  wdLastView = view;
   body.innerHTML = "";
-  body.scrollTop = 0;
-  if (wdSection === "ach") renderWdAchievements(body);
-  else if (wdSection === "stats") renderWdStats(body);
-  else if (wdSection === "history") renderWdHistory(body);
+  body.onscroll = null;
+  if (wdSection === "home") renderWdHome(body);
+  else if (wdSection === "ach") renderWdAchievements(body);
+  else if (wdSection === "stats"){ renderWdStats(body); renderWdHistorySection(body); }
+  else if (wdSection === "titles") renderTitlePicker(body);
+  else if (wdSection === "unwrapped") renderWdUnwrapped(body);
   else if (wdSub === "pieces") renderWdPieces(body);
   else if (wdSub === "bg") renderWdBackgrounds(body);
   else if (wdSub === "frame") renderWdFrames(body);
   else if (wdSub === "pframe") renderWdProfileFrames(body);
   else renderWdProfile(body);
+  body.scrollTop = keepScroll;
+}
+/* History lives at the foot of Stats now — same list, same paging */
+function renderWdHistorySection(body){
+  var hh = document.createElement("h3");
+  hh.className = "wd-sec-head";
+  hh.textContent = "History";
+  body.appendChild(hh);
+  renderWdHistory(body);
+}
+/* ---------- Me home cards ----------
+   Two columns under the hero, Stats wide with a mini score graph.
+   Headers are clean text labels only — no emoji icons. Every
+   summary is read straight from the stored data. */
+function meGoSection(sec){
+  wdSection = sec;
+  if (sec === "stats") historyPage = 0;
+  renderWardrobe();
+  if (soundOn) sfx.ui();
+}
+function meCardEl(label, wide){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "me-card" + (wide ? " wide" : "");
+  var lab = document.createElement("div");
+  lab.className = "me-card-label";
+  lab.textContent = label;
+  b.appendChild(lab);
+  return b;
+}
+function meCardBig(card, text){
+  var d = document.createElement("div");
+  d.className = "me-card-big";
+  d.textContent = text;
+  card.appendChild(d);
+}
+function meCardSub(card, text){
+  if (!text) return;
+  var d = document.createElement("div");
+  d.className = "me-card-sub";
+  d.textContent = text;
+  card.appendChild(d);
+}
+/* the closest unearned title by progress fraction, catalogue
+   order breaking ties; null when every title is earned */
+function closestTitle(){
+  var best = null, bestFrac = -1;
+  TITLES.forEach(function(t){
+    if (titleEarned(t)) return;
+    var frac = t.need > 0 ? Math.min(statVal(t.stat), t.need) / t.need : 0;
+    if (frac > bestFrac){ bestFrac = frac; best = t; }
+  });
+  return best;
+}
+function titlesEarnedCount(){
+  return TITLES.filter(function(t){ return titleEarned(t); }).length;
+}
+/* achievements earned, and how many unearned ones are at least
+   half way there ("close") */
+function achSummary(){
+  var earned = 0, close = 0;
+  ACHIEVEMENTS.forEach(function(a){
+    if (isUnlocked(a.item)){ earned++; return; }
+    if (a.need > 0 && Math.min(statVal(a.stat), a.need) / a.need >= 0.5) close++;
+  });
+  return { earned:earned, total:ACHIEVEMENTS.length, close:close };
+}
+/* the current Style picks as one summary line */
+function stylePickSummary(){
+  var mat = findItem(MATERIAL_CATALOG, styleSel.material);
+  var bg = styleSel.bg ? findItem(BG_CATALOG, styleSel.bg) : null;
+  var frame = null;
+  if (styleSel.frame){
+    var fi = findItem(FRAME_CATALOG, styleSel.frame);
+    frame = fi ? fi.name : (isSeasonFrameId(styleSel.frame)
+      ? "Golden Champion " + seasonLabel(seasonOfFrameId(styleSel.frame)) : null);
+  }
+  return [(mat ? mat.name : "Crystal"), (bg ? bg.name : "Plain"), (frame || "Plain")].join(" · ");
+}
+/* the Team Duel card's season + team: the current weekend's
+   season, and the player's team once a run is recorded */
+function duelCardSummary(){
+  var w = currentDuelWeekendId();
+  var season = seasonNumberForWeekend(w);
+  var mine = myDuelRun(w);
+  return {
+    big: season > 0 ? seasonLabel(season) : "—",
+    sub: mine ? duelTeamName(mine.team, season) : "Pick your team"
+  };
+}
+function renderWdHome(body){
+  var grid = document.createElement("div");
+  grid.className = "me-cards";
+  body.appendChild(grid);
+  /* Stats — wide, with the mini score graph */
+  var statsCard = meCardEl("Stats", true);
+  if (gameHistory.length >= 2){
+    var gcv = document.createElement("canvas");
+    gcv.className = "me-card-graph";
+    gcv.setAttribute("role", "img");
+    gcv.setAttribute("aria-label", "Mini graph of your last " + gameHistory.length + " Normal game scores");
+    statsCard.appendChild(gcv);
+    meCardSub(statsCard, "Last " + gameHistory.length + " Normal games");
+    grid.appendChild(statsCard);
+    drawMiniScoreGraph(gcv);
+  } else {
+    meCardSub(statsCard, gameHistory.length ? "One Normal game so far" : "Your finished games will appear here");
+    grid.appendChild(statsCard);
+  }
+  statsCard.addEventListener("click", function(){ meGoSection("stats"); });
+  /* Titles */
+  var titlesCard = meCardEl("Titles", false);
+  meCardBig(titlesCard, titlesEarnedCount() + "/" + TITLES.length);
+  var next = closestTitle();
+  meCardSub(titlesCard, next ? "Next: " + next.emoji + " " + next.name : "All earned");
+  titlesCard.addEventListener("click", function(){ meGoSection("titles"); });
+  grid.appendChild(titlesCard);
+  /* Achievements */
+  var ach = achSummary();
+  var achCard = meCardEl("Achievements", false);
+  meCardBig(achCard, ach.earned + "/" + ach.total);
+  meCardSub(achCard, ach.earned >= ach.total ? "All earned" : ach.close ? ach.close + " close" : "Keep playing");
+  achCard.addEventListener("click", function(){ meGoSection("ach"); });
+  grid.appendChild(achCard);
+  /* Style */
+  var styleCard = meCardEl("Style", false);
+  meCardSub(styleCard, stylePickSummary());
+  styleCard.addEventListener("click", function(){ meGoSection("style"); });
+  grid.appendChild(styleCard);
+  /* Unwrapped */
+  var uwCard = meCardEl("Unwrapped", false);
+  meCardBig(uwCard, monthLabel(monthKeyOf(new Date())).split(" ")[0]);
+  meCardSub(uwCard, "so far");
+  uwCard.addEventListener("click", function(){ meGoSection("unwrapped"); });
+  grid.appendChild(uwCard);
+  /* Bosses — straight to the existing boss selector */
+  var bossCard = meCardEl("Bosses", false);
+  meCardBig(bossCard, Object.keys(bossBeaten).length + "/8");
+  meCardSub(bossCard, "crowns");
+  bossCard.addEventListener("click", function(){ closeWardrobe(); openBossSelector(); });
+  grid.appendChild(bossCard);
+  /* Team Duel — straight to the existing duel view */
+  var duel = duelCardSummary();
+  var duelCard = meCardEl("Team Duel", false);
+  meCardBig(duelCard, duel.big);
+  meCardSub(duelCard, duel.sub);
+  duelCard.addEventListener("click", function(){ closeWardrobe(); openDuel(); });
+  grid.appendChild(duelCard);
+}
+/* the home card's mini graph: the Stats graph's line and fill,
+   without dots or labels, at card height */
+function drawMiniScoreGraph(cv){
+  var data = historyGraphData(gameHistory);
+  var pts = data.points;
+  if (pts.length < 2 || !data.max) return;
+  var w = cv.clientWidth || 300, h = 44;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  cv.style.height = h + "px";
+  var ctx = cv.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+  var pad = 4, iw = w - pad * 2, ih = h - pad * 2;
+  function px(i){ return pad + iw * (i / (pts.length - 1)); }
+  function py(s){ return pad + ih * (1 - s / data.max); }
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  ctx.beginPath();
+  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
+  ctx.lineTo(px(pts.length - 1), pad + ih);
+  ctx.lineTo(px(0), pad + ih);
+  ctx.closePath();
+  ctx.fillStyle = dark ? "rgba(255,143,171,.20)" : "rgba(229,99,154,.20)";
+  ctx.fill();
+  ctx.beginPath();
+  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
+  ctx.strokeStyle = dark ? "#ff8fab" : "#c2185b";
+  ctx.lineWidth = 2;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
 }
 function renderWdPieces(body){
   var grid = wdGrid(body, false);
@@ -9631,6 +10441,7 @@ function framePreviewEl(frameId){
   else if (frameId === "redgold") fl.classList.add("frame-redgold");
   else if (frameId === "lanternstring") fl.innerHTML = FRAME_SVGS.lanternstring;
   else if (frameId === "dragonscale") fl.innerHTML = FRAME_SVGS.dragonscale;
+  else if (frameId === "holly") fl.innerHTML = FRAME_SVGS.holly;
   else if (isSeasonFrameId(frameId)){
     fl.classList.add("frame-champ");
     var fbadge = document.createElement("span");
@@ -9797,6 +10608,67 @@ function renderWdProfile(body){
     wdWire(card, function(){ equipAnimal(pair[0]); });
     grid.appendChild(card);
   });
+}
+/* the Titles section: None, the standard ten, the harder tier,
+   then the flex titles. Earned titles equip on tap; locked ones
+   show how to earn them and the progress so far. */
+function renderTitlePicker(body){
+  var note = document.createElement("p");
+  note.className = "wd-note";
+  note.textContent = "One quiet line under your name, everywhere it shows.";
+  body.appendChild(note);
+  var list = document.createElement("div");
+  list.className = "title-list";
+  list.appendChild(titleRowEl(null));
+  TITLES.filter(function(t){ return !t.flex && !t.mid; }).forEach(function(t){ list.appendChild(titleRowEl(t)); });
+  body.appendChild(list);
+  var mh = document.createElement("h3");
+  mh.className = "wd-sec-head";
+  mh.textContent = "Harder titles";
+  body.appendChild(mh);
+  var mlist = document.createElement("div");
+  mlist.className = "title-list";
+  TITLES.filter(function(t){ return t.mid; }).forEach(function(t){ mlist.appendChild(titleRowEl(t)); });
+  body.appendChild(mlist);
+  var fh = document.createElement("h3");
+  fh.className = "wd-sec-head";
+  fh.textContent = "Flex titles";
+  body.appendChild(fh);
+  var flist = document.createElement("div");
+  flist.className = "title-list";
+  TITLES.filter(function(t){ return t.flex; }).forEach(function(t){ flist.appendChild(titleRowEl(t)); });
+  body.appendChild(flist);
+}
+function titleRowEl(t){
+  var row = document.createElement("div");
+  var id = t ? t.id : "";
+  var earned = !t || titleEarned(t);
+  var worn = styleSel.title === id;
+  row.className = "title-row" + (worn ? " selected" : "") + (!earned ? " locked" : "");
+  row.setAttribute("role", "button");
+  row.tabIndex = 0;
+  row.setAttribute("aria-label", t ? t.name + (earned ? "" : " — locked: " + t.desc) : "No title");
+  var main = document.createElement("div");
+  main.className = "title-main";
+  var nm = document.createElement("div");
+  nm.className = "title-name";
+  nm.textContent = t ? t.emoji + " " + t.name : "None";
+  main.appendChild(nm);
+  var ds = document.createElement("div");
+  ds.className = "title-desc";
+  ds.textContent = t ? t.desc : "No line under your name";
+  main.appendChild(ds);
+  row.appendChild(main);
+  var side = document.createElement("div");
+  side.className = "title-side";
+  if (worn) side.textContent = "✓ Wearing";
+  else if (!earned){
+    var have = Math.min(statVal(t.stat), t.need);
+    side.textContent = "🔒 " + fmtStatVal(t.stat, have) + " / " + fmtStatVal(t.stat, t.need);
+  }
+  row.appendChild(side);
+  if (earned) wdWire(row, function(){ equipTitle(id); });
+  return row;
 }
 /* ---------- profile photo: crop editor + shared save ----------
    Picking a file opens the editor: the image inside a circular
@@ -10248,6 +11120,9 @@ function renderWdStats(body){
     ["Highest level reached", stats.bestLevel ? String(stats.bestLevel) : "—"],
     ["Days played", String(stats.days.length)]
   ];
+  var rates = historyRates(gameHistory);
+  tiles.push(["Tetris rate", rates.tetrisRate === null ? "—" : rates.tetrisRate + "%"]);
+  tiles.push(["Pieces per minute", rates.ppm === null ? "—" : String(rates.ppm)]);
   tiles.forEach(function(t){
     var tile = document.createElement("div");
     tile.className = "stat-tile";
@@ -10261,7 +11136,121 @@ function renderWdStats(body){
     tile.appendChild(k);
     grid.appendChild(tile);
   });
+  if (gameHistory.length >= 2){
+    var gh = document.createElement("h3");
+    gh.className = "wd-sec-head";
+    gh.textContent = "Score graph";
+    body.appendChild(gh);
+    var gwrap = document.createElement("div");
+    gwrap.className = "score-graph-wrap";
+    var gcv = document.createElement("canvas");
+    gcv.className = "score-graph";
+    gcv.setAttribute("role", "img");
+    gcv.setAttribute("aria-label", "Line graph of your last " + gameHistory.length + " Normal game scores");
+    gwrap.appendChild(gcv);
+    body.appendChild(gwrap);
+    drawScoreGraph(gcv);
+    var gnote = document.createElement("p");
+    gnote.className = "wd-note graph-note";
+    gnote.textContent = "Your last " + gameHistory.length + " Normal games, oldest to newest. The graph and rates cover these games.";
+    body.appendChild(gnote);
+  }
+  var hh = document.createElement("h3");
+  hh.className = "wd-sec-head";
+  hh.textContent = "Days played";
+  body.appendChild(hh);
+  body.appendChild(activityHeatmapEl());
   body.appendChild(grid);
+}
+/* the score line graph — a soft area fill under an accent line,
+   a dot per game, the peak labelled. Sized to its box at draw
+   time (the Stats section is on screen when this runs). */
+function drawScoreGraph(cv){
+  var data = historyGraphData(gameHistory);
+  var pts = data.points;
+  if (pts.length < 2 || !data.max) return;
+  var w = cv.clientWidth || 300, h = 120;
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  cv.style.height = h + "px";
+  var ctx = cv.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+  var padL = 6, padR = 6, padT = 16, padB = 8;
+  var iw = w - padL - padR, ih = h - padT - padB;
+  function px(i){ return padL + iw * (pts.length === 1 ? 0.5 : i / (pts.length - 1)); }
+  function py(s){ return padT + ih * (1 - s / data.max); }
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var line = dark ? "#ff8fab" : "#c2185b";
+  /* area fill */
+  ctx.beginPath();
+  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
+  ctx.lineTo(px(pts.length - 1), padT + ih);
+  ctx.lineTo(px(0), padT + ih);
+  ctx.closePath();
+  ctx.fillStyle = dark ? "rgba(255,143,171,.18)" : "rgba(255,125,156,.20)";
+  ctx.fill();
+  /* the line */
+  ctx.beginPath();
+  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.stroke();
+  /* a dot per game; the peak and the latest get bigger dots */
+  var peakIdx = pts.indexOf(data.max);
+  pts.forEach(function(s, i){
+    var big = i === peakIdx || i === pts.length - 1;
+    ctx.beginPath();
+    ctx.arc(px(i), py(s), big ? 3.4 : 1.8, 0, 7);
+    ctx.fillStyle = line;
+    ctx.fill();
+  });
+  /* peak label, kept inside the box */
+  ctx.font = "800 11px 'Baloo 2', sans-serif";
+  ctx.fillStyle = dark ? "#c4a49d" : "#6d4c41";
+  var label = data.max.toLocaleString("en-US");
+  var lx = Math.min(Math.max(px(peakIdx), padL + ctx.measureText(label).width / 2), w - padR - ctx.measureText(label).width / 2);
+  ctx.textAlign = "center";
+  ctx.fillText(label, lx, Math.max(11, py(data.max) - 6));
+}
+/* the days-played heatmap element: 15 Monday-first weeks, one
+   square per day, played days filled. Month initials run along
+   the top where a new month starts. */
+function activityHeatmapEl(){
+  var weeks = 15;
+  var cells = activityHeatmap(stats.days, weeks);
+  var wrap = document.createElement("div");
+  wrap.className = "heatmap-wrap";
+  var months = document.createElement("div");
+  months.className = "heatmap-months";
+  months.style.gridTemplateColumns = "repeat(" + weeks + ", 1fr)";
+  var lastMonth = -1;
+  for (var wI = 0; wI < weeks; wI++){
+    var first = cells[wI * 7];
+    var lab = document.createElement("span");
+    if (first.month !== lastMonth){
+      lab.textContent = MONTHS_SHORT[first.month];
+      lastMonth = first.month;
+    }
+    months.appendChild(lab);
+  }
+  wrap.appendChild(months);
+  var grid = document.createElement("div");
+  grid.className = "heatmap";
+  grid.style.gridTemplateColumns = "repeat(" + weeks + ", 1fr)";
+  grid.setAttribute("role", "img");
+  grid.setAttribute("aria-label", "Calendar of the last " + weeks + " weeks — filled squares are days you played");
+  cells.forEach(function(c){
+    var sq = document.createElement("span");
+    sq.className = "hm-cell" + (c.future ? " future" : c.played ? " played" : "");
+    sq.title = c.date;
+    grid.appendChild(sq);
+  });
+  wrap.appendChild(grid);
+  return wrap;
 }
 /* the History section — this device's last Normal games, newest
    first, HISTORY_PAGE_SIZE to a page with prev/next paging */
@@ -10339,6 +11328,250 @@ function renderWdHistory(body){
     body.appendChild(pager);
   }
 }
+/* ---------- Unwrapped cards ----------
+   One recap card for a month ("2026-12") or a year (2026): the
+   headline, the player's name, and the numbers as a grid. The
+   same numbers paint the saveable picture. */
+function unwrappedStats(a){
+  return [
+    ["Games played", a.games],
+    ["Lines cleared", a.lines],
+    ["Total score", a.score],
+    ["Best score", a.best],
+    ["Tetrises", a.tetrises],
+    ["Boss wins", a.bossWins],
+    ["Duel seasons won", a.duelWins],
+    ["Days played", a.days]
+  ];
+}
+function unwrappedTitle(kind, key){
+  return kind === "year" ? key + " Unwrapped" : monthLabel(key) + " Unwrapped";
+}
+function unwrappedCardEl(kind, key){
+  var a = kind === "year" ? yearAgg(key) : monthAgg(key);
+  var card = document.createElement("div");
+  card.className = "uw-card";
+  var head = document.createElement("div");
+  head.className = "uw-card-head";
+  head.textContent = "🎁 " + unwrappedTitle(kind, key);
+  card.appendChild(head);
+  if (myName){
+    var who = document.createElement("div");
+    who.className = "uw-card-who";
+    who.textContent = (styleSel.animal ? styleSel.animal + " " : "") + myName;
+    card.appendChild(who);
+  }
+  if (!a.games){
+    var empty = document.createElement("p");
+    empty.className = "uw-card-empty";
+    empty.textContent = kind === "year" ? "No games yet this year — your story starts with the next one."
+                                        : "No games yet this month — your story starts with the next one.";
+    card.appendChild(empty);
+    return card;
+  }
+  var grid = document.createElement("div");
+  grid.className = "uw-grid";
+  unwrappedStats(a).forEach(function(t){
+    var tile = document.createElement("div");
+    tile.className = "uw-tile";
+    var v = document.createElement("div");
+    v.className = "uw-v";
+    v.textContent = t[1].toLocaleString("en-US");
+    var k = document.createElement("div");
+    k.className = "uw-k";
+    k.textContent = t[0];
+    tile.appendChild(v);
+    tile.appendChild(k);
+    grid.appendChild(tile);
+  });
+  card.appendChild(grid);
+  if (a.seeded){
+    var fine = document.createElement("p");
+    fine.className = "uw-fine";
+    fine.textContent = "Counting started part-way through — earlier games on this device aren't all in here.";
+    card.appendChild(fine);
+  }
+  return card;
+}
+var unwrappedMonthSel = ""; /* "" = the current month */
+/* the Unwrapped section: a month cycler over the kept months,
+   then this year's card (and last year's, when it has play) */
+function renderWdUnwrapped(body){
+  var cur = monthKeyOf(new Date());
+  var keys = Object.keys(monthlyData.months).sort();
+  if (keys.indexOf(cur) === -1) keys.push(cur);
+  keys.sort();
+  var sel = unwrappedMonthSel && keys.indexOf(unwrappedMonthSel) !== -1 ? unwrappedMonthSel : cur;
+  var idx = keys.indexOf(sel);
+  var cyc = document.createElement("div");
+  cyc.className = "uw-cycler";
+  var prev = document.createElement("button");
+  prev.type = "button";
+  prev.className = "hist-page-btn";
+  prev.textContent = "‹";
+  prev.disabled = idx <= 0;
+  prev.setAttribute("aria-label", "Earlier month");
+  prev.addEventListener("click", function(){
+    unwrappedMonthSel = keys[idx - 1];
+    renderWardrobe();
+    if (soundOn) sfx.ui();
+  });
+  var lab = document.createElement("span");
+  lab.className = "uw-cycler-label";
+  lab.textContent = monthLabel(sel);
+  var next = document.createElement("button");
+  next.type = "button";
+  next.className = "hist-page-btn";
+  next.textContent = "›";
+  next.disabled = idx >= keys.length - 1;
+  next.setAttribute("aria-label", "Later month");
+  next.addEventListener("click", function(){
+    unwrappedMonthSel = keys[idx + 1];
+    renderWardrobe();
+    if (soundOn) sfx.ui();
+  });
+  cyc.appendChild(prev);
+  cyc.appendChild(lab);
+  cyc.appendChild(next);
+  body.appendChild(cyc);
+  body.appendChild(unwrappedCardEl("month", sel));
+  body.appendChild(unwrappedSaveBtn("month", sel));
+  var year = new Date().getFullYear();
+  var yh = document.createElement("h3");
+  yh.className = "wd-sec-head";
+  yh.textContent = "Year";
+  body.appendChild(yh);
+  body.appendChild(unwrappedCardEl("year", year));
+  body.appendChild(unwrappedSaveBtn("year", year));
+  if (yearAgg(year - 1).games > 0){
+    body.appendChild(unwrappedCardEl("year", year - 1));
+    body.appendChild(unwrappedSaveBtn("year", year - 1));
+  }
+}
+function unwrappedSaveBtn(kind, key){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "wd-photo-btn uw-save-btn";
+  b.textContent = "Save picture";
+  b.addEventListener("click", function(){
+    saveUnwrappedPicture(kind, key);
+    if (soundOn) sfx.ui();
+  });
+  return b;
+}
+/* paint the recap as a shareable picture (1080×1350) */
+function drawUnwrappedCanvas(kind, key){
+  var a = kind === "year" ? yearAgg(key) : monthAgg(key);
+  var cv = document.createElement("canvas");
+  cv.width = 1080;
+  cv.height = 1350;
+  var ctx = cv.getContext("2d");
+  if (!ctx) return cv;
+  var g = ctx.createLinearGradient(0, 0, 1080, 1350);
+  g.addColorStop(0, "#ff8fab");
+  g.addColorStop(0.55, "#c2185b");
+  g.addColorStop(1, "#6a1b9a");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1080, 1350);
+  /* soft confetti dots */
+  var seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var i = 0; i < 90; i++){
+    ctx.beginPath();
+    ctx.arc(rnd() * 1080, rnd() * 1350, 3 + rnd() * 7, 0, 7);
+    ctx.fillStyle = "rgba(255,255,255," + (0.08 + rnd() * 0.16).toFixed(3) + ")";
+    ctx.fill();
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 84px 'Baloo 2', sans-serif";
+  ctx.fillText("🎁 " + unwrappedTitle(kind, key), 540, 170);
+  if (myName){
+    ctx.font = "700 52px 'Baloo 2', sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    ctx.fillText((styleSel.animal ? styleSel.animal + " " : "") + myName, 540, 250);
+  }
+  var stats = unwrappedStats(a);
+  var colX = [290, 790], rowY = 430, rowH = 185;
+  stats.forEach(function(t, i){
+    var x = colX[i % 2], y = rowY + Math.floor(i / 2) * rowH;
+    ctx.fillStyle = "rgba(255,255,255,.14)";
+    ctx.beginPath();
+    ctx.roundRect(x - 220, y - 95, 440, 160, 28);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 72px 'Baloo 2', sans-serif";
+    ctx.fillText(t[1].toLocaleString("en-US"), x, y);
+    ctx.font = "700 34px 'Baloo 2', sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fillText(t[0], x, y + 48);
+  });
+  ctx.font = "800 44px 'Baloo 2', sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  ctx.fillText("Tetoris", 540, 1280);
+  return cv;
+}
+function saveUnwrappedPicture(kind, key){
+  var cv = drawUnwrappedCanvas(kind, key);
+  var name = "tetoris-unwrapped-" + key + ".png";
+  function download(blob){
+    if (!blob) return;
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  if (!cv.toBlob) return;
+  cv.toBlob(function(blob){
+    if (!blob) return;
+    try{
+      var file = new File([blob], name, { type:"image/png" });
+      if (navigator.canShare && navigator.canShare({ files:[file] })){
+        navigator.share({ files:[file], title:unwrappedTitle(kind, key) }).catch(function(){ download(blob); });
+        return;
+      }
+    }catch(e){ /* share sheet unavailable — download instead */ }
+    download(blob);
+  }, "image/png");
+}
+/* the rollover popup: last month's (or last year's) card, once.
+   Queued behind Last Week and What's new at startup. */
+var unwrappedOpen = false;
+var unwrappedPopupKind = "month", unwrappedPopupKey = "";
+function openUnwrappedPopup(kind, key){
+  if (unwrappedOpen) return true;
+  unwrappedPopupKind = kind;
+  unwrappedPopupKey = key;
+  var body = $("unwrappedBody");
+  body.innerHTML = "";
+  body.appendChild(unwrappedCardEl(kind, key));
+  $("unwrappedTitle").textContent = "🎁 " + unwrappedTitle(kind, key);
+  unwrappedOpen = true;
+  if (kind === "month") monthlyData.seenMonth = key;
+  else monthlyData.seenYear = key;
+  saveMonthly();
+  if (state === "playing") togglePause(true);
+  $("unwrappedBackdrop").hidden = false;
+  $("unwrappedPanel").hidden = false;
+  return true;
+}
+function closeUnwrappedPopup(){
+  if (!unwrappedOpen) return;
+  unwrappedOpen = false;
+  $("unwrappedBackdrop").hidden = true;
+  $("unwrappedPanel").hidden = true;
+  if (soundOn) sfx.ui();
+  finishStartupPopup(unwrappedPopupKind === "year" ? "unwrapped-year" : "unwrapped-month");
+}
+function maybeShowUnwrapped(){
+  var due = unwrappedDue();
+  if (due.month) queueStartupPopup("unwrapped-month", function(){ return openUnwrappedPopup("month", due.month); });
+  if (due.year) queueStartupPopup("unwrapped-year", function(){ return openUnwrappedPopup("year", due.year); });
+}
 /* lifetime play time reads in hours once it passes one ("2h 15m") */
 function fmtTotalTime(ms){
   var mins = Math.floor(ms / 60000);
@@ -10346,7 +11579,7 @@ function fmtTotalTime(ms){
   return Math.floor(mins / 60) + "h " + ("0" + (mins % 60)).slice(-2) + "m";
 }
 var profileAvatarBtnEl = $("profileAvatarBtn");
-if (profileAvatarBtnEl) bindFastTap(profileAvatarBtnEl, function(e){ openWardrobe("profile", e); });
+if (profileAvatarBtnEl) bindFastTap(profileAvatarBtnEl, function(e){ openWardrobe(null, e); }); /* the rail avatar opens Me on its home cards */
 var wdCloseEl = $("wdClose");
 if (wdCloseEl) wdCloseEl.addEventListener("click", closeWardrobe);
 var wdBackdropEl = $("wdBackdrop");
@@ -10359,15 +11592,11 @@ if (wdBackdropEl) wdBackdropEl.addEventListener("click", function(e){
   }
   closeWardrobe();
 });
-[["wdSecStyle", "style"], ["wdSecAch", "ach"], ["wdSecStats", "stats"], ["wdSecHistory", "history"]].forEach(function(pair){
-  var btn = $(pair[0]);
-  if (btn) btn.addEventListener("click", function(){
-    if (wdSection === pair[1]) return;
-    wdSection = pair[1];
-    if (pair[1] === "history") historyPage = 0; /* History always opens on the newest games */
-    renderWardrobe();
-    if (soundOn) sfx.ui();
-  });
+var wdBackEl = $("wdBack");
+if (wdBackEl) wdBackEl.addEventListener("click", function(){
+  wdSection = "home";
+  renderWardrobe();
+  if (soundOn) sfx.ui();
 });
 [["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"], ["wdTabPFrame", "pframe"]].forEach(function(pair){
   var btn = $(pair[0]);
@@ -11036,6 +12265,7 @@ function lockPiece(){
     if (ok) full.push(r);
   }
   if (full.length){
+    if (tspin === "tspin" && full.length === 2) tspinDoubleGame++; /* T-Spin Grandmaster counts doubles only */
     clearingRows = full; clearTimer = 150;
     scoreClear(full.length, tspin, full);
   } else {
@@ -11998,12 +13228,13 @@ function bossVictory(){
   state = "over";
   bossMode = false; bossShot = null; bossBeamShots = []; resetBossDeadlines(); snowShots = []; krakenShots = []; sakuraPetals = []; mammothShots = []; mammothQuakeCount = 0; mammothWindDir = 1; nianShots = []; nianNextRoar = false; dragonShots = []; dragonAttackCount = 0; burnFlash = []; nianBlasts = []; heaveFlashMs = 0; burnClimbY = -1; bossClocks.burnClimb = 0; clearVeil(); resetMadScientist(); resetSakuraWind(); bossSuppressBoard = true;
   markBossBeaten(bossKind); /* the crown in the boss selector is the trophy — this score never reaches any board */
+  if (bossHardMode) markBossHardBeaten(bossKind); /* flex titles remember Hard wins from 1.14 on */
   updateModeUI();
   updatePauseBtn();
   /* no localBest here: a boss score never earned a place on the
      Normal board, so it must not rank against it (the old line
      wrote every boss win into this device's hi score) */
-  recordGameStats();
+  recordGameStats(true);
   /* beating a boss is worth a flat +30 XP, on top of the game's own XP */
   awardXp(30);
   checkUnlocks(false);
@@ -12826,7 +14057,7 @@ function resetGame(){
   dropCounter = 0; lockCounter = 0; lockResets = 0;
   applyLevelTheme(1);
   pendingBoardScore = 0; pendingIsChampion = false;
-  maxCombo = 0; tspinCount = 0; piecesPlaced = 0; playMs = 0; tetrisGame = 0; perfectClearGame = 0; gameXpEarned = 0;
+  maxCombo = 0; tspinCount = 0; tspinDoubleGame = 0; piecesPlaced = 0; playMs = 0; tetrisGame = 0; perfectClearGame = 0; gameXpEarned = 0;
   tetrisRun = 0; tetrisRunBest = 0; lateLinesGame = 0;
   bossHp = bossMaxHp(bossKind); resetBossDeadlines(); bossShot = null; bossPendingWin = false; bossBeamShots = [];
   /* duel modifier per-run state — the armed modifier itself
@@ -12961,6 +14192,7 @@ function gameOver(){
     var dTs = Date.now(); /* the moment this run was recorded — shown back on the duel panel */
     var dEntry = { w:dw, name:dName, score:score, team:duelRunTeam === "B" ? "B" : "A", ts:dTs, d:getDeviceId() };
     if (styleSel.animal && !currentMyPhoto()) dEntry.a = styleSel.animal; /* never alongside a photo — a photo replaces the animal entirely */
+    if (styleSel.title) dEntry.tt = styleSel.title;
     duelMy = { w:dw, team:dEntry.team, score:score, name:dName, ts:dTs, d:dEntry.d };
     /* a 0-score run can never land in the shared record
        (normalizeDuel drops it), so there is nothing to re-send:
@@ -13213,6 +14445,7 @@ function claimGlobal(){
   var entry = { name:name, score:pendingBoardScore, d:getDeviceId() }; /* this device's id rides the entry — the per-device cap (W49+) counts it, whatever name was claimed */
   if (styleSel.animal && !currentMyPhoto()) entry.a = styleSel.animal; /* the chosen profile animal rides along to the shared board — never alongside a photo, which replaces it entirely */
   entry.lvl = playerLevel(); /* the level rides along too, so the board can show it */
+  if (styleSel.title) entry.tt = styleSel.title; /* and the worn title, as a quiet line under the name */
   var wasChampion = pendingIsChampion;
   var newBoard = globalBoard.slice();
   newBoard.push(entry);
@@ -14265,16 +15498,12 @@ function rankCrownSvg(rank){
   if (!c) return "";
   return '<svg class="rank-crown" viewBox="0 0 48 44" aria-hidden="true"><path d="M3 36 L1 13 L12.5 22 L24 7 L35.5 22 L47 13 L45 36 Z" fill="' + c.body + '" stroke="' + c.edge + '" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="36" width="42" height="6" rx="2" fill="' + c.band + '" stroke="' + c.edge + '" stroke-width="1"/><text x="24" y="31" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">' + rank + '</text></svg>';
 }
-/* one leaderboard row: podium classes for the top 3, crown badges on
-   ranks 1–3, the player's own rows outlined with a YOU tag */
-function buildLbRow(e, i){
-  var li = document.createElement("li");
-  var mine = !!myName && e.name === myName;
-  li.className = "lb-row" + (i === 0 ? " r1" : i === 1 ? " r2" : i === 2 ? " r3" : "") + (mine ? " mine" : "");
-  var rank = document.createElement("span");
-  rank.className = "lb-rank";
-  if (i < 3) rank.innerHTML = rankCrownSvg(i + 1);
-  else rank.textContent = String(i + 1);
+/* the who-block of a board/duel row: photo or animal, name, YOU
+   tag, level badge where the list shows it — and the worn title
+   as one quiet small line under the name, the same everywhere */
+function lbWhoEl(e, mine, withLevel){
+  var who = document.createElement("span");
+  who.className = "lb-who";
   var nm = document.createElement("span");
   nm.className = "lb-name";
   var ph = photoFor(e.name);
@@ -14299,16 +15528,36 @@ function buildLbRow(e, i){
     tag.textContent = "YOU";
     nm.appendChild(tag);
   }
-  if (e.lvl){
+  if (withLevel && e.lvl){
     var lvp = document.createElement("span");
     lvp.className = "lb-lvl";
     lvp.textContent = "Lv " + e.lvl;
     nm.appendChild(lvp);
   }
+  who.appendChild(nm);
+  var tt = titleText(e.tt);
+  if (tt){
+    var tl = document.createElement("span");
+    tl.className = "lb-title";
+    tl.textContent = tt;
+    who.appendChild(tl);
+  }
+  return who;
+}
+/* one leaderboard row: podium classes for the top 3, crown badges on
+   ranks 1–3, the player's own rows outlined with a YOU tag */
+function buildLbRow(e, i){
+  var li = document.createElement("li");
+  var mine = !!myName && e.name === myName;
+  li.className = "lb-row" + (i === 0 ? " r1" : i === 1 ? " r2" : i === 2 ? " r3" : "") + (mine ? " mine" : "");
+  var rank = document.createElement("span");
+  rank.className = "lb-rank";
+  if (i < 3) rank.innerHTML = rankCrownSvg(i + 1);
+  else rank.textContent = String(i + 1);
   var sc = document.createElement("span");
   sc.className = "lb-score";
   sc.textContent = e.score.toLocaleString("en-US");
-  li.appendChild(rank); li.appendChild(nm); li.appendChild(sc);
+  li.appendChild(rank); li.appendChild(lbWhoEl(e, mine, true)); li.appendChild(sc);
   return li;
 }
 /* ================= past-week Team Duel history =================
@@ -14371,23 +15620,8 @@ function lbDuelTeamBlock(box, t, crowned){
     var isMine = !!myName && e.name === myName;
     li.className = "lb-row" + (i === 0 ? " r1" : "") + (isMine ? " mine" : "");
     var rank = duelEl("span", "lb-rank", String(i + 1));
-    var name = duelEl("span", "lb-name");
-    var ph = photoFor(e.name);
-    if (isMine && currentProfileFrameSeason() && (ph || e.a)){
-      name.appendChild(framedAvatarEl(ph, e.a));
-    } else if (ph){
-      var pim = document.createElement("img");
-      pim.className = "lb-photo";
-      pim.src = ph;
-      pim.alt = "";
-      name.appendChild(pim);
-    } else if (e.a){
-      name.appendChild(duelEl("span", "lb-animal", e.a));
-    }
-    name.appendChild(document.createTextNode(e.name || "Anonymous"));
-    if (isMine) name.appendChild(duelEl("span", "you-tag", "YOU"));
     var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
-    li.appendChild(rank); li.appendChild(name); li.appendChild(sc);
+    li.appendChild(rank); li.appendChild(lbWhoEl(e, isMine, false)); li.appendChild(sc);
     list.appendChild(li);
   });
   box.appendChild(list);
@@ -14414,6 +15648,7 @@ function renderLbDuelHistory(box, weekId){
   box.hidden = false;
 }
 function renderBoard(){
+  applyOwnTitle(); /* own rows show the worn title even before the next save stamps it */
   var list = $("lbList");
   if (!list) return;
   [["lbTabWeek", "week"], ["lbTabAll", "all"]].forEach(function(pair){
@@ -15245,32 +16480,14 @@ function duelTeamBlock(body, entries, team, finished){
     var isMine = !!myName && e.name === myName;
     li.className = "lb-row" + (i === 0 ? " r1" : "") + (isMine ? " mine" : "");
     var rank = duelEl("span", "lb-rank", String(i + 1));
-    var name = duelEl("span", "lb-name");
-    var dph = photoFor(e.name);
-    if (isMine && currentProfileFrameSeason() && (dph || e.a)){
-      name.appendChild(framedAvatarEl(dph, e.a));
-    } else if (dph){
-      var dpim = document.createElement("img");
-      dpim.className = "lb-photo";
-      dpim.src = dph;
-      dpim.alt = "";
-      name.appendChild(dpim);
-    } else if (e.a){
-      var an = duelEl("span", "lb-animal", e.a);
-      name.appendChild(an);
-    }
-    name.appendChild(document.createTextNode(e.name || "Anonymous"));
-    if (isMine){
-      var yt = duelEl("span", "you-tag", "YOU");
-      name.appendChild(yt);
-    }
     var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
-    li.appendChild(rank); li.appendChild(name); li.appendChild(sc);
+    li.appendChild(rank); li.appendChild(lbWhoEl(e, isMine, false)); li.appendChild(sc);
     list.appendChild(li);
   });
   body.appendChild(list);
 }
 function renderDuel(){
+  applyOwnTitle(); /* as on the board: own duel rows show the worn title */
   var body = $("duelBody");
   if (!body) return;
   stopDuelCountdown(); /* the old countdown's element is about to be discarded */
@@ -16041,6 +17258,10 @@ document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){ e.preventDefault(); closeWeeklySummary(); }
     return;
   }
+  if (unwrappedOpen){
+    if (e.key === "Escape"){ e.preventDefault(); closeUnwrappedPopup(); }
+    return;
+  }
   if (controlChoiceOpen){
     if (e.key === "Escape"){ e.preventDefault(); hideControlChoice(); finishControlOnboarding(); }
     return;
@@ -16069,9 +17290,16 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.13.1";
+var APP_VERSION = "1.14";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.14", notes:[
+    "Me → Stats now draws your story: a score graph over your last 50 Normal games, Tetris rate and pieces-per-minute tiles, and a calendar of the days you've played.",
+    "Christmas unlockables are here for December: Candy Cane and Gingerbread blocks, a Silent Night background and a Holly frame — earned by playing this month, yours to keep.",
+    "Unwrapped: your month and year in Tetoris as a card in Me, ready to save as a picture. A fresh one pops up when a month or year rolls over.",
+    "Titles: earn a quiet line under your name — from Rising Star to the flex tier's Tetoris God — and wear it on the leaderboard and in the duel lists. Pick yours in Me, under Titles.",
+    "Me has a new home: your profile card up top, then cards for Stats, Titles, Achievements, Style, Unwrapped, Bosses and Team Duel. History now lives at the foot of Stats."
+  ] },
   { version:"1.13.1", notes:[
     "The Christmas garland drapes over the top of the board again, charms and all."
   ] },
@@ -16306,7 +17534,7 @@ var startupPopupTimer = null;
 var weeklySummaryDecisionDone = false;
 function startupPopupBusy(){
   if (tutorialOpen || controlChoiceOpen) return true;
-  if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || weeklySummaryOpen || adminOpen || transferOpen || namePromptOpen) return true;
+  if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || weeklySummaryOpen || unwrappedOpen || adminOpen || transferOpen || namePromptOpen) return true;
   var photo = $("photoPanel");
   if (photo && !photo.hidden) return true;
   return state === "playing";
@@ -16321,8 +17549,9 @@ function queueStartupPopup(name, openFn){
 }
 function pumpStartupPopupQueue(){
   if (!startupPopupActive && startupPopupQueue.length && !startupPopupBusy()){
+    var prio = { weekly:0, changelog:1, "unwrapped-month":2, "unwrapped-year":3 };
     startupPopupQueue.sort(function(a, b){
-      return (a.name === "weekly" ? 0 : 1) - (b.name === "weekly" ? 0 : 1);
+      return (prio[a.name] != null ? prio[a.name] : 4) - (prio[b.name] != null ? prio[b.name] : 4);
     });
     var next = startupPopupQueue.shift();
     startupPopupActive = next.name;
@@ -16766,6 +17995,7 @@ function weeklySummaryData(){
   if (mine && !entries.some(function(e){ return e.name === mine.name || (mine.d && e.d && e.d === mine.d); })){
     var mineEntry2 = { w:dw, name:mine.name, score:mine.score, team:mine.team };
     if (mine.d) mineEntry2.d = mine.d;
+    if (styleSel.title) mineEntry2.tt = styleSel.title;
     entries.push(mineEntry2);
   }
   return { top:lastWeekTop3(), duelWeekend:dw, duelEntries:entries };
@@ -16787,21 +18017,8 @@ function renderWeeklySummary(data){
       li.className = "lb-row r" + (i + 1) + (myName && e.name === myName ? " mine" : "");
       var rank = duelEl("span", "lb-rank", "");
       rank.innerHTML = rankCrownSvg(i + 1); /* data.top is the Top 3, so i is always < 3 */
-      var name = duelEl("span", "lb-name");
-      var ph = photoFor(e.name);
-      if (ph){
-        var im = document.createElement("img");
-        im.className = "lb-photo";
-        im.src = ph;
-        im.alt = "";
-        name.appendChild(im);
-      } else if (e.a){
-        name.appendChild(duelEl("span", "lb-animal", e.a));
-      }
-      name.appendChild(document.createTextNode(e.name || "Anonymous"));
-      if (myName && e.name === myName) name.appendChild(duelEl("span", "you-tag", "YOU"));
       var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
-      li.appendChild(rank); li.appendChild(name); li.appendChild(sc);
+      li.appendChild(rank); li.appendChild(lbWhoEl(e, !!(myName && e.name === myName), false)); li.appendChild(sc);
       list.appendChild(li);
     });
     top.appendChild(list);
@@ -16943,10 +18160,16 @@ syncPrivateUI(); /* Private Mode row, Admin entry visibility and the Device ID l
 if (isPrivate()) applyPrivateStripping(); /* a device that left itself private (or blocked) starts with its own entries already stripped */
 loadDuelMy();  /* this device's recorded duel run, if any */
 loadBossBeaten(); /* bosses beaten on this device — crowns in the boss selector */
+loadBossHardBeaten(); /* bosses beaten on Hard — the flex titles' record */
 loadBossHardMode(); /* hard mode toggle for boss fights — saved per device */
 loadStats();   /* lifetime stats — the wardrobe unlock progress */
-loadHistory(); /* personal Normal-game history — Me → History */
+loadHistory(); /* personal Normal-game history — foot of Me → Stats */
+if (!stats.lucky7 && gameHistory.some(function(e){ return e.score === 77777 || e.score === 777777; })){
+  stats.lucky7 = 1; saveStats(); /* Lucky 7, seeded honestly from a kept History game */
+}
 loadCnyProgress(); /* this year's CNY progress — the seasonal unlock counters */
+loadXmasProgress(); /* this year's Christmas progress — the December unlock counters */
+loadMonthly(); /* Unwrapped monthly aggregates — seeded from History on first run (needs stats + history above) */
 loadStyle();   /* unlocked items + the style currently worn — FIRST, so the XP backfill below never saves over it with the default look */
 loadPlayerXp(); /* player level & XP — backfills from lifetime stats on first run */
 applyStyle();  /* paint the background overlay and board frame */
@@ -17087,6 +18310,14 @@ if (maybeShowNamePrompt()){
   setTimeout(function(){ if (!tutorialOpen && !controlChoiceOpen && state === "ready") showControlChoice(); }, 400);
 }
 maybeShowChangelog(); /* the "What's new" popup — once per version, per device */
+maybeShowUnwrapped(); /* the monthly/yearly recap — once per rollover, queued after Last Week + What's new */
+$("unwrappedClose").addEventListener("click", closeUnwrappedPopup);
+$("unwrappedOk").addEventListener("click", closeUnwrappedPopup);
+$("unwrappedBackdrop").addEventListener("click", closeUnwrappedPopup);
+$("unwrappedSave").addEventListener("click", function(){
+  saveUnwrappedPicture(unwrappedPopupKind, unwrappedPopupKey);
+  if (soundOn) sfx.ui();
+});
 </script>
   </body>
 </html>
