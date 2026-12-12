@@ -12,7 +12,7 @@
          below pins scripts/styles to this page, fonts to Google Fonts, and
          network calls to those two stores, so injected markup or a
          tampered score record cannot load or phone out anywhere else. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.restful-api.dev https://extendsclass.com https://tetoris-backend.11gh0st-dev.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.restful-api.dev https://extendsclass.com https://tetoris-backend.11gh0st-dev.workers.dev; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -814,7 +814,9 @@
       .lb-row .lb-name{ flex:1 1 auto; min-width:0; font-weight:800; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       /* the who-block: name line + the worn title as one quiet
          small line under it — no pill, the same in every list */
-      .lb-row .lb-who{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; }
+      .lb-row .lb-who{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; }
+      .lb-row .lb-who-col{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; }
+      .lb-row .lb-who .lb-photo, .lb-row .lb-who .lb-animal{ margin-right:0; flex:0 0 auto; }
       .lb-row .lb-who .lb-name{ flex:0 1 auto; }
       .lb-row .lb-title{ font-size:.68rem; font-weight:700; color:var(--accent-deep); opacity:.78; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .wd-id-title{ font-size:.68rem; font-weight:700; color:var(--accent-deep); opacity:.82; line-height:1.3; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1953,6 +1955,95 @@
       .wd-level-next{ white-space:nowrap; opacity:.9; }
       .wd-xpbar{ height:7px; border-radius:999px; background:rgba(255,255,255,.45); overflow:hidden; margin-top:4px; }
       .wd-xpbar i{ display:block; height:100%; border-radius:999px; background:#fff; }
+
+      /* ---------- Me banner (1.2.0) + player profile popup ----------
+         The hero keeps its pink gradient by default; a preset scene
+         or the player's own photo paints the banner layer over it,
+         under a soft dark shade so name / title / best / trio stay
+         readable on any picture. Presets are pure CSS scenes — no
+         image files — and sync by id on the player's own entries. */
+      .wd-hero{ position:relative; overflow:hidden; flex:0 0 auto; text-shadow:0 1px 6px rgba(60,10,35,.35); }
+      .wd-hero-banner{ position:absolute; inset:0; background-size:cover; background-position:center; }
+      .wd-hero-banner[hidden]{ display:none; }
+      /* custom banner still loading: a neutral muted shimmer over
+         the hero, never the default pink gradient flashing first */
+      .wd-hero-banner.banner-loading{
+        background:linear-gradient(100deg,#8d8496 20%,#b3aabd 42%,#8d8496 64%);
+        background-size:220% 100%; animation:banner-loading-shimmer 1.15s ease-in-out infinite;
+      }
+      @media (prefers-color-scheme: dark){
+        .wd-hero-banner.banner-loading{ background-image:linear-gradient(100deg,#3d3648 20%,#574d68 42%,#3d3648 64%); }
+      }
+      @keyframes banner-loading-shimmer{ 0%{ background-position:110% 0; } 100%{ background-position:-110% 0; } }
+      @media (prefers-reduced-motion: reduce){ .wd-hero-banner.banner-loading{ animation:none; } }
+      .wd-hero-banner.banner-fade-in{ animation:banner-fade-in .28s ease-out; }
+      @keyframes banner-fade-in{ from{ opacity:.35; } to{ opacity:1; } }
+      @media (prefers-reduced-motion: reduce){ .wd-hero-banner.banner-fade-in{ animation:none; } }
+      .wd-hero-shade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(35,10,28,.16), rgba(35,10,28,.46)); }
+      .wd-hero-shade[hidden]{ display:none; }
+      .wd-hero-content{ position:relative; z-index:1; }
+      .wd-hero-edit{
+        position:absolute; top:10px; right:10px; z-index:2; min-height:16px;
+        border:1px solid rgba(255,255,255,.65); border-radius:999px; padding:2px 5px;
+        background:rgba(35,10,28,.38); color:#fff; font-family:"Baloo 2",sans-serif;
+        font-weight:800; font-size:.37rem; line-height:1; cursor:pointer;
+      }
+      .wd-hero-edit:active{ transform:scale(.95); }
+      .banner-preset-silent-night{ background:radial-gradient(circle at 82% 22%, #fff7d6 0 9%, rgba(255,247,214,.25) 10% 16%, transparent 17%), radial-gradient(circle at 18% 30%, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px), radial-gradient(circle at 38% 62%, rgba(255,255,255,.8) 0 1.5px, transparent 2.5px), radial-gradient(circle at 62% 44%, rgba(255,255,255,.85) 0 1.5px, transparent 2.5px), linear-gradient(160deg,#1d2a52,#3a4a7d 55%,#7d93c4); }
+      .banner-preset-garland{ background:radial-gradient(circle at 12% 18%, #e5639a 0 4%, transparent 5%), radial-gradient(circle at 30% 10%, #f7c948 0 3.5%, transparent 4.5%), radial-gradient(circle at 52% 16%, #ff7d9c 0 4%, transparent 5%), radial-gradient(circle at 74% 10%, #f7c948 0 3.5%, transparent 4.5%), radial-gradient(circle at 90% 20%, #e5639a 0 4%, transparent 5%), linear-gradient(155deg,#14532d,#1e6b3c 60%,#2e8b57); }
+      .banner-preset-sakura{ background:radial-gradient(ellipse at 20% 30%, rgba(255,255,255,.75) 0 6%, transparent 7%), radial-gradient(ellipse at 68% 18%, rgba(255,214,232,.9) 0 7%, transparent 8%), radial-gradient(ellipse at 86% 58%, rgba(255,255,255,.65) 0 5%, transparent 6%), radial-gradient(ellipse at 42% 76%, rgba(255,183,213,.8) 0 6%, transparent 7%), linear-gradient(140deg,#f9a8c9,#e5639a 65%,#c2185b); }
+      .banner-preset-kraken{ background:radial-gradient(ellipse at 78% 88%, rgba(110,193,232,.5) 0 18%, transparent 19%), radial-gradient(circle at 24% 26%, rgba(255,255,255,.55) 0 2px, transparent 3px), radial-gradient(circle at 56% 40%, rgba(255,255,255,.45) 0 2px, transparent 3px), linear-gradient(165deg,#07304a,#0b5a73 58%,#12809c); }
+      .banner-preset-sunset{ background:radial-gradient(circle at 50% 78%, #ffe9a8 0 13%, rgba(255,190,90,.55) 14% 22%, transparent 23%), linear-gradient(180deg,#5b3a8e 0%,#c24b78 48%,#f28c5a 78%,#ffc46b); }
+      .banner-preset-ocean{ background:radial-gradient(ellipse at 18% 92%, rgba(255,255,255,.4) 0 16%, transparent 17%), radial-gradient(ellipse at 82% 96%, rgba(255,255,255,.32) 0 20%, transparent 21%), linear-gradient(160deg,#7fd4e8,#3f9fd2 55%,#1d6fa8); }
+      .banner-preset-dragon{ background:radial-gradient(circle at 84% 24%, rgba(247,201,72,.85) 0 6%, rgba(247,201,72,.25) 7% 12%, transparent 13%), radial-gradient(ellipse at 24% 84%, rgba(255,255,255,.5) 0 15%, transparent 16%), linear-gradient(150deg,#0f5132,#1e7d4f 55%,#57a773); }
+      .banner-preset-midnight{ background:radial-gradient(circle at 16% 24%, rgba(255,255,255,.95) 0 1.6px, transparent 2.6px), radial-gradient(circle at 44% 58%, rgba(255,255,255,.8) 0 1.4px, transparent 2.4px), radial-gradient(circle at 72% 20%, rgba(255,255,255,.9) 0 1.6px, transparent 2.6px), radial-gradient(circle at 88% 66%, rgba(255,255,255,.75) 0 1.4px, transparent 2.4px), linear-gradient(150deg,#241b3a,#46306e 60%,#6d4a9e); }
+      .banner-preset-pink{ background:linear-gradient(135deg,#f49ac1,#e5639a); }
+      @media (prefers-color-scheme: dark){ .banner-preset-pink{ background:linear-gradient(135deg,#c2185b,#8e2450); } }
+      /* leaderboard rows are tappable — they open that player's profile */
+      .lb-row.tappable{ cursor:pointer; }
+      .lb-row.tappable:active{ transform:scale(.99); }
+      .lb-row.tappable:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+      /* the profile popup sits above the leaderboard and Me */
+      .lb-backdrop.profile-backdrop{ z-index:115; }
+      .lb-panel.profile-panel{ z-index:116; width:min(460px, calc(100vw - 20px)); max-height:min(88dvh, 730px); overflow-y:auto; }
+      .profile-hero{ margin-bottom:12px; }
+      .profile-hero .wd-id-avatar{ cursor:default; }
+      .profile-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+      .profile-tile{ border:2px solid var(--panel-edge); background:var(--chip); border-radius:14px; padding:10px; text-align:center; }
+      .profile-tile b{ font-family:"Baloo 2",sans-serif; font-size:1.12rem; display:block; line-height:1.15; }
+      .profile-tile span{ font-size:.62rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+      .profile-sec{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; margin:4px 0 8px; }
+      .profile-style{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .profile-swatch{ border:2px solid var(--panel-edge); background:var(--chip); border-radius:14px; padding:10px; text-align:center; min-width:0; }
+      .profile-swatch .wd-preview{ height:56px; }
+      .profile-swatch .wd-preview.tall{ height:84px; }
+      .profile-swatch-k{ font-size:.62rem; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-top:7px; }
+      .profile-swatch-v{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.9rem; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .profile-animal{ font-size:2rem; line-height:1.2; }
+      .profile-swatch{ position:relative; }
+      .profile-wearing{ position:absolute; top:6px; right:6px; z-index:1;
+        background:var(--accent); color:#fff; border-radius:999px;
+        font-size:.58rem; font-weight:900; padding:2px 7px; }
+      .profile-banner-prev{ background-size:cover; background-position:center;
+        background-color:#f49ac1; border-radius:10px; }
+      .profile-title-row{ cursor:default; }
+      .profile-hero .wd-id-title{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      /* the banner editor sits above Me and the profile popup */
+      #bannerBackdrop{ z-index:119; }
+      .lb-panel.banner-panel{ z-index:121; width:min(480px, calc(100vw - 20px)); max-height:min(90dvh, 760px); overflow-y:auto; }
+      .banner-privacy{ font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.45; margin:0 0 12px; }
+      .banner-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:12px; }
+      @media (max-width:380px){ .banner-grid{ grid-template-columns:repeat(2, 1fr); } }
+      .banner-swatch{ display:block; border:2px solid var(--panel-edge); background:var(--chip); color:var(--ink); border-radius:14px; padding:8px; cursor:pointer; text-align:center; font:inherit; min-width:0; }
+      .banner-swatch.selected{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+      .banner-swatch:active{ transform:scale(.98); }
+      .banner-swatch-img{ height:48px; border-radius:9px; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; color:#fff; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.8rem; text-shadow:0 1px 5px rgba(0,0,0,.45); overflow:hidden; }
+      .banner-swatch-name{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.82rem; margin-top:6px; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .banner-stage{ position:relative; width:100%; aspect-ratio:2.6; border-radius:14px; overflow:hidden; background:var(--board); touch-action:none; cursor:grab; }
+      .banner-stage img{ position:absolute; left:0; top:0; max-width:none; pointer-events:none; }
+      .banner-stage[hidden]{ display:none; }
+      .banner-actions{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+      .banner-actions .wd-photo-btn{ flex:1 1 auto; }
       /* a section opened from a home card: back arrow + title */
       .wd-sec-bar{ display:flex; align-items:center; gap:6px; margin-bottom:10px; }
       .wd-sec-bar[hidden]{ display:none; }
@@ -2065,7 +2156,7 @@
       .wd-prog{ height:6px; border-radius:3px; background:var(--panel-edge); margin:6px 2px 3px; overflow:hidden; }
       .wd-prog i{ display:block; height:100%; background:var(--accent); border-radius:3px; }
       .wd-animal{ font-size:1.9rem; line-height:1.25; }
-      .wd-foot{ margin-top:12px; font-size:.72rem; color:var(--muted); font-weight:700; text-align:center; line-height:1.4; }
+      
 
       /* ---------- achievements & lifetime stats (Me sections) ---------- */
       .ach-list{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -2102,7 +2193,7 @@
       .score-graph-wrap{ background:var(--chip); border:1.5px solid var(--panel-edge); border-radius:12px; padding:8px 6px 2px; }
       .score-graph{ display:block; width:100%; }
       .graph-note{ margin-top:6px; }
-      .heatmap-wrap{ background:var(--chip); border:1.5px solid var(--panel-edge); border-radius:12px; padding:10px; }
+      .heatmap-wrap{ background:var(--chip); border:1.5px solid var(--panel-edge); border-radius:12px; padding:10px; margin-bottom:16px; }
       .heatmap-months{ display:grid; gap:3px; margin-bottom:4px; }
       .heatmap-months span{ font-size:.6rem; font-weight:800; color:var(--muted); line-height:1; overflow:visible; white-space:nowrap; }
       .heatmap{ display:grid; grid-template-rows:repeat(7, 1fr); grid-auto-flow:column; gap:3px; }
@@ -2203,6 +2294,8 @@
          split by a divider, with the status line at the foot */
       .lb-backdrop.transfer-backdrop{ z-index:118; }
       .lb-panel.transfer-panel{ z-index:122; }
+      .lb-backdrop.cloud-restore-backdrop{ z-index:130; }
+      .lb-panel.cloud-restore-panel{ z-index:134; }
       .transfer-body{ overflow-y:auto; padding:2px; }
       .transfer-box{ margin:0; padding:14px; border:2px solid var(--panel-edge); border-radius:16px; background:var(--chip); text-align:left; }
       .transfer-heading{ font-size:.72rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 2px 8px; }
@@ -2224,6 +2317,7 @@
       .photo-stage:active{ cursor:grabbing; }
       .photo-stage img{ position:absolute; left:0; top:0; max-width:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none; }
       .photo-zoom-row{ display:flex; align-items:center; gap:10px; margin:0 0 6px; }
+      .photo-zoom-row[hidden]{ display:none; }
       .photo-zoom-row label{ font-size:.8rem; font-weight:800; color:var(--muted); flex:0 0 auto; }
       .photo-zoom-row input[type="range"]{ flex:1 1 auto; accent-color:var(--accent); min-height:32px; }
       .photo-name-row{ margin:0 0 10px; }
@@ -3277,6 +3371,9 @@
         <button class="lb-close" id="wdClose" type="button" aria-label="Close Me">✕</button>
       </div>
       <div class="wd-hero" id="wdHero">
+        <div class="wd-hero-banner" id="wdHeroBanner" hidden></div>
+        <div class="wd-hero-shade" id="wdHeroShade" hidden></div>
+        <div class="wd-hero-content">
         <div class="wd-hero-row">
           <button class="wd-id-avatar" id="wdIdAvatar" type="button" aria-label="Change your profile animal" title="Change your profile animal"><img class="avatar-photo" id="wdIdImg" alt="" hidden /><span id="wdIdEmoji">👤</span></button>
           <div class="wd-id-main">
@@ -3300,6 +3397,7 @@
           </div>
           <div class="wd-xpbar"><i id="wdIdXpFill"></i></div>
         </div>
+        </div>
       </div>
       <div class="wd-sec-bar" id="wdSecBar" hidden>
         <button class="wd-back" id="wdBack" type="button" aria-label="Back to Me home">‹</button>
@@ -3311,9 +3409,9 @@
         <button class="lb-tab" id="wdTabFrame" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Frame</button>
         <button class="lb-tab" id="wdTabPFrame" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Profile Frame</button>
         <button class="lb-tab" id="wdTabProfile" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Animal</button>
+        <button class="lb-tab" id="wdTabBanner" type="button">Banner</button>
       </div>
       <div class="wd-body" id="wdBody" role="tabpanel"></div>
-      <div class="wd-foot">New looks unlock as you play — everything on this page is kept on this device.</div>
     </section>
 
     <!-- leaderboard panel — two shared boards: the weekly board (this
@@ -3342,6 +3440,20 @@
       <div class="lb-duel" id="lbDuel" hidden></div>
       <div class="lb-you" id="lbYou" hidden></div>
       <div class="lb-note" id="lbNote" hidden>Couldn't refresh just now — showing the last known board.</div>
+    </section>
+
+    <!-- player profile — tapping a leaderboard or duel row opens
+         that player's Me page, read-only: the same hero and cards,
+         Style fixed to what they have equipped. Rendered fresh by
+         openPlayerProfile() from the light profile fields riding
+         each player's own shared entries. -->
+    <div class="lb-backdrop profile-backdrop" id="profileBackdrop" hidden></div>
+    <section class="lb-panel profile-panel" id="profilePanel" hidden role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <div class="lb-head">
+        <h2 id="profileTitle">Profile</h2>
+        <button class="lb-close" id="profileClose" type="button" aria-label="Close profile">✕</button>
+      </div>
+      <div id="profileBody"></div>
     </section>
 
     <!-- weekend duel panel — top-anchored like the leaderboard.
@@ -3610,6 +3722,33 @@
       </div>
     </section>
     <input type="file" id="photoFile" accept="image/*" hidden />
+    <input type="file" id="bannerFile" accept="image/*" hidden />
+    <!-- banner editor — pick a preset scene or upload your own
+         photo for the Me hero. An uploaded photo is dragged and
+         zoomed inside a wide stage, shrunk on this device, then
+         saved through the backend under the player's transfer
+         code; without a code (or before the backend banner route
+         is live) it still shows on this device. -->
+    <div class="lb-backdrop" id="bannerBackdrop" hidden></div>
+    <section class="lb-panel banner-panel" id="bannerPanel" hidden role="dialog" aria-modal="true" aria-labelledby="bannerTitle">
+      <div class="lb-head">
+        <h2 id="bannerTitle">Banner</h2>
+        <button class="lb-close" id="bannerClose" type="button" aria-label="Close banner editor">✕</button>
+      </div>
+      <p class="banner-privacy">Your banner is visible to anyone who taps your profile.</p>
+      <div class="banner-grid" id="bannerGrid"></div>
+      <div class="banner-stage" id="bannerStage" hidden><img id="bannerImg" alt="" /></div>
+      <div class="photo-zoom-row" id="bannerZoomRow" hidden>
+        <label for="bannerZoom">Zoom</label>
+        <input type="range" id="bannerZoom" min="100" max="300" value="100" step="1" aria-label="Banner zoom" />
+      </div>
+      <p class="wd-photo-status" id="bannerStatus"></p>
+      <div class="banner-actions">
+        <button class="wd-photo-btn ghost" id="bannerRemove" type="button" hidden>Remove photo</button>
+        <button class="wd-photo-btn" id="bannerUse" type="button" hidden>Use this banner</button>
+      </div>
+    </section>
+
     <!-- photo loading pill: shown while a picked photo is being
          read, and again while it saves to the shared board -->
     <div class="photo-busy" id="photoBusy" hidden role="status"><span class="photo-spinner" aria-hidden="true"></span><span id="photoBusyText">Loading photo…</span></div>
@@ -4461,6 +4600,7 @@ function ensureTransferCode(force){
       saveTransferCode(res.data.name || name, res.data.code);
       transferStatusMsg = "Your code is ready — keep it safe.";
       refreshTransferUI();
+      if (typeof scheduleCloudBackup === "function") scheduleCloudBackup(); /* a fresh code starts backing this phone up */
       return true;
     }
     var code = res.data && res.data.code;
@@ -4515,7 +4655,11 @@ function applyTransferCode(rawName, rawCode){
       saveTransferCode(myName, res.data.code);
       transferStatusMsg = "Welcome back, " + myName + "! Your new code is above — the old one no longer works.";
       refreshTransferUI();
-      return fetchGlobal().then(function(){ adoptTransferredIdentity(); refreshTransferUI(); return true; });
+      return fetchGlobal().then(function(){
+        adoptTransferredIdentity(); refreshTransferUI();
+        if (typeof checkCloudSave === "function") checkCloudSave(); /* restore this name's backup onto the new phone */
+        return true;
+      });
     }
     var c = res.data && res.data.code;
     transferStatusMsg = c === "invalid_code"
@@ -4580,6 +4724,11 @@ function renderTransferCodeSection(){
     note.className = "transfer-note";
     note.textContent = "Keep it safe and don't share it — it moves your name to a new phone.";
     box.appendChild(note);
+    var cloudLine = document.createElement("p");
+    cloudLine.className = "transfer-note";
+    cloudLine.id = "cloudSaveStatus";
+    cloudLine.textContent = cloudSaveStatusText();
+    box.appendChild(cloudLine);
     var divider = document.createElement("hr");
     divider.className = "transfer-divider";
     box.appendChild(divider);
@@ -4622,6 +4771,295 @@ function renderTransferCodeSection(){
     box.appendChild(st);
   }
   host.appendChild(box);
+}
+/* ---------- cloud save (1.2.0) ----------
+   Profile state backs up to the backend keyed by the transfer
+   code, so a new phone restores everything, not just the name:
+   History, Stats, Achievements progress (it derives from stats),
+   Unwrapped aggregates, wardrobe unlocks + equipped style and
+   title, boss crowns (+Hard), level/XP, win counts (in stats),
+   duel run, banner choice, profile photo and the settings worth
+   keeping. The blob is an allowlist of localStorage keys, raw
+   strings, schema-versioned — the transfer code, device id,
+   owner key, Private Mode, paused game and shared-board cache
+   NEVER enter it, and the banner photo itself stays in its own
+   backend row (only the choice rides here). Backups are
+   automatic and debounced (at most one write per ~30s, never
+   blocking play); Private Mode never backs up. Restore happens
+   on transfer-code entry: a fresh phone restores wholesale, a
+   phone with its own progress is asked plainly — nothing is
+   silently overwritten. Two devices on one code: last writer
+   wins, with the same prompt guard when the server copy is
+   newer than this device last saw. */
+var LS_CLOUD_META = "tetoris_cloud_meta";
+var CLOUD_SAVE_SCHEMA = 1;
+var CLOUD_SAVE_KEYS = [
+  "tetoris_stats", "tetoris_history", "tetoris_style", "tetoris_xp",
+  "tetoris_monthly", "tetoris_cny", "tetoris_xmas",
+  "tetoris_boss_beaten", "tetoris_boss_hard_beaten", "tetoris_duel_my",
+  "tetoris_local_hi", "tetoris_my_photo", "tetoris_banner",
+  "tetoris_btncfg", "tetoris_control_choice", "tetoris_haptics",
+  "tetoris_season", "tetoris_hard_mode", "tetoris_wheel_mod",
+  "tetoris_tutorial_seen_v1", "tetoris_control_onboarding_seen_v1",
+  "tetoris_name_asked_v1"
+];
+var CLOUD_SAVE_KEY_PREFIXES = ["tetoris_duel_wheel_seen_", "tetoris_weekly_summary_seen_"];
+var cloudMeta = { lastBackupAt:0, lastSavedAt:0 };
+var cloudStatus = ""; /* "", "waiting", "backed", "off" */
+var cloudTimer = null, cloudInFlight = false, cloudRejected = false, cloudPromptOpen = false;
+function loadCloudMeta(){
+  try{
+    var s = JSON.parse(localStorage.getItem(LS_CLOUD_META) || "null");
+    if (s){ cloudMeta.lastBackupAt = +s.lastBackupAt || 0; cloudMeta.lastSavedAt = +s.lastSavedAt || 0; }
+  }catch(e){}
+  if (cloudMeta.lastBackupAt) cloudStatus = "backed";
+}
+function saveCloudMeta(){
+  try{ localStorage.setItem(LS_CLOUD_META, JSON.stringify(cloudMeta)); }catch(e){}
+}
+function cloudDeviceLabel(){
+  var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  if (/iPhone|iPad/i.test(ua)) return "iPhone";
+  if (/Android/i.test(ua)) return "Android phone";
+  return "This device";
+}
+function cloudLocalSummary(){
+  var best = 0, games = 0, level = 1;
+  try{ best = Math.max(stats.bestScore || 0, localBest || 0); games = stats.games || 0; }catch(e){}
+  try{ level = playerLevel(); }catch(e){}
+  return { best:best, level:level, games:games };
+}
+function cloudHasProgress(sum){
+  return !!(sum && (sum.games > 0 || sum.best > 0 || sum.level > 1));
+}
+/* the restore decision, pure for tests: no blob -> none; a fresh
+   phone -> restore wholesale; a phone with progress -> ask */
+function cloudRestoreDecision(localSum, blob){
+  if (!blob || typeof blob !== "object" || !blob.data) return "none";
+  return cloudHasProgress(localSum) ? "prompt" : "restore";
+}
+function collectCloudSave(){
+  var data = {};
+  CLOUD_SAVE_KEYS.forEach(function(k){
+    var v = null;
+    try{ v = localStorage.getItem(k); }catch(e){}
+    if (v == null) return;
+    if (k === "tetoris_banner"){
+      try{ var b = JSON.parse(v); delete b.image; v = JSON.stringify(b); }catch(e){ return; }
+    }
+    if (k === "tetoris_my_photo"){
+      try{ var ph = JSON.parse(v); delete ph.d; v = JSON.stringify(ph); }catch(e){ return; }
+    }
+    data[k] = v;
+  });
+  try{
+    for (var i = 0; i < localStorage.length; i++){
+      var key = localStorage.key(i);
+      if (key && CLOUD_SAVE_KEY_PREFIXES.some(function(p){ return key.indexOf(p) === 0; })){
+        data[key] = localStorage.getItem(key);
+      }
+    }
+  }catch(e){}
+  return {
+    v:CLOUD_SAVE_SCHEMA, savedAt:Date.now(), name:myName,
+    device:cloudDeviceLabel(), summary:cloudLocalSummary(), data:data
+  };
+}
+function cloudSaveHeaders(){
+  var code = transferCodeForSave();
+  if (!code) return null;
+  return { "Content-Type":"application/json", "X-Tetoris-Code":code, "X-Tetoris-Device":getDeviceId() };
+}
+function cloudSaveReady(){
+  return !cloudRejected && !!transferCodeForSave()
+    && !(typeof isPrivate === "function" && isPrivate())
+    && !!GLOBAL_BACKEND_URL && typeof fetch === "function";
+}
+function cloudSaveStatusText(){
+  if (typeof isPrivate === "function" && isPrivate()) return "Cloud backup is off in Private Mode.";
+  if (!transferCodeForSave()) return "Cloud backup starts once your transfer code is ready.";
+  if (cloudStatus === "waiting") return "Backup waiting for connection — your progress is safe on this phone meanwhile.";
+  if (cloudMeta.lastBackupAt){
+    var d = new Date(cloudMeta.lastBackupAt);
+    var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
+    return "Backed up · " + hh + ":" + mm + " — enter your code on a new phone to restore everything.";
+  }
+  return "Your progress backs up automatically with your code.";
+}
+function refreshCloudStatusUI(){
+  var el = $("cloudSaveStatus");
+  if (el) el.textContent = cloudSaveStatusText();
+}
+function scheduleCloudBackup(){
+  if (!cloudSaveReady() || cloudPromptOpen) return;
+  if (cloudTimer) return;
+  var wait = Math.max(4000, 30000 - (Date.now() - cloudMeta.lastBackupAt));
+  cloudTimer = setTimeout(function(){ cloudTimer = null; backupCloudSave(); }, wait);
+}
+function backupCloudSave(){
+  if (!cloudSaveReady() || cloudInFlight || cloudPromptOpen) return Promise.resolve(false);
+  var headers = cloudSaveHeaders();
+  if (!headers) return Promise.resolve(false);
+  cloudInFlight = true;
+  var blob = collectCloudSave();
+  return fetch(backendBaseUrl() + "/save", {
+    method:"POST", headers:headers, body:JSON.stringify({ save:blob })
+  }).then(function(r){
+    cloudInFlight = false;
+    if (r.ok){
+      cloudMeta.lastBackupAt = Date.now();
+      cloudMeta.lastSavedAt = blob.savedAt;
+      cloudStatus = "backed";
+      saveCloudMeta(); refreshCloudStatusUI();
+      return true;
+    }
+    if (r.status === 401){ cloudRejected = true; return false; }
+    cloudStatus = "waiting"; refreshCloudStatusUI();
+    if (r.status === 429) setTimeout(scheduleCloudBackup, 32000);
+    return false;
+  }).catch(function(){
+    cloudInFlight = false;
+    cloudStatus = "waiting"; refreshCloudStatusUI();
+    return false; /* silent retry on the next change, load or reconnect */
+  });
+}
+function fetchCloudSave(metaOnly){
+  var headers = cloudSaveHeaders();
+  if (!headers) return Promise.resolve(null);
+  return fetch(backendBaseUrl() + "/save" + (metaOnly ? "?meta=1" : ""), { headers:headers })
+    .then(function(r){
+      if (!r.ok) return { status:r.status, data:null };
+      return r.json().then(function(d){ return { status:r.status, data:d }; });
+    }).catch(function(){ return { status:0, data:null }; });
+}
+function applyCloudSave(blob){
+  if (!blob || blob.v !== CLOUD_SAVE_SCHEMA || !blob.data || typeof blob.data !== "object") return false;
+  CLOUD_SAVE_KEYS.forEach(function(k){
+    try{
+      if (typeof blob.data[k] === "string") localStorage.setItem(k, blob.data[k]);
+      else localStorage.removeItem(k);
+    }catch(e){}
+  });
+  try{
+    var stale = [];
+    for (var i = 0; i < localStorage.length; i++){
+      var key = localStorage.key(i);
+      if (key && CLOUD_SAVE_KEY_PREFIXES.some(function(p){ return key.indexOf(p) === 0; })) stale.push(key);
+    }
+    stale.forEach(function(k){ localStorage.removeItem(k); });
+    Object.keys(blob.data).forEach(function(k){
+      if (CLOUD_SAVE_KEY_PREFIXES.some(function(p){ return k.indexOf(p) === 0; })
+          && typeof blob.data[k] === "string") localStorage.setItem(k, blob.data[k]);
+    });
+  }catch(e){}
+  cloudMeta.lastSavedAt = +blob.savedAt || Date.now();
+  cloudMeta.lastBackupAt = Date.now();
+  cloudStatus = "backed";
+  saveCloudMeta();
+  return true;
+}
+function cloudSummaryLine(sum, whenMs, device){
+  var parts = [];
+  if (sum){
+    parts.push("Best " + (sum.best || 0).toLocaleString("en-SG"));
+    parts.push("Level " + (sum.level || 1));
+    parts.push((sum.games || 0) + " games");
+  }
+  if (whenMs){
+    var d = new Date(whenMs);
+    parts.push(d.toLocaleDateString("en-SG", { day:"numeric", month:"short" }) + " "
+      + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2));
+  }
+  if (device) parts.push(device);
+  return parts.join(" · ");
+}
+/* the choice, in plain language — never a silent overwrite */
+function showCloudRestorePrompt(blob){
+  if (cloudPromptOpen) return;
+  cloudPromptOpen = true;
+  var back = document.createElement("div");
+  back.className = "lb-backdrop cloud-restore-backdrop";
+  var panel = document.createElement("section");
+  panel.className = "lb-panel cloud-restore-panel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Restore your backup?");
+  var h = document.createElement("h2");
+  h.textContent = "Restore your backup?";
+  panel.appendChild(h);
+  var body = document.createElement("div");
+  body.className = "transfer-body";
+  var box = document.createElement("div");
+  box.className = "transfer-box";
+  var note = document.createElement("p");
+  note.className = "transfer-note";
+  note.textContent = "This phone and your backup both have progress. Which one should this phone keep?";
+  box.appendChild(note);
+  function choice(label, line, fn){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "wd-photo-btn";
+    b.textContent = label;
+    var sub = document.createElement("p");
+    sub.className = "transfer-note";
+    sub.textContent = line;
+    b.addEventListener("click", function(){
+      cloudPromptOpen = false;
+      back.remove(); panel.remove();
+      fn();
+    });
+    box.appendChild(b);
+    box.appendChild(sub);
+  }
+  choice("Use the backup",
+    cloudSummaryLine(blob.summary, blob.savedAt, blob.device),
+    function(){
+      if (applyCloudSave(blob)){
+        transferStatusMsg = "Welcome back, " + myName + "! Your backup is restored.";
+        location.reload();
+      }
+    });
+  choice("Keep this phone",
+    cloudSummaryLine(cloudLocalSummary(), 0, cloudDeviceLabel()),
+    function(){
+      cloudMeta.lastSavedAt = +blob.savedAt || cloudMeta.lastSavedAt;
+      saveCloudMeta();
+      backupCloudSave(); /* this phone becomes the backup — last writer wins, by choice */
+    });
+  body.appendChild(box);
+  panel.appendChild(body);
+  document.body.appendChild(back);
+  document.body.appendChild(panel);
+}
+/* after the code lands on this device (transfer, or a code that
+   was already here): restore a fresh phone wholesale, ask a
+   phone with progress, otherwise back up */
+function checkCloudSave(){
+  if (!cloudSaveReady()) return Promise.resolve(false);
+  return fetchCloudSave(true).then(function(meta){
+    if (!meta || meta.status === 0) return false;
+    if (meta.status === 404){ scheduleCloudBackup(); return false; }
+    if (!meta.data) return false;
+    var serverSavedAt = +meta.data.saved_at || 0;
+    if (serverSavedAt <= cloudMeta.lastSavedAt){ scheduleCloudBackup(); return false; }
+    return fetchCloudSave(false).then(function(res){
+      if (!res || !res.data || !res.data.save) return false;
+      var blob = res.data.save;
+      var decision = cloudRestoreDecision(cloudLocalSummary(), blob);
+      if (decision === "restore"){
+        if (applyCloudSave(blob)){
+          transferStatusMsg = "Welcome back, " + myName + "! Your backup is restored.";
+          refreshTransferUI();
+          location.reload();
+          return true;
+        }
+      } else if (decision === "prompt"){
+        showCloudRestorePrompt(blob);
+        return true;
+      }
+      return false;
+    });
+  });
 }
 /* owner panel: issue a fresh code for a player who lost theirs.
    The server checks the owner key; the panel alone is not proof
@@ -5883,6 +6321,7 @@ function normalizeDuel(list){
     if (av) o.a = av;
     var tv = cleanTitle(e.tt);
     if (tv) o.tt = tv;
+    copyProfileFields(o, e);
     var dv = cleanDeviceId(e.d != null ? e.d : (e.device != null ? e.device : e.deviceId));
     if (dv) o.d = dv;
     var rts = Number(e.ts); /* when the run was recorded, if the entry carries it */
@@ -6815,6 +7254,7 @@ function normalizeTopList(list, cap, onePerIdentity){
       if (!kept.lvl && lv2) kept.lvl = lv2;
       var tt2 = cleanTitle(e.tt);
       if (!kept.tt && tt2) kept.tt = tt2;
+      copyProfileFields(kept, e, true);
       return;
     }
     var o = { name:n, score:s };
@@ -6824,6 +7264,7 @@ function normalizeTopList(list, cap, onePerIdentity){
     if (lv) o.lvl = lv;
     var tt = cleanTitle(e.tt); /* the player's worn title, when the entry carries one */
     if (tt) o.tt = tt;
+    copyProfileFields(o, e);
     if (dv) o.d = dv;
     seen[key] = o;
     out.push(o);
@@ -6997,7 +7438,7 @@ function extractJsonObject(text){
    keys are read leniently: {n, s} or {name/player, score}. */
 function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
   var out = [], seen = {};
-  function add(n, s, a, d, tt){
+  function add(n, s, a, d, tt, src){
     s = cleanScore(s); n = cleanChampionName(n);
     if (s <= 0) return;
     var dv = cleanDeviceId(d);
@@ -7015,6 +7456,7 @@ function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
       if (!kept.a && av2) kept.a = av2;
       var tt2 = cleanTitle(tt);
       if (!kept.tt && tt2) kept.tt = tt2;
+      if (src) copyProfileFields(kept, src, true);
       return;
     }
     var o = { name:n, score:s };
@@ -7023,6 +7465,7 @@ function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
     if (dv) o.d = dv;
     var tv = cleanTitle(tt);
     if (tv) o.tt = tv;
+    if (src) copyProfileFields(o, src);
     seen[key] = o;
     out.push(o);
   }
@@ -7030,7 +7473,7 @@ function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
     if (!e) return;
     add(e.n != null ? e.n : (e.name != null ? e.name : e.player),
         e.s != null ? e.s : e.score, e.a,
-        e.d != null ? e.d : (e.device != null ? e.device : e.deviceId), e.tt);
+        e.d != null ? e.d : (e.device != null ? e.device : e.deviceId), e.tt, e);
   });
   add(champName, champScore, null, champDeviceId);
   out.sort(function(a, b){ return b.score - a.score; });
@@ -7195,11 +7638,16 @@ function fetchGlobalInner(){
           var prev = liveSeen[key];
           if (prev){
             if (!prev.d && e.d) prev.d = e.d;
+            if (!prev.a && e.a) prev.a = e.a;
+            if (!prev.tt && e.tt) prev.tt = e.tt;
+            copyProfileFields(prev, e, true);
             return;
           }
           var copy = { name:e.name, score:e.score };
           if (e.a) copy.a = e.a;
           if (e.d) copy.d = e.d;
+          if (e.tt) copy.tt = e.tt;
+          copyProfileFields(copy, e);
           liveSeen[key] = copy;
           live.push(copy);
         });
@@ -7322,8 +7770,9 @@ function pushBoardInner(boardToPush, allTimeToPush){
     var o = { n:e.name, s:e.score };
     if (e.a) o.a = e.a;
     if (e.d) o.d = e.d;
-    if (e.lvl) o.lvl = e.lvl;
     if (e.tt) o.tt = e.tt;
+    ["lvl", "pf", "bn", "wn", "bs", "te", "bc", "dt", "xp"].forEach(function(k){ if (e[k]) o[k] = e[k]; });
+    if (e.tc !== undefined && e.tc !== null) o.tc = e.tc;
     return o;
   }
   function attempt(){
@@ -7419,6 +7868,8 @@ function pushBoardInner(boardToPush, allTimeToPush){
         if (e.ts) o.ts = e.ts;
         if (e.d) o.d = e.d;
         if (e.tt) o.tt = e.tt;
+        ["lvl", "pf", "bn", "wn", "bs", "te", "bc", "dt", "xp"].forEach(function(k){ if (e[k]) o[k] = e[k]; });
+        if (e.tc !== undefined && e.tc !== null) o.tc = e.tc;
         return o;
       });
       /* profile photos ride in the record too — on the mirror only
@@ -7965,7 +8416,7 @@ function condOf(item){
    A quiet line under the player's name — Me, the leaderboard, the
    duel lists — earned from the lifetime stats and worn one at a
    time (or none), picked in Me, under Titles. No pill, no badge: the same small line everywhere. The
-   standard ten are within a regular player's reach; the flex ten
+   standard ten are within a regular player's reach; the flex twelve
    are the really-hard tier. Earned is derived from the stats, so
    a title can never be un-earned, and most are retroactive the
    moment 1.14 lands. Two flex conditions needed new tracking —
@@ -7998,6 +8449,7 @@ var TITLES = [
   /* the flex tier — really hard, on purpose */
   { id:"tetoris-god",     emoji:"🔱", name:"Tetoris God",       desc:"Score 1,000,000 in a single game",          stat:"bestScore",        need:1000000, flex:true },
   { id:"living-legend",   emoji:"🌟", name:"Living Legend",     desc:"Score 750,000 in a single game",            stat:"bestScore",        need:750000,  flex:true },
+  { id:"half-million",    emoji:"⚜️", name:"Half-Million",      desc:"Score 500,000 in a single game",            stat:"bestScore",        need:500000,  flex:true },
   { id:"dragon-slayer",   emoji:"🐉", name:"Dragon Slayer",     desc:"Defeat Yu Long on Hard Mode",               stat:"dragonHard",       need:1,       flex:true },
   { id:"dynasty",         emoji:"🏯", name:"Dynasty",           desc:"Win 5 Team Duel seasons",                   stat:"seasonWins",       need:5,       flex:true },
   { id:"undisputed",      emoji:"👑", name:"Undisputed",        desc:"Finish #1 on the weekly board 4 weeks in a row", stat:"crownStreak", need:4,     flex:true },
@@ -8019,6 +8471,221 @@ function titleText(id){
   return t ? t.emoji + " " + t.name : "";
 }
 function titleEarned(t){ return !!t && statVal(t.stat) >= t.need; }
+/* ---------- player profile fields + banner presets (1.2.0) ----------
+   A player's public card rides their OWN shared entries as light
+   text, the same pattern as the worn title ("tt"): the equipped
+   style picks ("pf" = material|background|frame), the banner
+   choice ("bn" = a preset id, or "custom" once an uploaded photo
+   is confirmed on the backend), the Solo/Team/Boss win counts
+   ("wn" = "solo,team,boss"), titles earned ("tc" plus "te", a hex
+   bitmask over the TITLES catalogue order), boss crowns ("bc", a
+   hex pair of 8-bit masks — Normal low, Hard high — over
+   BOSS_PROFILE order), the current duel team ("dt" =
+   "season:team"), best score ("bs"), player level ("lvl") and
+   lifetime XP ("xp", so the profile hero's XP bar matches Me). Every field is whitelist-
+   validated on read — shared entries are untrusted — and missing
+   fields (older builds, or a write from one that stripped them)
+   simply hide that part of the profile until the owner's next
+   save stamps them back on. Nothing here is bulky: a full set is
+   well under a hundred characters per entry. */
+var BANNER_PRESETS = [
+  { id:"silent-night", name:"Silent Night" },
+  { id:"garland",      name:"Garland" },
+  { id:"sakura",       name:"Sakura" },
+  { id:"kraken",       name:"Kraken" },
+  { id:"sunset",       name:"Sunset" },
+  { id:"ocean",        name:"Ocean" },
+  { id:"dragon",       name:"Dragon" },
+  { id:"midnight",     name:"Midnight" }
+];
+function findBannerPreset(id){
+  for (var i = 0; i < BANNER_PRESETS.length; i++) if (BANNER_PRESETS[i].id === id) return BANNER_PRESETS[i];
+  return null;
+}
+function cleanBannerId(v){
+  if (v === "custom") return "custom";
+  return (typeof v === "string" && findBannerPreset(v)) ? v : "";
+}
+function cleanStylePick(v){
+  if (typeof v !== "string") return "";
+  var parts = v.split("|");
+  if (parts.length !== 3) return "";
+  var mat = parts[0], bg = parts[1], frame = parts[2];
+  if (mat !== "crystal" && !findItem(MATERIAL_CATALOG, mat)) return "";
+  if (bg && !findItem(BG_CATALOG, bg)) return "";
+  if (frame && !findItem(FRAME_CATALOG, frame) && !/^gold-s\d{1,3}$/.test(frame)) return "";
+  return mat + "|" + bg + "|" + frame;
+}
+function parseStylePick(v){
+  var clean = cleanStylePick(v);
+  if (!clean) return null;
+  var parts = clean.split("|");
+  return { material:parts[0], bg:parts[1], frame:parts[2] };
+}
+function cleanWinCounts(v){
+  if (typeof v !== "string") return "";
+  var m = /^(\d{1,4}),(\d{1,4}),(\d{1,4})$/.exec(v);
+  return m ? (parseInt(m[1], 10) + "," + parseInt(m[2], 10) + "," + parseInt(m[3], 10)) : "";
+}
+function parseWinCounts(v){
+  var clean = cleanWinCounts(v);
+  if (!clean) return null;
+  var p = clean.split(",");
+  return { solo:+p[0], team:+p[1], boss:+p[2] };
+}
+function cleanTitlesCount(v){
+  var n = parseInt(v, 10);
+  var cap = (typeof TITLES !== "undefined" && TITLES.length) ? TITLES.length : 33;
+  return (isFinite(n) && n >= 0 && n <= cap) ? n : null;
+}
+/* earned titles as a hex bitmask over TITLES order (bit i = title
+   i earned) — 33 titles fit in 9 hex characters; bits past the
+   catalogue are masked off, anything non-hex is dropped whole */
+function cleanEarnedTitles(v){
+  if (typeof v !== "string" || !/^[0-9a-f]{1,12}$/i.test(v)) return "";
+  var n = parseInt(v, 16), out = 0;
+  for (var i = 0; i < TITLES.length; i++) if (Math.floor(n / Math.pow(2, i)) % 2) out += Math.pow(2, i);
+  return out.toString(16);
+}
+function parseEarnedTitles(v){
+  var clean = cleanEarnedTitles(v);
+  if (clean === "") return null;
+  var n = parseInt(clean, 16), ids = [];
+  TITLES.forEach(function(t, i){ if (Math.floor(n / Math.pow(2, i)) % 2) ids.push(t.id); });
+  return ids;
+}
+function encodeEarnedTitles(){
+  var out = 0;
+  TITLES.forEach(function(t, i){ if (titleEarned(t)) out += Math.pow(2, i); });
+  return out.toString(16);
+}
+/* boss crowns: the eight bosses in selector order, Normal wins in
+   the low byte, Hard wins in the high byte, as up to 4 hex chars */
+var BOSS_PROFILE = [
+  ["spaceship", "Spaceship TR41X"], ["snowman", "Abominable Snowman"],
+  ["kraken", "Bermuda Kraken"], ["sakura", "Sakura Kitsune"],
+  ["scientist", "Moras the Mad Scientist"], ["mammoth", "Arctic Mammoth"],
+  ["nian", "Nian Shou (Nian Beast)"], ["dragon", "Yu Long (Jade Dragon)"]
+];
+function cleanBossCrowns(v){
+  if (typeof v !== "string" || !/^[0-9a-f]{1,4}$/i.test(v)) return "";
+  return parseInt(v, 16).toString(16);
+}
+function parseBossCrowns(v){
+  var clean = cleanBossCrowns(v);
+  if (clean === "") return null;
+  var n = parseInt(clean, 16), normal = [], hard = [];
+  BOSS_PROFILE.forEach(function(pair, i){
+    if (n & (1 << i)) normal.push(pair[0]);
+    if (n & (256 << i)) hard.push(pair[0]);
+  });
+  return { normal:normal, hard:hard };
+}
+function encodeBossCrowns(){
+  var out = 0;
+  BOSS_PROFILE.forEach(function(pair, i){
+    if (typeof bossBeaten !== "undefined" && bossBeaten && bossBeaten[pair[0]]) out |= (1 << i);
+    if (typeof bossHardBeaten !== "undefined" && bossHardBeaten && bossHardBeaten[pair[0]]) out |= (256 << i);
+  });
+  return out.toString(16);
+}
+/* current duel team: "season:team" with team stored "A"/"B" */
+function cleanDuelTeam(v){
+  if (typeof v !== "string") return "";
+  var m = /^(\d{1,3}):([AB])$/.exec(v);
+  if (!m) return "";
+  var season = parseInt(m[1], 10);
+  return season >= 1 ? season + ":" + m[2] : "";
+}
+function parseDuelTeam(v){
+  var clean = cleanDuelTeam(v);
+  if (!clean) return null;
+  var p = clean.split(":");
+  return { season:parseInt(p[0], 10), team:p[1] };
+}
+function cleanXp(v){
+  var n = parseInt(v, 10);
+  return (isFinite(n) && n >= 0 && n <= 10000000) ? n : null;
+}
+/* copy the validated profile fields from a raw shared entry onto a
+   normalized one; onlyMissing fills gaps on a duplicate twin
+   without overwriting what the kept row already carries */
+function copyProfileFields(o, e, onlyMissing){
+  if (!o || !e) return o;
+  function put(key, val){
+    if (val === "" || val === null || val === undefined || val === 0) return;
+    if (onlyMissing && o[key] !== undefined) return;
+    o[key] = val;
+  }
+  put("lvl", cleanLevel(e.lvl));
+  put("pf", cleanStylePick(e.pf));
+  put("bn", cleanBannerId(e.bn));
+  put("wn", cleanWinCounts(e.wn));
+  var tc = cleanTitlesCount(e.tc);
+  if (tc !== null && !(onlyMissing && o.tc !== undefined)) o.tc = tc;
+  put("bs", cleanScore(e.bs));
+  put("te", cleanEarnedTitles(e.te));
+  put("bc", cleanBossCrowns(e.bc));
+  put("dt", cleanDuelTeam(e.dt));
+  var xp = cleanXp(e.xp);
+  if (xp !== null && !(onlyMissing && o.xp !== undefined)) o.xp = xp;
+  return o;
+}
+/* this player's current public card, read from local state; every
+   source is guarded so the stamping below can never break a save */
+function ownProfileFields(){
+  var f = {};
+  try{
+    if (typeof styleSel !== "undefined" && styleSel){
+      f.pf = cleanStylePick((styleSel.material || "crystal") + "|" + (styleSel.bg || "") + "|" + (styleSel.frame || ""));
+      if (styleSel.title) f.tt = cleanTitle(styleSel.title);
+    }
+  }catch(e){}
+  try{ if (typeof bannerSyncId === "function") f.bn = bannerSyncId(); }catch(e){}
+  try{
+    var solo = 0, team = 0, boss = 0;
+    if (typeof stats !== "undefined" && stats) solo = stats.crowns || 0;
+    if (typeof countMyCrowns === "function") solo = Math.max(solo, countMyCrowns());
+    if (typeof seasonsWon === "function") team = seasonsWon().length;
+    if (typeof bossBeaten !== "undefined" && bossBeaten) boss = Object.keys(bossBeaten).length;
+    f.wn = cleanWinCounts(solo + "," + team + "," + boss);
+  }catch(e){}
+  try{ if (typeof titlesEarnedCount === "function") f.tc = cleanTitlesCount(titlesEarnedCount()); }catch(e){}
+  try{ if (typeof stats !== "undefined" && stats && stats.bestScore) f.bs = cleanScore(stats.bestScore); }catch(e){}
+  try{ if (typeof playerLevel === "function") f.lvl = cleanLevel(playerLevel()); }catch(e){}
+  try{ f.te = encodeEarnedTitles(); }catch(e){}
+  try{ f.bc = encodeBossCrowns(); }catch(e){}
+  try{
+    var w = currentDuelWeekendId(), mine = myDuelRun(w), season = 0, team = "";
+    if (mine){ season = seasonNumberForWeekend(w); team = mine.team; }
+    else if (typeof duelEntries !== "undefined" && myName){
+      duelEntries.forEach(function(e){
+        if (e && String(e.name || "").toLowerCase() === String(myName).toLowerCase()){
+          var sn = seasonNumberForWeekend(e.w);
+          if (sn > season){ season = sn; team = e.team; }
+        }
+      });
+    }
+    if (season >= 1 && (team === "A" || team === "B")) f.dt = cleanDuelTeam(season + ":" + team);
+  }catch(e){}
+  try{ if (typeof totalXp !== "undefined") f.xp = cleanXp(totalXp); }catch(e){}
+  return f;
+}
+/* stamp the current public card onto one of this player's own
+   entries (or clear a field that no longer applies) */
+function stampProfileOnEntry(e){
+  if (!e) return e;
+  var f = ownProfileFields();
+  ["tt", "bn", "dt"].forEach(function(k){ if (f[k]) e[k] = f[k]; else delete e[k]; });
+  ["te", "bc"].forEach(function(k){ if (f[k] !== undefined && f[k] !== "") e[k] = f[k]; });
+  ["pf", "wn"].forEach(function(k){ if (f[k]) e[k] = f[k]; });
+  if (f.tc !== null && f.tc !== undefined) e.tc = f.tc;
+  if (f.bs) e.bs = f.bs;
+  if (f.lvl) e.lvl = f.lvl;
+  if (f.xp !== null && f.xp !== undefined) e.xp = f.xp;
+  return e;
+}
+
 var MATERIAL_CATALOG = [
   { id:"wood",     name:"Wood",      ach:"first-game" },
   { id:"marble",   name:"Marble",    ach:"line-master" },
@@ -8158,7 +8825,7 @@ function loadStats(){
     if (Array.isArray(s.days)) stats.days = s.days.filter(function(d){ return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(-1825);
   }catch(e){ /* storage unavailable — stats live for this session only */ }
 }
-function saveStats(){ try{ localStorage.setItem(LS_STATS, JSON.stringify(stats)); }catch(e){} }
+function saveStats(){ try{ localStorage.setItem(LS_STATS, JSON.stringify(stats)); }catch(e){} if (typeof scheduleCloudBackup === "function") scheduleCloudBackup(); }
 /* ---------- personal game history (this device only) ----------
    The last HISTORY_KEEP finished Normal games, newest first,
    shown at the foot of Me → Stats, with pagination. Boss, duel and
@@ -8194,7 +8861,7 @@ function loadHistory(){
     gameHistory = Array.isArray(raw) ? raw.map(cleanHistoryEntry).filter(Boolean).slice(0, HISTORY_KEEP) : [];
   }catch(e){ gameHistory = []; }
 }
-function saveHistory(){ try{ localStorage.setItem(LS_HISTORY, JSON.stringify(gameHistory)); }catch(e){} }
+function saveHistory(){ try{ localStorage.setItem(LS_HISTORY, JSON.stringify(gameHistory)); }catch(e){} if (typeof scheduleCloudBackup === "function") scheduleCloudBackup(); }
 function recordHistoryGame(){
   if (historyRecorded) return;
   historyRecorded = true;
@@ -8302,7 +8969,7 @@ function levelFromXp(xp){
   return { level:level, into:rest, need:xpForLevelUp(level) };
 }
 function playerLevel(){ return levelFromXp(totalXp).level; }
-function savePlayerXp(){ try{ localStorage.setItem(LS_XP, JSON.stringify({ xp:totalXp })); }catch(e){} }
+function savePlayerXp(){ try{ localStorage.setItem(LS_XP, JSON.stringify({ xp:totalXp })); }catch(e){} if (typeof scheduleCloudBackup === "function") scheduleCloudBackup(); }
 function loadPlayerXp(){
   var found = false;
   try{
@@ -8504,6 +9171,7 @@ function pruneMonthly(){
 }
 function saveMonthly(){
   try{ localStorage.setItem(LS_MONTHLY, JSON.stringify(monthlyData)); }catch(e){}
+  if (typeof scheduleCloudBackup === "function") scheduleCloudBackup();
 }
 /* first run: build the months History + played-days can speak for.
    History holds Normal games only and at most 50 of them, so a
@@ -8757,6 +9425,7 @@ function saveStyle(){
       animal:styleSel.animal, profileFrame:styleSel.profileFrame, title:styleSel.title, unlocked:Object.keys(unlockedSet)
     }));
   }catch(e){}
+  if (typeof scheduleCloudBackup === "function") scheduleCloudBackup();
 }
 /* ---------- Team Duel seasons & their rewards ----------
    Each duel weekend is a season: S1 is the weekend of Fri 27 –
@@ -10035,10 +10704,21 @@ function drawMaterialPreview(cv, matId){
   ["I", "T", "O", "S"].forEach(function(t, i){ drawCell(ctx, 5 + i * 32, 13, 30, t); });
   curMaterial = prev;
 }
+/* after a style / title / banner change: stamp the public card
+   onto own rows and write it out, so other players' profile
+   popups stay current without waiting for the next score save */
+function syncOwnProfile(){
+  applyOwnTitle();
+  saveGlobalCache();
+  if (myName && !isPrivate()) pushBoard(globalBoard, allTimeTop);
+  if (lbOpen) renderBoard();
+  if (duelOpen) renderDuel();
+}
 function equipMaterial(id){
   styleSel.material = id;
   curMaterial = id;
   saveStyle();
+  syncOwnProfile();
   drawSide(); /* Next & Hold repaint in the new material at once */
   renderWardrobe();
   if (soundOn) sfx.ui();
@@ -10046,6 +10726,7 @@ function equipMaterial(id){
 function equipBg(id){
   styleSel.bg = id;
   saveStyle();
+  syncOwnProfile();
   renderBg();
   renderWardrobe();
   if (soundOn) sfx.ui();
@@ -10053,6 +10734,7 @@ function equipBg(id){
 function equipFrame(id){
   styleSel.frame = id;
   saveStyle();
+  syncOwnProfile();
   renderFrame();
   renderWardrobe();
   if (soundOn) sfx.ui();
@@ -10068,7 +10750,8 @@ function stampOwnTitle(list){
   list.forEach(function(e){
     if (!e || !e.name || e.name.toLowerCase() !== myName.toLowerCase()) return;
     if (e.d && e.d !== getDeviceId()) return;
-    if (styleSel.title) e.tt = styleSel.title;
+    if (typeof stampProfileOnEntry === "function") stampProfileOnEntry(e);
+    else if (styleSel.title) e.tt = styleSel.title;
     else delete e.tt;
   });
 }
@@ -10081,11 +10764,7 @@ function applyOwnTitle(){
 function equipTitle(id){
   styleSel.title = id;
   saveStyle();
-  applyOwnTitle();
-  saveGlobalCache();
-  if (myName && !isPrivate()) pushBoard(globalBoard, allTimeTop);
-  if (lbOpen) renderBoard();
-  if (duelOpen) renderDuel();
+  syncOwnProfile();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -10104,6 +10783,7 @@ function equipAnimal(a){
   }
   styleSel.animal = a;
   saveStyle();
+  syncOwnProfile();
   updateProfileAvatar();
   renderWardrobe();
   if (soundOn) sfx.ui();
@@ -10148,6 +10828,7 @@ function renderWdId(){
   if (fill) fill.style.width = Math.round(lv.into / lv.need * 100) + "%";
   var nxt = $("wdIdLevelNext");
   if (nxt) nxt.textContent = lv.into.toLocaleString("en-US") + " / " + lv.need.toLocaleString("en-US") + " XP";
+  if (typeof renderWdHeroBanner === "function") renderWdHeroBanner();
 }
 var WD_SECTION_TITLES = { stats:"Stats", titles:"Titles", ach:"Achievements", style:"Style", unwrapped:"Unwrapped" };
 function renderWardrobe(){
@@ -10516,9 +11197,8 @@ function pframePreviewEl(n){
 function equipProfileFrame(id){
   styleSel.profileFrame = id;
   saveStyle();
+  syncOwnProfile();
   updateProfileAvatar();
-  if (lbOpen) renderBoard();
-  if (duelOpen) renderDuel();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -11026,6 +11706,1197 @@ function removeMyPhoto(){
   $("photoCancel").addEventListener("click", closePhotoEditor);
   $("photoClose").addEventListener("click", closePhotoEditor);
   $("photoBackdrop").addEventListener("click", closePhotoEditor);
+})();
+
+/* ---------- Me banner + player profile popup (1.2.0) ----------
+   The Me hero wears a banner: the pink gradient by default, a
+   preset scene, or the player's own photo. A photo is positioned
+   in the editor, shrunk on this device (at most 1000px wide,
+   at most 150KB decoded JPEG), kept locally at once, and uploaded
+   to the backend (POST /banner, signed with the stored transfer
+   code — the player never types it) so anyone tapping the
+   player's profile sees it. Until the upload is confirmed — no
+   code yet, Private Mode, or the backend route not live yet
+   (503 / 404) — the photo shows on this device only and the
+   shared entries keep saying preset-or-nothing, never "custom",
+   so nobody else's client goes looking for a photo that is not
+   there. Other players' banners are fetched lazily, only when
+   their profile popup opens (or Me home, for your own), meta
+   first so a cached copy is reused until updated_at moves; any
+   failure quietly falls back to the preset or gradient. Nothing
+   here ever blocks gameplay or a score save. */
+var LS_BANNER = "tetoris_banner", LS_BANNER_CACHE = "tetoris_banner_cache";
+var BANNER_MAX_BYTES = 153600; /* the backend's decoded cap: 150KB */
+var BANNER_MAX_WIDTH = 1000;
+var bannerSel = { kind:"none", preset:"", confirmed:false, updatedAt:0 };
+var bannerLocalImage = ""; /* the own photo as a data URL, kept on this device */
+var bannerLocalKnown = false; /* this device has a saved banner choice at all */
+var bannerOwnProbeAt = 0; /* last fresh-device server-banner probe (epoch ms) */
+var bannerStatusMsg = "";
+var bannerOpen = false;
+var bannerCropState = null; /* { url, natW, natH, zoom, x, y, pointers, pinchD } */
+var bannerFetchInFlight = {};
+function cleanBannerDataURL(v){
+  if (typeof v !== "string") return "";
+  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) return "";
+  return bannerDataBytes(v) <= BANNER_MAX_BYTES + 20480 ? v : "";
+}
+function bannerDataBytes(dataUrl){
+  var comma = String(dataUrl || "").indexOf(",");
+  if (comma === -1) return 0;
+  var b64 = dataUrl.slice(comma + 1);
+  var pad = /==$/.test(b64) ? 2 : /=$/.test(b64) ? 1 : 0;
+  return Math.floor(b64.length * 3 / 4) - pad;
+}
+function loadBanner(){
+  try{
+    var s = JSON.parse(localStorage.getItem(LS_BANNER) || "null");
+    if (!s) return; /* fresh device: no choice saved here yet */
+    bannerLocalKnown = true;
+    if (s.kind === "preset" && findBannerPreset(s.preset)){
+      bannerSel = { kind:"preset", preset:s.preset, confirmed:!!s.confirmed, updatedAt:+s.updatedAt || 0 };
+    } else if (s.kind === "custom"){
+      bannerSel = { kind:"custom", preset:"", confirmed:!!s.confirmed, updatedAt:+s.updatedAt || 0 };
+    } else {
+      bannerSel = { kind:"none", preset:"", confirmed:!!s.confirmed, updatedAt:+s.updatedAt || 0 };
+    }
+    bannerLocalImage = cleanBannerDataURL(s.image);
+    if (bannerSel.kind === "custom" && !bannerLocalImage && !bannerSel.confirmed){
+      bannerSel.kind = "none"; /* the local copy is gone and nothing was ever uploaded */
+    }
+  }catch(e){ /* corrupted banner record — the pink gradient stands */ }
+}
+function saveBanner(){
+  bannerLocalKnown = true;
+  var rec = { kind:bannerSel.kind, preset:bannerSel.preset, confirmed:bannerSel.confirmed, updatedAt:bannerSel.updatedAt };
+  try{
+    rec.image = bannerLocalImage;
+    localStorage.setItem(LS_BANNER, JSON.stringify(rec));
+  }catch(e){
+    /* quota: keep the choice, drop the local pixels — a confirmed
+       photo can be fetched back, an unconfirmed one is session-only */
+    try{ delete rec.image; localStorage.setItem(LS_BANNER, JSON.stringify(rec)); }catch(e2){}
+  }
+}
+/* what own shared entries say about the banner: a preset id, or
+   "custom" only once the backend holds the photo */
+function bannerSyncId(){
+  if (bannerSel.kind === "preset") return bannerSel.preset;
+  if (bannerSel.kind === "custom" && bannerSel.confirmed) return "custom";
+  return "";
+}
+function paintBannerLayer(layer, bn, image){
+  if (!layer) return false;
+  layer.className = layer.className.replace(/\s*banner-preset-[a-z-]+/g, "").replace(/\s*banner-loading/g, "");
+  if (image){
+    layer.style.backgroundImage = 'url("' + image + '")';
+    layer.hidden = false;
+    return true;
+  }
+  layer.style.backgroundImage = "";
+  var preset = findBannerPreset(bn);
+  if (preset){
+    layer.classList.add("banner-preset-" + preset.id);
+    layer.hidden = false;
+    return true;
+  }
+  layer.hidden = true;
+  return false;
+}
+/* neutral placeholder while a known custom banner is on its way —
+   covers the pink gradient so it never flashes first */
+function paintBannerLoading(layer){
+  if (!layer) return false;
+  layer.className = layer.className.replace(/\s*banner-preset-[a-z-]+/g, "");
+  layer.style.backgroundImage = "";
+  if (!/banner-loading/.test(layer.className)) layer.className += " banner-loading";
+  layer.hidden = false;
+  return true;
+}
+function renderWdHeroBanner(){
+  var layer = $("wdHeroBanner"), shade = $("wdHeroShade");
+  if (!layer) return;
+  var has = false;
+  if (bannerSel.kind === "custom" && bannerLocalImage) has = paintBannerLayer(layer, "custom", bannerLocalImage);
+  else if (bannerSel.kind === "preset") has = paintBannerLayer(layer, bannerSel.preset, "");
+  else if (bannerSel.kind === "custom" && bannerSel.confirmed){
+    /* a confirmed photo is expected: paint the cached copy at once,
+       or the neutral loading state — never the pink gradient */
+    var cachedOwn = myName ? bannerCachedImage(myName) : "";
+    has = cachedOwn ? paintBannerLayer(layer, "custom", cachedOwn) : paintBannerLoading(layer);
+  }
+  else has = paintBannerLayer(layer, "", "");
+  if (shade) shade.hidden = !has;
+  /* a confirmed photo whose local copy is gone (new phone): fetch
+     it back, lazily, when Me home is showing. A fresh device with
+     no saved choice at all probes the server once a minute too —
+     the banner uploaded from the old phone adopts itself instead
+     of the hero staying gradient until a re-save. An explicit
+     preset / none choice on this device is never overridden. */
+  var freshProbe = bannerSel.kind === "none" && !bannerLocalKnown && myName
+    && Date.now() - bannerOwnProbeAt > 60000;
+  if (((bannerSel.kind === "custom" && !bannerLocalImage && bannerSel.confirmed) || freshProbe)
+      && myName && typeof wdSection !== "undefined" && wdSection === "home"){
+    if (freshProbe) bannerOwnProbeAt = Date.now();
+    var probeName = myName;
+    fetchBannerFor(probeName).then(function(img){
+      if (!img){
+        /* fetch failed / no banner: drop the loading state back to
+           the gradient instead of shimmering forever */
+        if (bannerSel.kind === "custom" && bannerSel.confirmed && !bannerLocalImage && wdOpen){
+          var l2 = $("wdHeroBanner"), s2 = $("wdHeroShade");
+          if (l2) paintBannerLayer(l2, "", "");
+          if (s2) s2.hidden = true;
+        }
+        return;
+      }
+      if (myName !== probeName) return;
+      if (bannerSel.kind === "none" && !bannerLocalKnown){
+        bannerSel = { kind:"custom", preset:"", confirmed:true, updatedAt:bannerSel.updatedAt || 0 };
+      }
+      if (bannerSel.kind !== "custom") return;
+      bannerLocalImage = img;
+      saveBanner();
+      if (wdOpen) renderWdHeroBanner();
+    });
+  }
+}
+/* ---- fetching another player's banner (lazy, cached, forgiving) ---- */
+function bannerCacheRead(){
+  try{ return JSON.parse(localStorage.getItem(LS_BANNER_CACHE) || "null") || {}; }catch(e){ return {}; }
+}
+var BANNER_CACHE_MAX = 8;            /* faces kept for instant profile paint */
+var BANNER_CACHE_MAX_CHARS = 1500000; /* ~1.5MB of data URLs, quota-safe */
+function bannerCacheWrite(cache){
+  try{
+    /* evict least-recently-used (t = last paint/fetch) until both
+       the count and the total size sit under their caps */
+    var keys = Object.keys(cache).sort(function(a, b){
+      return ((cache[a] && cache[a].t) || 0) - ((cache[b] && cache[b].t) || 0);
+    });
+    var total = keys.reduce(function(n, k){ return n + ((cache[k] && cache[k].img) || "").length; }, 0);
+    while (keys.length > 1 && (keys.length > BANNER_CACHE_MAX || total > BANNER_CACHE_MAX_CHARS)){
+      var old = keys.shift();
+      total -= ((cache[old] && cache[old].img) || "").length;
+      delete cache[old];
+    }
+    localStorage.setItem(LS_BANNER_CACHE, JSON.stringify(cache));
+  }catch(e){ /* cache is a nicety — the fetch still worked */ }
+}
+/* synchronous cached banner for instant paint (no meta round-trip
+   first); the background fetch still refreshes it if updated_at moved */
+function bannerCachedImage(name){
+  var clean = cleanChampionName(name);
+  if (!clean) return "";
+  var cache = bannerCacheRead();
+  var hit = cache[clean.toLowerCase()];
+  var img = hit ? cleanBannerDataURL(hit.img) : "";
+  if (img && Date.now() - (hit.t || 0) > 60000){
+    hit.t = Date.now(); /* LRU touch, throttled to once a minute */
+    bannerCacheWrite(cache);
+  }
+  return img;
+}
+/* idle-time cache warming for custom banners visible on a board:
+   deduped, at most two fetches at once, each name at most every
+   five minutes — tapping a warmed profile then paints instantly */
+var bannerWarmQueue = [], bannerWarmActive = 0, bannerWarmSeen = {};
+function warmBannerCache(name){
+  var clean = cleanChampionName(name);
+  if (!clean || !GLOBAL_BACKEND_URL) return;
+  var key = clean.toLowerCase();
+  if (bannerFetchInFlight[key] || bannerWarmQueue.indexOf(clean) !== -1) return;
+  if (Date.now() - (bannerWarmSeen[key] || 0) < 300000) return;
+  bannerWarmSeen[key] = Date.now();
+  bannerWarmQueue.push(clean);
+  var kick = function(){
+    while (bannerWarmActive < 2 && bannerWarmQueue.length){
+      var next = bannerWarmQueue.shift();
+      bannerWarmActive++;
+      fetchBannerFor(next).then(function(){ bannerWarmActive--; kick(); },
+        function(){ bannerWarmActive--; kick(); });
+    }
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(kick, { timeout:2000 });
+  else setTimeout(kick, 800);
+}
+function fetchWithTimeout(url, opts, ms){
+  if (typeof fetch !== "function") return Promise.reject(new Error("no fetch"));
+  if (typeof AbortController === "function"){
+    var ctl = new AbortController();
+    var timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, ms || 6000);
+    opts = opts || {};
+    opts.signal = ctl.signal;
+    return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; },
+      function(err){ clearTimeout(timer); throw err; });
+  }
+  return fetch(url, opts);
+}
+function blobToDataURL(blob){
+  return new Promise(function(resolve){
+    try{
+      var fr = new FileReader();
+      fr.onload = function(){ resolve(String(fr.result || "")); };
+      fr.onerror = function(){ resolve(""); };
+      fr.readAsDataURL(blob);
+    }catch(e){ resolve(""); }
+  });
+}
+function fetchBannerFor(name){
+  var clean = cleanChampionName(name);
+  if (!clean || !GLOBAL_BACKEND_URL) return Promise.resolve("");
+  var key = clean.toLowerCase();
+  if (bannerFetchInFlight[key]) return bannerFetchInFlight[key];
+  var cache = bannerCacheRead();
+  var cached = cache[key] && cleanBannerDataURL(cache[key].img) ? cache[key] : null;
+  var base = backendBaseUrl() + "/banner?name=" + encodeURIComponent(clean);
+  var run = fetchWithTimeout(base + "&meta=1", { cache:"no-store" }, 6000).then(function(r){
+    if (r.status === 404){
+      if (cached){ delete cache[key]; bannerCacheWrite(cache); }
+      return "";
+    }
+    if (!r.ok) return cached ? cached.img : "";
+    return r.json().then(function(meta){
+      var updated = meta && meta.updated_at;
+      if (cached && updated != null && String(cached.u) === String(updated)) return cached.img;
+      var imgUrl = base + (updated != null ? "&v=" + encodeURIComponent(updated) : "");
+      return fetchWithTimeout(imgUrl, {}, 8000).then(function(ir){
+        if (!ir.ok) return cached ? cached.img : "";
+        return ir.blob().then(blobToDataURL).then(function(dataUrl){
+          var cleanImg = cleanBannerDataURL(dataUrl);
+          if (!cleanImg) return cached ? cached.img : "";
+          cache[key] = { u:updated, img:cleanImg, t:Date.now() };
+          bannerCacheWrite(cache);
+          return cleanImg;
+        });
+      }).catch(function(){ return cached ? cached.img : ""; });
+    }).catch(function(){ return cached ? cached.img : ""; });
+  }).catch(function(){ return cached ? cached.img : ""; });
+  bannerFetchInFlight[key] = run;
+  run.then(function(){ delete bannerFetchInFlight[key]; }, function(){ delete bannerFetchInFlight[key]; });
+  return run;
+}
+/* ---- uploading / deleting the own banner ---- */
+function postBanner(body){
+  var code = transferCodeForSave();
+  if (!code) return Promise.resolve({ ok:false, status:0, code:"no_code", data:null });
+  return fetchWithTimeout(backendBaseUrl() + "/banner", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", "X-Tetoris-Code":code, "X-Tetoris-Device":getDeviceId() },
+    body:JSON.stringify(body)
+  }, 12000).then(function(r){
+    return r.text().then(function(t){
+      var d = null;
+      try{ d = JSON.parse(t); }catch(e){}
+      return { ok:!!r.ok, status:r.status, code:(d && d.code) || "", data:d };
+    });
+  }).catch(function(){ return { ok:false, status:0, code:"network", data:null }; });
+}
+function bannerUploadMessage(res){
+  if (res.ok) return "Banner saved — anyone who taps your profile can see it.";
+  if (res.code === "no_code") return "Saved on this device. You need a transfer code before it can be shared — open Settings, then Transfer code, and try again.";
+  if (res.status === 429 || res.code === "banner_rate_limited") return "Saved on this device — wait a few seconds, then tap Use this banner again to share it.";
+  if (res.status === 503 || res.status === 404 || res.code === "banners_unavailable") return "Saved on this device — banner sharing is not live yet, so only you can see it for now.";
+  if (res.status === 401) return "Saved on this device, but your transfer code was not accepted — check it in Settings, then Transfer code.";
+  if (res.status === 413 || res.code === "banner_too_large") return "That photo is too big to share even after shrinking — try a simpler one. It still shows on this device.";
+  if (res.status === 415) return "That image type cannot be shared — try a JPEG or PNG photo.";
+  return "Saved on this device — sharing did not go through just now. Tap Use this banner again to retry.";
+}
+/* ---- the editor ---- */
+function openBannerEditor(){
+  bannerOpen = true;
+  renderBannerEditor();
+  $("bannerBackdrop").hidden = false;
+  $("bannerPanel").hidden = false;
+  if (soundOn) sfx.ui();
+}
+function closeBannerEditor(){
+  bannerOpen = false;
+  $("bannerBackdrop").hidden = true;
+  $("bannerPanel").hidden = true;
+  if (bannerCropState && bannerCropState.url){ try{ URL.revokeObjectURL(bannerCropState.url); }catch(e){} }
+  bannerCropState = null;
+  if (wdOpen) renderWardrobe();
+}
+function bannerSwatchEl(label, presetId, image, selected, onPick){
+  var b = document.createElement(onPick ? "button" : "label");
+  if (onPick) b.type = "button"; else b.htmlFor = "bannerFile";
+  b.className = "banner-swatch" + (selected ? " selected" : "");
+  b.setAttribute("aria-label", label);
+  var img = document.createElement("div");
+  img.className = "banner-swatch-img" + (presetId ? " banner-preset-" + presetId : "");
+  if (image) img.style.backgroundImage = 'url("' + image + '")';
+  else if (!presetId){ img.classList.add("banner-preset-midnight"); img.textContent = "Upload"; }
+  b.appendChild(img);
+  var nm = document.createElement("div");
+  nm.className = "banner-swatch-name";
+  nm.textContent = label;
+  b.appendChild(nm);
+  if (onPick) b.addEventListener("click", onPick);
+  return b;
+}
+function renderBannerEditor(){
+  var grid = $("bannerGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  grid.appendChild(bannerSwatchEl("Pink", "pink", "", bannerSel.kind === "none" && !bannerCropState, function(){
+    bannerSel.kind = "none"; bannerSel.preset = "";
+    saveBanner(); syncOwnProfile(); renderWdHeroBanner();
+    bannerStatusMsg = "";
+    renderBannerEditor();
+    if (soundOn) sfx.ui();
+  }));
+  BANNER_PRESETS.forEach(function(preset){
+    grid.appendChild(bannerSwatchEl(preset.name, preset.id, "",
+      bannerSel.kind === "preset" && bannerSel.preset === preset.id && !bannerCropState, function(){
+        bannerSel.kind = "preset"; bannerSel.preset = preset.id;
+        saveBanner(); syncOwnProfile(); renderWdHeroBanner();
+        bannerStatusMsg = "";
+        renderBannerEditor();
+        if (soundOn) sfx.ui();
+      }));
+  });
+  grid.appendChild(bannerSwatchEl("Your photo", "", bannerLocalImage,
+    bannerSel.kind === "custom" || !!bannerCropState, null));
+  var stage = $("bannerStage"), zoomRow = $("bannerZoomRow");
+  if (stage) stage.hidden = !bannerCropState;
+  if (zoomRow) zoomRow.hidden = !bannerCropState;
+  var useBtn = $("bannerUse");
+  if (useBtn){
+    useBtn.hidden = !(bannerCropState || (bannerSel.kind === "custom" && bannerLocalImage && !bannerSel.confirmed));
+    useBtn.textContent = bannerCropState ? "Use this banner" : "Share this banner";
+  }
+  var rmBtn = $("bannerRemove");
+  if (rmBtn) rmBtn.hidden = !(bannerLocalImage || bannerSel.confirmed);
+  var st = $("bannerStatus");
+  if (st) st.textContent = bannerStatusMsg;
+  if (bannerCropState) bannerCropRender();
+}
+function bannerStageSize(){
+  var stage = $("bannerStage");
+  var w = stage && stage.clientWidth ? stage.clientWidth : 320;
+  return { w:w, h:Math.round(w / 2.6) };
+}
+function bannerCropBaseScale(){
+  var sz = bannerStageSize();
+  return Math.max(sz.w / bannerCropState.natW, sz.h / bannerCropState.natH);
+}
+function bannerCropClamp(){
+  var sz = bannerStageSize();
+  var s = bannerCropBaseScale() * bannerCropState.zoom;
+  var w = bannerCropState.natW * s, h = bannerCropState.natH * s;
+  if (bannerCropState.x > 0) bannerCropState.x = 0;
+  if (bannerCropState.y > 0) bannerCropState.y = 0;
+  if (bannerCropState.x < sz.w - w) bannerCropState.x = sz.w - w;
+  if (bannerCropState.y < sz.h - h) bannerCropState.y = sz.h - h;
+}
+function bannerCropRender(){
+  if (!bannerCropState) return;
+  bannerCropClamp();
+  var s = bannerCropBaseScale() * bannerCropState.zoom;
+  var img = $("bannerImg");
+  if (!img) return;
+  img.style.width = (bannerCropState.natW * s) + "px";
+  img.style.height = (bannerCropState.natH * s) + "px";
+  img.style.transform = "translate(" + bannerCropState.x + "px," + bannerCropState.y + "px)";
+}
+function bannerCropSetZoom(z, cx, cy){
+  if (!bannerCropState) return;
+  var sz = bannerStageSize();
+  var s0 = bannerCropBaseScale() * bannerCropState.zoom;
+  var z1 = Math.min(3, Math.max(1, z));
+  var s1 = bannerCropBaseScale() * z1;
+  if (s0 > 0){
+    if (cx == null){ cx = sz.w / 2; cy = sz.h / 2; }
+    var ix = (cx - bannerCropState.x) / s0, iy = (cy - bannerCropState.y) / s0;
+    bannerCropState.x = cx - ix * s1;
+    bannerCropState.y = cy - iy * s1;
+  }
+  bannerCropState.zoom = z1;
+  var slider = $("bannerZoom");
+  if (slider) slider.value = String(Math.round(z1 * 100));
+  bannerCropRender();
+}
+function startBannerPick(file){
+  if (!file) return;
+  var ftype = file.type || "";
+  if (!/^image\//.test(ftype) && !/\.(?:png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(file.name || "")){
+    bannerStatusMsg = "That file is not an image — pick a photo instead.";
+    renderBannerEditor();
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024){
+    bannerStatusMsg = "That photo is too big — pick one under 15 MB.";
+    renderBannerEditor();
+    return;
+  }
+  var failed = function(){
+    bannerStatusMsg = "Could not read that photo — try another one.";
+    renderBannerEditor();
+  };
+  var gotBuffer = function(buf){
+    if (!buf){ failed(); return; }
+    var sniffed = sniffImageType(buf);
+    var blob = file;
+    try{ blob = new Blob([buf], { type:sniffed || file.type || "" }); }catch(e){}
+    var url = URL.createObjectURL(blob);
+    var probe = new Image();
+    probe.onload = function(){
+      if (!probe.naturalWidth || !probe.naturalHeight){ try{ URL.revokeObjectURL(url); }catch(e){} failed(); return; }
+      if (bannerCropState && bannerCropState.url){ try{ URL.revokeObjectURL(bannerCropState.url); }catch(e){} }
+      bannerCropState = { url:url, natW:probe.naturalWidth, natH:probe.naturalHeight, zoom:1, x:0, y:0, pointers:{}, pinchD:0 };
+      var img = $("bannerImg");
+      if (img) img.src = url;
+      bannerStatusMsg = "Drag to position, zoom with the slider or a pinch.";
+      renderBannerEditor();
+      var sz = bannerStageSize(), s = bannerCropBaseScale();
+      bannerCropState.x = (sz.w - bannerCropState.natW * s) / 2;
+      bannerCropState.y = (sz.h - bannerCropState.natH * s) / 2;
+      bannerCropRender();
+    };
+    probe.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} failed(); };
+    probe.src = url;
+  };
+  if (file.arrayBuffer) file.arrayBuffer().then(gotBuffer, failed);
+  else if (window.FileReader){
+    var reader = new FileReader();
+    reader.onload = function(){ gotBuffer(reader.result); };
+    reader.onerror = failed;
+    try{ reader.readAsArrayBuffer(file); }catch(e){ failed(); }
+  } else failed();
+}
+/* render the framed strip to a JPEG data URL inside the caps:
+   at most 1000px wide, at most 150KB decoded, stepping width and
+   quality down until it fits */
+function bannerCropToDataURL(){
+  if (!bannerCropState) return "";
+  var sz = bannerStageSize();
+  var s = bannerCropBaseScale() * bannerCropState.zoom;
+  var sx = -bannerCropState.x / s, sy = -bannerCropState.y / s;
+  var sw = sz.w / s, sh = sz.h / s;
+  var img = $("bannerImg");
+  var widths = [1000, 850, 700, 550, 420].filter(function(w){ return w <= Math.max(420, Math.round(sw)); });
+  if (!widths.length) widths = [Math.max(320, Math.round(sw))];
+  var qualities = [.82, .74, .66, .58, .5];
+  for (var wi = 0; wi < widths.length; wi++){
+    for (var qi = 0; qi < qualities.length; qi++){
+      var cv = document.createElement("canvas");
+      cv.width = Math.min(BANNER_MAX_WIDTH, widths[wi]);
+      cv.height = Math.max(1, Math.round(cv.width * sh / sw));
+      var ctx = cv.getContext("2d");
+      if (!ctx) return "";
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      var out = "";
+      try{ out = cv.toDataURL("image/jpeg", qualities[qi]); }catch(e){ return ""; }
+      if (out && bannerDataBytes(out) <= BANNER_MAX_BYTES) return out;
+    }
+  }
+  return "";
+}
+function useBannerPhoto(){
+  var data = bannerCropState ? bannerCropToDataURL() : bannerLocalImage;
+  if (!data){
+    bannerStatusMsg = "Could not shrink that photo small enough — try a simpler one.";
+    renderBannerEditor();
+    return;
+  }
+  bannerLocalImage = data;
+  bannerSel.kind = "custom";
+  bannerSel.preset = "";
+  bannerSel.confirmed = false;
+  saveBanner();
+  renderWdHeroBanner();
+  if (bannerCropState && bannerCropState.url){ try{ URL.revokeObjectURL(bannerCropState.url); }catch(e){} }
+  bannerCropState = null;
+  if (isPrivate()){
+    bannerStatusMsg = "Saved on this device — Private Mode is on, so it is not shared.";
+    syncOwnProfile();
+    renderBannerEditor();
+    return;
+  }
+  if (!transferCodeForSave()){
+    ensureTransferCode();
+    bannerStatusMsg = bannerUploadMessage({ ok:false, code:"no_code" });
+    syncOwnProfile();
+    renderBannerEditor();
+    return;
+  }
+  bannerStatusMsg = "Saving your banner…";
+  renderBannerEditor();
+  postBanner({ image:data }).then(function(res){
+    if (res.ok){
+      bannerSel.confirmed = true;
+      bannerSel.updatedAt = (res.data && +res.data.updated_at) || Date.now();
+      saveBanner();
+    }
+    bannerStatusMsg = bannerUploadMessage(res);
+    syncOwnProfile();
+    renderWdHeroBanner();
+    if (bannerOpen) renderBannerEditor();
+  });
+}
+function removeBannerPhoto(){
+  var wasConfirmed = bannerSel.confirmed;
+  bannerLocalImage = "";
+  bannerSel.confirmed = false;
+  bannerSel.updatedAt = 0;
+  if (bannerSel.kind === "custom") bannerSel.kind = "none";
+  saveBanner();
+  renderWdHeroBanner();
+  syncOwnProfile();
+  if (wasConfirmed && !isPrivate() && transferCodeForSave()){
+    bannerStatusMsg = "Removing your banner…";
+    renderBannerEditor();
+    postBanner({ delete:true }).then(function(res){
+      bannerStatusMsg = res.ok ? "Banner photo removed." :
+        "Removed on this device — the shared copy could not be deleted just now.";
+      if (bannerOpen) renderBannerEditor();
+    });
+  } else {
+    bannerStatusMsg = "Banner photo removed.";
+    renderBannerEditor();
+  }
+  if (soundOn) sfx.ui();
+}
+(function(){
+  var btn = $("wdTabBanner");
+  if (btn) btn.addEventListener("click", openBannerEditor);
+  var close = $("bannerClose");
+  if (close) close.addEventListener("click", closeBannerEditor);
+  var backdrop = $("bannerBackdrop");
+  if (backdrop) backdrop.addEventListener("click", closeBannerEditor);
+  var file = $("bannerFile");
+  if (file) file.addEventListener("change", function(){
+    if (this.files && this.files[0]) startBannerPick(this.files[0]);
+    this.value = "";
+  });
+  var use = $("bannerUse");
+  if (use) use.addEventListener("click", useBannerPhoto);
+  var rm = $("bannerRemove");
+  if (rm) rm.addEventListener("click", removeBannerPhoto);
+  var zoom = $("bannerZoom");
+  if (zoom) zoom.addEventListener("input", function(){ bannerCropSetZoom(parseInt(this.value, 10) / 100); });
+  var stage = $("bannerStage");
+  if (!stage) return;
+  stage.addEventListener("pointerdown", function(e){
+    if (!bannerCropState) return;
+    bannerCropState.pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    var pts = Object.keys(bannerCropState.pointers).map(function(k){ return bannerCropState.pointers[k]; });
+    if (pts.length === 2) bannerCropState.pinchD = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (!bannerCropState || !bannerCropState.pointers[e.pointerId]) return;
+    var prev = bannerCropState.pointers[e.pointerId];
+    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    bannerCropState.pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
+    var pts = Object.keys(bannerCropState.pointers).map(function(k){ return bannerCropState.pointers[k]; });
+    if (pts.length === 2){
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (bannerCropState.pinchD > 0 && d > 0){
+        var rect = stage.getBoundingClientRect();
+        bannerCropSetZoom(bannerCropState.zoom * d / bannerCropState.pinchD,
+          (pts[0].x + pts[1].x) / 2 - rect.left, (pts[0].y + pts[1].y) / 2 - rect.top);
+      }
+      bannerCropState.pinchD = d;
+    } else {
+      bannerCropState.x += dx;
+      bannerCropState.y += dy;
+      bannerCropRender();
+    }
+  });
+  function bannerPointerEnd(e){
+    if (!bannerCropState) return;
+    delete bannerCropState.pointers[e.pointerId];
+    bannerCropState.pinchD = 0;
+  }
+  stage.addEventListener("pointerup", bannerPointerEnd);
+  stage.addEventListener("pointercancel", bannerPointerEnd);
+  stage.addEventListener("wheel", function(e){
+    if (!bannerCropState) return;
+    e.preventDefault();
+    var rect = stage.getBoundingClientRect();
+    bannerCropSetZoom(bannerCropState.zoom * (e.deltaY < 0 ? 1.08 : 0.92), e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive:false });
+})();
+
+/* ---------- player profile: their Me page, read-only ----------
+   Tapping a name shows the exact same view as Me — hero plus the
+   two-column cards — with everything fixed to what that player
+   has equipped. Cards whose data never leaves a device (Stats,
+   Achievements, Unwrapped) are omitted rather than fabricated;
+   Titles, Style, Bosses and Team Duel ride the light profile
+   fields on the player's own shared entries. */
+var profileOpen = false, profileName = "", profileProf = null, profileSection = "home";
+function aggregateProfile(entry){
+  var name = entry.name || "Anonymous";
+  var key = name.toLowerCase();
+  var own = !!(myName && myName.toLowerCase() === key);
+  var prof = { name:name, own:own, a:entry.a || "", tt:entry.tt || "", lvl:0,
+               pf:"", bn:"", wn:"", tc:null, bs:0, best:0,
+               te:"", bc:"", dt:"", xp:null, bannerImg:"" };
+  var pool = [{ e:entry, board:!entry.w }];
+  function collect(list, board){
+    (list || []).forEach(function(e){
+      if (e && e !== entry && String(e.name || "").toLowerCase() === key) pool.push({ e:e, board:board });
+    });
+  }
+  collect(globalBoard, true);
+  collect(allTimeTop, true);
+  weeklyWinners.forEach(function(w){ collect(w.top, true); collect(w.extra, true); });
+  collect(duelEntries, false);
+  pool.forEach(function(item){
+    var e = item.e;
+    if (!prof.a && e.a) prof.a = e.a;
+    if (!prof.tt && e.tt) prof.tt = e.tt;
+    if (!prof.pf && e.pf) prof.pf = e.pf;
+    if (!prof.bn && e.bn) prof.bn = e.bn;
+    if (!prof.wn && e.wn) prof.wn = e.wn;
+    if (e.lvl) prof.lvl = Math.max(prof.lvl, e.lvl);
+    if (e.tc !== undefined && e.tc !== null) prof.tc = prof.tc === null ? e.tc : Math.max(prof.tc, e.tc);
+    if (e.bs) prof.bs = Math.max(prof.bs, e.bs);
+    /* earned-title and crown masks union across rows; the duel
+       team keeps the newest season; XP keeps the highest */
+    if (e.te) prof.te = (parseInt(prof.te || "0", 16) | parseInt(e.te, 16)).toString(16);
+    if (e.bc) prof.bc = (parseInt(prof.bc || "0", 16) | parseInt(e.bc, 16)).toString(16);
+    var dt = parseDuelTeam(e.dt);
+    if (dt && (!parseDuelTeam(prof.dt) || dt.season > parseDuelTeam(prof.dt).season)) prof.dt = e.dt;
+    if (e.xp !== undefined && e.xp !== null) prof.xp = prof.xp === null ? e.xp : Math.max(prof.xp, e.xp);
+    if (item.board && e.score) prof.best = Math.max(prof.best, e.score);
+  });
+  /* no synced duel team (older entries): their latest recorded
+     duel run still says which team they played for */
+  if (!prof.dt){
+    var latestSeason = 0;
+    duelEntries.forEach(function(e){
+      if (e && String(e.name || "").toLowerCase() === key){
+        var sn = seasonNumberForWeekend(e.w);
+        if (sn > latestSeason && (e.team === "A" || e.team === "B")){
+          latestSeason = sn;
+          prof.dt = sn + ":" + e.team;
+        }
+      }
+    });
+  }
+  prof.best = Math.max(prof.best, prof.bs);
+  if (own){
+    /* your own card reads local state — always current, even
+       before the next save stamps it onto the shared rows */
+    var f = ownProfileFields();
+    prof.tt = styleSel.title || "";
+    prof.a = currentMyPhoto() ? "" : (styleSel.animal || "");
+    if (f.pf) prof.pf = f.pf;
+    prof.bn = bannerSyncId();
+    if (f.wn) prof.wn = f.wn;
+    if (f.tc !== null && f.tc !== undefined) prof.tc = f.tc;
+    if (f.lvl) prof.lvl = f.lvl;
+    if (f.te !== undefined) prof.te = f.te;
+    if (f.bc !== undefined) prof.bc = f.bc;
+    if (f.dt) prof.dt = f.dt;
+    if (f.xp !== null && f.xp !== undefined) prof.xp = f.xp;
+    prof.best = Math.max(prof.best, stats.bestScore || 0);
+  }
+  return prof;
+}
+function profileStyleName(kind, id){
+  if (kind === "material"){
+    if (!id || id === "crystal") return "Crystal";
+    var m = findItem(MATERIAL_CATALOG, id);
+    return m ? m.name : "Crystal";
+  }
+  if (kind === "bg"){
+    if (!id) return "Plain";
+    var b = findItem(BG_CATALOG, id);
+    return b ? b.name : "Plain";
+  }
+  if (!id) return "Plain";
+  var fr = findItem(FRAME_CATALOG, id);
+  if (fr) return fr.name;
+  if (isSeasonFrameId(id)) return "Golden Champion " + seasonLabel(seasonOfFrameId(id));
+  return "Plain";
+}
+function profileBannerName(prof){
+  if (prof.bn === "custom") return "Photo";
+  var preset = findBannerPreset(prof.bn);
+  return preset ? preset.name : "Pink";
+}
+function profileSwatchEl(label, valueName, previewEl){
+  var card = document.createElement("div");
+  card.className = "profile-swatch";
+  var tag = document.createElement("span");
+  tag.className = "profile-wearing";
+  tag.textContent = "✓ Wearing";
+  card.appendChild(tag);
+  card.appendChild(previewEl);
+  var k = document.createElement("div");
+  k.className = "profile-swatch-k";
+  k.textContent = label;
+  card.appendChild(k);
+  var v = document.createElement("div");
+  v.className = "profile-swatch-v";
+  v.textContent = valueName;
+  card.appendChild(v);
+  return card;
+}
+function profileGoSection(sec){
+  profileSection = sec;
+  if (profileProf) renderPlayerProfile(profileProf);
+  if (soundOn) sfx.ui();
+}
+function renderPlayerProfile(prof){
+  var body = $("profileBody");
+  if (!body) return;
+  body.innerHTML = "";
+  var title = $("profileTitle");
+  if (title) title.textContent = prof.own ? "Your profile" : "Profile";
+  /* hero: banner, avatar, name, quiet title line, best, trio, XP —
+     the same hero as Me home */
+  var hero = document.createElement("div");
+  hero.className = "wd-hero profile-hero";
+  var layer = document.createElement("div");
+  layer.className = "wd-hero-banner";
+  layer.id = "profileHeroBanner";
+  layer.hidden = true;
+  var shade = document.createElement("div");
+  shade.className = "wd-hero-shade";
+  shade.id = "profileHeroShade";
+  shade.hidden = true;
+  var content = document.createElement("div");
+  content.className = "wd-hero-content";
+  var row = document.createElement("div");
+  row.className = "wd-hero-row";
+  var av = document.createElement("div");
+  av.className = "wd-id-avatar";
+  var ph = photoFor(prof.name);
+  if (ph){
+    var pim = document.createElement("img");
+    pim.className = "avatar-photo";
+    pim.src = ph;
+    pim.alt = "";
+    av.appendChild(pim);
+  } else {
+    av.textContent = prof.a || "👤";
+  }
+  var main = document.createElement("div");
+  main.className = "wd-id-main";
+  var nm = document.createElement("div");
+  nm.className = "wd-id-name";
+  nm.textContent = prof.name;
+  main.appendChild(nm);
+  var tt = titleText(prof.tt);
+  if (tt){
+    var tl = document.createElement("div");
+    tl.className = "wd-id-title";
+    tl.textContent = tt;
+    main.appendChild(tl);
+  }
+  var side = document.createElement("div");
+  side.className = "wd-id-side";
+  var best = document.createElement("div");
+  best.className = "wd-id-best";
+  best.textContent = prof.best ? prof.best.toLocaleString("en-US") : "—";
+  var bestK = document.createElement("div");
+  bestK.className = "wd-id-bestk";
+  bestK.textContent = "Best";
+  side.appendChild(best);
+  side.appendChild(bestK);
+  row.appendChild(av);
+  row.appendChild(main);
+  row.appendChild(side);
+  content.appendChild(row);
+  var wins = parseWinCounts(prof.wn);
+  var trio = document.createElement("div");
+  trio.className = "wd-trio";
+  [["Solo", wins ? wins.solo : "—"], ["Team", wins ? wins.team : "—"], ["Boss", wins ? wins.boss : "—"]].forEach(function(pair){
+    var cell = document.createElement("div");
+    cell.className = "wd-trio-cell";
+    var b = document.createElement("b");
+    b.textContent = String(pair[1]);
+    var sp = document.createElement("span");
+    sp.textContent = pair[0];
+    cell.appendChild(b);
+    cell.appendChild(sp);
+    trio.appendChild(cell);
+  });
+  content.appendChild(trio);
+  if (prof.xp !== null && prof.xp !== undefined){
+    var lv = levelFromXp(prof.xp);
+    var xpWrap = document.createElement("div");
+    xpWrap.className = "wd-hero-xp";
+    var xpRow = document.createElement("div");
+    xpRow.className = "wd-hero-xp-row";
+    var lvlLabel = document.createElement("span");
+    lvlLabel.className = "wd-level-label";
+    lvlLabel.textContent = "Level " + lv.level;
+    var lvlNext = document.createElement("span");
+    lvlNext.className = "wd-level-next";
+    lvlNext.textContent = lv.into.toLocaleString("en-US") + " / " + lv.need.toLocaleString("en-US") + " XP";
+    xpRow.appendChild(lvlLabel);
+    xpRow.appendChild(lvlNext);
+    var bar = document.createElement("div");
+    bar.className = "wd-xpbar";
+    var fill = document.createElement("i");
+    fill.style.width = Math.round(lv.into / lv.need * 100) + "%";
+    bar.appendChild(fill);
+    xpWrap.appendChild(xpRow);
+    xpWrap.appendChild(bar);
+    content.appendChild(xpWrap);
+  } else if (prof.lvl){
+    var lvlWrap = document.createElement("div");
+    lvlWrap.className = "wd-hero-xp";
+    var lvlRow = document.createElement("div");
+    lvlRow.className = "wd-hero-xp-row";
+    var lvlOnly = document.createElement("span");
+    lvlOnly.className = "wd-level-label";
+    lvlOnly.textContent = "Level " + prof.lvl;
+    lvlRow.appendChild(lvlOnly);
+    lvlWrap.appendChild(lvlRow);
+    content.appendChild(lvlWrap);
+  }
+  hero.appendChild(layer);
+  hero.appendChild(shade);
+  hero.appendChild(content);
+  body.appendChild(hero);
+  /* paint what is known now; an uploaded photo swaps in when it lands */
+  var has = false;
+  if (prof.bannerImg){ has = paintBannerLayer(layer, "custom", prof.bannerImg);
+    if (prof.bannerFade) layer.className += " banner-fade-in"; }
+  else if (prof.own && bannerSel.kind === "custom" && bannerLocalImage) has = paintBannerLayer(layer, "custom", bannerLocalImage);
+  else if (findBannerPreset(prof.bn)) has = paintBannerLayer(layer, prof.bn, "");
+  else if (prof.bannerLoading) has = paintBannerLoading(layer);
+  shade.hidden = !has;
+  /* section bar, exactly like Me */
+  if (profileSection !== "home"){
+    var secBar = document.createElement("div");
+    secBar.className = "wd-sec-bar";
+    var back = document.createElement("button");
+    back.type = "button";
+    back.className = "wd-back";
+    back.textContent = "‹";
+    back.setAttribute("aria-label", "Back to profile home");
+    back.addEventListener("click", function(){ profileGoSection("home"); });
+    var secTitle = document.createElement("h3");
+    secTitle.className = "wd-sec-title";
+    secTitle.textContent = { titles:"Titles", style:"Style", bosses:"Bosses", duel:"Team Duel" }[profileSection] || "";
+    secBar.appendChild(back);
+    secBar.appendChild(secTitle);
+    body.appendChild(secBar);
+  }
+  var view = document.createElement("div");
+  body.appendChild(view);
+  if (profileSection === "titles") renderProfileTitles(prof, view);
+  else if (profileSection === "style") renderProfileStyle(prof, view);
+  else if (profileSection === "bosses") renderProfileBosses(prof, view);
+  else if (profileSection === "duel") renderProfileDuel(prof, view);
+  else renderProfileHome(prof, view);
+}
+/* the cards grid — Me's two columns, minus the device-local cards */
+function renderProfileHome(prof, view){
+  var grid = document.createElement("div");
+  grid.className = "me-cards";
+  view.appendChild(grid);
+  var earned = parseEarnedTitles(prof.te);
+  var titlesCard = meCardEl("Titles", false);
+  var titleCount = earned ? earned.length : prof.tc;
+  meCardBig(titlesCard, (titleCount === null || titleCount === undefined ? "—" : titleCount) + "/" + TITLES.length);
+  meCardSub(titlesCard, titleText(prof.tt) || "No title worn");
+  titlesCard.addEventListener("click", function(){ profileGoSection("titles"); });
+  grid.appendChild(titlesCard);
+  var style = parseStylePick(prof.pf);
+  var styleCard = meCardEl("Style", false);
+  meCardSub(styleCard, style
+    ? [profileStyleName("material", style.material), profileStyleName("bg", style.bg), profileStyleName("frame", style.frame)].join(" · ")
+    : "Not shared yet");
+  meCardSub(styleCard, "Banner: " + profileBannerName(prof));
+  styleCard.addEventListener("click", function(){ profileGoSection("style"); });
+  grid.appendChild(styleCard);
+  var crowns = parseBossCrowns(prof.bc);
+  var wins = parseWinCounts(prof.wn);
+  var bossCard = meCardEl("Bosses", false);
+  meCardBig(bossCard, (crowns ? crowns.normal.length : (wins ? wins.boss : "—")) + "/8");
+  meCardSub(bossCard, crowns && crowns.hard.length ? "crowns · " + crowns.hard.length + " on Hard" : "crowns");
+  bossCard.addEventListener("click", function(){ profileGoSection("bosses"); });
+  grid.appendChild(bossCard);
+  var duel = parseDuelTeam(prof.dt);
+  var duelCard = meCardEl("Team Duel", false);
+  meCardBig(duelCard, duel ? seasonLabel(duel.season) : "—");
+  meCardSub(duelCard, duel ? duelTeamName(duel.team, duel.season) : "No team yet");
+  duelCard.addEventListener("click", function(){ profileGoSection("duel"); });
+  grid.appendChild(duelCard);
+}
+/* read-only Style: their equipped items, each marked Wearing */
+function renderProfileStyle(prof, view){
+  var style = parseStylePick(prof.pf);
+  var ph = photoFor(prof.name);
+  if (!style){
+    var note = document.createElement("p");
+    note.className = "wd-note";
+    note.textContent = "This player has not shared their style yet — it appears after their next game on the new version.";
+    view.appendChild(note);
+    return;
+  }
+  var grid = document.createElement("div");
+  grid.className = "profile-style";
+  var matPrev = document.createElement("div");
+  matPrev.className = "wd-preview";
+  var matCv = document.createElement("canvas");
+  matCv.width = 132; matCv.height = 56;
+  matPrev.appendChild(matCv);
+  grid.appendChild(profileSwatchEl("Pieces", profileStyleName("material", style.material), matPrev));
+  var bgPrev = document.createElement("div");
+  bgPrev.className = "wd-preview wd-bgprev";
+  if (style.bg && (BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg])) bgPrev.innerHTML = BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg];
+  else {
+    var noneTxt = document.createElement("span");
+    noneTxt.className = "wd-none";
+    noneTxt.textContent = "Plain";
+    bgPrev.appendChild(noneTxt);
+  }
+  grid.appendChild(profileSwatchEl("Background", profileStyleName("bg", style.bg), bgPrev));
+  var framePrev = document.createElement("div");
+  framePrev.className = "wd-preview tall";
+  framePrev.appendChild(framePreviewEl(style.frame));
+  grid.appendChild(profileSwatchEl("Frame", profileStyleName("frame", style.frame), framePrev));
+  var animalPrev = document.createElement("div");
+  animalPrev.className = "wd-preview";
+  var animalName = "None";
+  if (ph){
+    var aimg = document.createElement("img");
+    aimg.className = "avatar-photo";
+    aimg.src = ph;
+    aimg.alt = "";
+    aimg.style.width = "44px";
+    aimg.style.height = "44px";
+    animalPrev.appendChild(aimg);
+    animalName = "Photo";
+  } else if (prof.a){
+    var aem = document.createElement("span");
+    aem.className = "profile-animal";
+    aem.textContent = prof.a;
+    animalPrev.appendChild(aem);
+    ANIMALS.forEach(function(pair){ if (pair[0] === prof.a) animalName = pair[1]; });
+  } else {
+    var anone = document.createElement("span");
+    anone.className = "wd-none";
+    anone.textContent = "None";
+    animalPrev.appendChild(anone);
+  }
+  grid.appendChild(profileSwatchEl("Animal", animalName, animalPrev));
+  var bannerPrev = document.createElement("div");
+  bannerPrev.className = "banner-swatch-img profile-banner-prev";
+  bannerPrev.style.height = "56px";
+  var bannerImg = prof.bannerImg || (prof.own && bannerSel.kind === "custom" ? bannerLocalImage : "");
+  if (bannerImg) bannerPrev.style.backgroundImage = 'url("' + bannerImg + '")';
+  else if (findBannerPreset(prof.bn)) bannerPrev.classList.add("banner-preset-" + prof.bn);
+  grid.appendChild(profileSwatchEl("Banner", profileBannerName(prof), bannerPrev));
+  view.appendChild(grid);
+  drawMaterialPreview(matCv, style.material);
+}
+/* read-only Titles: grouped like the picker, earned marked */
+function renderProfileTitles(prof, view){
+  var earned = parseEarnedTitles(prof.te);
+  if (!earned){
+    var note = document.createElement("p");
+    note.className = "wd-note";
+    note.textContent = prof.tc !== null && prof.tc !== undefined
+      ? prof.tc + " of " + TITLES.length + " titles earned. The full list appears after their next game on the new version."
+      : "Titles appear after this player's next game on the new version.";
+    view.appendChild(note);
+    if (prof.tt){
+      var wornList = document.createElement("div");
+      wornList.className = "title-list";
+      wornList.appendChild(profileTitleRowEl(findTitle(prof.tt), true, true));
+      view.appendChild(wornList);
+    }
+    return;
+  }
+  function group(label, filter){
+    if (label){
+      var h = document.createElement("h3");
+      h.className = "wd-sec-head";
+      h.textContent = label;
+      view.appendChild(h);
+    }
+    var list = document.createElement("div");
+    list.className = "title-list";
+    TITLES.filter(filter).forEach(function(t){
+      list.appendChild(profileTitleRowEl(t, earned.indexOf(t.id) !== -1, prof.tt === t.id));
+    });
+    view.appendChild(list);
+  }
+  group("", function(t){ return !t.flex && !t.mid; });
+  group("Harder titles", function(t){ return t.mid; });
+  group("Flex titles", function(t){ return t.flex; });
+}
+function profileTitleRowEl(t, earned, worn){
+  var row = document.createElement("div");
+  row.className = "title-row profile-title-row" + (worn ? " selected" : "") + (!earned ? " locked" : "");
+  var main = document.createElement("div");
+  main.className = "title-main";
+  var nm = document.createElement("div");
+  nm.className = "title-name";
+  nm.textContent = t ? t.emoji + " " + t.name : "";
+  main.appendChild(nm);
+  var ds = document.createElement("div");
+  ds.className = "title-desc";
+  ds.textContent = t ? t.desc : "";
+  main.appendChild(ds);
+  row.appendChild(main);
+  var side = document.createElement("div");
+  side.className = "title-side";
+  side.textContent = worn ? "✓ Wearing" : earned ? "✓ Earned" : "🔒";
+  row.appendChild(side);
+  return row;
+}
+/* read-only Bosses: the crown list */
+function renderProfileBosses(prof, view){
+  var crowns = parseBossCrowns(prof.bc);
+  if (!crowns){
+    var wins = parseWinCounts(prof.wn);
+    var note = document.createElement("p");
+    note.className = "wd-note";
+    note.textContent = wins
+      ? wins.boss + " of 8 bosses defeated. The crown list appears after their next game on the new version."
+      : "Boss crowns appear after this player's next game on the new version.";
+    view.appendChild(note);
+    return;
+  }
+  var list = document.createElement("div");
+  list.className = "title-list";
+  BOSS_PROFILE.forEach(function(pair){
+    var normal = crowns.normal.indexOf(pair[0]) !== -1;
+    var hard = crowns.hard.indexOf(pair[0]) !== -1;
+    var row = document.createElement("div");
+    row.className = "title-row profile-title-row" + (normal ? " selected" : " locked");
+    var main = document.createElement("div");
+    main.className = "title-main";
+    var nm = document.createElement("div");
+    nm.className = "title-name";
+    nm.textContent = pair[1];
+    main.appendChild(nm);
+    var ds = document.createElement("div");
+    ds.className = "title-desc";
+    ds.textContent = hard ? "Defeated on Hard Mode" : normal ? "Defeated" : "Not beaten yet";
+    main.appendChild(ds);
+    row.appendChild(main);
+    var side = document.createElement("div");
+    side.className = "title-side";
+    side.textContent = hard ? "👑👑" : normal ? "👑" : "";
+    row.appendChild(side);
+    list.appendChild(row);
+  });
+  view.appendChild(list);
+}
+/* read-only Team Duel: season, team, seasons won */
+function renderProfileDuel(prof, view){
+  var duel = parseDuelTeam(prof.dt);
+  var wins = parseWinCounts(prof.wn);
+  var tiles = [];
+  if (duel) tiles.push(["Season", seasonLabel(duel.season)], ["Team", duelTeamName(duel.team, duel.season)]);
+  if (wins) tiles.push(["Seasons won", String(wins.team)]);
+  if (!tiles.length){
+    var note = document.createElement("p");
+    note.className = "wd-note";
+    note.textContent = "No Team Duel run recorded yet.";
+    view.appendChild(note);
+    return;
+  }
+  var tileRow = document.createElement("div");
+  tileRow.className = "profile-tiles";
+  tiles.forEach(function(pair){
+    var tile = document.createElement("div");
+    tile.className = "profile-tile";
+    var b = document.createElement("b");
+    b.textContent = pair[1];
+    var sp = document.createElement("span");
+    sp.textContent = pair[0];
+    tile.appendChild(b);
+    tile.appendChild(sp);
+    tileRow.appendChild(tile);
+  });
+  view.appendChild(tileRow);
+}
+function openPlayerProfile(entry){
+  if (!entry || !entry.name) return;
+  var prof = aggregateProfile(entry);
+  /* a known custom banner paints from cache synchronously; with no
+     cached copy the hero shows the neutral loading state instead of
+     flashing the default pink gradient while the fetch runs */
+  var expectCustom = prof.bn === "custom"
+    || (prof.own && bannerSel.kind === "custom" && bannerSel.confirmed && !bannerLocalImage);
+  if (expectCustom && !prof.bannerImg && !(prof.own && bannerLocalImage)){
+    prof.bannerImg = bannerCachedImage(prof.name);
+    prof.bannerLoading = !prof.bannerImg;
+  }
+  profileOpen = true;
+  profileName = prof.name;
+  profileProf = prof;
+  profileSection = "home";
+  renderPlayerProfile(prof);
+  $("profileBackdrop").hidden = false;
+  $("profilePanel").hidden = false;
+  if (soundOn) sfx.ui();
+  /* lazy banner fetch: a confirmed custom photo, an older entry
+     with no banner field at all (the photo may still exist), or
+     your own fresh device with no saved choice. A preset choice
+     is final — no fetch. */
+  var wantFetch = prof.bn === "custom" || (!prof.bn && !prof.own)
+    || (prof.own && bannerSel.kind === "custom" && bannerSel.confirmed && !bannerLocalImage)
+    || (prof.own && bannerSel.kind === "none" && !bannerLocalKnown);
+  if (wantFetch){
+    fetchBannerFor(prof.name).then(function(img){
+      if (!profileOpen || profileName !== prof.name) return;
+      if (!img){
+        /* no banner / fetch failed: leave the loading state for the
+           gradient or preset, exactly as before */
+        if (prof.bannerLoading){ prof.bannerLoading = false; renderPlayerProfile(prof); }
+        return;
+      }
+      if (prof.own && bannerSel.kind !== "custom" && bannerLocalKnown) return;
+      var changed = prof.bannerImg !== img;
+      prof.bannerFade = changed && !!prof.bannerLoading;
+      prof.bannerImg = img;
+      prof.bannerLoading = false;
+      if (!changed && !prof.own) return; /* cached paint was already right */
+      if (prof.own){
+        if (bannerSel.kind === "none" && !bannerLocalKnown){
+          bannerSel = { kind:"custom", preset:"", confirmed:true, updatedAt:bannerSel.updatedAt || 0 };
+        }
+        bannerLocalImage = img;
+        saveBanner();
+        renderWdHeroBanner();
+      }
+      renderPlayerProfile(prof);
+    });
+  }
+}
+function closePlayerProfile(){
+  profileOpen = false;
+  profileName = "";
+  profileProf = null;
+  profileSection = "home";
+  $("profileBackdrop").hidden = true;
+  $("profilePanel").hidden = true;
+}
+/* a board / duel row opens that player's profile on tap or Enter */
+function wireProfileRow(li, e){
+  if (!li || !e || !e.name) return li;
+  if (e.bn === "custom") warmBannerCache(e.name);
+  li.classList.add("tappable");
+  li.setAttribute("role", "button");
+  li.tabIndex = 0;
+  li.setAttribute("aria-label", "View " + e.name + "'s profile");
+  li.addEventListener("click", function(){ openPlayerProfile(e); });
+  li.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); openPlayerProfile(e); }
+  });
+  return li;
+}
+(function(){
+  var close = $("profileClose");
+  if (close) close.addEventListener("click", closePlayerProfile);
+  var backdrop = $("profileBackdrop");
+  if (backdrop) backdrop.addEventListener("click", closePlayerProfile);
 })();
 
 /* the Achievements section — a grid of badge cards, each with its
@@ -14193,6 +16064,7 @@ function gameOver(){
     var dEntry = { w:dw, name:dName, score:score, team:duelRunTeam === "B" ? "B" : "A", ts:dTs, d:getDeviceId() };
     if (styleSel.animal && !currentMyPhoto()) dEntry.a = styleSel.animal; /* never alongside a photo — a photo replaces the animal entirely */
     if (styleSel.title) dEntry.tt = styleSel.title;
+    stampProfileOnEntry(dEntry);
     duelMy = { w:dw, team:dEntry.team, score:score, name:dName, ts:dTs, d:dEntry.d };
     /* a 0-score run can never land in the shared record
        (normalizeDuel drops it), so there is nothing to re-send:
@@ -14446,6 +16318,7 @@ function claimGlobal(){
   if (styleSel.animal && !currentMyPhoto()) entry.a = styleSel.animal; /* the chosen profile animal rides along to the shared board — never alongside a photo, which replaces it entirely */
   entry.lvl = playerLevel(); /* the level rides along too, so the board can show it */
   if (styleSel.title) entry.tt = styleSel.title; /* and the worn title, as a quiet line under the name */
+  stampProfileOnEntry(entry); /* plus the public profile card: style, banner, wins, titles, best */
   var wasChampion = pendingIsChampion;
   var newBoard = globalBoard.slice();
   newBoard.push(entry);
@@ -15508,19 +17381,21 @@ function lbWhoEl(e, mine, withLevel){
   nm.className = "lb-name";
   var ph = photoFor(e.name);
   if (mine && currentProfileFrameSeason() && (ph || e.a)){
-    nm.appendChild(framedAvatarEl(ph, e.a));
+    who.appendChild(framedAvatarEl(ph, e.a));
   } else if (ph){
     var pim = document.createElement("img");
     pim.className = "lb-photo";
     pim.src = ph;
     pim.alt = "";
-    nm.appendChild(pim);
+    who.appendChild(pim);
   } else if (e.a){
     var an = document.createElement("span");
     an.className = "lb-animal";
     an.textContent = e.a;
-    nm.appendChild(an);
+    who.appendChild(an);
   }
+  var col = document.createElement("span");
+  col.className = "lb-who-col";
   nm.appendChild(document.createTextNode(e.name || "Anonymous"));
   if (mine){
     var tag = document.createElement("span");
@@ -15534,14 +17409,15 @@ function lbWhoEl(e, mine, withLevel){
     lvp.textContent = "Lv " + e.lvl;
     nm.appendChild(lvp);
   }
-  who.appendChild(nm);
+  col.appendChild(nm);
   var tt = titleText(e.tt);
   if (tt){
     var tl = document.createElement("span");
     tl.className = "lb-title";
     tl.textContent = tt;
-    who.appendChild(tl);
+    col.appendChild(tl);
   }
+  who.appendChild(col);
   return who;
 }
 /* one leaderboard row: podium classes for the top 3, crown badges on
@@ -15558,7 +17434,7 @@ function buildLbRow(e, i){
   sc.className = "lb-score";
   sc.textContent = e.score.toLocaleString("en-US");
   li.appendChild(rank); li.appendChild(lbWhoEl(e, mine, true)); li.appendChild(sc);
-  return li;
+  return wireProfileRow(li, e);
 }
 /* ================= past-week Team Duel history =================
    Under a past week's podium, the leaderboard shows that week's
@@ -15622,7 +17498,7 @@ function lbDuelTeamBlock(box, t, crowned){
     var rank = duelEl("span", "lb-rank", String(i + 1));
     var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
     li.appendChild(rank); li.appendChild(lbWhoEl(e, isMine, false)); li.appendChild(sc);
-    list.appendChild(li);
+    list.appendChild(wireProfileRow(li, e));
   });
   box.appendChild(list);
 }
@@ -16482,7 +18358,7 @@ function duelTeamBlock(body, entries, team, finished){
     var rank = duelEl("span", "lb-rank", String(i + 1));
     var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
     li.appendChild(rank); li.appendChild(lbWhoEl(e, isMine, false)); li.appendChild(sc);
-    list.appendChild(li);
+    list.appendChild(wireProfileRow(li, e));
   });
   body.appendChild(list);
 }
@@ -17271,6 +19147,8 @@ document.addEventListener("keydown", function(e){
     else if (e.key === "Enter"){ e.preventDefault(); if (tutorialIdx >= activeTutorialSteps.length - 1) closeTutorial(); else showTutorialStep(tutorialIdx + 1); }
     return;
   }
+  if (typeof bannerOpen !== "undefined" && bannerOpen && e.key === "Escape"){ e.preventDefault(); closeBannerEditor(); return; }
+  if (typeof profileOpen !== "undefined" && profileOpen && e.key === "Escape"){ e.preventDefault(); closePlayerProfile(); return; }
   if (wdOpen && e.key === "Escape"){ e.preventDefault(); closeWardrobe(); return; }
   if (duelOpen && e.key === "Escape"){ e.preventDefault(); closeDuel(); return; }
   if (modePickerOpen && e.key === "Escape"){ e.preventDefault(); closeModePicker(); return; }
@@ -17278,10 +19156,18 @@ document.addEventListener("keydown", function(e){
 });
 
 /* ================= version + changelog =================
-   Versioning: 1.3.X, where X is the GitHub push count — Alson says
-   when to advance to 1.4. To ship a new version: bump APP_VERSION's
-   X by one per push and add that push's entry at the TOP of
-   CHANGELOG_ENTRIES. On load, a device whose remembered version
+   Versioning (Alson, 2026-12-12): X.Y.Z — X is a massive change /
+   new era, Y a major change to a module (Alson governs both; rem
+   only proposes a Y bump), Z small new stuff (rem increments by
+   default). 1.2.0 follows 1.14 under this scheme, so version
+   ORDER is the changelog's order, never a numeric segment
+   compare (2 < 14 would misorder it): the What's-new trigger is
+   inequality + list position (releaseIndex / isVersionNewer
+   below), and the service-worker update flow keys off the sw.js
+   bytes and cache name changing, not a version comparison. To
+   ship a new version: bump APP_VERSION and add that release's
+   entry at the TOP of CHANGELOG_ENTRIES. On load, a device whose
+   remembered version
    (LS_SEEN_VERSION) differs from APP_VERSION gets the "What's new"
    popup once — it waits politely until no other panel or tour is
    open and no game is running — and dismissing it remembers the
@@ -17290,9 +19176,18 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.14";
+var APP_VERSION = "1.2.0";
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.2.0", notes:[
+    "Your Me card can wear a banner now: pick a preset scene, or upload your own photo and drag and zoom it into place. Find it in Me, under Style, then Banner.",
+    "Tap any player on the leaderboard or in the duel lists to see their profile — their own Me page, with banner, title, wins, level, best score, equipped style, titles, boss crowns and duel team.",
+    "A new flex title joins the ladder: ⚜️ Half-Million, for scoring 500,000 in a single game — between High Roller and Living Legend. There are 33 titles to earn now.",
+    "Cloud save: your progress now backs up with your transfer code — history, stats, wardrobe, titles, crowns, level, all of it. Enter your code on a new phone and everything comes with you."
+  ] },
+  { version:"1.14.1", notes:[
+    "Small tidy-up in Me: breathing room between the days-played calendar and the number tiles, and the old footer line under Style is gone."
+  ] },
   { version:"1.14", notes:[
     "Me → Stats now draws your story: a score graph over your last 50 Normal games, Tetris rate and pieces-per-minute tiles, and a calendar of the days you've played.",
     "Christmas unlockables are here for December: Candy Cane and Gingerbread blocks, a Silent Night background and a Holly frame — earned by playing this month, yours to keep.",
@@ -17534,7 +19429,7 @@ var startupPopupTimer = null;
 var weeklySummaryDecisionDone = false;
 function startupPopupBusy(){
   if (tutorialOpen || controlChoiceOpen) return true;
-  if (wdOpen || lbOpen || duelOpen || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || weeklySummaryOpen || unwrappedOpen || adminOpen || transferOpen || namePromptOpen) return true;
+  if (wdOpen || lbOpen || duelOpen || (typeof profileOpen !== "undefined" && profileOpen) || (typeof bannerOpen !== "undefined" && bannerOpen) || modePickerOpen || bossPickerOpen || settingsOpen || creditsOpen || btnCfgOpen || changelogOpen || weeklySummaryOpen || unwrappedOpen || adminOpen || transferOpen || namePromptOpen) return true;
   var photo = $("photoPanel");
   if (photo && !photo.hidden) return true;
   return state === "playing";
@@ -17604,6 +19499,24 @@ function changelogEntriesToShow(seen){
     out.push(CHANGELOG_ENTRIES[i]);
   }
   return out;
+}
+/* release order is changelog position (newest first), never a
+   numeric segment compare — 1.2.0 is newer than 1.14 even though
+   2 < 14. An unknown version (older than the changelog reaches,
+   or never shipped) counts as older than any known one. */
+function releaseIndex(version){
+  for (var i = 0; i < CHANGELOG_ENTRIES.length; i++){
+    if (CHANGELOG_ENTRIES[i].version === version) return i;
+  }
+  return -1;
+}
+function isVersionNewer(a, b){
+  if (a === b) return false;
+  var ia = releaseIndex(a), ib = releaseIndex(b);
+  if (ia !== -1 && ib !== -1) return ia < ib;
+  if (ia !== -1) return true;
+  if (ib !== -1) return false;
+  return a !== b;
 }
 function renderChangelog(list){
   var body = $("changelogBody");
@@ -17920,6 +19833,7 @@ applyBtnCfg();
 function maybeShowChangelog(){
   var seen = seenVersion();
   if (seen === APP_VERSION) return;
+  if (seen && !isVersionNewer(APP_VERSION, seen)){ markVersionSeen(); return; }
   if (!seen && !tutorialWasSeen()){
     markVersionSeen(); /* fresh install — baseline silently, no popup */
     return;
@@ -17996,6 +19910,7 @@ function weeklySummaryData(){
     var mineEntry2 = { w:dw, name:mine.name, score:mine.score, team:mine.team };
     if (mine.d) mineEntry2.d = mine.d;
     if (styleSel.title) mineEntry2.tt = styleSel.title;
+    stampProfileOnEntry(mineEntry2);
     entries.push(mineEntry2);
   }
   return { top:lastWeekTop3(), duelWeekend:dw, duelEntries:entries };
@@ -18019,7 +19934,7 @@ function renderWeeklySummary(data){
       rank.innerHTML = rankCrownSvg(i + 1); /* data.top is the Top 3, so i is always < 3 */
       var sc = duelEl("span", "lb-score", e.score.toLocaleString("en-US"));
       li.appendChild(rank); li.appendChild(lbWhoEl(e, !!(myName && e.name === myName), false)); li.appendChild(sc);
-      list.appendChild(li);
+      list.appendChild(wireProfileRow(li, e));
     });
     top.appendChild(list);
   } else {
@@ -18170,8 +20085,11 @@ if (!stats.lucky7 && gameHistory.some(function(e){ return e.score === 77777 || e
 loadCnyProgress(); /* this year's CNY progress — the seasonal unlock counters */
 loadXmasProgress(); /* this year's Christmas progress — the December unlock counters */
 loadMonthly(); /* Unwrapped monthly aggregates — seeded from History on first run (needs stats + history above) */
+loadBanner();  /* the Me hero banner choice + own photo copy */
 loadStyle();   /* unlocked items + the style currently worn — FIRST, so the XP backfill below never saves over it with the default look */
 loadPlayerXp(); /* player level & XP — backfills from lifetime stats on first run */
+loadCloudMeta(); /* cloud-save backup state — when this phone last backed up / restored */
+checkCloudSave(); /* a newer backup elsewhere prompts; otherwise this phone backs up */
 applyStyle();  /* paint the background overlay and board frame */
 refreshCrowns(); /* crowns already visible in the cached winners count silently */
 checkSeasonRewards(); /* seasons already closed in the cached duel record grant their rewards (and toast) on load */
@@ -18203,6 +20121,7 @@ if (savedSnap) showResumeOffer(savedSnap);
    stage, score board included, is painted from the start. */
 function nudgeFirstPaint(){ window.dispatchEvent(new Event("resize")); }
 window.addEventListener("load", function(){ requestAnimationFrame(nudgeFirstPaint); });
+window.addEventListener("online", function(){ if (typeof scheduleCloudBackup === "function") scheduleCloudBackup(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ requestAnimationFrame(nudgeFirstPaint); });
 /* the update prompt — a new release should reach every player
    without anyone having to double-refresh. The browser only checks
