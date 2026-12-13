@@ -237,12 +237,6 @@
         100%{ box-shadow:0 0 0 0 rgba(240,100,35,0), var(--shadow); transform:scale(1); }
       }
       @media (prefers-reduced-motion: reduce){ .duel-btn.live{ animation:none; } }
-      /* the ? help button wears the same white-on-pink look as the rest
-         of the rail; it is not a toggle, so it keeps its permanent "on"
-         class and always stays at full strength */
-      #tutorialBtn{
-        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.3rem; line-height:1;
-      }
       /* controller bar hidden by the Controller toggle in the
          Settings panel — swipe & tap play instead */
       .controller[hidden]{ display:none; }
@@ -468,8 +462,8 @@
          a play/pause glyph that swaps with the game state, no word
          labels. They are deliberately NOT part of the controller
          bar: they stay visible even when the bar is hidden for
-         swipe & tap play. Both keep the permanent "on" class like
-         the ? help button, so they never dim like a toggle. */
+         swipe & tap play. Both keep the permanent "on" class, so
+         they never dim like a toggle. */
       .rail-actions{
         display:flex; flex-direction:column; gap:8px; align-items:center;
         margin-top:2px; padding-top:10px; border-top:2px solid var(--panel-edge);
@@ -670,8 +664,8 @@
         font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.82rem; text-align:center;
       }
       /* rail-matching icons in the tour: the same white silhouettes on
-         pink circles as the left rail buttons themselves (gear, tree,
-         ?, crossed swords), so the tutorial shows the buttons exactly
+         pink circles as the left rail buttons themselves (gear,
+         crossed swords), so the tutorial shows the buttons exactly
          as the player sees them beside the board */
       .tutorial-list .tut-icon.rail-icon{
         width:30px; height:30px; min-width:30px; border-radius:50%;
@@ -679,7 +673,6 @@
         padding:0;
       }
       .tutorial-list .tut-icon.rail-icon svg{ display:block; }
-      .tutorial-list .tut-icon.rail-icon.help{ font-size:1.05rem; line-height:1; }
       .tutorial-list b{ font-weight:900; }
       .tutorial-actions{ display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap; }
       .tutorial-dots{ display:flex; gap:6px; margin-right:auto; }
@@ -1125,7 +1118,7 @@
          keeps no garland at all (the CNY decor lives in the
          background spread instead) */
       body.season-cny .season-garland-xmas{ display:none; }
-      /* the rail button wears the season's own icon too — a lantern
+      /* the Settings toggle wears the season's own icon too — a lantern
          for CNY, the pine the rest of the year */
       body.season-cny .season-icon-tree{ display:none; }
       body:not(.season-cny) .season-icon-lantern{ display:none; }
@@ -1146,7 +1139,7 @@
       /* ---------- festive atmosphere: warm glow ----------
          A warm gold-and-berry tint washes the whole page and the board
          frame glows like it's lit by the tree. The layer is switched
-         by the same tree toggle as the board decorations
+         by the same Seasonal Decor toggle as the board decorations
          (applySeason). Falling snow is NOT part of the festive layer
          — snow falls only in the snowman boss fight, on the
          foreground #snowFrontLayer in front of everything. */
@@ -1197,7 +1190,7 @@
          request. The rest of the set lives in the space around the
          game: a string of lights across the very top of the page,
          snowmen and a wreath in the background margins. Everything
-         still follows the one tree toggle (applySeason). */
+         still follows the one Seasonal Decor toggle (applySeason). */
       /* background layer — behind the whole game UI (the .app layer
          sits above it), so its pieces show in the page margins and
          gaps and never sit on top of the board or panels */
@@ -3089,14 +3082,14 @@
          #dragonCloudLayer, in front of everything. -->
     <div id="dragonCloudLayer" aria-hidden="true" hidden></div>
     <!-- festive atmosphere — a warm glow wash over the whole page,
-         part of the seasonal layer and following the tree toggle
+         part of the seasonal layer and following the Seasonal Decor toggle
          (applySeason). There is no festive snowfall: snow falls
          only in the snowman boss fight, on #iceLayer above. -->
     <div id="seasonGlow" aria-hidden="true"></div>
     <!-- festive decorations spread into the background — a string
          of lights across the top of the page, snowmen and a wreath
          in the margins, so the board frame itself stays uncluttered.
-         Behind the game UI; follows the same tree toggle. -->
+         Behind the game UI; follows the same Seasonal Decor toggle. -->
     <div id="seasonSpread" aria-hidden="true">
       <svg class="spread-lights-top spread-xmas" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 4 Q150 46 300 12 Q450 46 600 12 Q750 46 900 12 Q1050 46 1200 4" fill="none" stroke="#2f5d33" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
@@ -3212,8 +3205,6 @@
         <div class="sound-rail">
           <button class="profile-avatar-btn is-empty" id="profileAvatarBtn" type="button" aria-label="No profile animal picked yet — open Me to pick one" title="Pick your profile animal"><img class="avatar-photo" id="profileAvatarImg" alt="" hidden /><span id="profileAvatarEmoji" aria-hidden="true">👤</span></button>
           <button class="icon-sound-btn on inbox-btn" id="inboxBtn" type="button" aria-haspopup="dialog" aria-label="Inbox" title="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="inbox-badge" id="inboxBadge" hidden>0</span></button>
-          <button class="icon-sound-btn on" id="seasonBtn" type="button" aria-pressed="true" aria-label="Toggle festive decorations" title="Festive decorations on"><svg class="season-icon-tree" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2l2.6 3.6h-1.8l3.4 4.7h-2.4l3.6 5h-4.2V21h-2.4v-5.7H6.6l3.6-5H7.8l3.4-4.7H9.4z"/></svg><svg class="season-icon-lantern" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.7 1h.6v1.6h-.6zM9 2.6h6v1.5H9zM12 4.1c-3.9 0-6.4 1.3-6.4 2.9v4.6c0 3.2 2.9 5.8 6.4 5.8s6.4-2.6 6.4-5.8V7c0-1.6-2.5-2.9-6.4-2.9zM9 17.4h6v1.5H9zM11.7 18.9h.6v1.6h-.6zM10.8 20.5h2.4l-.4 2.2h-1.6l-.4-2.2z"/></svg></button>
-          <button class="icon-sound-btn on" id="tutorialBtn" type="button" aria-label="Show how to play tutorial" title="How to play — show tutorial">?</button>
           <button class="icon-sound-btn on duel-btn" id="duelBtn" type="button" aria-label="Weekend Team Duel" title="Weekend Team Duel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 3 L14.5 12.5"/><path d="M13 14 L17 10"/><path d="M15.5 13.5 L19 17"/><circle cx="20" cy="18" r="1.1" fill="currentColor" stroke="none"/><path d="M19 3 L9.5 12.5"/><path d="M7 10 L11 14"/><path d="M8.5 13.5 L5 17"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></button>
           <button class="icon-sound-btn on" id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open settings" title="Settings — music, sound, haptics &amp; controller"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
           <!-- Reset + Start/Pause live on the rail now, below the
@@ -3371,7 +3362,6 @@
                 <div class="sg"><div class="k">Pieces</div><div class="v" id="ovPieces">0</div></div>
               </div>
               <div class="xp-line" id="ovXp" hidden></div>
-              <div class="compare-line" id="overCompare"></div>
               <div class="compare-line" id="ovDuel" hidden></div>
               <div class="champion-prompt" id="championPrompt" hidden>
                 <div class="cp-title" id="cpTitle">★ New Global Hi Score! ★</div>
@@ -3870,11 +3860,13 @@
     </section>
 
     <!-- settings panel — opened by the gear in the left rail. The
-         Music, Sound, Haptics and Controller toggles live here now
+         Seasonal Decor, Music, Sound, Haptics and Controller toggles
+         live here now
          (the same buttons, ids and behaviour they had on the rail),
          each as a labelled row with its on/off state spelled out.
          Below the toggles sit Private Mode, the Button
-         Configuration entry, the Transfer code entry, then the
+         Configuration entry, the Replay Tutorial entry, the
+         Transfer code entry, then the
          Credits entry and, right below it, the tiny version
          tag. -->
     <div class="lb-backdrop" id="settingsBackdrop" hidden></div>
@@ -3882,6 +3874,14 @@
       <div class="lb-head">
         <h2 id="settingsTitle">Settings</h2>
         <button class="lb-close" id="settingsClose" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <!-- Seasonal Decor — directly above Music. The old tree/lantern
+           rail button lives here now as a labelled toggle row, same
+           button, same tetoris_season choice, applied immediately. -->
+      <div class="settings-row">
+        <button class="icon-sound-btn on" id="seasonBtn" type="button" aria-pressed="true" aria-label="Toggle festive decorations" title="Festive decorations on"><svg class="season-icon-tree" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2l2.6 3.6h-1.8l3.4 4.7h-2.4l3.6 5h-4.2V21h-2.4v-5.7H6.6l3.6-5H7.8l3.4-4.7H9.4z"/></svg><svg class="season-icon-lantern" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.7 1h.6v1.6h-.6zM9 2.6h6v1.5H9zM12 4.1c-3.9 0-6.4 1.3-6.4 2.9v4.6c0 3.2 2.9 5.8 6.4 5.8s6.4-2.6 6.4-5.8V7c0-1.6-2.5-2.9-6.4-2.9zM9 17.4h6v1.5H9zM11.7 18.9h.6v1.6h-.6zM10.8 20.5h2.4l-.4 2.2h-1.6l-.4-2.2z"/></svg></button>
+        <span class="settings-label">Seasonal Decor<span class="settings-sub">Festive decorations</span></span>
+        <span class="settings-state on" id="seasonState">On</span>
       </div>
       <div class="settings-row">
         <button class="icon-sound-btn on" id="bgmBtn" type="button" aria-pressed="true" aria-label="Toggle background music" title="Background music">♪</button>
@@ -3916,13 +3916,17 @@
         <span class="settings-state" id="privateState">Off</span>
       </div>
       <!-- Button Configuration entry — below Private Mode, above
-           Transfer code. Tapping it closes Settings and opens the Button
+           Replay Tutorial. Tapping it closes Settings and opens the Button
            Configuration popup: five sliders that tune the button
            controller (D-pad size, D-pad gap, D-pad ↔ A/B gap,
            A/B size, A/B gap) on this device. -->
       <div class="btncfg-entry"><button type="button" id="btnCfgBtn" aria-haspopup="dialog">Button Configuration<span class="credits-chevron" aria-hidden="true">›</span></button></div>
-      <!-- Transfer code entry — below Button Configuration, above
-           Credits. Tapping it closes Settings and opens the transfer
+      <!-- Replay Tutorial entry — below Button Configuration, above
+           Transfer code. Tapping it closes Settings and replays the
+           first-time tutorial (the old ? rail button lives here now). -->
+      <div class="btncfg-entry"><button type="button" id="replayTutorialBtn" aria-haspopup="dialog">Replay Tutorial<span class="credits-chevron" aria-hidden="true">›</span></button></div>
+      <!-- Transfer code entry — below Replay Tutorial, above
+           Admin/Credits. Tapping it closes Settings and opens the transfer
            code popup: the player's own code with a copy button, plus
            the enter-a-code form for moving their name to this device. -->
       <div class="btncfg-entry"><button type="button" id="transferCodeBtn" aria-haspopup="dialog">Transfer code<span class="credits-chevron" aria-hidden="true">›</span></button></div>
@@ -4305,7 +4309,7 @@
           <span class="choice-text"><span class="choice-name">Buttons</span><span class="choice-desc">Use the D-pad and the A / B buttons at the bottom of the screen.</span></span>
         </button>
       </div>
-      <p class="control-choice-note">You can switch any time in Settings, or see this again from the ? button.</p>
+      <p class="control-choice-note">You can switch any time in Settings, or replay this tour from Settings › Replay Tutorial.</p>
       <button class="control-choice-keep" id="controlChoiceKeep" type="button" hidden>Keep my current controls</button>
     </section>
 
@@ -5436,9 +5440,47 @@ var ownerBlockRemovals = [];
 try{
   var rawRemovals = JSON.parse(localStorage.getItem(LS_BLOCK_REMOVALS) || "[]");
   if (Array.isArray(rawRemovals)) ownerBlockRemovals = rawRemovals.filter(function(r){
-    return r && typeof r.key === "string" && r.key && Date.now() - (r.ts || 0) < 30 * 24 * 3600 * 1000;
+    return r && typeof r.key === "string" && !!r.key; /* permanent — server tombstones are the real record */
   });
 }catch(e){ ownerBlockRemovals = []; }
+/* Server block tombstones (1.3.1): owner unblocks are remembered
+   permanently by the backend and echoed in the record as
+   blockTombstones. Every client filters tombstoned entries out
+   of its blocklist union (mirror and cache included), so a stale
+   copy can never resurrect an unblock on any device. Explicit
+   Admin block/unblock ops are queued locally and sent to the
+   backend as a header on the next save — only those clear or
+   create tombstones server-side; a plain stale save cannot. */
+var sharedBlockTombstones = [];
+var LS_BLOCK_OPS = "tetoris_block_ops";
+var pendingBlockOps = { add:[], remove:[] };
+try{
+  var rawOps = JSON.parse(localStorage.getItem(LS_BLOCK_OPS) || "null");
+  if (rawOps && Array.isArray(rawOps.add) && Array.isArray(rawOps.remove)) pendingBlockOps = rawOps;
+}catch(e){ pendingBlockOps = { add:[], remove:[] }; }
+function saveBlockOps(){
+  try{ localStorage.setItem(LS_BLOCK_OPS, JSON.stringify(pendingBlockOps)); }catch(e){}
+}
+function tombstoneMatchesEntry(b, t){
+  if (!b || !t) return false;
+  if (b.name && t.name && b.name.toLowerCase() === t.name.toLowerCase()) return true;
+  if (b.deviceId && t.deviceId && b.deviceId === t.deviceId) return true;
+  return false;
+}
+function noteBlockOp(kind, b){
+  var entry = { name:b.name || "", deviceId:b.deviceId || "" };
+  var other = kind === "add" ? "remove" : "add";
+  pendingBlockOps[other] = pendingBlockOps[other].filter(function(x){ return !tombstoneMatchesEntry(x, entry); });
+  if (!pendingBlockOps[kind].some(function(x){ return tombstoneMatchesEntry(x, entry); })){
+    pendingBlockOps[kind].push(entry);
+  }
+  if (kind === "remove"){
+    sharedBlockTombstones = normalizeBlocked(sharedBlockTombstones.concat([entry]));
+  } else {
+    sharedBlockTombstones = sharedBlockTombstones.filter(function(t){ return !tombstoneMatchesEntry(entry, t); });
+  }
+  saveBlockOps();
+}
 function blockedEntryKey(b){
   return (b && b.name ? b.name.toLowerCase() : "") + "|" + (b && b.deviceId ? b.deviceId : "");
 }
@@ -5459,8 +5501,14 @@ function forgetBlockRemovalsFor(name, deviceId){
   });
   saveBlockRemovals();
 }
-function mergeBlockedList(pool){
+function mergeBlockedList(pool, tombPool){
+  if (tombPool) sharedBlockTombstones = normalizeBlocked(sharedBlockTombstones.concat(tombPool));
   var list = normalizeBlocked(pool);
+  if (sharedBlockTombstones.length){
+    list = list.filter(function(b){
+      return !sharedBlockTombstones.some(function(t){ return tombstoneMatchesEntry(b, t); });
+    });
+  }
   if (ownerBlockRemovals.length && typeof isOwnerAdmin === "function" && isOwnerAdmin()){
     var removed = {};
     ownerBlockRemovals.forEach(function(r){ removed[r.key] = 1; });
@@ -7720,7 +7768,8 @@ function loadScores(){
       duelEntries = normalizeDuel(cache.duel);
       coopGames = normalizeCoop(cache.coop);
       sharedPhotos = normalizePhotos(cache.photos);
-      sharedBlocked = normalizeBlocked(cache.blocked);
+      sharedBlockTombstones = normalizeBlocked(cache.blockTombstones);
+      sharedBlocked = mergeBlockedList(cache.blocked || []);
     } else {
       /* one-time migration from the old on-device-only record */
       globalBest = cleanScore(localStorage.getItem("tetoris_global_hi"));
@@ -7745,7 +7794,7 @@ function saveLocalScore(){
   try{ localStorage.setItem(LS_LOCAL, String(localBest)); }catch(e){}
 }
 function saveGlobalCache(){
-  try{ localStorage.setItem(LS_GCACHE, JSON.stringify({ score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, coop:coopGames, photos:sharedPhotos, blocked:sharedBlocked })); }catch(e){}
+  try{ localStorage.setItem(LS_GCACHE, JSON.stringify({ score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, coop:coopGames, photos:sharedPhotos, blocked:sharedBlocked, blockTombstones:sharedBlockTombstones })); }catch(e){}
 }
 /* the mirror appends junk markup after its JSON — pull out the first
    balanced {...} object (string-aware) and parse just that */
@@ -7867,7 +7916,7 @@ function readGlobalBackend(){
   }).then(function(text){
     var j = extractJsonObject(text);
     if (!j) return null;
-    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name, cleanWeekId(j.week)), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3, true), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos), blocked: normalizeBlocked(j.blocked) };
+    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name, cleanWeekId(j.week)), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3, true), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos), blocked: normalizeBlocked(j.blocked), blockTombstones: normalizeBlocked(j.blockTombstones) };
   }).catch(function(){ return null; });
 }
 function readGlobalMirror(){
@@ -7878,11 +7927,11 @@ function readGlobalMirror(){
   }).then(function(text){
     var j = extractJsonObject(text);
     if (!j) return null;
-    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name, cleanWeekId(j.week)), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3, true), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos), blocked: normalizeBlocked(j.blocked) };
+    return { score: cleanScore(j.score), name: cleanChampionName(j.name), board: normalizeBoard(j.board, j.score, j.name, cleanWeekId(j.week)), week: cleanWeekId(j.week), winners: normalizeWinners(j.winners), alltime: normalizeTopList(j.alltime, 3, true), duel: normalizeDuel(j.duel), photos: normalizePhotos(j.photos), blocked: normalizeBlocked(j.blocked), blockTombstones: normalizeBlocked(j.blockTombstones) };
   }).catch(function(){ return null; });
 }
 function stateAsRecord(){
-  return { score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, coop:coopGames, photos:sharedPhotos, blocked:sharedBlocked };
+  return { score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, coop:coopGames, photos:sharedPhotos, blocked:sharedBlocked, blockTombstones:sharedBlockTombstones };
 }
 /* One-time backfill, at the champion's own request: his 27,906 crown
    was claimed before profile animals existed, so every shared copy of
@@ -7978,9 +8027,12 @@ function fetchGlobalInner(){
     sharedPhotos = normalizePhotos(photoPool);
     /* the blocklist unions the same way — every copy of it this
        device has seen (either store, or its own cache) merges in */
-    var blockedPool = [];
-    candidates.forEach(function(r){ blockedPool = blockedPool.concat(r.blocked || []); });
-    sharedBlocked = mergeBlockedList(blockedPool); /* owner removals stay removed */
+    var blockedPool = [], tombPool = [];
+    candidates.forEach(function(r){
+      blockedPool = blockedPool.concat(r.blocked || []);
+      tombPool = tombPool.concat(r.blockTombstones || []);
+    });
+    sharedBlocked = mergeBlockedList(blockedPool, tombPool); /* tombstones + owner removals stay removed */
     var live = [], liveSeen = {};
     var dirty = false; /* a legacy record or a week rollover — write the merged record back */
     candidates.forEach(function(r){
@@ -8148,6 +8200,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
       var coopPool = coopGames.slice();
       var photoPool = sharedPhotos.slice();
       var blockedPool = sharedBlocked.slice();
+      var tombPool = sharedBlockTombstones.slice();
       records.forEach(function(r){
         if (!r) return;
         winnersMerged = normalizeWinners(winnersMerged.concat(r.winners || []));
@@ -8158,6 +8211,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
         coopPool = coopPool.concat(r.coop || []);
         photoPool = photoPool.concat(r.photos || []);
         blockedPool = blockedPool.concat(r.blocked || []);
+        tombPool = tombPool.concat(r.blockTombstones || []);
         var rw = r.week || wk; /* no week = pre-weekly record: adopt into this week */
         if (rw < wk){
           if (r.board && r.board.length) winnersMerged = archiveWeekInto(winnersMerged, rw, r.board);
@@ -8171,7 +8225,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
       var mergedDuel = normalizeDuel(duelPool);
       var mergedCoop = normalizeCoop(coopPool);
       var mergedPhotos = normalizePhotos(photoPool);
-      sharedBlocked = mergeBlockedList(blockedPool); /* unions on every save — minus owner removals (1.2.1) */
+      sharedBlocked = mergeBlockedList(blockedPool, tombPool); /* unions on every save — minus tombstones + owner removals */
       /* privacy enforcement at the write: a blocked identity's
          entries (by device id, and by name for blocklisted names)
          are stripped from the merged record, and while THIS device
@@ -8251,6 +8305,12 @@ function pushBoardInner(boardToPush, allTimeToPush){
         if (b.deviceId) o.d = b.deviceId;
         return o;
       });
+      var tombPayload = sharedBlockTombstones.map(function(b){
+        var o = {};
+        if (b.name) o.n = b.name;
+        if (b.deviceId) o.d = b.deviceId;
+        return o;
+      });
       /* the backend write carries this player's transfer code
          (1.12); without one it still saves during the rollout
          grace, and a rejected code stops being sent (see
@@ -8261,7 +8321,19 @@ function pushBoardInner(boardToPush, allTimeToPush){
         backendHeaders["X-Tetoris-Code"] = saveCode;
         backendHeaders["X-Tetoris-Device"] = getDeviceId();
       }
-      var recordBody = JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, coop:mergedCoop, photos:photosPayload, blocked:blockedPayload });
+      var recordBody = JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, coop:mergedCoop, photos:photosPayload, blocked:blockedPayload, blockTombstones:tombPayload });
+      if (pendingBlockOps.add.length || pendingBlockOps.remove.length){
+        var opsPayload = { add:[], remove:[] };
+        ["add", "remove"].forEach(function(kind){
+          opsPayload[kind] = pendingBlockOps[kind].map(function(b){
+            var o = {};
+            if (b.name) o.n = b.name;
+            if (b.deviceId) o.d = b.deviceId;
+            return o;
+          });
+        });
+        backendHeaders["X-Tetoris-Block-Ops"] = JSON.stringify(opsPayload);
+      }
       var backend = (GLOBAL_BACKEND_URL && !transferBackendRejected) ? fetch(GLOBAL_BACKEND_URL, {
         method:"PUT", headers:backendHeaders, body:recordBody
       }).then(function(r){
@@ -8285,6 +8357,9 @@ function pushBoardInner(boardToPush, allTimeToPush){
        BOTH stores to say yes, and the backend promise is always
        false while the URL is empty, so every mirror-only save ran
        the whole read-merge-write twice. */
+    if (res[0].ok && (pendingBlockOps.add.length || pendingBlockOps.remove.length)){
+      pendingBlockOps = { add:[], remove:[] }; saveBlockOps(); /* backend recorded the tombstone ops */
+    }
     if (res[0].ok && (res[1] || !MIRROR_WRITE_ENABLED) && ownerBlockRemovals.length){
       ownerBlockRemovals = []; saveBlockRemovals(); /* both stores carry the owner's list now */
     }
@@ -8440,13 +8515,13 @@ function updateHapticsBtn(){
    A festive layer (a pine garland, snowmen, a wreath, acorns —
    all drawn in code in the markup) that sits ON TOP of the player's
    own chosen material, background and frame, never replacing them.
-   On by default; the rail button turns the whole layer off, and the
-   choice is remembered on this device.
+   On by default; the Settings › Seasonal Decor toggle turns the
+   whole layer off, and the choice is remembered on this device.
    The season follows the calendar, the same dates every year:
    Chinese New Year (red lanterns and gold) 1 Jan – 28 Feb, and
    Christmas (pine garland, snowmen) 1 Nov – 31 Dec. Between seasons
-   there is no festive layer at all, and the rail button steps
-   aside too — it comes back with the next season. */
+   there is no festive layer at all; the Settings toggle stays as
+   the player's standing choice for the next season. */
 var LS_SEASON = "tetoris_season";
 var seasonOn = true;
 try{ if (localStorage.getItem(LS_SEASON) === "0") seasonOn = false; }catch(e){}
@@ -8479,8 +8554,9 @@ function xmasSeasonOpen(d){
 }
 function applySeason(d){
   var kind = seasonKind(d || new Date());
-  /* in Boss mode ALL seasonal decor is removed, whatever the rail
-     button says — the fight plays against its own backdrop instead.
+  /* in Boss mode ALL seasonal decor is removed, whatever the
+     Seasonal Decor toggle says — the fight plays against its own
+     backdrop instead.
      The player's own seasonOn choice is untouched, so leaving Boss
      mode brings the decorations straight back as they were. */
   var showSeason = seasonOn && !bossActiveNow() && kind !== null;
@@ -8501,11 +8577,14 @@ function applySeason(d){
   }
   var b = $("seasonBtn");
   if (b){
-    b.hidden = kind === null; /* no season, no toggle */
+    /* the Settings toggle stays put between seasons — it is the
+       player's standing choice for when the next season arrives */
     b.classList.toggle("on", seasonOn);
     b.setAttribute("aria-pressed", seasonOn ? "true" : "false");
     b.title = "Festive decorations " + (seasonOn ? "on" : "off");
   }
+  var st = $("seasonState");
+  if (st){ st.textContent = seasonOn ? "On" : "Off"; st.classList.toggle("on", seasonOn); }
 }
 
 /* ---------- boss atmosphere: boss backdrop in, seasonal decor out ----------
@@ -15541,7 +15620,6 @@ function bossVictory(){
     oxp.textContent = "+" + gameXpEarned + " XP · Level " + li.level + " (" + li.into.toLocaleString("en-US") + "/" + li.need.toLocaleString("en-US") + " XP)";
     oxp.hidden = false;
   }
-  renderOverCompare();
   var obv = $("ovDuel");
   if (obv){
     obv.textContent = bossKind === "snowman"
@@ -16291,12 +16369,6 @@ function formatPlayTime(ms){
   var s = Math.floor(ms / 1000);
   return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
 }
-/* the game-over comparison line: this device's best vs the global best */
-function renderOverCompare(){
-  var el = $("overCompare");
-  if (!el) return;
-  el.textContent = "Local best " + localBest.toLocaleString("en-US") + " · Global best " + globalBest.toLocaleString("en-US") + (globalBest > 0 ? " · " + (globalName || "Anonymous") : "");
-}
 /* the HUD is written every frame while playing — six textContent
    writes a frame, 360 a second, almost all of them the same value
    the last frame wrote. Each cell is now written only when its
@@ -16564,8 +16636,8 @@ function gameOver(){
   recordGameStats();
   checkUnlocks(false);
   sfx.over();
-  /* the stats screen: this run's numbers, with both hi scores to
-     compare against */
+  /* the stats screen: this run's numbers (both hi scores live on
+     the right rail, so they are not repeated here) */
   $("ovScore").textContent = score.toLocaleString("en-US");
   $("ovLines").textContent = lines;
   $("ovLevel").textContent = level;
@@ -16579,7 +16651,6 @@ function gameOver(){
     oxp.textContent = "+" + gameXpEarned + " XP · Level " + li.level + " (" + li.into.toLocaleString("en-US") + "/" + li.need.toLocaleString("en-US") + " XP)";
     oxp.hidden = false;
   }
-  renderOverCompare();
   $("overMsg").textContent = lines >= 40 ? "Wow, what a tower-builder! The little ones are impressed." :
     lines >= 15 ? "So close! A few more lines and you'd have flown." :
     "You did great — the tower just got a little too tall.";
@@ -16691,7 +16762,6 @@ function checkBoardClaim(){
   } else {
     cp.hidden = true;
   }
-  renderOverCompare();
   updateHUD();
   maybeReloadForUpdate();
 }
@@ -16736,12 +16806,22 @@ function claimGlobal(){
   if (isPrivate()) return; /* Private Mode — never written to the shared boards, last line of defence behind checkBoardClaim's refusal */
   var name = cleanChampionName($("championName").value);
   if (!name) name = "Anonymous";
+  /* a saved-name player whose score auto-saved needs no claim box
+     at all — the name was never asked for, so don't announce the
+     save in a panel that says "Enter your name" (Alson, 1.3.1).
+     Only a manual claim (unnamed, or picking a new name) gets the
+     result panel; failures below still surface for retry. */
+  var autoClaim = !!(myName && name === cleanChampionName(myName));
   if (nameTakenByOther(name)){
     /* another device already owns this name — refuse the save
        and keep the prompt open so they can pick another one (the
        prompt is unhidden here too: an auto-save that hits a taken
        name must still be seen, not swallowed silently) */
     var takenDone = $("championDone");
+    $("cpTitle").textContent = "Pick a different name";
+    $("cpSub").textContent = "That name is already in use on another device.";
+    $("championForm").hidden = false;
+    $("championSkip").hidden = false;
     takenDone.textContent = NAME_TAKEN_MSG;
     takenDone.hidden = false;
     $("championPrompt").hidden = false;
@@ -16775,10 +16855,9 @@ function claimGlobal(){
          this claim) into globalBoard/allTimeTop — don't overwrite
          it with the pre-merge snapshot, or concurrent rows from
          other devices would vanish from view until the next fetch.
-         The prompt panel is unhidden here: an auto-save never
-         opened it, so the "You're #N" result would otherwise be
-         invisible to the player. */
-      $("championPrompt").hidden = false;
+         A saved-name auto-save shows no claim box at all; only a
+         manual claim unhides the panel for its result. */
+      $("championPrompt").hidden = autoClaim;
       pendingBoardScore = 0;
       pendingIsChampion = false;
       myName = name;
@@ -16800,12 +16879,17 @@ function claimGlobal(){
       /* nothing was written anywhere — keep the claim open for a retry
          (and unhide the prompt panel, so a failed auto-save is seen
          with its retry message instead of vanishing silently) */
+      if (autoClaim){
+        $("cpTitle").textContent = "Couldn't save your score";
+        $("cpSub").textContent = "Your name is saved — just tap Save to try again.";
+        $("championForm").hidden = false;
+        $("championSkip").hidden = false;
+      }
       $("championPrompt").hidden = false;
       done.textContent = "Couldn't reach the shared board — check your connection and tap Save to try again.";
       done.hidden = false;
     }
-    renderOverCompare();
-    updateHUD();
+      updateHUD();
     maybeReloadForUpdate();
   });
 }
@@ -17394,8 +17478,9 @@ if (hapticsBtnEl) bindFastTap(hapticsBtnEl, function(){
   else if (soundOn) sfx.ui();
 });
 /* ---------- settings panel ----------
-   The gear in the left rail opens a small panel holding the Music,
-   Sound, Haptics and Controller toggles (moved off the rail so it
+   The gear in the left rail opens a small panel holding the
+   Seasonal Decor, Music, Sound, Haptics and Controller toggles
+   (moved off the rail so it
    stops crowding). The toggles themselves are untouched — same
    buttons, same handlers — this is only the panel's open/close and
    the On/Off words beside each row, refreshed from the live state
@@ -17404,6 +17489,7 @@ if (hapticsBtnEl) bindFastTap(hapticsBtnEl, function(){
 var settingsOpen = false, settingsOpenPress = null;
 function syncSettingsStates(){
   var map = [
+    ["seasonState", typeof seasonOn !== "undefined" ? seasonOn : true],
     ["bgmState", typeof bgmOn !== "undefined" ? bgmOn : true],
     ["sfxState", typeof soundOn !== "undefined" ? soundOn : true],
     ["hapticsState", typeof hapticsOn !== "undefined" ? hapticsOn : true],
@@ -17471,7 +17557,7 @@ function renderAdminList(){
     un.className = "admin-unblock";
     un.textContent = "Unblock";
     un.addEventListener("click", function(){
-      noteOwnerBlockRemoval(b); /* before the write, so the union cannot resurrect it */
+      noteOwnerBlockRemoval(b); noteBlockOp("remove", b); /* before the write, so the union cannot resurrect it */
       sharedBlocked = sharedBlocked.filter(function(x){ return !(x.name === b.name && x.deviceId === b.deviceId); });
       saveGlobalCache();
       renderAdminList();
@@ -17536,6 +17622,7 @@ function adminBlockByName(rawName){
     return;
   }
   forgetBlockRemovalsFor(name, captured);
+  noteBlockOp("add", { name:name, deviceId:captured });
   sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:name, deviceId:captured }]));
   saveGlobalCache();
   stripBlockedEntries();
@@ -17576,6 +17663,7 @@ function adminBlockByDeviceId(raw){
     return;
   }
   forgetBlockRemovalsFor("", dv);
+  noteBlockOp("add", { name:"", deviceId:dv });
   sharedBlocked = normalizeBlocked(sharedBlocked.concat([{ name:"", deviceId:dv }]));
   saveGlobalCache();
   stripBlockedEntries();
@@ -17747,7 +17835,8 @@ $("settingsPanel").addEventListener("click", function(e){
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && settingsOpen) closeSettings();
 });
-/* tree toggle — show / hide the seasonal decoration layer. The
+/* Seasonal Decor toggle (Settings) — show / hide the seasonal
+   decoration layer immediately. The
    player's own material, background and frame are untouched either
    way; only the festive overlay comes and goes. */
 var seasonBtnEl = $("seasonBtn");
@@ -17757,8 +17846,9 @@ if (seasonBtnEl) bindFastTap(seasonBtnEl, function(){
   applySeason();
   if (soundOn) sfx.ui();
 });
-/* ? button — replay the tutorial any time (it only auto-shows once):
-   the white ? in the top-left rail. */
+/* Replay Tutorial (Settings entry) — replay the tutorial any time
+   (it only auto-shows once). Tapping it closes Settings first, then
+   the tour runs over the playing field as before. */
 function replayTutorial(){
   if (typeof tutorialOpen !== "undefined" && tutorialOpen) return;
   if (typeof controlChoiceOpen !== "undefined" && controlChoiceOpen) return;
@@ -17768,8 +17858,11 @@ function replayTutorial(){
      player can change their Touch / Buttons scheme from here */
   if (typeof openTutorial === "function") openTutorial(true);
 }
-var tutorialBtnEl = $("tutorialBtn");
-if (tutorialBtnEl) bindFastTap(tutorialBtnEl, replayTutorial);
+var replayTutorialBtnEl = $("replayTutorialBtn");
+if (replayTutorialBtnEl) replayTutorialBtnEl.addEventListener("click", function(){
+  if (settingsOpen) closeSettings(); /* the entry lives in Settings — close it, then replay */
+  replayTutorial();
+});
 /* tapping the Hold grid holds / swaps, same as the B button */
 var holdSectionEl = $("holdSection");
 if (holdSectionEl){
@@ -19319,11 +19412,9 @@ var TUTORIAL_STEPS = [
     atTop: false,
     html: '<ul class="tutorial-list">' +
       '<li><span class="tut-icon">🐻</span><span><b>Me</b> - Customise your profile &amp; look, view achievement &amp; stats.</span></li>' +
-      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span><span><b>Settings</b> - Music, sound, haptics and the button controller all live in here now. Tap the gear to open it and flip any of them on or off.</span></li>' +
+      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span><span><b>Settings</b> - Seasonal decor, music, sound, haptics, the button controller and Replay Tutorial all live in here now. Tap the gear to open it.</span></li>' +
       '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.65L13 11h7V4z"/></svg></span><span><b>Reset</b> - The circular-arrow circle under the round buttons, split off by a line. Starts a fresh game.</span></li>' +
       '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></span><span><b>Start / Pause</b> - The play circle under Reset. Starts the game; while you play it shows pause bars, and tapping it pauses or resumes.</span></li>' +
-      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2l2.6 3.6h-1.8l3.4 4.7h-2.4l3.6 5h-4.2V21h-2.4v-5.7H6.6l3.6-5H7.8l3.4-4.7H9.4z"/></svg></span><span><b>Festive</b> - Toggle the seasonal decorations on/off.</span></li>' +
-      '<li><span class="tut-icon rail-icon help">?</span><span><b>Help</b> - Replay this tour.</span></li>' +
       '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 3 L14.5 12.5"/><path d="M13 14 L17 10"/><path d="M15.5 13.5 L19 17"/><circle cx="20" cy="18" r="1.1" fill="currentColor" stroke="none"/><path d="M19 3 L9.5 12.5"/><path d="M7 10 L11 14"/><path d="M8.5 13.5 L5 17"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></span><span><b>Battle</b> - Weekly Weekend Team Duel.</span></li>' +
       '</ul>'
   },
@@ -19357,7 +19448,7 @@ var TUTORIAL_STEPS = [
 ];
 /* ---------- control-scheme tutorials ----------
    Shown right after the player picks Touch or Buttons in the
-   control-choice card (first game only, or on a ? replay). Same
+   control-choice card (first game only, or on a Replay Tutorial run). Same
    spotlight frame, same Next / Back / dots as the main tour — only
    the steps differ. Touch hides the button bar first, so every
    gesture happens on the board itself; Buttons walks the D-pad,
@@ -19553,7 +19644,7 @@ function showControlChoice(){
   controlChoiceOpen = true;
   lockTutorialScroll(true);
   /* "Keep my current controls" only makes sense when a scheme was
-     already picked on this device (a ? replay) */
+     already picked on this device (a Replay Tutorial run) */
   var hasScheme = false;
   try{ hasScheme = !!localStorage.getItem(LS_CONTROL_CHOICE); }catch(e){}
   $("controlChoiceKeep").hidden = !hasScheme;
@@ -19568,7 +19659,7 @@ function hideControlChoice(){
 function startGameAfterOnboarding(){
   lockTutorialScroll(false);
   /* straight into a running game with the chosen scheme already
-     applied — unless a game is somehow already running (a ? replay
+     applied — unless a game is somehow already running (a Replay Tutorial run
      paused one), in which case just hand it back unpaused */
   if (state === "playing" || state === "paused") togglePause(false);
   else startGame();
@@ -19685,13 +19776,15 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.0";
+var APP_VERSION = "1.3.1";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  /* 1.3.1 ships silently — internal fix, no patch notes. */
+  { version:"1.3.1", notes:[] },
   { version:"1.3.0", notes:[
     "Vs is here: tap a player's profile and challenge them. Same pieces, one attempt each, 3 days to play — their score stays hidden until you've both played.",
     "A new inbox (the bell) carries challenges, results and messages, with a popup when something lands.",
