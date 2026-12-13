@@ -1260,6 +1260,7 @@
         border-radius:14px; padding:12px 13px; min-height:56px; font-family:"Nunito",sans-serif;
       }
       .mode-opt:active{ transform:scale(.98); }
+      .mode-opt[hidden], .icon-sound-btn[hidden]{ display:none; } /* feature switches */
       .mode-opt .mode-opt-text{ flex:1 1 auto; min-width:0; }
       .mode-opt .mode-opt-name{ display:block; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.08rem; line-height:1.2; }
       .mode-opt .mode-opt-desc{ display:block; font-size:.78rem; font-weight:700; color:var(--muted); line-height:1.35; margin-top:2px; }
@@ -2081,6 +2082,8 @@
         font:inherit; min-height:86px; display:flex; flex-direction:column;
       }
       .me-card:active{ transform:scale(.98); }
+      .me-card:disabled{ opacity:.55; cursor:default; }
+      .me-card:disabled:active{ transform:none; }
       .me-card.wide{ grid-column:1 / -1; min-height:0; }
       .me-card-label{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; line-height:1.15; }
       .me-card-big{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.19rem; line-height:1.15; color:var(--accent-deep); margin-top:3px; }
@@ -2463,7 +2466,28 @@
       .bc-preview{ pointer-events:none; }
       .bc-preview .controller{ margin:0 -12px; }
       .bc-actions{ margin-top:14px; display:flex; justify-content:center; }
-      .lb-backdrop.cr-backdrop{ z-index:118; }
+      .lb-backdrop.cr-backdrop, .lb-backdrop.oth-backdrop, .lb-backdrop.pn-backdrop{ z-index:118; }
+      .lb-panel.oth-panel, .lb-panel.pn-panel{ z-index:122; }
+      .oth-body{ overflow-y:auto; padding:2px; }
+      .oth-body .btncfg-entry:first-child{ margin-top:0; padding-top:2px; border-top:none; }
+      .oth-device{ margin-top:14px; padding-top:10px; border-top:1.5px solid var(--panel-edge); }
+      .pn-body{ overflow-y:auto; overflow-x:hidden; padding:2px; }
+      .pn-group + .pn-group{ margin-top:10px; padding-top:10px; border-top:1.5px solid var(--panel-edge); }
+      .pn-head{ width:100%; display:flex; align-items:center; gap:10px; background:none; border:none; box-shadow:none; color:inherit; text-align:left; cursor:pointer; padding:4px 2px; -webkit-tap-highlight-color:transparent; }
+      .pn-head-text{ flex:1 1 auto; min-width:0; }
+      .pn-date{ display:block; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1rem; line-height:1.25; }
+      .pn-chevron{ flex:0 0 auto; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.15rem; line-height:1; color:var(--muted); transition:transform .25s ease; }
+      .pn-group.open .pn-chevron{ transform:rotate(90deg); }
+      .pn-collapse{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s ease; }
+      .pn-group.open .pn-collapse{ grid-template-rows:1fr; }
+      .pn-collapse-inner{ overflow:hidden; min-height:0; }
+      .pn-collapse-inner .cl-list{ padding-top:7px; }
+      @media (prefers-reduced-motion: reduce){ .pn-chevron, .pn-collapse{ transition:none; } }
+      .lb-head .lb-back{
+        background:none; border:none; box-shadow:none; cursor:pointer;
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.25rem;
+        line-height:1; color:var(--ink); padding:2px 8px 2px 0;
+      }
       .lb-panel.cr-panel{ z-index:122; }
       .cr-body{ overflow-y:auto; padding:2px; }
       .cr-list{ list-style:none; margin:0; padding:0; display:grid; gap:12px; }
@@ -2578,21 +2602,61 @@
       }
       .admin-unblock:active{ transform:scale(.96); }
       .admin-empty{ text-align:center; color:var(--muted); font-weight:800; padding:14px 8px; font-size:.85rem; }
-      /* admin home list + sections (tidy, 2026-12-13): one row per
-         function with a one-line status, sections behind a back
-         arrow like Me; labels only, no explanation paragraphs */
-      .admin-menu{ display:flex; flex-direction:column; gap:10px; }
-      .admin-menurow{
-        display:flex; align-items:center; gap:12px; width:100%; text-align:left;
-        background:var(--chip); border:2px solid var(--panel-edge); border-radius:16px;
-        padding:16px; color:var(--ink); cursor:pointer; font:inherit;
+      /* admin home layout F (Alson, 2026-12-14): one unified
+         health panel on top (tap for detailed Health), grouped
+         settings rows below — no cards, no Health row */
+      .admin-health-panel{
+        display:block; width:100%; box-sizing:border-box; text-align:left; cursor:pointer;
+        font-family:"Nunito",sans-serif; color:var(--ink);
+        background:var(--bg-soft); border:2px solid var(--panel-edge);
+        border-radius:18px; padding:14px 16px 12px; margin-bottom:14px;
       }
-      .admin-menurow:active{ transform:scale(.98); }
-      .admin-menurow .admin-menu-ic{ font-size:1.4rem; flex:0 0 auto; }
-      .admin-menurow .admin-menu-tx{ flex:1 1 auto; min-width:0; }
-      .admin-menurow b{ font-family:"Baloo 2",sans-serif; font-size:1.02rem; display:block; }
-      .admin-menurow .admin-menu-sub{ font-size:.8rem; font-weight:700; color:var(--muted); }
-      .admin-menurow .admin-menu-chev{ font-size:1.2rem; color:var(--muted); flex:0 0 auto; }
+      .admin-health-panel:active{ transform:scale(.99); }
+      .admin-health-top{ display:flex; align-items:center; gap:8px; }
+      .admin-health-dot{ flex:0 0 auto; width:11px; height:11px; border-radius:50%; background:var(--muted); }
+      .admin-health-dot.ok{ background:var(--good); }
+      .admin-health-dot.bad{ background:#d64545; }
+      .admin-health-title{
+        flex:1 1 auto; min-width:0; font-family:"Baloo 2",sans-serif;
+        font-weight:800; font-size:1.05rem; line-height:1.15; color:var(--accent-deep);
+      }
+      @media (prefers-color-scheme: dark){ .admin-health-title{ color:var(--accent); } }
+      .admin-health-save{ flex:0 0 auto; font-size:.78rem; font-weight:800; color:var(--muted); white-space:nowrap; }
+      .admin-health-stats{
+        display:grid; grid-template-columns:repeat(4,1fr);
+        border-top:1px solid var(--panel-edge); margin-top:11px; padding-top:10px;
+      }
+      .admin-health-stat{ text-align:center; padding:0 4px; min-width:0; }
+      .admin-health-stat + .admin-health-stat{ border-left:1px solid var(--panel-edge); }
+      .admin-health-stat .ahp-v{
+        display:block; font-family:"Baloo 2",sans-serif; font-weight:800;
+        font-size:1.08rem; line-height:1.15; white-space:nowrap;
+      }
+      .admin-health-stat .ahp-k{
+        display:block; margin-top:2px; font-size:.57rem; font-weight:900;
+        letter-spacing:.02em; text-transform:uppercase; color:var(--muted); line-height:1.25;
+      }
+      .admin-home-group{
+        background:var(--chip); border:2px solid var(--panel-edge);
+        border-radius:18px; overflow:hidden; margin-bottom:14px;
+      }
+      .admin-home-group:last-child{ margin-bottom:2px; }
+      .admin-home-row{
+        display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box;
+        font-family:"Nunito",sans-serif; color:var(--ink); background:transparent;
+        border:none; padding:14px 16px; min-height:56px; cursor:pointer; text-align:left;
+      }
+      .admin-home-row + .admin-home-row{ border-top:1px solid var(--panel-edge); }
+      .admin-home-row:active{ background:var(--bg-soft); }
+      .admin-home-row .ahr-label{
+        flex:1 1 auto; min-width:0; font-family:"Baloo 2",sans-serif;
+        font-weight:800; font-size:1rem; line-height:1.15;
+      }
+      .admin-home-row .ahr-status{
+        flex:0 1 auto; min-width:0; font-size:.82rem; font-weight:800;
+        color:var(--muted); text-align:right; overflow-wrap:anywhere;
+      }
+      .admin-home-row .ahr-chev{ flex:0 0 auto; font-size:1.05rem; font-weight:800; color:var(--muted); line-height:1; }
       .admin-section[hidden], .admin-home[hidden], #adminBack[hidden]{ display:none; }
       .admin-sec-label{
         font-size:.72rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
@@ -2648,14 +2712,13 @@
 
       /* ---------- Vs + inbox (1.3.0) ----------
          The bell rides the left rail with the other round buttons;
-         its badge is the mockup's pink count. Inbox rows follow the
-         mockup: unread is a pink border + wash, NO dot. */
+         its badge is a plain red dot (1.4.0 — no numbers). Inbox
+         rows follow the mockup: unread is a pink border + wash. */
       .inbox-btn{ position:relative; }
       .inbox-badge{
-        position:absolute; top:-5px; right:-5px; min-width:19px; height:19px;
-        border-radius:999px; background:#e5639a; color:#fff; font-size:.68rem;
-        font-weight:900; display:flex; align-items:center; justify-content:center;
-        padding:0 5px; border:2px solid var(--panel); line-height:1; z-index:2;
+        position:absolute; top:-2px; right:-2px; width:13px; height:13px;
+        border-radius:50%; background:#e02424;
+        border:2px solid var(--panel); z-index:2; pointer-events:none;
       }
       .inbox-badge[hidden]{ display:none; }
       .lb-backdrop.inbox-backdrop{ z-index:117; }
@@ -2773,6 +2836,63 @@
       }
       .admin-broadcast-row .bc-text{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .admin-broadcast-row .bc-read{ flex:0 0 auto; font-family:"Baloo 2",sans-serif; color:var(--muted); white-space:nowrap; }
+      /* admin 1.4.0 — players / maintenance / health / switches */
+      .admin-player-row,.admin-health-row,.admin-flag-row{
+        display:flex; align-items:center; gap:10px; background:var(--chip);
+        border-radius:12px; padding:9px 12px; margin-bottom:6px;
+        font-weight:800; font-size:.88rem; text-align:left;
+      }
+      .admin-player-row .ap-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .admin-player-row .ap-meta{ flex:0 0 auto; color:var(--muted); font-size:.78rem; white-space:nowrap; }
+      .admin-health-row .ah-k{ flex:1 1 auto; min-width:0; }
+      .admin-health-row .ah-v{ flex:0 0 auto; font-family:"Baloo 2",sans-serif; white-space:nowrap; }
+      .admin-flag-row .af-name{ flex:1 1 auto; min-width:0; font-family:"Baloo 2",sans-serif; font-size:.98rem; }
+      .admin-flag-toggle{
+        flex:0 0 auto; min-width:64px; min-height:38px; border-radius:999px; cursor:pointer;
+        border:2px solid var(--panel-edge); background:var(--panel); color:var(--muted);
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; padding:6px 14px;
+      }
+      .admin-flag-toggle.on{ background:#2e8b57; border-color:#2e8b57; color:#fff; }
+      .admin-flag-toggle:disabled{ opacity:.55; cursor:default; }
+      .admin-flag-toggle:active:not(:disabled){ transform:scale(.96); }
+      .admin-recipient{
+        width:100%; box-sizing:border-box; margin-bottom:8px; min-height:44px;
+        font-family:"Nunito",sans-serif; font-weight:800; font-size:.95rem;
+        color:var(--ink); background:var(--chip); border:2px solid var(--panel-edge);
+        border-radius:14px; padding:9px 12px; outline:none;
+      }
+      .admin-recipient:focus{ border-color:var(--accent); }
+      #adminSectionMaintenance textarea{
+        width:100%; min-height:84px; border-radius:14px; border:2px solid var(--panel-edge);
+        background:var(--chip); color:var(--ink); padding:12px; font:inherit; font-size:1rem;
+        font-weight:700; resize:none; outline:none; box-sizing:border-box;
+      }
+      #adminSectionMaintenance textarea:focus{ border-color:var(--accent); }
+      .admin-maint-acts{ display:flex; gap:8px; margin-top:10px; }
+      .admin-maint-acts .vs-btn{ margin-top:0; }
+      /* maintenance notice strip (1.4.0) — small, dismissible, never
+         a mid-run overlay: JS queues it until the run ends/pauses */
+      .notice-strip{
+        position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top));
+        transform:translateX(-50%); z-index:130;
+        width:min(430px, calc(100vw - 20px)); box-sizing:border-box;
+        display:flex; align-items:flex-start; gap:8px;
+        background:var(--panel); color:var(--ink);
+        border:2px solid #e8a13a; border-radius:16px; padding:10px 8px 10px 14px;
+        box-shadow:0 10px 28px rgba(0,0,0,.32);
+        font-weight:800; font-size:.88rem; line-height:1.4; text-align:left;
+      }
+      .notice-strip[hidden]{ display:none; }
+      /* over an open panel the strip drops to the bottom, so the
+         panel title / back / close stay reachable */
+      .notice-strip.over-panel{ top:auto; bottom:calc(10px + env(safe-area-inset-bottom)); }
+      .notice-strip .notice-ic{ flex:0 0 auto; }
+      .notice-strip .notice-text{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+      .notice-strip .notice-x{
+        flex:0 0 auto; width:30px; height:30px; margin:-4px -2px -4px 0;
+        background:none; border:none; color:var(--muted);
+        font-size:1rem; cursor:pointer; line-height:1;
+      }
       @media (max-width:380px){
         .wd-trio{ gap:6px; }
         .wd-trio-cell{ padding:7px 2px; }
@@ -3204,7 +3324,7 @@
         <!-- sound icon buttons — top left, beside the playing field -->
         <div class="sound-rail">
           <button class="profile-avatar-btn is-empty" id="profileAvatarBtn" type="button" aria-label="No profile animal picked yet — open Me to pick one" title="Pick your profile animal"><img class="avatar-photo" id="profileAvatarImg" alt="" hidden /><span id="profileAvatarEmoji" aria-hidden="true">👤</span></button>
-          <button class="icon-sound-btn on inbox-btn" id="inboxBtn" type="button" aria-haspopup="dialog" aria-label="Inbox" title="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="inbox-badge" id="inboxBadge" hidden>0</span></button>
+          <button class="icon-sound-btn on inbox-btn" id="inboxBtn" type="button" aria-haspopup="dialog" aria-label="Inbox" title="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="inbox-badge" id="inboxBadge" hidden aria-hidden="true"></span></button>
           <button class="icon-sound-btn on duel-btn" id="duelBtn" type="button" aria-label="Weekend Team Duel" title="Weekend Team Duel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 3 L14.5 12.5"/><path d="M13 14 L17 10"/><path d="M15.5 13.5 L19 17"/><circle cx="20" cy="18" r="1.1" fill="currentColor" stroke="none"/><path d="M19 3 L9.5 12.5"/><path d="M7 10 L11 14"/><path d="M8.5 13.5 L5 17"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></button>
           <button class="icon-sound-btn on" id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open settings" title="Settings — music, sound, haptics &amp; controller"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
           <!-- Reset + Start/Pause live on the rail now, below the
@@ -3640,6 +3760,7 @@
       <div class="lb-tabs" role="tablist" aria-label="Choose a board">
         <button class="lb-tab on" id="lbTabWeek" type="button" role="tab" aria-controls="lbList" aria-selected="true">This Week</button>
         <button class="lb-tab" id="lbTabAll" type="button" role="tab" aria-controls="lbList" aria-selected="false">All Time</button>
+        <button class="lb-tab" id="lbTabPlayers" type="button" role="tab" aria-controls="lbList" aria-selected="false">Players</button>
       </div>
       <div class="lb-sub" id="lbSub">Top 15 · This week</div>
       <div class="lb-week-nav" id="lbWeekNav" hidden>
@@ -3940,19 +4061,15 @@
            of the Settings panel. Tapping it closes Settings and
            opens the Credits popup, where every credit in the game
            now lives. -->
-      <div class="credits-entry"><button type="button" id="creditsBtn" aria-haspopup="dialog">Credits<span class="credits-chevron" aria-hidden="true">›</span></button></div>
+      <!-- Others entry — the very bottom entry in Settings.
+           Patch Notes, Credits and the device ID live inside. -->
+      <div class="btncfg-entry"><button type="button" id="othersBtn" aria-haspopup="dialog">Others<span class="credits-chevron" aria-hidden="true">›</span></button></div>
       <!-- tiny version tag — directly below Credits, at the foot
            of the Settings panel, with the UUID value tight below it.
            Tapping the version text closes Settings and reopens this
            version's changelog (the "What's new" popup); the tiny
            copy icon beside it copies the version number. -->
       <div class="version-tag"><button type="button" id="versionBtn" aria-label="Tetoris version — see what's new">Tetoris</button><button class="tiny-copy-btn" id="versionCopyBtn" type="button" aria-label="Copy version number" title="Copy version number"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-      <!-- this device's anonymous id — the UUID value alone, with
-           no label, directly below the version tag in close
-           proximity, in the version tag's own plain text style
-           (same font, size and spacing; no pill, background, border
-           or shadow). A tiny copy icon beside the value copies it. -->
-      <div class="device-id-tag"><span class="device-id-value-row"><span id="deviceIdText">…</span><button class="tiny-copy-btn" id="deviceIdCopyBtn" type="button" aria-label="Copy device ID" title="Copy device ID"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></span></div>
     </section>
 
     <!-- profile photo crop editor — the picked image inside a
@@ -4063,6 +4180,41 @@
         <button class="bigbtn uw-save" id="unwrappedSave" type="button">Save picture</button>
         <button class="bigbtn uw-gotit" id="unwrappedOk" type="button">Got it</button>
       </div>
+    </section>
+
+    <!-- Others — opened from the Others entry at the bottom of
+         Settings. From the top: Patch Notes, Credits, device ID. -->
+    <div class="lb-backdrop oth-backdrop" id="othersBackdrop" hidden></div>
+    <section class="lb-panel oth-panel" id="othersPanel" hidden role="dialog" aria-modal="true" aria-labelledby="othersTitle">
+      <div class="lb-head">
+        <button class="lb-back" id="othersBack" type="button" aria-label="Back to settings">‹</button>
+        <h2 id="othersTitle">Others</h2>
+        <button class="lb-close" id="othersClose" type="button" aria-label="Close others">✕</button>
+      </div>
+      <div class="oth-body">
+        <div class="btncfg-entry"><button type="button" id="patchNotesBtn" aria-haspopup="dialog">Patch Notes<span class="credits-chevron" aria-hidden="true">›</span></button></div>
+        <div class="btncfg-entry"><button type="button" id="creditsBtn" aria-haspopup="dialog">Credits<span class="credits-chevron" aria-hidden="true">›</span></button></div>
+        <div class="oth-device">
+      <!-- this device's anonymous id — the UUID value alone, with
+           no label, directly below the version tag in close
+           proximity, in the version tag's own plain text style
+           (same font, size and spacing; no pill, background, border
+           or shadow). A tiny copy icon beside the value copies it. -->
+      <div class="device-id-tag"><span class="device-id-value-row"><span id="deviceIdText">…</span><button class="tiny-copy-btn" id="deviceIdCopyBtn" type="button" aria-label="Copy device ID" title="Copy device ID"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Patch Notes — full history, grouped by date, newest first.
+         Rendered by renderPatchNotes() from PATCH_HISTORY. -->
+    <div class="lb-backdrop pn-backdrop" id="patchNotesBackdrop" hidden></div>
+    <section class="lb-panel pn-panel" id="patchNotesPanel" hidden role="dialog" aria-modal="true" aria-labelledby="patchNotesTitle">
+      <div class="lb-head">
+        <button class="lb-back" id="patchNotesBack" type="button" aria-label="Back to others">‹</button>
+        <h2 id="patchNotesTitle">Patch Notes</h2>
+        <button class="lb-close" id="patchNotesClose" type="button" aria-label="Close patch notes">✕</button>
+      </div>
+      <div class="pn-body" id="patchNotesBody"></div>
     </section>
 
     <!-- credits — every credit in the game lives in this one popup:
@@ -4220,17 +4372,55 @@
       </div>
       <div class="admin-body">
         <div class="admin-home" id="adminHome">
-          <div class="admin-menu">
-            <button class="admin-menurow" type="button" data-admin-section="broadcast"><span class="admin-menu-ic" aria-hidden="true">📣</span><span class="admin-menu-tx"><b>Broadcast</b><span class="admin-menu-sub" id="adminHomeBroadcastStatus">Message everyone</span></span><span class="admin-menu-chev" aria-hidden="true">›</span></button>
-            <button class="admin-menurow" type="button" data-admin-section="blocked"><span class="admin-menu-ic" aria-hidden="true">🚫</span><span class="admin-menu-tx"><b>Blocked players</b><span class="admin-menu-sub" id="adminHomeBlockedStatus">None blocked</span></span><span class="admin-menu-chev" aria-hidden="true">›</span></button>
-            <button class="admin-menurow" type="button" data-admin-section="codes"><span class="admin-menu-ic" aria-hidden="true">🔑</span><span class="admin-menu-tx"><b>Transfer codes</b><span class="admin-menu-sub">Reissue a player's code</span></span><span class="admin-menu-chev" aria-hidden="true">›</span></button>
+          <button class="admin-health-panel" type="button" data-admin-section="health" aria-label="Health details">
+            <span class="admin-health-top"><span class="admin-health-dot" id="adminHealthDot" aria-hidden="true"></span><span class="admin-health-title" id="adminHealthTitle">Checking backend…</span><span class="admin-health-save" id="adminHealthLastSave">Last save —</span></span>
+            <span class="admin-health-stats">
+              <span class="admin-health-stat"><span class="ahp-v" id="adminHealthPlayers">—</span><span class="ahp-k">Players</span></span>
+              <span class="admin-health-stat"><span class="ahp-v" id="adminHealthOpen">—</span><span class="ahp-k">Open challenges</span></span>
+              <span class="admin-health-stat"><span class="ahp-v" id="adminHealthMessages">—</span><span class="ahp-k">Messages</span></span>
+              <span class="admin-health-stat"><span class="ahp-v" id="adminHealthRecord">—</span><span class="ahp-k">Record</span></span>
+            </span>
+          </button>
+          <div class="admin-home-group">
+            <button class="admin-home-row" type="button" data-admin-section="players"><span class="ahr-label">Players</span><span class="ahr-status" id="adminHomePlayersStatus">—</span><span class="ahr-chev" aria-hidden="true">›</span></button>
+            <button class="admin-home-row" type="button" data-admin-section="broadcast"><span class="ahr-label">Broadcast</span><span class="ahr-status" id="adminHomeBroadcastStatus">Message everyone</span><span class="ahr-chev" aria-hidden="true">›</span></button>
+          </div>
+          <div class="admin-home-group">
+            <button class="admin-home-row" type="button" data-admin-section="maintenance"><span class="ahr-label">Maintenance</span><span class="ahr-status" id="adminHomeMaintenanceStatus">No notice showing</span><span class="ahr-chev" aria-hidden="true">›</span></button>
+            <button class="admin-home-row" type="button" data-admin-section="flags"><span class="ahr-label">Feature switches</span><span class="ahr-status" id="adminHomeFlagsStatus">Checking…</span><span class="ahr-chev" aria-hidden="true">›</span></button>
+          </div>
+          <div class="admin-home-group">
+            <button class="admin-home-row" type="button" data-admin-section="blocked"><span class="ahr-label">Blocked players</span><span class="ahr-status" id="adminHomeBlockedStatus">None</span><span class="ahr-chev" aria-hidden="true">›</span></button>
+            <button class="admin-home-row" type="button" data-admin-section="codes"><span class="ahr-label">Transfer codes</span><span class="ahr-status">Reissue a code</span><span class="ahr-chev" aria-hidden="true">›</span></button>
           </div>
         </div>
+        <div class="admin-section" id="adminSectionPlayers" hidden>
+          <div id="adminPlayersList"></div>
+        </div>
         <div class="admin-section" id="adminSectionBroadcast" hidden>
-          <textarea id="adminBroadcastText" maxlength="280" placeholder="Message everyone…" aria-label="Message everyone"></textarea>
-          <button class="vs-btn" id="adminBroadcastSend" type="button">Send to everyone</button>
+          <p class="admin-status" id="adminBroadcastOffNote" role="status" hidden>Inbox / Broadcast is off — turn it on in Feature switches.</p>
+          <div id="adminBroadcastComposer">
+            <select class="admin-recipient" id="adminBroadcastRecipient" aria-label="Send to"></select>
+            <textarea id="adminBroadcastText" maxlength="280" placeholder="Message everyone…" aria-label="Message everyone"></textarea>
+            <button class="vs-btn" id="adminBroadcastSend" type="button">Send to everyone</button>
+          </div>
           <p class="admin-status" id="adminBroadcastStatus" role="status"></p>
           <div id="adminBroadcastList"></div>
+        </div>
+        <div class="admin-section" id="adminSectionMaintenance" hidden>
+          <textarea id="adminMaintenanceText" maxlength="280" placeholder="Maintenance notice…" aria-label="Maintenance notice"></textarea>
+          <div class="admin-maint-acts">
+            <button class="vs-btn" id="adminMaintenanceSet" type="button">Set notice</button>
+            <button class="vs-btn ghost" id="adminMaintenanceClear" type="button">Clear</button>
+          </div>
+          <p class="admin-status" id="adminMaintenanceStatus" role="status"></p>
+        </div>
+        <div class="admin-section" id="adminSectionFlags" hidden>
+          <div id="adminFlagsList"></div>
+          <p class="admin-status" id="adminFlagsStatus" role="status"></p>
+        </div>
+        <div class="admin-section" id="adminSectionHealth" hidden>
+          <div id="adminHealthList"></div>
         </div>
         <div class="admin-section" id="adminSectionBlocked" hidden>
           <p class="admin-sec-label" id="adminNameLabel">Block by name</p>
@@ -4358,6 +4548,14 @@
          into it. Never appears unless an update exists; never
          reloads on its own; a tap during a game waits until the
          game is over and any high-score claim is settled. -->
+    <!-- maintenance notice strip (1.4.0) — set from Admin, shown
+         small at the top, dismissible per notice, queued until a
+         run ends or pauses (never a mid-run overlay) -->
+    <div class="notice-strip" id="noticeStrip" hidden role="status">
+      <span class="notice-ic" aria-hidden="true">🔧</span>
+      <span class="notice-text" id="noticeText"></span>
+      <button class="notice-x" id="noticeDismiss" type="button" aria-label="Dismiss notice">✕</button>
+    </div>
     <div class="update-banner" id="updateBanner" hidden role="status">
       <span class="update-banner-text">A new version of Tetoris is here!</span>
       <button class="update-banner-btn" id="updateNowBtn" type="button">Update</button>
@@ -4848,9 +5046,18 @@ function transferCodeForSave(){
   return transferName.toLowerCase() === myName.toLowerCase() ? transferCode : "";
 }
 function backendBaseUrl(){ return GLOBAL_BACKEND_URL.replace(/\/record\/?$/, ""); }
+/* 1.4.0: coded requests carry the app version, so Admin › Players
+   can show who is on what. APP_VERSION is declared further down
+   the script; by the time any request runs it is set. */
+function tetorisVersionHeader(headers){
+  headers = headers || {};
+  if (typeof APP_VERSION !== "undefined" && APP_VERSION)
+    headers["X-Tetoris-Version"] = APP_VERSION;
+  return headers;
+}
 function transferPost(path, body, headers){
   if (!GLOBAL_BACKEND_URL || typeof fetch !== "function") return Promise.resolve({ ok:false, status:0, data:null });
-  var h = { "Content-Type":"application/json" };
+  var h = tetorisVersionHeader({ "Content-Type":"application/json" });
   if (headers) Object.keys(headers).forEach(function(k){ h[k] = headers[k]; });
   return fetch(backendBaseUrl() + path, { method:"POST", headers:h, body:JSON.stringify(body) }).then(function(r){
     return r.text().then(function(t){
@@ -5151,7 +5358,7 @@ function collectCloudSave(){
 function cloudSaveHeaders(){
   var code = transferCodeForSave();
   if (!code) return null;
-  return { "Content-Type":"application/json", "X-Tetoris-Code":code, "X-Tetoris-Device":getDeviceId() };
+  return tetorisVersionHeader({ "Content-Type":"application/json", "X-Tetoris-Code":code, "X-Tetoris-Device":getDeviceId() });
 }
 function cloudSaveReady(){
   return !cloudRejected && !!transferCodeForSave()
@@ -8320,6 +8527,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
       if (saveCode){
         backendHeaders["X-Tetoris-Code"] = saveCode;
         backendHeaders["X-Tetoris-Device"] = getDeviceId();
+        tetorisVersionHeader(backendHeaders);
       }
       var recordBody = JSON.stringify({ score:champ.score, name:champ.name, board:payload, week:wk, winners:winnersPayload, alltime:allPayload, duel:duelPayload, coop:mergedCoop, photos:photosPayload, blocked:blockedPayload, blockTombstones:tombPayload });
       if (pendingBlockOps.add.length || pendingBlockOps.remove.length){
@@ -11442,12 +11650,14 @@ function renderWdHome(body){
   /* Vs — wins + challenges waiting, straight to the inbox. The
      card makes the half-width count odd, so Team Duel (last) goes
      wide below and the grid still closes flush. */
-  var vsCard = meCardEl("Vs", false);
-  var vsSum = typeof vsCardSummary === "function" ? vsCardSummary() : { big:"0", sub:"wins" };
-  meCardBig(vsCard, vsSum.big);
-  meCardSub(vsCard, vsSum.sub);
-  vsCard.addEventListener("click", function(){ closeWardrobe(); openInbox(); });
-  grid.appendChild(vsCard);
+  if (typeof featureFlags === "undefined" || (featureFlags.vs && featureFlags.inbox)){
+    var vsCard = meCardEl("Vs", false);
+    var vsSum = typeof vsCardSummary === "function" ? vsCardSummary() : { big:"0", sub:"wins" };
+    meCardBig(vsCard, vsSum.big);
+    meCardSub(vsCard, vsSum.sub);
+    vsCard.addEventListener("click", function(){ closeWardrobe(); openInbox(); });
+    grid.appendChild(vsCard);
+  }
   /* Achievements */
   var ach = achSummary();
   var achCard = meCardEl("Achievements", false);
@@ -11466,11 +11676,19 @@ function renderWdHome(body){
   meCardSub(uwCard, "so far");
   uwCard.addEventListener("click", function(){ meGoSection("unwrapped"); });
   grid.appendChild(uwCard);
-  /* Bosses — straight to the existing boss selector */
+  /* Bosses — straight to the existing boss selector; with Boss
+     mode switched off the card stays (crowns still yours) but
+     sits disabled and says so */
   var bossCard = meCardEl("Bosses", false);
+  var bossOn = typeof featureFlags === "undefined" || featureFlags.boss;
   meCardBig(bossCard, Object.keys(bossBeaten).length + "/8");
-  meCardSub(bossCard, "crowns");
-  bossCard.addEventListener("click", function(){ closeWardrobe(); openBossSelector(); });
+  meCardSub(bossCard, bossOn ? "crowns" : "Off for now");
+  if (bossOn)
+    bossCard.addEventListener("click", function(){ closeWardrobe(); openBossSelector(); });
+  else {
+    bossCard.disabled = true;
+    bossCard.setAttribute("aria-disabled", "true");
+  }
   grid.appendChild(bossCard);
   /* Team Duel — straight to the existing duel view */
   var duel = duelCardSummary();
@@ -12448,7 +12666,7 @@ function postBanner(body){
   if (!code) return Promise.resolve({ ok:false, status:0, code:"no_code", data:null });
   return fetchWithTimeout(backendBaseUrl() + "/banner", {
     method:"POST",
-    headers:{ "Content-Type":"application/json", "X-Tetoris-Code":code, "X-Tetoris-Device":getDeviceId() },
+    headers:tetorisVersionHeader({ "Content-Type":"application/json", "X-Tetoris-Code":code, "X-Tetoris-Device":getDeviceId() }),
     body:JSON.stringify(body)
   }, 12000).then(function(r){
     return r.text().then(function(t){
@@ -17678,22 +17896,30 @@ function adminBlockByDeviceId(raw){
 /* admin home list + sections: home rows carry a one-line status;
    a section opens inside the panel with a back arrow, like Me */
 var adminSection = null;
-var ADMIN_SECTION_TITLES = { broadcast:"Broadcast", blocked:"Blocked players", codes:"Transfer codes" };
+var ADMIN_SECTION_TITLES = { players:"Players", broadcast:"Broadcast", maintenance:"Maintenance", flags:"Feature switches", health:"Health", blocked:"Blocked players", codes:"Transfer codes" };
 function syncAdminHomeStatus(){
   var blocked = $("adminHomeBlockedStatus");
   if (blocked) blocked.textContent = sharedBlocked.length
-    ? sharedBlocked.length + " blocked" : "None blocked";
+    ? sharedBlocked.length + " blocked" : "None";
 }
 function showAdminSection(name){
   adminSection = ADMIN_SECTION_TITLES[name] ? name : null;
   $("adminHome").hidden = !!adminSection;
-  $("adminSectionBroadcast").hidden = adminSection !== "broadcast";
-  $("adminSectionBlocked").hidden = adminSection !== "blocked";
-  $("adminSectionCodes").hidden = adminSection !== "codes";
+  ["players","broadcast","maintenance","flags","health","blocked","codes"].forEach(function(k){
+    var el = $("adminSection" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) el.hidden = adminSection !== k;
+  });
   $("adminBack").hidden = !adminSection;
   $("adminTitle").textContent = adminSection ? ADMIN_SECTION_TITLES[adminSection] : "Admin";
   if (!adminSection) syncAdminHomeStatus();
-  if (adminSection === "broadcast" && typeof renderBroadcasts === "function") renderBroadcasts();
+  if (adminSection === "players" && typeof loadAdminPlayers === "function") loadAdminPlayers();
+  if (adminSection === "broadcast"){
+    if (typeof syncBroadcastComposer === "function") syncBroadcastComposer();
+    if (typeof renderBroadcasts === "function") renderBroadcasts();
+  }
+  if (adminSection === "maintenance" && typeof loadAdminMaintenance === "function") loadAdminMaintenance();
+  if (adminSection === "flags" && typeof renderAdminFlags === "function") renderAdminFlags();
+  if (adminSection === "health" && typeof loadAdminHealth === "function") loadAdminHealth();
   if (adminSection === "blocked") renderAdminList();
   if (soundOn) sfx.ui();
 }
@@ -17710,6 +17936,10 @@ function openAdmin(){
   showAdminSection(null);
   renderAdminList();
   if (typeof renderBroadcasts === "function") renderBroadcasts();
+  if (typeof loadAdminPlayers === "function") loadAdminPlayers(true); /* home status + broadcast picker */
+  if (typeof loadAdminHealth === "function") loadAdminHealth(true); /* health panel numbers */
+  if (typeof fetchNotice === "function") fetchNotice();
+  if (typeof fetchInbox === "function") fetchInbox(); /* fresh feature flags for the switches */
   $("adminBackdrop").hidden = false;
   $("adminPanel").hidden = false;
 }
@@ -17918,8 +18148,8 @@ function launchConfetti(){
 
 /* ================= leaderboard panel =================
    Opened by tapping the Global Hi Score cell in the right bar, or the
-   Leaderboard buttons on the start and game-over screens. Two tabs:
-   This Week and All Time. The weekly tab carries a ‹ › cycler: at
+   Leaderboard buttons on the start and game-over screens. Three tabs:
+   This Week, All Time and Players (every claimed player). The weekly tab carries a ‹ › cycler: at
    offset 0 it shows the live top 15; each ‹ step goes back one week
    and shows that finished week's archived top 3, and › steps forward
    again. All Time is the top 3, never resetting. Rows are built with
@@ -17931,7 +18161,9 @@ function launchConfetti(){
    under the podium — finished weekends only, never the live one
    (see the past-week Team Duel history section below). */
 var lbOpen = false;
-var lbTab = "week"; /* week | all */
+var lbTab = "week"; /* week | all | players */
+var publicPlayers = null; /* GET /players cache: [{name,a?,photo?,tt?,best}] */
+var publicPlayersState = "idle"; /* idle | loading | ok | error */
 var lbWeekBack = 0; /* weeks back from the current one on the weekly tab — 0 = this week (top 15), 1+ = that past week's top 3 */
 function openLeaderboard(){
   if (lbOpen) return;
@@ -17942,6 +18174,7 @@ function openLeaderboard(){
   $("lbBackdrop").hidden = false;
   $("lbPanel").hidden = false;
   fetchGlobal(); /* refresh — fetchGlobal re-renders when it lands */
+  fetchPublicPlayers(); /* Players tab data, ready before the tap */
   if (soundOn) sfx.ui();
 }
 function closeLeaderboard(){
@@ -18117,11 +18350,107 @@ function renderLbDuelHistory(box, weekId){
   });
   box.hidden = false;
 }
+/* Players tab (1.4.0): every claimed player from the public
+   /players directory — name, avatar/photo, title, personal
+   best only. Browsable even with Vs switched off; the profile
+   simply hides its Challenge button then, as before. */
+function normalizePublicPlayers(raw){
+  if (!Array.isArray(raw)) return null;
+  var out = [], seen = {};
+  raw.forEach(function(pl){
+    if (!pl || typeof pl !== "object") return;
+    var name = cleanChampionName(pl.name);
+    if (!name || seen[name.toLowerCase()]) return;
+    seen[name.toLowerCase()] = 1;
+    var e = { name:name, score:Math.max(0, Math.floor(+pl.best) || 0) };
+    if (typeof pl.a === "string" && pl.a) e.a = pl.a.slice(0, 8);
+    if (typeof pl.tt === "string" && pl.tt) e.tt = pl.tt.slice(0, 40);
+    if (typeof pl.photo === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(pl.photo)) e.photo = pl.photo;
+    out.push(e);
+  });
+  out.sort(function(x, y){
+    return (y.score - x.score) || (x.name.toLowerCase() < y.name.toLowerCase() ? -1 : 1);
+  });
+  return out;
+}
+function fetchPublicPlayers(){
+  if (!GLOBAL_BACKEND_URL || typeof fetch !== "function") return Promise.resolve(false);
+  if (publicPlayersState === "loading") return Promise.resolve(false);
+  publicPlayersState = "loading";
+  return fetchWithTimeout(backendBaseUrl() + "/players",
+    { method:"GET", headers:tetorisVersionHeader({}), cache:"no-store" }, 10000).then(function(r){
+    return r.text().then(function(t){
+      var d = null;
+      try{ d = JSON.parse(t); }catch(e){}
+      var list = (r.ok && d) ? normalizePublicPlayers(d.players) : null;
+      if (!list){
+        publicPlayersState = publicPlayers ? "ok" : "error";
+        if (lbOpen && lbTab === "players") renderBoard();
+        return false;
+      }
+      publicPlayers = list;
+      publicPlayersState = "ok";
+      if (lbOpen && lbTab === "players") renderBoard();
+      return true;
+    });
+  }).catch(function(){
+    publicPlayersState = publicPlayers ? "ok" : "error";
+    if (lbOpen && lbTab === "players") renderBoard();
+    return false;
+  });
+}
+/* one Players row: avatar, name, title quiet line, personal
+   best — no rank, it is a directory, not a board */
+function buildPlayerRow(e){
+  var li = document.createElement("li");
+  var mine = !!myName && e.name === myName;
+  li.className = "lb-row" + (mine ? " mine" : "");
+  var who = document.createElement("span");
+  who.className = "lb-who";
+  var ph = e.photo || photoFor(e.name);
+  if (ph){
+    var pim = document.createElement("img");
+    pim.className = "lb-photo";
+    pim.src = ph;
+    pim.alt = "";
+    who.appendChild(pim);
+  } else if (e.a){
+    var an = document.createElement("span");
+    an.className = "lb-animal";
+    an.textContent = e.a;
+    who.appendChild(an);
+  }
+  var col = document.createElement("span");
+  col.className = "lb-who-col";
+  var nm = document.createElement("span");
+  nm.className = "lb-name";
+  nm.appendChild(document.createTextNode(e.name));
+  if (mine){
+    var tag = document.createElement("span");
+    tag.className = "you-tag";
+    tag.textContent = "YOU";
+    nm.appendChild(tag);
+  }
+  col.appendChild(nm);
+  var tt = titleText(e.tt);
+  if (tt){
+    var tl = document.createElement("span");
+    tl.className = "lb-title";
+    tl.textContent = tt;
+    col.appendChild(tl);
+  }
+  who.appendChild(col);
+  var sc = document.createElement("span");
+  sc.className = "lb-score";
+  sc.textContent = e.score > 0 ? e.score.toLocaleString("en-US") : "—";
+  li.appendChild(who); li.appendChild(sc);
+  return wireProfileRow(li, e);
+}
 function renderBoard(){
   applyOwnTitle(); /* own rows show the worn title even before the next save stamps it */
   var list = $("lbList");
   if (!list) return;
-  [["lbTabWeek", "week"], ["lbTabAll", "all"]].forEach(function(pair){
+  [["lbTabWeek", "week"], ["lbTabAll", "all"], ["lbTabPlayers", "players"]].forEach(function(pair){
     var btn = $(pair[0]);
     if (!btn) return;
     var on = lbTab === pair[1];
@@ -18138,7 +18467,25 @@ function renderBoard(){
   if (duelBox){ duelBox.innerHTML = ""; duelBox.hidden = true; }
   /* the week cycler belongs to the weekly board only */
   if (weekNav) weekNav.hidden = lbTab !== "week";
-  if (lbTab === "all"){
+  if (lbTab === "players"){
+    if (sub) sub.textContent = "Everyone · Personal best";
+    if (!publicPlayers){
+      var pe = document.createElement("li");
+      pe.className = "lb-empty";
+      pe.textContent = publicPlayersState === "error"
+        ? "Couldn't load players just now — try again in a moment."
+        : "Loading players…";
+      list.appendChild(pe);
+      if (publicPlayersState !== "loading") fetchPublicPlayers();
+    } else if (!publicPlayers.length){
+      var pn = document.createElement("li");
+      pn.className = "lb-empty";
+      pn.textContent = "No players yet — be the first!";
+      list.appendChild(pn);
+    } else {
+      publicPlayers.forEach(function(e){ list.appendChild(buildPlayerRow(e)); });
+    }
+  } else if (lbTab === "all"){
     if (sub) sub.textContent = "All-time Top 3 · Never resets";
     if (!allTimeTop.length){
       var ae = document.createElement("li");
@@ -18201,7 +18548,7 @@ function renderBoard(){
       if (duelBox) renderLbDuelHistory(duelBox, w.week);
     }
   }
-  $("lbNote").hidden = !boardStale;
+  $("lbNote").hidden = !boardStale || lbTab === "players";
 }
 var globalCellEl = $("globalCell");
 if (globalCellEl){
@@ -18216,9 +18563,9 @@ var boardBtnOverEl = $("boardBtnOver");
 if (boardBtnOverEl) boardBtnOverEl.addEventListener("click", openLeaderboard);
 $("lbClose").addEventListener("click", closeLeaderboard);
 $("lbBackdrop").addEventListener("click", closeLeaderboard);
-/* board tabs: This Week / All Time — switching back to This Week
+/* board tabs: This Week / All Time / Players — switching back to This Week
    always lands on the current week */
-[["lbTabWeek", "week"], ["lbTabAll", "all"]].forEach(function(pair){
+[["lbTabWeek", "week"], ["lbTabAll", "all"], ["lbTabPlayers", "players"]].forEach(function(pair){
   var btn = $(pair[0]);
   if (btn) btn.addEventListener("click", function(){
     if (lbTab === pair[1]) return;
@@ -19231,6 +19578,10 @@ function closeModePicker(){
   $("modePanel").hidden = true;
 }
 function pickMode(mode){
+  if (typeof featureFlags !== "undefined"
+      && ((mode === "duel" && !featureFlags.duel)
+        || (mode === "coop" && !featureFlags.coop)
+        || (mode === "boss" && !featureFlags.boss))) return;
   if (mode === "duel"){
     closeModePicker();
     openDuel();
@@ -19282,6 +19633,7 @@ $("coopBackdrop").addEventListener("click", closeCoop);
 var bossPickerOpen = false;
 function openBossSelector(){
   if (bossPickerOpen) return;
+  if (typeof featureFlags !== "undefined" && !featureFlags.boss) return;
   bossPickerOpen = true;
   warmBossBGM(); /* the fight starts one tap from here — the track must already be decoded */
   refreshBossCrowns(); /* a boss beaten since the selector last opened shows its crown at once */
@@ -19411,11 +19763,12 @@ var TUTORIAL_STEPS = [
     title: "These little buttons",
     atTop: false,
     html: '<ul class="tutorial-list">' +
-      '<li><span class="tut-icon">🐻</span><span><b>Me</b> - Customise your profile &amp; look, view achievement &amp; stats.</span></li>' +
-      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span><span><b>Settings</b> - Seasonal decor, music, sound, haptics, the button controller and Replay Tutorial all live in here now. Tap the gear to open it.</span></li>' +
-      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.65L13 11h7V4z"/></svg></span><span><b>Reset</b> - The circular-arrow circle under the round buttons, split off by a line. Starts a fresh game.</span></li>' +
-      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></span><span><b>Start / Pause</b> - The play circle under Reset. Starts the game; while you play it shows pause bars, and tapping it pauses or resumes.</span></li>' +
-      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 3 L14.5 12.5"/><path d="M13 14 L17 10"/><path d="M15.5 13.5 L19 17"/><circle cx="20" cy="18" r="1.1" fill="currentColor" stroke="none"/><path d="M19 3 L9.5 12.5"/><path d="M7 10 L11 14"/><path d="M8.5 13.5 L5 17"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></span><span><b>Battle</b> - Weekly Weekend Team Duel.</span></li>' +
+      '<li><span class="tut-icon">🐻</span><span><b>Me</b> - Your profile, look, achievements &amp; stats.</span></li>' +
+      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span><span><b>Inbox</b> - The bell: Vs challenges, results and messages. A red dot means something new.</span></li>' +
+      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 3 L14.5 12.5"/><path d="M13 14 L17 10"/><path d="M15.5 13.5 L19 17"/><circle cx="20" cy="18" r="1.1" fill="currentColor" stroke="none"/><path d="M19 3 L9.5 12.5"/><path d="M7 10 L11 14"/><path d="M8.5 13.5 L5 17"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></span><span><b>Team Duel</b> - The crossed swords: Weekend Team Duel, Friday to Sunday.</span></li>' +
+      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span><span><b>Settings</b> - Seasonal Decor, music, sound, haptics, controller and Replay Tutorial live in here.</span></li>' +
+      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.65L13 11h7V4z"/></svg></span><span><b>Reset</b> - Starts a fresh game.</span></li>' +
+      '<li><span class="tut-icon rail-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></span><span><b>Start / Pause</b> - Starts, pauses and resumes the game.</span></li>' +
       '</ul>'
   },
   {
@@ -19424,7 +19777,7 @@ var TUTORIAL_STEPS = [
     title: "Scores, next piece & hold",
     atTop: false,
     html: '<ul class="tutorial-list">' +
-      '<li><span class="tut-icon">Mode</span><span><b>Mode</b> - Tap to switch between Normal, Team Duel and Boss.</span></li>' +
+      '<li><span class="tut-icon">Mode</span><span><b>Mode</b> - Tap to switch between Normal, Team Duel, Boss and Co-op.</span></li>' +
       '<li><span class="tut-icon">Global</span><span><b>Global Hi Score</b> - This week\u2019s best score, across everyone. Tap it for the leaderboard.</span></li>' +
       '<li><span class="tut-icon">Local</span><span><b>Local Hi Score</b> - The best score on this device.</span></li>' +
       '<li><span class="tut-icon">Score</span><span><b>Score</b> - Your score in this game.</span></li>' +
@@ -19776,13 +20129,23 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.3.1";
+var APP_VERSION = "1.4.0";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.4.0", notes:[
+    "Players tab added to the leaderboard — find anyone, any week.",
+    "The inbox bell now shows a simple red dot when something new lands.",
+    "Tutorial updated for the inbox bell and current modes.",
+    "Bug fixes."
+  ] },
+  { version:"1.3.2", notes:[
+    "Patch Notes added in Settings \u203a Others.",
+    "Credits and device ID moved to Settings \u203a Others."
+  ] },
   /* 1.3.1 ships silently — internal fix, no patch notes. */
   { version:"1.3.1", notes:[] },
   { version:"1.3.0", notes:[
@@ -19854,7 +20217,7 @@ var CHANGELOG_ENTRIES = [
     "Smoother play: the board only redraws while a game is running, and the score display updates only when a number changes.",
     "Boss attacks now run on real time, so a pause or a slow frame no longer bunches their attacks together.",
     "Co-op lobby refreshes itself, tells you when it's your turn, and lets another player pass a turn that has waited over a day.",
-    "Opening Settings pauses a running game, and keyboard shortcuts no longer fire while Settings, Admin or the co-op lobby is open.",
+    "Opening Settings pauses a running game, and keyboard shortcuts no longer fire while Settings or the co-op lobby is open.",
     "Tidied up: removed a pile of dead code, fixed small copy mistakes, and made the small copy and version buttons easier to tap.",
     "Fixed: the Resume button no longer gets cut off, the Mad Scientist lab bubbles finally rise one by one instead of all together, and level goals now say whether they mean one game or your player level.",
     "Fixed: the What's new button opens the latest notes even after you've read them, and the game column no longer spills past the screen edge on narrow phones."
@@ -19882,8 +20245,7 @@ var CHANGELOG_ENTRIES = [
     "Fixed: your own scores and photo are now matched to your device, not just your name — another player using your name can no longer hide or remove them.",
     "Fixed: the Team Duel now re-sends a lost run only when it's really missing — another player's run under your name no longer counts as yours.",
     "Fixed: two saves, or a save and a refresh, can no longer trip over each other — shared-board traffic runs one at a time now.",
-    "Fixed: your photo now carries your device with it, so it survives a name change and can't be removed by someone else's upload.",
-    "The Admin panel now says plainly that blocks are a family-trust control, not security — and the owner can no longer block their own device by accident."
+    "Fixed: your photo now carries your device with it, so it survives a name change and can't be removed by someone else's upload."
   ] },
   { version:"1.5.1", notes:[
     "Last Week popup: the Top 3 now sits in its own fixed spot at the top, so it never scrolls — only the Team Duel part below it scrolls.",
@@ -20191,10 +20553,214 @@ function closeChangelog(){
   markVersionSeen(); /* dismissed = read: not shown again until the next version */
   if (soundOn) sfx.ui();
   finishStartupPopup("changelog");
+  /* What's new had its turn — a queued inbox toast may go now
+     (pumpVsToasts still waits if another startup popup queued) */
+  if (typeof pumpVsToasts === "function") setTimeout(pumpVsToasts, 350);
 }
 $("changelogClose").addEventListener("click", closeChangelog);
 $("changelogOk").addEventListener("click", closeChangelog);
 $("changelogBackdrop").addEventListener("click", closeChangelog);
+
+/* ================= patch notes history =================
+   Full history for Settings > Others > Patch Notes, grouped by
+   ship date (several patches in one day = one group), newest
+   first, short lines with small items clumped. Versions that
+   never shipped alone (1.2.2, 1.14.1, 1.5.1-1.5.3, the 1.3.12-
+   1.3.31 previews) fold into the day their contents went live.
+   Headings show the date only; versions stay in the data for
+   grouping checks, never on screen. */
+var PATCH_HISTORY = [
+  { date: "14 Dec 2026", versions: ["1.4.0","1.3.2","1.3.1","1.3.0","1.2.2"], notes: [
+    "Players tab added to the leaderboard.",
+    "Inbox bell shows a red dot for something new.",
+    "Tutorial updated.",
+    "Vs challenges added — challenge a player from their profile.",
+    "Inbox added for challenges, results and messages.",
+    "Solo renamed Normal; Vs wins added to profiles.",
+    "Patch Notes added in Settings \u203a Others.",
+    "Credits and device ID moved to Settings \u203a Others.",
+    "Moved tutorial and seasonal decor to Settings.",
+    "Tidied the game-over summary.",
+    "Fixed the screen occasionally zooming in and getting stuck.",
+    "Bug fixes."
+  ] },
+  { date: "12 Dec 2026", versions: ["1.2.1","1.2.0","1.14.1","1.14","1.13.1","1.13"], notes: [
+    "Banners added to Me profiles, with photo upload.",
+    "Tap a player to view their profile.",
+    "Cloud save added with your transfer code.",
+    "\u269c\ufe0f Half-Million title added.",
+    "Titles added — wear a quiet line under your name.",
+    "Score graph, stats tiles and days-played calendar in Me \u203a Stats.",
+    "Monthly and yearly Unwrapped added.",
+    "Christmas unlockables added for December.",
+    "Me home redesigned with cards.",
+    "Layout fills tall screens; small screens fit better.",
+    "Smoother play on older phones.",
+    "D-pad keeps its colour at every level.",
+    "Christmas garland drapes over the board.",
+    "Bug fixes."
+  ] },
+  { date: "11 Dec 2026", versions: ["1.12","1.11","1.9","1.8","1.7"], notes: [
+    "Transfer codes added in Settings.",
+    "Weekly Top 15 keeps one record per person.",
+    "History added in Me — your last 50 Normal games.",
+    "Scores moved to our own backend.",
+    "Update banner added for new versions.",
+    "High scores save automatically.",
+    "Bug fixes."
+  ] },
+  { date: "7 Dec 2026", versions: ["1.6","1.5.3","1.5.2","1.5.1","1.5"], notes: [
+    "Installable app with offline play and a purple T icon.",
+    "Weekend Team Duel spin wheel added.",
+    "Player Level, XP and wardrobe unlocks added.",
+    "Co-op mode added.",
+    "Boss Hard Mode added.",
+    "Beating a boss unlocks its background.",
+    "Seasonal decorations follow the calendar.",
+    "Chinese New Year bosses and unlockables added for 1 Jan 2027.",
+    "Top 3 crowns added.",
+    "Bug fixes."
+  ] },
+  { date: "30 Nov 2026", versions: ["1.4.2","1.4.1","1.4","1.3.38","1.3.37"], notes: [
+    "Private Mode added in Settings.",
+    "Name asked on first play.",
+    "Leaderboard history shows past Team Duel results.",
+    "Profile shows win counts.",
+    "Champion frames refreshed.",
+    "Bug fixes."
+  ] },
+  { date: "29 Nov 2026", versions: ["1.3.36","1.3.35","1.3.34","1.3.33","1.3.32","1.3.31","1.3.30","1.3.29","1.3.28","1.3.27","1.3.26","1.3.25","1.3.24","1.3.23","1.3.22","1.3.21","1.3.20","1.3.19","1.3.18","1.3.17","1.3.16","1.3.15","1.3.14","1.3.13","1.3.12"], notes: [
+    "New bosses: Abominable Snowman, Storm Kraken, Sakura Kitsune.",
+    "New bosses: Moras the Mad Scientist, Arctic Mammoth.",
+    "Boss battle music added.",
+    "Boss balancing.",
+    "Season Champion rewards and golden frames added.",
+    "Last Week summary added.",
+    "Button Configuration added in Settings.",
+    "Team Duel teams rotate each season.",
+    "Names claimed per device; profile photos up to 50.",
+    "Credits moved to Settings.",
+    "Bug fixes."
+  ] },
+  { date: "28 Nov 2026", versions: ["1.3.11"], notes: [
+    "Settings panel with all toggles.",
+    "Reset and Start/Pause moved to the left rail.",
+    "Custom profile photos added.",
+    "Controller layout unified across screen sizes.",
+    "Bug fixes."
+  ] }
+];
+function renderPatchNotes(){
+  var body = $("patchNotesBody");
+  body.innerHTML = "";
+  PATCH_HISTORY.forEach(function(group, idx){
+    var wrap = document.createElement("div");
+    /* latest date open by default, older dates collapsed */
+    wrap.className = "pn-group" + (idx === 0 ? " open" : "");
+    var head = document.createElement("button");
+    head.type = "button";
+    head.className = "pn-head";
+    head.setAttribute("aria-expanded", idx === 0 ? "true" : "false");
+    head.setAttribute("aria-controls", "pnCollapse" + idx);
+    var headText = document.createElement("span");
+    headText.className = "pn-head-text";
+    var date = document.createElement("span");
+    date.className = "pn-date";
+    date.textContent = group.date;
+    headText.appendChild(date);
+    head.appendChild(headText);
+    var chevron = document.createElement("span");
+    chevron.className = "pn-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.textContent = "\u203a";
+    head.appendChild(chevron);
+    wrap.appendChild(head);
+    var collapse = document.createElement("div");
+    collapse.className = "pn-collapse";
+    collapse.id = "pnCollapse" + idx;
+    var inner = document.createElement("div");
+    inner.className = "pn-collapse-inner";
+    var ul = document.createElement("ul");
+    ul.className = "cl-list";
+    group.notes.forEach(function(note){
+      var li = document.createElement("li");
+      li.textContent = note;
+      ul.appendChild(li);
+    });
+    inner.appendChild(ul);
+    collapse.appendChild(inner);
+    wrap.appendChild(collapse);
+    head.addEventListener("click", function(){
+      var scroll = body.scrollTop;
+      var open = wrap.classList.toggle("open");
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      body.scrollTop = scroll; /* toggling never jumps the scroll */
+      if (soundOn) sfx.ui();
+    });
+    body.appendChild(wrap);
+  });
+}
+var othersOpen = false;
+function openOthers(){
+  if (othersOpen) return;
+  othersOpen = true;
+  if (state === "playing") togglePause(true);
+  $("othersBackdrop").hidden = false;
+  $("othersPanel").hidden = false;
+}
+function closeOthers(){
+  if (!othersOpen) return;
+  othersOpen = false;
+  $("othersBackdrop").hidden = true;
+  $("othersPanel").hidden = true;
+}
+var patchNotesOpen = false;
+function openPatchNotes(){
+  if (patchNotesOpen) return;
+  patchNotesOpen = true;
+  renderPatchNotes();
+  if (state === "playing") togglePause(true);
+  $("patchNotesBackdrop").hidden = false;
+  $("patchNotesPanel").hidden = false;
+  $("patchNotesBody").scrollTop = 0;
+}
+function closePatchNotes(){
+  if (!patchNotesOpen) return;
+  patchNotesOpen = false;
+  $("patchNotesBackdrop").hidden = true;
+  $("patchNotesPanel").hidden = true;
+  if (soundOn) sfx.ui();
+}
+var othersBtnEl = $("othersBtn");
+if (othersBtnEl) othersBtnEl.addEventListener("click", function(){
+  if (soundOn) sfx.ui();
+  if (settingsOpen) closeSettings();
+  openOthers();
+});
+$("othersClose").addEventListener("click", function(){ closeOthers(); if (soundOn) sfx.ui(); });
+$("othersBackdrop").addEventListener("click", function(){ closeOthers(); });
+$("othersBack").addEventListener("click", function(){
+  closeOthers();
+  if (soundOn) sfx.ui();
+  openSettings();
+});
+var patchNotesBtnEl = $("patchNotesBtn");
+if (patchNotesBtnEl) patchNotesBtnEl.addEventListener("click", function(){
+  if (soundOn) sfx.ui();
+  closeOthers();
+  openPatchNotes();
+});
+$("patchNotesClose").addEventListener("click", closePatchNotes);
+$("patchNotesBackdrop").addEventListener("click", closePatchNotes);
+$("patchNotesBack").addEventListener("click", function(){
+  closePatchNotes();
+  openOthers();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Escape") return;
+  if (patchNotesOpen) closePatchNotes();
+  else if (othersOpen) closeOthers();
+});
 /* ================= credits =================
    Every credit in the game lives in this one popup — the main
    theme and all eight boss battle tracks — opened from the
@@ -20223,7 +20789,8 @@ var creditsBtnEl = $("creditsBtn");
 if (creditsBtnEl){
   creditsBtnEl.addEventListener("click", function(){
     if (soundOn) sfx.ui();
-    if (settingsOpen) closeSettings(); /* the entry lives in Settings — swap panels, don't stack them */
+    if (settingsOpen) closeSettings(); /* the entry lives in Settings > Others — swap panels, don't stack them */
+    if (typeof othersOpen !== "undefined" && othersOpen) closeOthers();
     openCredits();
   });
 }
@@ -20722,7 +21289,13 @@ var inboxMessages = [];      /* last GET /inbox payload, newest first as sent */
 var vsAvailable = true;      /* false once an endpoint 404s (pre-deploy) */
 var vsToastCurrent = null;   /* message id of the popup toast on screen */
 var vsConfirmOpponent = "";  /* who the confirm popup is challenging */
-var vsState = { wins:0, counted:[], active:{}, pending:null, seenToasts:[], revealed:[] };
+var vsState = { wins:0, counted:[], active:{}, pending:null, seenToasts:[], seenToastKeys:[], revealed:[] };
+/* 1.4.0 feature flags (from GET /inbox): default everything on, so
+   a pre-deploy backend (no flags field) changes nothing */
+var featureFlags = { vs:true, duel:true, coop:true, inbox:true, boss:true };
+var featureFlagsKnown = false;
+var adminPlayersCache = null; /* last GET /admin/players list, or null = not loaded/unavailable */
+var currentNotice = null;     /* { id, text, updated_at } or null */
 function vsLoad(){
   try{
     var s = JSON.parse(localStorage.getItem(LS_VS) || "null");
@@ -20732,6 +21305,7 @@ function vsLoad(){
       vsState.active = (s.active && typeof s.active === "object") ? s.active : {};
       vsState.pending = (s.pending && s.pending.id) ? s.pending : null;
       vsState.seenToasts = Array.isArray(s.seenToasts) ? s.seenToasts.slice(-200) : [];
+      vsState.seenToastKeys = Array.isArray(s.seenToastKeys) ? s.seenToastKeys.slice(-200) : [];
       vsState.revealed = Array.isArray(s.revealed) ? s.revealed.slice(-200) : [];
     }
   }catch(e){ /* fresh Vs state — wins re-sync from the profile field */ }
@@ -20774,7 +21348,8 @@ function vsApi(method, path, body){
     return Promise.resolve({ ok:false, status:0, code:"no_backend", data:null });
   var headers = cloudSaveHeaders();
   if (!headers) headers = { "Content-Type":"application/json", "X-Tetoris-Device":getDeviceId() };
-  if (path.indexOf("/broadcast") === 0){
+  tetorisVersionHeader(headers);
+  if (path.indexOf("/broadcast") === 0 || path.indexOf("/admin/") === 0){
     try{
       var ownerKey = localStorage.getItem(LS_OWNER_KEY);
       if (ownerKey) headers["X-Tetoris-Owner-Key"] = ownerKey;
@@ -20985,7 +21560,8 @@ function vsUnreadCount(){
 function updateInboxBadge(){
   var badge = $("inboxBadge"), btn = $("inboxBtn");
   var n = vsUnreadCount();
-  if (badge){ badge.textContent = n > 9 ? "9+" : String(n); badge.hidden = n === 0; }
+  /* 1.4.0: a plain red dot — no numbers on the rail bell */
+  if (badge){ badge.textContent = ""; badge.hidden = n === 0; }
   if (btn) btn.setAttribute("aria-label", n ? "Inbox — " + n + " unread" : "Inbox");
 }
 /* loading feedback for Vs actions: disable + spinner + label on
@@ -21052,7 +21628,7 @@ function renderInbox(){
       when.textContent = model.when;
       main.appendChild(when);
     }
-    if (model.actions.length){
+    if (model.actions.length && featureFlags.vs && featureFlags.inbox){
       var acts = document.createElement("div");
       acts.className = "inbox-acts";
       model.actions.forEach(function(action){
@@ -21105,6 +21681,7 @@ function renderInbox(){
 }
 function openInbox(ev){
   if (inboxOpen) return;
+  if (typeof featureFlags !== "undefined" && !featureFlags.inbox) return;
   inboxOpen = true;
   /* opening-press guard (same as Settings/Me/wheel): bindFastTap
      fires on pointerdown, the backdrop appears under the finger,
@@ -21166,6 +21743,8 @@ function fetchInbox(){
       if (inboxOpen) renderInbox();
       return false;
     }
+    if (res.data && res.data.flags && typeof applyFeatureFlags === "function")
+      applyFeatureFlags(res.data.flags);
     var list = (res.data && (res.data.messages || res.data.inbox)) || [];
     inboxMessages = Array.isArray(list) ? list : [];
     /* an invite whose challenge already resolved (result /
@@ -21240,10 +21819,19 @@ function vsToastSuppressed(m){
         || m.type === "challenge_expired")
     && vsState.revealed.indexOf(m.payload.challenge_id) !== -1);
 }
+/* same announcement re-sent under a fresh id (e.g. a duel
+   announcement) must not toast twice — the inbox row still lands */
+function vsToastKey(m){
+  var t = vsToastModel(m);
+  var when = vsParseTime(m && m.created_at);
+  var day = isFinite(when) ? new Date(when).toDateString() : "";
+  return (m.type || "") + "|" + t.title + "|" + t.text + "|" + day;
+}
 function vsNextToast(){
   for (var i = 0; i < inboxMessages.length; i++){
     var m = inboxMessages[i];
     if (m && !m.read_at && vsState.seenToasts.indexOf(m.id) === -1
+        && (vsState.seenToastKeys || []).indexOf(vsToastKey(m)) === -1
         && !vsToastSuppressed(m)) return m;
   }
   return null;
@@ -21254,8 +21842,25 @@ function vsNextToast(){
    (or Open / Later) is tapped — Later leaves it in the inbox. */
 function pumpVsToasts(){
   if (vsToastCurrent) return;
+  if (typeof featureFlags !== "undefined" && !featureFlags.inbox) return;
   if (typeof state !== "undefined" && (state === "playing" || state === "paused")) return;
   if (inboxOpen) return;
+  /* What's new first, inbox toast after: never toast over (or
+     before) a startup popup — Last Week / What's new / Unwrapped
+     take their turn, then the toast pumps on close. The changelog
+     counts as pending from the moment a newer version is unseen,
+     so an early inbox fetch can't jump the queue. */
+  if (typeof startupPopupActive !== "undefined" && startupPopupActive) return;
+  if (typeof startupPopupQueue !== "undefined" && startupPopupQueue.length) return;
+  if (typeof changelogOpen !== "undefined" && changelogOpen) return;
+  if (typeof weeklySummaryOpen !== "undefined" && weeklySummaryOpen) return;
+  if (typeof unwrappedOpen !== "undefined" && unwrappedOpen) return;
+  if (typeof tutorialOpen !== "undefined" && tutorialOpen) return;
+  if (typeof seenVersion === "function" && typeof APP_VERSION !== "undefined"
+      && seenVersion() !== APP_VERSION
+      && typeof tutorialWasSeen === "function" && tutorialWasSeen()
+      && typeof changelogEntriesToShow === "function"
+      && changelogEntriesToShow(seenVersion()).length) return;
   var vov = $("vsOverOverlay");
   if (vov && !vov.hidden) return; /* summary on screen — toasts queue behind it */
   if (typeof profileOpen !== "undefined" && profileOpen) return;
@@ -21267,8 +21872,12 @@ function pumpVsToasts(){
   vsToastCurrent = m.id;
   vsState.seenToasts.push(m.id);
   if (vsState.seenToasts.length > 200) vsState.seenToasts = vsState.seenToasts.slice(-200);
+  vsState.seenToastKeys = vsState.seenToastKeys || [];
+  vsState.seenToastKeys.push(vsToastKey(m));
+  if (vsState.seenToastKeys.length > 200) vsState.seenToastKeys = vsState.seenToastKeys.slice(-200);
   vsSave();
   var t = vsToastModel(m);
+  if ((!featureFlags.vs || !featureFlags.inbox) && t.primary === "Play now") t.primary = "Open";
   var box = $("vsToast");
   if (!box){ vsToastCurrent = null; return; }
   $("vsToastTitle").textContent = t.title;
@@ -21301,6 +21910,7 @@ function hideVsToast(){
 /* ---------- challenge flow ---------- */
 function vsProfileState(name){
   var key = String(name || "").toLowerCase();
+  if (!featureFlags.vs || !featureFlags.inbox) return { kind:"none" }; /* Vs/Inbox off — no Challenge buttons */
   if (!name || (myName && myName.toLowerCase() === key)) return { kind:"none" };
   if (typeof isPrivate === "function" && isPrivate()) return { kind:"none" };
   for (var i = 0; i < inboxMessages.length; i++){
@@ -21370,6 +21980,7 @@ function renderVsProfileAction(prof){
 }
 var vsConfirmRestore = null;
 function openVsConfirm(name, restore){
+  if (!featureFlags.vs || !featureFlags.inbox){ if (restore) restore(); return; }
   vsConfirmOpponent = cleanChampionName(name);
   if (!vsConfirmOpponent){ if (restore) restore(); return; }
   vsConfirmRestore = restore || null;
@@ -21739,7 +22350,453 @@ function vsCardSummary(){
              + (waiting ? waiting + (waiting === 1 ? " challenge waiting" : " challenges waiting")
                         : "No challenges waiting") };
 }
+/* ---------- 1.4.0: feature flags, notice, admin tools ----------
+   Backend contracts (built in parallel; every call degrades
+   quietly against the 1.3.1 backend — Admin sections show a
+   clean "Not available yet.", the game never notices):
+   GET /admin/players (owner) -> { players:[{name,last_seen,version}] }
+   GET /notice -> { notice:{id,text,updated_at}|null }
+   POST /admin/banner {text} (owner) set/clear the notice
+   POST /broadcast {text, recipient?} direct when recipient given
+   GET /inbox gains flags {vs,duel,coop,inbox,boss}
+   GET /admin/health (owner) -> counts etc.
+   POST /admin/flags {vs,duel,coop,inbox,boss} (owner)
+   Normal is always on — there is no switch for it. */
+var FEATURE_FLAG_KEYS = ["vs","duel","coop","inbox","boss"];
+var FEATURE_FLAG_LABELS = { vs:"Vs", duel:"Team Duel", coop:"Co-op",
+                            inbox:"Inbox / Broadcast", boss:"Boss mode" };
+function normalizeFeatureFlags(raw){
+  var out = { vs:true, duel:true, coop:true, inbox:true, boss:true };
+  if (!raw || typeof raw !== "object") return out;
+  FEATURE_FLAG_KEYS.forEach(function(k){
+    if (raw[k] !== undefined && raw[k] !== null) out[k] = !!raw[k];
+  });
+  /* tolerate the earlier broadcast naming for the inbox switch */
+  if ((raw.inbox === undefined || raw.inbox === null)
+      && raw.broadcast !== undefined && raw.broadcast !== null)
+    out.inbox = !!raw.broadcast;
+  return out;
+}
+function applyFeatureFlags(raw){
+  featureFlags = normalizeFeatureFlags(raw);
+  featureFlagsKnown = true;
+  /* Off-states are clean and poll-applied, no refresh needed;
+     in-flight runs (Vs / duel / co-op / boss) are untouched and
+     finish as normal — only the doors close. Normal always on. */
+  var duelBtn = $("duelBtn");
+  if (duelBtn) duelBtn.hidden = !featureFlags.duel;
+  var duelOpt = $("modeOptDuel");
+  if (duelOpt) duelOpt.hidden = !featureFlags.duel;
+  var coopOpt = $("modeOptCoop");
+  if (coopOpt) coopOpt.hidden = !featureFlags.coop;
+  var bossOpt = $("modeOptBoss");
+  if (bossOpt) bossOpt.hidden = !featureFlags.boss;
+  var normalOpt = $("modeOptNormal");
+  if (normalOpt) normalOpt.hidden = false; /* Normal is always on */
+  var inboxBtn = $("inboxBtn");
+  if (inboxBtn) inboxBtn.hidden = !featureFlags.inbox;
+  if (!featureFlags.inbox){
+    if (inboxOpen) closeInbox();
+    if (vsToastCurrent) hideVsToast();
+  }
+  if (!featureFlags.boss && typeof bossPickerOpen !== "undefined" && bossPickerOpen
+      && typeof closeBossSelector === "function") closeBossSelector();
+  if (typeof syncBroadcastComposer === "function") syncBroadcastComposer();
+  if (typeof profileOpen !== "undefined" && profileOpen
+      && typeof profileProf !== "undefined" && profileProf)
+    renderVsProfileAction(profileProf);
+  if (inboxOpen) renderInbox();
+  if (typeof wdOpen !== "undefined" && wdOpen
+      && typeof wdSection !== "undefined" && wdSection === "home"
+      && typeof renderWardrobe === "function") renderWardrobe();
+  if (typeof modePickerOpen !== "undefined" && modePickerOpen
+      && typeof renderModePicker === "function") renderModePicker();
+  if (typeof adminOpen !== "undefined" && adminOpen
+      && typeof adminSection !== "undefined" && adminSection === "flags")
+    renderAdminFlags();
+  var home = $("adminHomeFlagsStatus");
+  if (home){
+    var off = FEATURE_FLAG_KEYS.filter(function(k){ return !featureFlags[k]; });
+    home.textContent = off.length
+      ? "Off: " + off.map(function(k){ return FEATURE_FLAG_LABELS[k]; }).join(", ")
+      : "All on";
+  }
+  return featureFlags;
+}
+/* relative "last played" for Admin › Players — pure for tests */
+function adminRelTime(ts, nowMs){
+  var t = vsParseTime(ts);
+  if (!isFinite(t)) return "—";
+  var now = nowMs || Date.now(), ms = now - t;
+  if (ms < 90000) return "just now";
+  if (ms < 3600000) return Math.floor(ms / 60000) + "m ago";
+  if (ms < 86400000) return Math.floor(ms / 3600000) + "h ago";
+  var d = Math.floor(ms / 86400000);
+  if (d === 1) return "yesterday";
+  if (d < 30) return d + "d ago";
+  return new Date(t).toLocaleDateString("en-SG", { day:"numeric", month:"short" });
+}
+function adminUnavailable(host, text){
+  if (!host) return;
+  host.innerHTML = "";
+  var empty = document.createElement("div");
+  empty.className = "admin-empty";
+  empty.textContent = text || "Not available yet.";
+  host.appendChild(empty);
+}
+function adminLoading(host){
+  if (!host) return;
+  host.innerHTML = "";
+  var empty = document.createElement("div");
+  empty.className = "admin-empty";
+  empty.textContent = "Loading…";
+  host.appendChild(empty);
+}
+/* ---------- Admin › Players (read-only) ---------- */
+function renderAdminPlayers(players){
+  var host = $("adminPlayersList");
+  if (!host) return;
+  host.innerHTML = "";
+  if (!players || !players.length){ adminUnavailable(host, "No players yet."); return; }
+  players.forEach(function(pl){
+    var row = document.createElement("div");
+    row.className = "admin-player-row";
+    var name = document.createElement("span");
+    name.className = "ap-name";
+    name.textContent = cleanChampionName(pl && pl.name) || "—";
+    var meta = document.createElement("span");
+    meta.className = "ap-meta";
+    var seen = pl && (pl.last_seen_at != null ? pl.last_seen_at
+      : (pl.last_seen != null ? pl.last_seen : (pl.lastSeen != null ? pl.lastSeen : pl.last_played)));
+    var ver = pl && (pl.version || pl.app_version);
+    meta.textContent = adminRelTime(seen) + (ver ? " · v" + ver : "");
+    row.appendChild(name);
+    row.appendChild(meta);
+    host.appendChild(row);
+  });
+}
+function loadAdminPlayers(quiet){
+  if (!isOwnerAdmin()) return Promise.resolve(false);
+  var host = $("adminPlayersList");
+  if (!quiet && host && !adminPlayersCache) adminLoading(host);
+  return vsApi("GET", "/admin/players").then(function(res){
+    var home = $("adminHomePlayersStatus");
+    if (!res.ok || !res.data || !Array.isArray(res.data.players)){
+      adminPlayersCache = null;
+      if (home) home.textContent = "Not available yet";
+      if (!quiet) adminUnavailable(host);
+      if (typeof syncBroadcastPicker === "function") syncBroadcastPicker();
+      return false;
+    }
+    adminPlayersCache = res.data.players;
+    if (home) home.textContent = adminPlayersCache.length
+      + (adminPlayersCache.length === 1 ? " player" : " players");
+    renderAdminPlayers(adminPlayersCache);
+    if (typeof syncBroadcastPicker === "function") syncBroadcastPicker();
+    return true;
+  });
+}
+/* ---------- maintenance notice strip ---------- */
+var LS_NOTICE_DISMISSED = "tetoris_notice_dismissed";
+function noticeDismissedId(){
+  try{ return localStorage.getItem(LS_NOTICE_DISMISSED) || ""; }catch(e){ return ""; }
+}
+/* pure for tests: show only a real, undismissed notice, and
+   never over a live run — it queues until the run ends/pauses */
+function noticeShouldShow(notice, dismissedId, gameState){
+  if (!notice || !notice.text) return false;
+  if (notice.id != null && String(notice.id) === String(dismissedId)) return false;
+  if (gameState === "playing") return false;
+  return true;
+}
+function pumpNoticeStrip(){
+  var strip = $("noticeStrip");
+  if (!strip) return;
+  var show = noticeShouldShow(currentNotice, noticeDismissedId(),
+    typeof state !== "undefined" ? state : "");
+  if (show) $("noticeText").textContent = String(currentNotice.text);
+  strip.classList.toggle("over-panel",
+    !!document.querySelector(".lb-panel:not([hidden])"));
+  strip.hidden = !show;
+  var home = $("adminHomeMaintenanceStatus");
+  if (home) home.textContent = currentNotice && currentNotice.text
+    ? "Notice showing" : "No notice showing";
+}
+function fetchNotice(){
+  if (!GLOBAL_BACKEND_URL || typeof fetch !== "function") return Promise.resolve(false);
+  var headers = cloudSaveHeaders();
+  if (!headers) headers = { "Content-Type":"application/json", "X-Tetoris-Device":getDeviceId() };
+  tetorisVersionHeader(headers);
+  return fetchWithTimeout(backendBaseUrl() + "/notice",
+    { method:"GET", headers:headers, cache:"no-store" }, 10000).then(function(r){
+    return r.text().then(function(t){
+      var d = null;
+      try{ d = JSON.parse(t); }catch(e){}
+      if (!r.ok){ currentNotice = null; pumpNoticeStrip(); return false; }
+      var n = d && d.notice;
+      currentNotice = (n && n.text)
+        ? { id:n.id, text:String(n.text), updated_at:n.updated_at } : null;
+      pumpNoticeStrip();
+      return true;
+    });
+  }).catch(function(){ return false; /* offline: keep whatever strip state we have */ });
+}
+function loadAdminMaintenance(){
+  var input = $("adminMaintenanceText"), status = $("adminMaintenanceStatus");
+  if (status) status.textContent = "Loading…";
+  fetchNotice().then(function(ok){
+    if (input && document.activeElement !== input)
+      input.value = currentNotice ? currentNotice.text : "";
+    if (status) status.textContent = ok
+      ? (currentNotice ? "This notice is showing now." : "No notice showing.")
+      : "Not available yet.";
+  });
+}
+function setMaintenanceNotice(text){
+  var status = $("adminMaintenanceStatus");
+  var setBtn = $("adminMaintenanceSet"), clearBtn = $("adminMaintenanceClear");
+  var btn = text ? setBtn : clearBtn;
+  var restore = btn ? vsBtnLoading(btn, text ? "Setting…" : "Clearing…",
+    [text ? clearBtn : setBtn]) : null;
+  if (btn && !restore) return;
+  vsApi("POST", "/admin/banner", { text:text }).then(function(res){
+    if (restore) restore();
+    if (!res.ok){
+      if (status) status.textContent = (res.status === 404 || res.status === 503)
+        ? "Not available yet." : "Couldn't save just now — try again in a moment.";
+      return;
+    }
+    if (status) status.textContent = text ? "Notice set." : "Notice cleared.";
+    var n = res.data && res.data.notice;
+    if (n !== undefined){
+      currentNotice = (n && n.text)
+        ? { id:n.id, text:String(n.text), updated_at:n.updated_at } : null;
+      pumpNoticeStrip();
+    } else fetchNotice();
+  });
+}
+/* ---------- Admin › Health ---------- */
+/* clean number rows from whatever the health payload carries —
+   pure for tests; unknown fields are simply left out */
+function healthRows(data, latencyMs, reachable){
+  var rows = [{ k:"Backend", v:reachable ? "Reachable" : "Not available yet" }];
+  if (latencyMs != null && isFinite(latencyMs))
+    rows.push({ k:"Response time", v:Math.round(latencyMs) + " ms" });
+  if (!data || typeof data !== "object") return rows;
+  var counts = (data.counts && typeof data.counts === "object") ? data.counts : data;
+  function num(v){ return v != null && isFinite(+v) ? (+v).toLocaleString("en-US") : null; }
+  var saved = data.record_saved_at != null ? data.record_saved_at
+    : (data.record_updated_at != null ? data.record_updated_at
+    : (data.record_last_saved != null ? data.record_last_saved
+    : (data.last_saved != null ? data.last_saved : data.updated_at)));
+  if (saved != null && isFinite(vsParseTime(saved)))
+    rows.push({ k:"Record last saved", v:adminRelTime(saved) });
+  [["Players","players"],["Messages","messages"],["Unread messages","messages_unread"],
+   ["Open challenges","challenges_open"],["Challenges","challenges"],
+   ["Challenges total","challenges_total"],["Broadcasts","broadcasts"]].forEach(function(pair){
+    var v = num(counts[pair[1]]);
+    if (v != null) rows.push({ k:pair[0], v:v });
+  });
+  var storage = data.storage;
+  var bytes = null;
+  if (storage && typeof storage === "object")
+    bytes = storage.bytes != null ? storage.bytes
+      : (storage.used_bytes != null ? storage.used_bytes : storage.size);
+  else if (data.storage_bytes != null) bytes = data.storage_bytes;
+  else if (data.record_bytes != null) bytes = data.record_bytes;
+  if (bytes != null && isFinite(+bytes)){
+    var b = +bytes;
+    rows.push({ k:"Record size", v:b >= 1048576 ? (b / 1048576).toFixed(1) + " MB"
+      : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B" });
+  } else if (typeof storage === "string" && storage)
+    rows.push({ k:"Record size", v:storage });
+  if (data.worker_version) rows.push({ k:"Worker version", v:String(data.worker_version) });
+  return rows;
+}
+/* one-panel health summary for Admin home (layout F) — pure */
+function healthBytesLabel(bytes){
+  if (bytes == null || !isFinite(+bytes)) return "—";
+  var b = +bytes;
+  return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB"
+    : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B";
+}
+function healthPanelSummary(data, reachable, nowMs){
+  var d = (data && typeof data === "object") ? data : {};
+  var counts = (d.counts && typeof d.counts === "object") ? d.counts : d;
+  function num(v){ return v != null && isFinite(+v) ? (+v).toLocaleString("en-US") : "—"; }
+  var saved = d.record_updated_at != null ? d.record_updated_at
+    : (d.record_saved_at != null ? d.record_saved_at
+    : (d.record_last_saved != null ? d.record_last_saved
+    : (d.last_saved != null ? d.last_saved : d.updated_at)));
+  var bytes = d.record_bytes != null ? d.record_bytes
+    : (d.storage_bytes != null ? d.storage_bytes
+    : (d.storage && typeof d.storage === "object" ? d.storage.bytes : null));
+  return {
+    title: reachable ? "Backend OK" : "Backend unavailable",
+    lastSave: saved != null && isFinite(vsParseTime(saved))
+      ? "Last save " + adminRelTime(saved, nowMs) : "Last save —",
+    players: num(counts.players),
+    open: num(counts.challenges_open != null ? counts.challenges_open : counts.challenges),
+    messages: num(counts.messages),
+    record: healthBytesLabel(bytes)
+  };
+}
+function renderAdminHealthPanel(data, reachable){
+  var sum = healthPanelSummary(data, reachable);
+  var dot = $("adminHealthDot");
+  if (dot) dot.className = "admin-health-dot " + (reachable ? "ok" : "bad");
+  var title = $("adminHealthTitle"); if (title) title.textContent = sum.title;
+  var save = $("adminHealthLastSave"); if (save) save.textContent = sum.lastSave;
+  var pl = $("adminHealthPlayers"); if (pl) pl.textContent = sum.players;
+  var op = $("adminHealthOpen"); if (op) op.textContent = sum.open;
+  var ms = $("adminHealthMessages"); if (ms) ms.textContent = sum.messages;
+  var rc = $("adminHealthRecord"); if (rc) rc.textContent = sum.record;
+}
+function renderAdminHealth(rows){
+  var host = $("adminHealthList");
+  if (!host) return;
+  host.innerHTML = "";
+  rows.forEach(function(r){
+    var row = document.createElement("div");
+    row.className = "admin-health-row";
+    var k = document.createElement("span");
+    k.className = "ah-k"; k.textContent = r.k;
+    var v = document.createElement("span");
+    v.className = "ah-v"; v.textContent = r.v;
+    row.appendChild(k); row.appendChild(v);
+    host.appendChild(row);
+  });
+}
+function loadAdminHealth(quiet){
+  if (!isOwnerAdmin()) return Promise.resolve(false);
+  if (!quiet) adminLoading($("adminHealthList"));
+  var started = (typeof performance !== "undefined" && performance.now)
+    ? performance.now() : Date.now();
+  return vsApi("GET", "/admin/health").then(function(res){
+    var latency = ((typeof performance !== "undefined" && performance.now)
+      ? performance.now() : Date.now()) - started;
+    if (!res.ok){
+      renderAdminHealthPanel(null, false);
+      renderAdminHealth(healthRows(null, latency, false));
+      return false;
+    }
+    renderAdminHealthPanel(res.data, true);
+    renderAdminHealth(healthRows(res.data, latency, true));
+    return true;
+  });
+}
+/* ---------- Admin › Feature switches ---------- */
+var adminFlagsBusy = false;
+function renderAdminFlags(){
+  var host = $("adminFlagsList");
+  if (!host) return;
+  host.innerHTML = "";
+  FEATURE_FLAG_KEYS.forEach(function(k){ var pair = [k, FEATURE_FLAG_LABELS[k]];
+    var row = document.createElement("div");
+    row.className = "admin-flag-row";
+    var name = document.createElement("span");
+    name.className = "af-name";
+    name.textContent = pair[1];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "admin-flag-toggle" + (featureFlagsKnown && featureFlags[pair[0]] ? " on" : "");
+    btn.textContent = adminFlagsBusy ? "…" : (featureFlags[pair[0]] ? "On" : "Off");
+    btn.setAttribute("aria-pressed", featureFlags[pair[0]] ? "true" : "false");
+    btn.setAttribute("aria-label", pair[1] + " " + (featureFlags[pair[0]] ? "on" : "off"));
+    btn.disabled = adminFlagsBusy || !featureFlagsKnown;
+    btn.addEventListener("click", function(){ toggleFeatureFlag(pair[0]); });
+    row.appendChild(name);
+    row.appendChild(btn);
+    host.appendChild(row);
+  });
+  var status = $("adminFlagsStatus");
+  if (status && !adminFlagsBusy)
+    status.textContent = featureFlagsKnown ? "" : "Not available yet.";
+}
+function toggleFeatureFlag(key){
+  if (adminFlagsBusy || !featureFlagsKnown) return;
+  var next = { vs:featureFlags.vs, duel:featureFlags.duel, coop:featureFlags.coop, inbox:featureFlags.inbox, boss:featureFlags.boss };
+  next[key] = !next[key];
+  adminFlagsBusy = true;
+  renderAdminFlags();
+  var status = $("adminFlagsStatus");
+  if (status) status.textContent = "Saving…";
+  vsApi("POST", "/admin/flags", next).then(function(res){
+    adminFlagsBusy = false;
+    if (res.ok){
+      applyFeatureFlags(res.data && res.data.flags ? res.data.flags : next);
+      if (status) status.textContent = "Saved.";
+    } else {
+      renderAdminFlags();
+      if (status) status.textContent = (res.status === 404 || res.status === 503)
+        ? "Not available yet." : "Couldn't save just now — try again in a moment.";
+    }
+    renderAdminFlags();
+    if (status && res.ok) status.textContent = "Saved.";
+  });
+}
 /* ---------- admin broadcast ---------- */
+/* recipient picker: Everyone, or one player (Admin › Players
+   list when loaded, board names otherwise) */
+function broadcastPlayerNames(){
+  var names = [], seen = {};
+  function add(raw){
+    var n = cleanChampionName(raw);
+    if (n && !seen[n.toLowerCase()]){ seen[n.toLowerCase()] = 1; names.push(n); }
+  }
+  if (adminPlayersCache && adminPlayersCache.length)
+    adminPlayersCache.forEach(function(pl){ add(pl && pl.name); });
+  else [globalBoard, allTimeTop, duelEntries].forEach(function(list){
+    (list || []).forEach(function(e){ add(e && e.name); });
+  });
+  return names;
+}
+function syncBroadcastPicker(){
+  var sel = $("adminBroadcastRecipient");
+  if (!sel) return;
+  var keep = sel.value;
+  sel.innerHTML = "";
+  var everyone = document.createElement("option");
+  everyone.value = "";
+  everyone.textContent = "Everyone";
+  sel.appendChild(everyone);
+  broadcastPlayerNames().forEach(function(n){
+    var opt = document.createElement("option");
+    opt.value = n;
+    opt.textContent = n;
+    sel.appendChild(opt);
+  });
+  sel.value = keep;
+  if (sel.value !== keep) sel.value = "";
+  syncBroadcastSendLabel();
+}
+function broadcastRecipient(){
+  var sel = $("adminBroadcastRecipient");
+  return sel ? cleanChampionName(sel.value) : "";
+}
+function syncBroadcastSendLabel(){
+  var recipient = broadcastRecipient();
+  var btn = $("adminBroadcastSend"), input = $("adminBroadcastText");
+  if (btn && !btn.classList.contains("loading"))
+    btn.textContent = recipient ? "Send to " + recipient : "Send to everyone";
+  if (input){
+    input.placeholder = recipient ? "Message " + recipient + "…" : "Message everyone…";
+    input.setAttribute("aria-label", recipient ? "Message " + recipient : "Message everyone");
+  }
+}
+function syncBroadcastComposer(){
+  var composer = $("adminBroadcastComposer"), note = $("adminBroadcastOffNote");
+  if (composer) composer.hidden = !featureFlags.inbox;
+  if (note) note.hidden = !!featureFlags.inbox;
+  syncBroadcastPicker();
+}
+/* pure for tests */
+function broadcastSentLabel(sent, recipient){
+  if (recipient) return "Sent to 1 player";
+  if (sent != null && isFinite(+sent))
+    return "Sent to " + (+sent) + ((+sent) === 1 ? " player" : " players");
+  return "Sent";
+}
 function renderBroadcasts(){
   var host = $("adminBroadcastList");
   if (!host || !isOwnerAdmin()) return;
@@ -21755,8 +22812,12 @@ function renderBroadcasts(){
     var lrc = latest.read_count != null ? latest.read_count : latest.read;
     var ltotal = latest.total != null ? latest.total
       : (latest.recipients != null ? latest.recipients : latest.sent);
-    if (homeStatus) homeStatus.textContent = lrc == null ? "Last sent"
-      : "Last sent · " + (ltotal == null ? lrc + " read" : lrc + "/" + ltotal + " read");
+    var latestRecipient = cleanChampionName(
+      latest.recipient || latest.recipient_name || latest.to || "");
+    if (homeStatus) homeStatus.textContent = latestRecipient
+      ? "Last sent to " + latestRecipient
+      : (lrc == null ? "Last sent"
+        : "Last sent · " + (ltotal == null ? lrc + " read" : lrc + "/" + ltotal + " read"));
     var head = document.createElement("p");
     head.className = "admin-sec-label admin-recent-label";
     head.textContent = "Recent";
@@ -21766,12 +22827,16 @@ function renderBroadcasts(){
       row.className = "admin-broadcast-row";
       var text = document.createElement("span");
       text.className = "bc-text";
-      text.textContent = String((b && b.text) || "");
+      var recipient = b && cleanChampionName(b.recipient || b.recipient_name || b.to || "");
+      text.textContent = (recipient ? "→ " + recipient + " · " : "")
+        + String((b && b.text) || "");
       var read = document.createElement("span");
       read.className = "bc-read";
       var rc = b && (b.read_count != null ? b.read_count : b.read);
       var total = b && (b.total != null ? b.total : (b.recipients != null ? b.recipients : b.sent));
-      read.textContent = rc == null ? "" : (total == null ? rc + " read" : rc + "/" + total + " read");
+      read.textContent = recipient
+        ? (rc != null && +rc >= 1 ? "Read" : "Unread")
+        : (rc == null ? "" : (total == null ? rc + " read" : rc + "/" + total + " read"));
       row.appendChild(text);
       row.appendChild(read);
       host.appendChild(row);
@@ -21781,19 +22846,26 @@ function renderBroadcasts(){
 function sendBroadcast(){
   var input = $("adminBroadcastText"), status = $("adminBroadcastStatus");
   var text = input ? input.value.trim() : "";
+  if (!featureFlags.inbox){
+    if (status) status.textContent = "Inbox / Broadcast is off — turn it on in Feature switches.";
+    return;
+  }
   if (!text){ if (status) status.textContent = "Write a message first."; return; }
+  var recipient = broadcastRecipient();
   var btn = $("adminBroadcastSend");
   var restore = btn ? vsBtnLoading(btn, "Sending…") : null;
   if (btn && !restore) return;
-  vsApi("POST", "/broadcast", { text:text }).then(function(res){
+  var body = { text:text };
+  if (recipient) body.recipient = recipient;
+  vsApi("POST", "/broadcast", body).then(function(res){
     if (restore) restore();
+    syncBroadcastSendLabel();
     if (res.ok){
       var n = res.data && (res.data.sent != null ? res.data.sent
         : (res.data.recipients != null ? res.data.recipients : res.data.total));
       if (status) status.textContent = "";
       if (input) input.value = "";
-      $("adminSentTitle").textContent = n != null
-        ? "Sent to " + n + (n === 1 ? " player" : " players") : "Sent";
+      $("adminSentTitle").textContent = broadcastSentLabel(n, recipient);
       $("adminSentBackdrop").hidden = false;
       renderBroadcasts();
     } else if (status){
@@ -21842,10 +22914,39 @@ if (vsConfirmBackdropEl) vsConfirmBackdropEl.addEventListener("click", function(
 });
 var adminBroadcastSendEl = $("adminBroadcastSend");
 if (adminBroadcastSendEl) adminBroadcastSendEl.addEventListener("click", sendBroadcast);
+var adminBroadcastRecipientEl = $("adminBroadcastRecipient");
+if (adminBroadcastRecipientEl)
+  adminBroadcastRecipientEl.addEventListener("change", syncBroadcastSendLabel);
+var adminMaintenanceSetEl = $("adminMaintenanceSet");
+if (adminMaintenanceSetEl) adminMaintenanceSetEl.addEventListener("click", function(){
+  var input = $("adminMaintenanceText");
+  var text = input ? input.value.trim() : "";
+  if (!text){
+    var status = $("adminMaintenanceStatus");
+    if (status) status.textContent = "Write a notice first — or tap Clear.";
+    return;
+  }
+  setMaintenanceNotice(text);
+});
+var adminMaintenanceClearEl = $("adminMaintenanceClear");
+if (adminMaintenanceClearEl) adminMaintenanceClearEl.addEventListener("click", function(){
+  var input = $("adminMaintenanceText");
+  if (input) input.value = "";
+  setMaintenanceNotice("");
+});
+var noticeDismissEl = $("noticeDismiss");
+if (noticeDismissEl) noticeDismissEl.addEventListener("click", function(){
+  if (currentNotice && currentNotice.id != null){
+    try{ localStorage.setItem(LS_NOTICE_DISMISSED, String(currentNotice.id)); }catch(e){}
+  }
+  pumpNoticeStrip();
+  if (soundOn) sfx.ui();
+});
 window.addEventListener("beforeunload", vsPersistRunScore);
-setTimeout(function(){ vsRecoverPending(); fetchInbox(); }, 1600);
-setInterval(function(){ vsRecoverPending(); fetchInbox(); }, 60000);
+setTimeout(function(){ vsRecoverPending(); fetchInbox(); fetchNotice(); }, 1600);
+setInterval(function(){ vsRecoverPending(); fetchInbox(); fetchNotice(); }, 60000);
 setInterval(pumpVsToasts, 2000);
+setInterval(pumpNoticeStrip, 1000); /* a queued notice appears when the run ends/pauses */
 
 
 /* ================= init ================= */
