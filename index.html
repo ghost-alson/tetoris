@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffd9e2" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#241b22" />
@@ -58,6 +58,13 @@
         }
       }
       html,body{ margin:0; padding:0; overflow-x:clip; }
+      /* zoom lock (1.2.2): an accidental double-tap/pinch on panels,
+         rails or background used to zoom the page, and once zoomed the
+         touch-action:none game surface ate every pinch-out, so only a
+         refresh recovered. manipulation kills double-tap zoom shell-
+         wide; scroll areas keep pan-y so panels still scroll. */
+      body{ touch-action:manipulation; }
+      .wd-body,.uw-body,.transfer-body,.bc-body,.cr-body,.cl-body,.admin-body,.lb-list,.banner-panel{ touch-action:pan-y; }
       /* stop mobile Chrome's font boosting: on large phones with a
          bigger system font size it silently inflates text inside
          narrow boxes, which cropped the score, wrapped button
@@ -129,7 +136,7 @@
       .champion-prompt .cp-sub{ font-size:.78rem; font-weight:700; color:#ffd9e2; margin:3px 0 8px; line-height:1.35; }
       .champion-prompt .cp-row{ display:flex; gap:6px; }
       .champion-prompt input{
-        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:.9rem;
+        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:1rem;
         color:#46302c; background:#fff; border:2px solid var(--accent); border-radius:999px;
         padding:8px 12px; min-height:40px; outline:none;
       }
@@ -317,6 +324,23 @@
       .stats-grid .sg .k{ font-size:.54rem; font-weight:900; letter-spacing:.11em; text-transform:uppercase; color:#ffd9e2; }
       .stats-grid .sg .v{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.08rem; line-height:1.15; }
       .compare-line{ font-size:.78rem; font-weight:800; color:#ffd9e2; line-height:1.4; }
+      /* Vs end screen: the score-vs-score IS the hero (Alson,
+         2026-12-13) — no global/hi/local-best lines, just the two
+         scores big, stat tiles under, Play Normal mode + Inbox. */
+      .vs-scoreboard{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; max-width:284px; }
+      .vs-side{ flex:1 1 0; min-width:0; background:rgba(255,255,255,.10); border:2px solid transparent; border-radius:14px; padding:10px 6px 8px; }
+      .vs-side.win{ border-color:#ffe27a; background:rgba(255,226,122,.16); }
+      .vs-side .vs-name{ font-size:.66rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:#ffd9e2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .vs-side .vs-num{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:clamp(1rem,6vw,1.75rem); white-space:nowrap; overflow:hidden; line-height:1.1; color:#fff; }
+      .vs-side.win .vs-num{ color:#ffe27a; }
+      .vs-mid{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; color:#ffd9e2; flex:0 0 auto; }
+      /* narrow board (320px): sides stack so 7-digit scores stay
+         readable instead of shrinking to nothing */
+      .vs-scoreboard.stacked{ flex-direction:column; gap:4px; }
+      .vs-scoreboard.stacked .vs-side{ width:100%; }
+      #vsOverOverlay .bigbtn{ font-size:1rem; padding:11px 22px; max-width:100%; white-space:nowrap; }
+      #vsOverOverlay .bigbtn:disabled{ opacity:.55; cursor:default; }
+      #vsOverOverlay .bigbtn:disabled:active{ transform:none; }
       /* ---------- new champion celebration banner ---------- */
       .champion-banner{
         background:linear-gradient(135deg,#ffd93d,#ffb52e); color:#5b3a00;
@@ -888,7 +912,7 @@
       }
       .duel-name-row{ display:flex; gap:6px; margin:0 0 10px; }
       .duel-name-row input{
-        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:.9rem;
+        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:1rem;
         color:var(--ink); background:var(--panel); border:2px solid var(--panel-edge); border-radius:999px;
         padding:8px 12px; min-height:40px; outline:none;
       }
@@ -940,7 +964,7 @@
       @media (prefers-color-scheme: dark){ .coop-table tr.me td{ color:var(--accent); } }
       .coop-name-row{ display:flex; gap:8px; margin-bottom:10px; }
       .coop-name-row input{
-        flex:1; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:.95rem;
+        flex:1; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:1rem;
         color:var(--ink); background:var(--panel); border:2px solid var(--panel-edge);
         border-radius:12px; padding:9px 12px;
       }
@@ -1916,7 +1940,7 @@
       .wd-head h2{ font-family:"Baloo 2",sans-serif; font-size:1.3rem; line-height:1.1; margin:0; }
       /* the Me home hero (1.14 redesign): a pink gradient profile
          card — animal, name, the worn title as one quiet line, best
-         score and board rank, the Solo / Team / Boss win counts as
+         score and board rank, the Normal / Team / Boss / Vs win counts as
          number-over-label cells (no emojis — the title carries one),
          and the level XP bar along the bottom */
       .wd-hero{
@@ -1942,8 +1966,8 @@
       .wd-id-side{ flex:0 0 auto; text-align:right; }
       .wd-id-best{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.19rem; line-height:1.05; }
       .wd-id-bestk{ font-size:.58rem; font-weight:900; letter-spacing:.09em; text-transform:uppercase; opacity:.85; }
-      /* the win counts: three cells, number over uppercase label,
-         always all three (0 allowed) so the hero never changes shape */
+      /* the win counts: four cells, number over uppercase label,
+         always all four (0 allowed) so the hero never changes shape */
       .wd-trio{ display:flex; gap:8px; margin-top:11px; }
       .wd-trio-cell{ flex:1 1 0; background:rgba(255,255,255,.30); border-radius:12px; padding:7px 4px; text-align:center; }
       .wd-trio-cell b{ font-family:"Baloo 2",sans-serif; font-size:1rem; display:block; line-height:1.1; }
@@ -2323,7 +2347,7 @@
       .photo-name-row{ margin:0 0 10px; }
       .photo-name-row label{ display:block; font-size:.8rem; font-weight:800; color:var(--muted); margin-bottom:5px; }
       .photo-name-row input{
-        width:100%; box-sizing:border-box; font:inherit; font-weight:700; color:var(--ink);
+        width:100%; box-sizing:border-box; font:inherit; font-size:1rem; font-weight:700; color:var(--ink);
         background:var(--chip); border:2px solid var(--panel-edge); border-radius:12px; padding:9px 12px; min-height:44px;
       }
       .photo-actions{ display:flex; gap:8px; margin-top:10px; }
@@ -2535,11 +2559,10 @@
       .lb-backdrop.admin-backdrop{ z-index:118; }
       .lb-panel.admin-panel{ z-index:122; }
       .admin-body{ overflow-y:auto; padding:2px; }
-      .admin-note{ font-size:.82rem; font-weight:700; color:var(--muted); line-height:1.45; margin:0 2px 10px; text-align:left; }
       .admin-field-label{ font-size:.78rem; font-weight:800; color:var(--muted); margin:8px 2px 4px; text-align:left; }
       .admin-add-row{ display:flex; gap:6px; margin:0 0 8px; }
       .admin-add-row input{
-        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:.9rem;
+        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:1rem;
         color:var(--ink); background:var(--panel); border:2px solid var(--panel-edge); border-radius:999px;
         padding:8px 12px; min-height:40px; outline:none;
       }
@@ -2562,10 +2585,48 @@
       }
       .admin-unblock:active{ transform:scale(.96); }
       .admin-empty{ text-align:center; color:var(--muted); font-weight:800; padding:14px 8px; font-size:.85rem; }
+      /* admin home list + sections (tidy, 2026-12-13): one row per
+         function with a one-line status, sections behind a back
+         arrow like Me; labels only, no explanation paragraphs */
+      .admin-menu{ display:flex; flex-direction:column; gap:10px; }
+      .admin-menurow{
+        display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+        background:var(--chip); border:2px solid var(--panel-edge); border-radius:16px;
+        padding:16px; color:var(--ink); cursor:pointer; font:inherit;
+      }
+      .admin-menurow:active{ transform:scale(.98); }
+      .admin-menurow .admin-menu-ic{ font-size:1.4rem; flex:0 0 auto; }
+      .admin-menurow .admin-menu-tx{ flex:1 1 auto; min-width:0; }
+      .admin-menurow b{ font-family:"Baloo 2",sans-serif; font-size:1.02rem; display:block; }
+      .admin-menurow .admin-menu-sub{ font-size:.8rem; font-weight:700; color:var(--muted); }
+      .admin-menurow .admin-menu-chev{ font-size:1.2rem; color:var(--muted); flex:0 0 auto; }
+      .admin-section[hidden], .admin-home[hidden], #adminBack[hidden]{ display:none; }
+      .admin-sec-label{
+        font-size:.72rem; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
+        color:var(--muted); margin:18px 2px 8px; text-align:left;
+      }
+      .admin-sec-label:first-child{ margin-top:2px; }
+      .admin-recent-label{ margin-top:26px; }
+      .admin-codes-input{
+        width:100%; box-sizing:border-box; font-family:"Nunito",sans-serif; font-weight:800; font-size:1rem;
+        color:var(--ink); background:var(--chip); border:2px solid var(--panel-edge); border-radius:14px;
+        padding:11px 12px; min-height:44px; outline:none; margin-bottom:8px;
+      }
+      .admin-codes-input:focus{ border-color:var(--accent); }
+      .admin-reissue-btn{ width:100%; margin-top:2px; }
+      .admin-sent-backdrop{ position:fixed; inset:0; background:rgba(20,8,18,.62); z-index:150; display:flex; align-items:center; justify-content:center; padding:20px; }
+      .admin-sent-backdrop[hidden]{ display:none; }
+      .admin-sent-sheet{
+        width:100%; max-width:320px; background:var(--panel); color:var(--ink);
+        border:2px solid rgba(229,99,154,.45); border-radius:20px; padding:20px;
+        box-shadow:0 18px 44px rgba(0,0,0,.4); text-align:center;
+      }
+      .admin-sent-sheet h3{ font-family:"Baloo 2",sans-serif; font-size:1.15rem; margin:0 0 14px; }
+      .admin-sent-sheet .vs-btn{ width:100%; }
       /* first-launch name step — reuses the control-choice card shell */
       .name-prompt-row{ display:flex; gap:6px; margin:0 0 6px; }
       .name-prompt-row input{
-        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:.95rem;
+        flex:1 1 auto; min-width:0; font-family:"Nunito",sans-serif; font-weight:800; font-size:1rem;
         color:var(--ink); background:var(--chip); border:2px solid var(--panel-edge); border-radius:999px;
         padding:9px 14px; min-height:44px; outline:none;
       }
@@ -2592,6 +2653,141 @@
       .ws-sec{ margin-top:14px; }
       .ws-gotit{ width:100%; margin-top:14px; flex:0 0 auto; }
 
+      /* ---------- Vs + inbox (1.3.0) ----------
+         The bell rides the left rail with the other round buttons;
+         its badge is the mockup's pink count. Inbox rows follow the
+         mockup: unread is a pink border + wash, NO dot. */
+      .inbox-btn{ position:relative; }
+      .inbox-badge{
+        position:absolute; top:-5px; right:-5px; min-width:19px; height:19px;
+        border-radius:999px; background:#e5639a; color:#fff; font-size:.68rem;
+        font-weight:900; display:flex; align-items:center; justify-content:center;
+        padding:0 5px; border:2px solid var(--panel); line-height:1; z-index:2;
+      }
+      .inbox-badge[hidden]{ display:none; }
+      .lb-backdrop.inbox-backdrop{ z-index:117; }
+      .lb-panel.inbox-panel{ z-index:121; }
+      .inbox-body{ overflow-y:auto; padding:2px; flex:1 1 auto; min-height:0; touch-action:pan-y; }
+      .inbox-empty{ text-align:center; color:var(--muted); font-weight:800; padding:22px 10px; font-size:.88rem; }
+      .inbox-msg{
+        display:flex; gap:11px; background:var(--chip); border:2px solid transparent;
+        border-radius:16px; padding:12px; margin-bottom:10px; position:relative; cursor:pointer;
+        text-align:left;
+      }
+      .inbox-msg.unread{ border-color:rgba(229,99,154,.55); background:rgba(229,99,154,.13); }
+      .inbox-ava{
+        width:42px; height:42px; border-radius:50%; flex:0 0 auto; display:flex;
+        align-items:center; justify-content:center; font-size:1.25rem; line-height:1;
+        background:linear-gradient(135deg,#f49ac1,#e5639a); color:#fff;
+      }
+      .inbox-msg-body{ flex:1 1 auto; min-width:0; padding-right:18px; }
+      .inbox-msg-title{ font-family:"Baloo 2",sans-serif; font-weight:800; line-height:1.25; overflow:hidden; text-overflow:ellipsis; }
+      .inbox-msg-title.win{ color:#2e8b57; }
+      @media (prefers-color-scheme: dark){ .inbox-msg-title.win{ color:#7ee2a8; } }
+      .inbox-msg-title.lose{ color:#c2185b; }
+      @media (prefers-color-scheme: dark){ .inbox-msg-title.lose{ color:#ff9db1; } }
+      .inbox-msg-text{ font-size:.83rem; font-weight:700; color:var(--muted); line-height:1.4; margin-top:1px; overflow-wrap:anywhere; }
+      .inbox-when{ font-size:.68rem; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); opacity:.85; margin-top:5px; }
+      .inbox-x{
+        position:absolute; top:6px; right:8px; width:28px; height:28px; background:none;
+        border:none; color:var(--ink); opacity:.55; font-size:.95rem; cursor:pointer; line-height:1;
+      }
+      .inbox-acts{ display:flex; gap:8px; margin-top:10px; }
+      .vs-btn{
+        flex:1 1 0; border:none; border-radius:999px; padding:9px 8px; min-height:40px;
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.88rem; cursor:pointer;
+        background:#e5639a; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .vs-btn.ghost{ background:var(--panel); color:var(--ink); border:2px solid var(--panel-edge); }
+      .vs-btn:active{ transform:scale(.97); }
+      .vs-btn:disabled{ opacity:.55; cursor:default; }
+      .vs-btn:disabled:active{ transform:none; }
+      /* loading: spinner + label while a challenge request is in
+         flight — issuing/accepting takes a beat, and a dead-looking
+         button invites double-taps (Alson, 2026-12-13). currentColor
+         keeps it right on pink, ghost, dark and light. */
+      .vs-btn.loading{
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        opacity:.85; cursor:default;
+      }
+      .vs-btn.loading::before{
+        content:""; flex:0 0 auto; width:.9em; height:.9em; border-radius:50%;
+        border:2px solid currentColor; border-top-color:transparent;
+        animation:vs-spin .7s linear infinite;
+      }
+      @keyframes vs-spin{ to{ transform:rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce){
+        .vs-btn.loading::before{ animation:none; opacity:.6; }
+      }
+      /* Vs end: spinner while the score submits and the result
+         (opponent score / waiting state) is fetched — that round
+         trip takes a beat and a static screen reads as stuck
+         (Alson, 2026-12-13). */
+      .vs-over-loading{
+        display:flex; align-items:center; justify-content:center; gap:8px;
+        font-weight:800; font-size:.92rem; color:var(--muted); margin:2px 0 10px;
+      }
+      .vs-over-loading[hidden]{ display:none; }
+      .vs-over-loading::before{
+        content:""; flex:0 0 auto; width:.95em; height:.95em; border-radius:50%;
+        border:2px solid currentColor; border-top-color:transparent;
+        animation:vs-spin .7s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce){
+        .vs-over-loading::before{ animation:none; opacity:.6; }
+      }
+      .vs-challenge-btn{ width:100%; margin-bottom:12px; padding:12px; font-size:.98rem; }
+      .vs-waiting-sheet{
+        background:var(--chip); border:2px solid rgba(229,99,154,.4); border-radius:16px;
+        padding:14px; margin-bottom:12px; text-align:left;
+      }
+      .vs-waiting-sheet h3{ font-family:"Baloo 2",sans-serif; font-size:1.08rem; margin:0 0 4px; }
+      .vs-waiting-sheet p{ font-size:.83rem; font-weight:700; color:var(--muted); margin:0; line-height:1.4; }
+      /* the top popup toast — one clean line + actions, over the game */
+      .vs-toast{
+        position:fixed; left:50%; top:calc(64px + env(safe-area-inset-top)); transform:translateX(-50%);
+        width:min(402px, calc(100vw - 24px)); z-index:140;
+        background:var(--panel); color:var(--ink); border:2px solid #e5639a; border-radius:16px;
+        padding:12px 14px; box-shadow:0 14px 34px rgba(0,0,0,.35); text-align:left;
+      }
+      .vs-toast[hidden]{ display:none; }
+      .vs-toast-title{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1rem; line-height:1.3; margin-bottom:10px; overflow:hidden; text-overflow:ellipsis; }
+      .vs-toast-text{ font-size:.84rem; font-weight:700; color:var(--muted); line-height:1.4; margin:-6px 0 10px; overflow-wrap:anywhere; }
+      .vs-toast-text:empty{ display:none; }
+      .vs-toast-acts{ display:flex; gap:8px; }
+      /* challenge confirm — a centred popup over the profile */
+      .vs-confirm-backdrop{ position:fixed; inset:0; background:rgba(20,8,18,.62); z-index:145; display:flex; align-items:center; justify-content:center; padding:20px; }
+      .vs-confirm-backdrop[hidden]{ display:none; }
+      .vs-confirm{
+        width:100%; max-width:340px; background:var(--panel); color:var(--ink);
+        border:2px solid rgba(229,99,154,.45); border-radius:20px; padding:18px;
+        box-shadow:0 18px 44px rgba(0,0,0,.4); text-align:left;
+      }
+      .vs-confirm h3{ font-family:"Baloo 2",sans-serif; font-size:1.15rem; margin:0 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .vs-confirm p{ font-size:.86rem; font-weight:700; color:var(--muted); margin:0 0 14px; line-height:1.45; }
+      .vs-confirm-acts{ display:flex; gap:8px; }
+      /* admin broadcast composer */
+      #adminSectionBroadcast textarea{
+        width:100%; min-height:96px; border-radius:14px; border:2px solid var(--panel-edge);
+        background:var(--chip); color:var(--ink); padding:12px; font:inherit; font-size:1rem;
+        font-weight:700; resize:none; outline:none; box-sizing:border-box;
+      }
+      #adminSectionBroadcast textarea:focus{ border-color:var(--accent); }
+      #adminSectionBroadcast .vs-btn{ width:100%; margin-top:10px; }
+      .admin-broadcast-row{
+        display:flex; align-items:center; gap:10px; background:var(--chip); border-radius:12px;
+        padding:9px 12px; margin-bottom:6px; font-weight:800; font-size:.86rem; text-align:left;
+      }
+      .admin-broadcast-row .bc-text{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .admin-broadcast-row .bc-read{ flex:0 0 auto; font-family:"Baloo 2",sans-serif; color:var(--muted); white-space:nowrap; }
+      @media (max-width:380px){
+        .wd-trio{ gap:6px; }
+        .wd-trio-cell{ padding:7px 2px; }
+        .wd-trio-cell span{ font-size:.54rem; letter-spacing:.04em; }
+        .vs-toast{ top:calc(52px + env(safe-area-inset-top)); }
+        .inbox-acts .vs-btn{ padding:9px 4px; font-size:.82rem; }
+        .inbox-msg{ padding:11px 10px; gap:9px; }
+      }
       /* ---------- responsive ---------- */
       @media (max-width:760px){
         body{ padding:8px 6px calc(10px + env(safe-area-inset-bottom)); }
@@ -3015,10 +3211,11 @@
         <!-- sound icon buttons — top left, beside the playing field -->
         <div class="sound-rail">
           <button class="profile-avatar-btn is-empty" id="profileAvatarBtn" type="button" aria-label="No profile animal picked yet — open Me to pick one" title="Pick your profile animal"><img class="avatar-photo" id="profileAvatarImg" alt="" hidden /><span id="profileAvatarEmoji" aria-hidden="true">👤</span></button>
-          <button class="icon-sound-btn on" id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open settings" title="Settings — music, sound, haptics &amp; controller"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+          <button class="icon-sound-btn on inbox-btn" id="inboxBtn" type="button" aria-haspopup="dialog" aria-label="Inbox" title="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="inbox-badge" id="inboxBadge" hidden>0</span></button>
           <button class="icon-sound-btn on" id="seasonBtn" type="button" aria-pressed="true" aria-label="Toggle festive decorations" title="Festive decorations on"><svg class="season-icon-tree" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2l2.6 3.6h-1.8l3.4 4.7h-2.4l3.6 5h-4.2V21h-2.4v-5.7H6.6l3.6-5H7.8l3.4-4.7H9.4z"/></svg><svg class="season-icon-lantern" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.7 1h.6v1.6h-.6zM9 2.6h6v1.5H9zM12 4.1c-3.9 0-6.4 1.3-6.4 2.9v4.6c0 3.2 2.9 5.8 6.4 5.8s6.4-2.6 6.4-5.8V7c0-1.6-2.5-2.9-6.4-2.9zM9 17.4h6v1.5H9zM11.7 18.9h.6v1.6h-.6zM10.8 20.5h2.4l-.4 2.2h-1.6l-.4-2.2z"/></svg></button>
           <button class="icon-sound-btn on" id="tutorialBtn" type="button" aria-label="Show how to play tutorial" title="How to play — show tutorial">?</button>
           <button class="icon-sound-btn on duel-btn" id="duelBtn" type="button" aria-label="Weekend Team Duel" title="Weekend Team Duel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 3 L14.5 12.5"/><path d="M13 14 L17 10"/><path d="M15.5 13.5 L19 17"/><circle cx="20" cy="18" r="1.1" fill="currentColor" stroke="none"/><path d="M19 3 L9.5 12.5"/><path d="M7 10 L11 14"/><path d="M8.5 13.5 L5 17"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></button>
+          <button class="icon-sound-btn on" id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open settings" title="Settings — music, sound, haptics &amp; controller"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
           <!-- Reset + Start/Pause live on the rail now, below the
                round buttons — out of thumb range during play, and
                still reachable when the controller bar is hidden.
@@ -3188,6 +3385,29 @@
               </div>
               <button class="bigbtn" id="againBtn" type="button">↻ Play again</button>
               <button class="bigbtn alt" id="boardBtnOver" type="button">🏆 Leaderboard</button>
+            </div>
+            <!-- Vs end screen: deliberately NOT the Normal game-over
+                 screen — no Play again (the one attempt is spent).
+                 Title/sub are filled by showVsOver(). -->
+            <div class="overlay" id="vsOverOverlay" hidden>
+              <div class="big" id="vsOverTitle">Challenge sent</div>
+              <div class="vs-scoreboard" aria-label="Vs score">
+                <div class="vs-side" id="vsOverOwnSide"><div class="vs-name" id="vsOverOwnName">You</div><div class="vs-num" id="vsOverScore">0</div></div>
+                <div class="vs-mid">vs</div>
+                <div class="vs-side" id="vsOverOppSide"><div class="vs-name" id="vsOverOppName"></div><div class="vs-num" id="vsOverOppScore">—</div></div>
+              </div>
+              <div class="stats-grid" aria-label="Game stats">
+                <div class="sg"><div class="k">Lines</div><div class="v" id="vsOvLines">0</div></div>
+                <div class="sg"><div class="k">Level</div><div class="v" id="vsOvLevel">1</div></div>
+                <div class="sg"><div class="k">Time</div><div class="v" id="vsOvTime">0:00</div></div>
+                <div class="sg"><div class="k">Best Combo</div><div class="v" id="vsOvCombo">—</div></div>
+                <div class="sg"><div class="k">T-Spins</div><div class="v" id="vsOvTspin">0</div></div>
+                <div class="sg"><div class="k">Pieces</div><div class="v" id="vsOvPieces">0</div></div>
+              </div>
+              <div class="vs-over-loading" id="vsOverLoading" role="status" aria-live="polite" hidden>Checking result…</div>
+              <div class="compare-line" id="vsOverNote"></div>
+              <button class="bigbtn" id="vsPlayNormalBtn" type="button">▶ Play Normal mode</button>
+              <button class="bigbtn alt" id="vsOverInboxBtn" type="button">📥 Inbox</button>
             </div>
           </div>
           <!-- board frame decoration (wardrobe) — vines, neon, bamboo or gold -->
@@ -3386,9 +3606,10 @@
           </div>
         </div>
         <div class="wd-trio">
-          <div class="wd-trio-cell"><b id="wdTrioSolo">0</b><span>Solo</span></div>
+          <div class="wd-trio-cell"><b id="wdTrioSolo">0</b><span>Normal</span></div>
           <div class="wd-trio-cell"><b id="wdTrioTeam">0</b><span>Team</span></div>
           <div class="wd-trio-cell"><b id="wdTrioBoss">0</b><span>Boss</span></div>
+          <div class="wd-trio-cell"><b id="wdTrioVs">0</b><span>Vs</span></div>
         </div>
         <div class="wd-hero-xp" id="wdIdLevel">
           <div class="wd-hero-xp-row">
@@ -3455,6 +3676,42 @@
       </div>
       <div id="profileBody"></div>
     </section>
+
+    <!-- inbox (1.3.0) — Vs invites, results, broadcasts, system
+         messages. Unread rows carry a pink border + wash, no dot;
+         tapping a row marks it read, ✕ dismisses the ones with no
+         action left. Rendered by renderInbox(). -->
+    <div class="lb-backdrop inbox-backdrop" id="inboxBackdrop" hidden></div>
+    <section class="lb-panel inbox-panel" id="inboxPanel" hidden role="dialog" aria-modal="true" aria-labelledby="inboxTitle">
+      <div class="lb-head">
+        <h2 id="inboxTitle">Inbox</h2>
+        <button class="lb-close" id="inboxClose" type="button" aria-label="Close inbox">✕</button>
+      </div>
+      <div class="inbox-body" id="inboxBody"></div>
+    </section>
+
+    <!-- Vs popup toast — one clean line over the game; queued until
+         game over when a run is live, Later leaves it in the inbox -->
+    <div class="vs-toast" id="vsToast" hidden role="status">
+      <div class="vs-toast-title" id="vsToastTitle"></div>
+      <div class="vs-toast-text" id="vsToastText"></div>
+      <div class="vs-toast-acts">
+        <button class="vs-btn" id="vsToastPrimary" type="button">Play now</button>
+        <button class="vs-btn ghost" id="vsToastLater" type="button">Later</button>
+      </div>
+    </div>
+
+    <!-- challenge confirm — a centred popup over the profile -->
+    <div class="vs-confirm-backdrop" id="vsConfirmBackdrop" hidden>
+      <section class="vs-confirm" role="dialog" aria-modal="true" aria-labelledby="vsConfirmTitle">
+        <h3 id="vsConfirmTitle">Challenge?</h3>
+        <p id="vsConfirmText">Same pieces · One attempt · 3 days</p>
+        <div class="vs-confirm-acts">
+          <button class="vs-btn" id="vsConfirmSend" type="button">Send challenge</button>
+          <button class="vs-btn ghost" id="vsConfirmCancel" type="button">Cancel</button>
+        </div>
+      </section>
+    </div>
 
     <!-- weekend duel panel — top-anchored like the leaderboard.
          Live every Friday 00:00 to Sunday 23:59 (device time): pick a
@@ -3953,34 +4210,55 @@
     <div class="lb-backdrop admin-backdrop" id="adminBackdrop" hidden></div>
     <section class="lb-panel admin-panel" id="adminPanel" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle">
       <div class="lb-head">
+        <button class="wd-back" id="adminBack" type="button" aria-label="Back to Admin home" hidden>‹</button>
         <h2 id="adminTitle">Admin</h2>
         <button class="lb-close" id="adminClose" type="button" aria-label="Close admin">✕</button>
       </div>
       <div class="admin-body">
-        <p class="admin-note">Block a player by name and their device is forced into Private Mode — nothing they play reaches the shared board, the Team Duel or the photo list, and they can't turn it off. Their device ID is captured from their existing rows, so renaming alone doesn't escape it. You can also block a device ID directly, for a device with no rows to capture from. Unblocking lifts the lock. Blocks are a family-trust control, not security: the list lives in the shared record, so it keeps casual players honest rather than locking anyone out for real.</p>
-        <div class="admin-add-row">
-          <input type="text" id="adminBlockName" maxlength="16" autocomplete="off" placeholder="Name to block" aria-label="Name to block" />
-          <button class="admin-add-btn" id="adminBlockAdd" type="button">Block</button>
+        <div class="admin-home" id="adminHome">
+          <div class="admin-menu">
+            <button class="admin-menurow" type="button" data-admin-section="broadcast"><span class="admin-menu-ic" aria-hidden="true">📣</span><span class="admin-menu-tx"><b>Broadcast</b><span class="admin-menu-sub" id="adminHomeBroadcastStatus">Message everyone</span></span><span class="admin-menu-chev" aria-hidden="true">›</span></button>
+            <button class="admin-menurow" type="button" data-admin-section="blocked"><span class="admin-menu-ic" aria-hidden="true">🚫</span><span class="admin-menu-tx"><b>Blocked players</b><span class="admin-menu-sub" id="adminHomeBlockedStatus">None blocked</span></span><span class="admin-menu-chev" aria-hidden="true">›</span></button>
+            <button class="admin-menurow" type="button" data-admin-section="codes"><span class="admin-menu-ic" aria-hidden="true">🔑</span><span class="admin-menu-tx"><b>Transfer codes</b><span class="admin-menu-sub">Reissue a player's code</span></span><span class="admin-menu-chev" aria-hidden="true">›</span></button>
+          </div>
         </div>
-        <p class="admin-field-label" id="adminDeviceLabel">Block by device ID</p>
-        <div class="admin-add-row">
-          <input type="text" id="adminBlockDevice" maxlength="64" autocomplete="off" spellcheck="false" placeholder="123e4567-e89b-12d3-a456-426614174000" aria-labelledby="adminDeviceLabel" />
-          <button class="admin-add-btn" id="adminBlockDeviceAdd" type="button">Block</button>
+        <div class="admin-section" id="adminSectionBroadcast" hidden>
+          <textarea id="adminBroadcastText" maxlength="280" placeholder="Message everyone…" aria-label="Message everyone"></textarea>
+          <button class="vs-btn" id="adminBroadcastSend" type="button">Send to everyone</button>
+          <p class="admin-status" id="adminBroadcastStatus" role="status"></p>
+          <div id="adminBroadcastList"></div>
         </div>
-        <p class="admin-field-label" id="adminReissueLabel">Reissue a transfer code</p>
-        <div class="admin-add-row">
-          <input type="text" id="adminReissueName" maxlength="16" autocomplete="off" placeholder="Player name" aria-labelledby="adminReissueLabel" />
-          <button class="admin-add-btn" id="adminReissueBtn" type="button">Reissue</button>
+        <div class="admin-section" id="adminSectionBlocked" hidden>
+          <p class="admin-sec-label" id="adminNameLabel">Block by name</p>
+          <div class="admin-add-row">
+            <input type="text" id="adminBlockName" maxlength="16" autocomplete="off" placeholder="Name" aria-labelledby="adminNameLabel" />
+            <button class="admin-add-btn" id="adminBlockAdd" type="button">Block</button>
+          </div>
+          <p class="admin-sec-label" id="adminDeviceLabel">Block by device ID</p>
+          <div class="admin-add-row">
+            <input type="text" id="adminBlockDevice" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Device ID" aria-labelledby="adminDeviceLabel" />
+            <button class="admin-add-btn" id="adminBlockDeviceAdd" type="button">Block</button>
+          </div>
+          <p class="admin-sec-label">Blocked</p>
+          <p class="admin-status" id="adminStatus" role="status"></p>
+          <div id="adminList"></div>
         </div>
-        <div class="admin-add-row">
-          <input type="password" id="adminReissueKey" autocomplete="off" placeholder="Owner key (set on the server)" aria-label="Owner key" />
+        <div class="admin-section" id="adminSectionCodes" hidden>
+          <p class="admin-sec-label" id="adminReissueLabel">Reissue a code</p>
+          <input class="admin-codes-input" type="text" id="adminReissueName" maxlength="16" autocomplete="off" placeholder="Player name" aria-labelledby="adminReissueLabel" />
+          <input class="admin-codes-input" type="password" id="adminReissueKey" autocomplete="off" placeholder="Owner key" aria-label="Owner key" />
+          <button class="vs-btn admin-reissue-btn" id="adminReissueBtn" type="button">Reissue</button>
+          <p class="admin-status" id="adminReissueStatus" role="status"></p>
+          <p class="admin-status" id="adminReissueResult" role="status" hidden></p>
         </div>
-        <p class="admin-note">Reissuing kills the player's old code at once and shows a fresh one here to hand over — they enter it in Settings. The owner key is checked on the server; this panel on its own proves nothing.</p>
-        <p class="admin-status" id="adminReissueResult" role="status" hidden></p>
-        <p class="admin-status" id="adminStatus" role="status"></p>
-        <div id="adminList"></div>
       </div>
     </section>
+    <div class="admin-sent-backdrop" id="adminSentBackdrop" hidden>
+      <div class="admin-sent-sheet" role="alertdialog" aria-labelledby="adminSentTitle">
+        <h3 id="adminSentTitle">Sent</h3>
+        <button class="vs-btn" id="adminSentOk" type="button">OK</button>
+      </div>
+    </div>
 
     <!-- transfer code — opened from the Transfer code entry in
          Settings, between Button Configuration and Credits. The
@@ -4192,7 +4470,7 @@ function clearPausedSnapshot(){
   if (offer) offer.hidden = true;
 }
 function savePausedSnapshot(){
-  if (duelMode || bossMode || coopMode) return; /* duels, boss runs and co-op turns are session-only — never saved */
+  if (duelMode || bossMode || coopMode || (typeof vsMode !== "undefined" && vsMode)) return; /* duels, boss, Vs runs and co-op turns are session-only — never saved */
   if (state !== "paused" || !board || !current) return;
   try{
     var snap = {
@@ -4325,6 +4603,7 @@ function restorePausedSnapshot(){
   var s = pendingResumeSnapshot || loadPausedSnapshot();
   if (!s) return;
   duelMode = false; duelRng = null; duelRunTeam = ""; duelRunName = ""; duelStartPending = false;
+  if (typeof vsMode !== "undefined"){ vsMode = false; vsRng = null; vsRun = null; vsStartPending = false; }
   bossMode = false; bossStartPending = false; bossShot = null; bossBeamShots = []; bossPendingWin = false;
   resetMadScientist();
   snowShots = []; resetBossDeadlines(); /* a resumed Normal game starts clean — no boss clock survives into it */
@@ -4796,7 +5075,7 @@ var CLOUD_SAVE_SCHEMA = 1;
 var CLOUD_SAVE_KEYS = [
   "tetoris_stats", "tetoris_history", "tetoris_style", "tetoris_xp",
   "tetoris_monthly", "tetoris_cny", "tetoris_xmas",
-  "tetoris_boss_beaten", "tetoris_boss_hard_beaten", "tetoris_duel_my",
+  "tetoris_boss_beaten", "tetoris_boss_hard_beaten", "tetoris_duel_my", "tetoris_vs",
   "tetoris_local_hi", "tetoris_my_photo", "tetoris_banner",
   "tetoris_btncfg", "tetoris_control_choice", "tetoris_haptics",
   "tetoris_season", "tetoris_hard_mode", "tetoris_wheel_mod",
@@ -5065,7 +5344,7 @@ function checkCloudSave(){
    The server checks the owner key; the panel alone is not proof
    of anything (see the note in the panel). */
 function adminReissueCode(){
-  var status = $("adminStatus");
+  var status = $("adminReissueStatus");
   var out = $("adminReissueResult");
   var name = cleanChampionName($("adminReissueName").value);
   var key = $("adminReissueKey").value.trim();
@@ -7317,17 +7596,40 @@ function normalizeTopList(list, cap, onePerIdentity){
     out.push(o);
   });
   out.sort(function(a, b){ return b.score - a.score; });
-  /* the all-time top 3 passes onePerIdentity: one BEST entry
-     per device (legacy entries: one best per name,
-     case-insensitive), so one device can never hold more
-     than one of the three spots, whatever names it used */
+  /* onePerIdentity (all-time top 3, archived podiums): one BEST
+     entry per PERSON. A person is matched by device id OR by
+     name (case-insensitive) — the union of both, so a legacy
+     no-device row under a name collapses with that name's
+     device row (ghost. 635,486 + legacy ghost. 289,496 in the
+     all-time list), and one device under two names still holds
+     one spot. Best-first order keeps the highest score; a
+     dropped duplicate still donates any profile fields the
+     kept row lacks, and fresher profile fields (higher XP)
+     win, so collapsing never rolls a profile backwards. */
   if (onePerIdentity){
-    var kept = {};
-    out = out.filter(function(e){
-      var id = entryCapIdentity(e);
-      if (kept[id]) return false;
-      kept[id] = 1;
-      return true;
+    var parent = out.map(function(_, i){ return i; });
+    var find = function(i){ while (parent[i] !== i){ parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+    var byKey = {};
+    out.forEach(function(e, i){
+      ["n:" + e.name.toLowerCase(), e.d ? "d:" + e.d : ""].forEach(function(k){
+        if (!k) return;
+        if (byKey[k] !== undefined){ var a = find(i), b = find(byKey[k]); if (a !== b) parent[Math.max(a, b)] = Math.min(a, b); }
+        else byKey[k] = i;
+      });
+    });
+    var keptByRoot = {};
+    out = out.filter(function(e, i){
+      var root = find(i);
+      var kept = keptByRoot[root];
+      if (!kept){ keptByRoot[root] = e; return true; }
+      if (!kept.d && e.d) kept.d = e.d;
+      if (!kept.a && e.a) kept.a = e.a;
+      if (!kept.tt && e.tt) kept.tt = e.tt;
+      if ((e.xp || 0) > (kept.xp || 0)){
+        if (e.lvl) kept.lvl = e.lvl;
+        copyProfileFields(kept, e);
+      } else copyProfileFields(kept, e, true);
+      return false;
     });
   }
   return out.slice(0, cap);
@@ -7346,8 +7648,8 @@ function normalizeWinners(list){
     if (!w) return;
     var wk = typeof w.w === "string" ? w.w : (typeof w.week === "string" ? w.week : "");
     if (!/^\d{4}-W\d{2}$/.test(wk)) return;
-    var pool = normalizeTopList((w.top != null ? w.top : w.entries || []).concat(w.extra || []), 5);
-    if (byWeek[wk]) pool = normalizeTopList(byWeek[wk].top.concat(byWeek[wk].extra || [], pool), 5);
+    var pool = normalizeTopList((w.top != null ? w.top : w.entries || []).concat(w.extra || []), 5, true);
+    if (byWeek[wk]) pool = normalizeTopList(byWeek[wk].top.concat(byWeek[wk].extra || [], pool), 5, true);
     if (!pool.length) return;
     var entry = { week:wk, top:pool.slice(0, 3) };
     if (pool.length > 3) entry.extra = pool.slice(3, 5);
@@ -7372,7 +7674,7 @@ function filterWinnersEntry(w, pred){
    plus the next 2 distinct scores as the bench (see normalizeWinners) */
 function archiveWeekInto(winners, weekId, board){
   if (!weekId || !board || !board.length) return winners;
-  var pool = normalizeTopList(board, 5);
+  var pool = normalizeTopList(board, 5, true);
   if (!pool.length) return winners;
   var entry = { week:weekId, top:pool.slice(0, 3) };
   if (pool.length > 3) entry.extra = pool.slice(3, 5);
@@ -7530,11 +7832,25 @@ function normalizeBoard(list, champScore, champName, weekId, champDeviceId){
      that name's best scores, whether the rows carry a device
      id or are legacy rows without one. */
   if (capAppliesForWeek(weekId)){
+    /* one record per PERSON: matched by name or by device id,
+       so one device under two names (or a legacy row beside a
+       device row) still holds a single spot — best first, so
+       the kept row is that person's highest score */
+    var parent = out.map(function(_, i){ return i; });
+    var find = function(i){ while (parent[i] !== i){ parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+    var byKey = {};
+    out.forEach(function(e, i){
+      ["n:" + e.name.toLowerCase(), e.d ? "d:" + e.d : ""].forEach(function(k){
+        if (!k) return;
+        if (byKey[k] !== undefined){ var a = find(i), b = find(byKey[k]); if (a !== b) parent[Math.max(a, b)] = Math.min(a, b); }
+        else byKey[k] = i;
+      });
+    });
     var counts = {};
-    out = out.filter(function(e){
-      var key = e.name.toLowerCase();
-      counts[key] = (counts[key] || 0) + 1;
-      return counts[key] <= BOARD_PER_NAME;
+    out = out.filter(function(e, i){
+      var root = find(i);
+      counts[root] = (counts[root] || 0) + 1;
+      return counts[root] <= BOARD_PER_NAME;
     });
   }
   return out.slice(0, BOARD_SIZE);
@@ -7818,7 +8134,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
     if (e.a) o.a = e.a;
     if (e.d) o.d = e.d;
     if (e.tt) o.tt = e.tt;
-    ["lvl", "pf", "bn", "wn", "bs", "te", "bc", "dt", "xp"].forEach(function(k){ if (e[k]) o[k] = e[k]; });
+    ["lvl", "pf", "bn", "wn", "vw", "bs", "te", "bc", "dt", "xp"].forEach(function(k){ if (e[k]) o[k] = e[k]; });
     if (e.tc !== undefined && e.tc !== null) o.tc = e.tc;
     return o;
   }
@@ -7915,7 +8231,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
         if (e.ts) o.ts = e.ts;
         if (e.d) o.d = e.d;
         if (e.tt) o.tt = e.tt;
-        ["lvl", "pf", "bn", "wn", "bs", "te", "bc", "dt", "xp"].forEach(function(k){ if (e[k]) o[k] = e[k]; });
+        ["lvl", "pf", "bn", "wn", "vw", "bs", "te", "bc", "dt", "xp"].forEach(function(k){ if (e[k]) o[k] = e[k]; });
         if (e.tc !== undefined && e.tc !== null) o.tc = e.tc;
         return o;
       });
@@ -8526,8 +8842,9 @@ function titleEarned(t){ return !!t && statVal(t.stat) >= t.need; }
    text, the same pattern as the worn title ("tt"): the equipped
    style picks ("pf" = material|background|frame), the banner
    choice ("bn" = a preset id, or "custom" once an uploaded photo
-   is confirmed on the backend), the Solo/Team/Boss win counts
-   ("wn" = "solo,team,boss"), titles earned ("tc" plus "te", a hex
+   is confirmed on the backend), the Normal/Team/Boss win counts
+   ("wn" = "normal,team,boss"; Vs wins ride separately as "vw" so
+   older builds keep reading wn untouched), titles earned ("tc" plus "te", a hex
    bitmask over the TITLES catalogue order), boss crowns ("bc", a
    hex pair of 8-bit masks — Normal low, Hard high — over
    BOSS_PROFILE order), the current duel team ("dt" =
@@ -8582,6 +8899,11 @@ function parseWinCounts(v){
   if (!clean) return null;
   var p = clean.split(",");
   return { solo:+p[0], team:+p[1], boss:+p[2] };
+}
+/* Vs wins: a plain count, whitelist-validated like the rest */
+function cleanVsWins(v){
+  var n = parseInt(v, 10);
+  return (isFinite(n) && n >= 0 && n <= 9999) ? n : null;
 }
 function cleanTitlesCount(v){
   var n = parseInt(v, 10);
@@ -8671,6 +8993,8 @@ function copyProfileFields(o, e, onlyMissing){
   put("pf", cleanStylePick(e.pf));
   put("bn", cleanBannerId(e.bn));
   put("wn", cleanWinCounts(e.wn));
+  var vw = cleanVsWins(e.vw);
+  if (vw !== null && !(onlyMissing && o.vw !== undefined)) o.vw = vw;
   var tc = cleanTitlesCount(e.tc);
   if (tc !== null && !(onlyMissing && o.tc !== undefined)) o.tc = tc;
   put("bs", cleanScore(e.bs));
@@ -8699,6 +9023,7 @@ function ownProfileFields(){
     if (typeof seasonsWon === "function") team = seasonsWon().length;
     if (typeof bossBeaten !== "undefined" && bossBeaten) boss = Object.keys(bossBeaten).length;
     f.wn = cleanWinCounts(solo + "," + team + "," + boss);
+    if (typeof vsWins === "function") f.vw = cleanVsWins(vsWins());
   }catch(e){}
   try{ if (typeof titlesEarnedCount === "function") f.tc = cleanTitlesCount(titlesEarnedCount()); }catch(e){}
   try{ if (typeof stats !== "undefined" && stats && stats.bestScore) f.bs = cleanScore(stats.bestScore); }catch(e){}
@@ -8729,6 +9054,7 @@ function stampProfileOnEntry(e){
   ["tt", "bn", "dt"].forEach(function(k){ if (f[k]) e[k] = f[k]; else delete e[k]; });
   ["te", "bc"].forEach(function(k){ if (f[k] !== undefined && f[k] !== "") e[k] = f[k]; });
   ["pf", "wn"].forEach(function(k){ if (f[k]) e[k] = f[k]; });
+  if (f.vw !== null && f.vw !== undefined) e.vw = f.vw;
   if (f.tc !== null && f.tc !== undefined) e.tc = f.tc;
   if (f.bs) e.bs = f.bs;
   if (f.lvl) e.lvl = f.lvl;
@@ -10605,6 +10931,7 @@ function openWardrobe(tab, ev){
      handlers that pass an event object are ignored, so the
      existing addEventListener("click", openWardrobe) wiring
      keeps working. */
+  if (typeof vsToastCurrent !== "undefined" && vsToastCurrent) hideVsToast();
   var want = null;
   if (typeof tab === "string"){
     if (tab === "history") want = { sec:"stats" };
@@ -10839,7 +11166,7 @@ function equipAnimal(a){
   if (soundOn) sfx.ui();
 }
 /* the hero profile card: animal, name, the worn title, best score,
-   the Solo / Team / Boss win counts and the level XP bar */
+   the Normal / Team / Boss / Vs win counts and the level XP bar */
 function renderWdId(){
   var av = $("wdIdAvatar");
   if (av){
@@ -10862,13 +11189,14 @@ function renderWdId(){
     ttl.textContent = tt;
     ttl.hidden = !tt;
   }
-  /* the win counts as number-over-label cells — Solo / Team /
-     Boss, no emojis (the title line already carries one), always
-     all three so the hero keeps its shape */
-  var trioSolo = $("wdTrioSolo"), trioTeam = $("wdTrioTeam"), trioBoss = $("wdTrioBoss");
+  /* the win counts as number-over-label cells — Normal / Team /
+     Boss / Vs, no emojis (the title line already carries one),
+     always all four so the hero keeps its shape */
+  var trioSolo = $("wdTrioSolo"), trioTeam = $("wdTrioTeam"), trioBoss = $("wdTrioBoss"), trioVs = $("wdTrioVs");
   if (trioSolo) trioSolo.textContent = String(Math.max(countMyCrowns(), stats.crowns || 0));
   if (trioTeam) trioTeam.textContent = String(seasonsWon().length);
   if (trioBoss) trioBoss.textContent = String(Object.keys(bossBeaten).length);
+  if (trioVs) trioVs.textContent = String(typeof vsWins === "function" ? vsWins() : 0);
   var best = $("wdIdBest");
   if (best) best.textContent = stats.bestScore ? stats.bestScore.toLocaleString("en-US") : "—";
   var lv = levelFromXp(totalXp);
@@ -11032,6 +11360,15 @@ function renderWdHome(body){
   meCardSub(titlesCard, next ? "Next: " + next.emoji + " " + next.name : "All earned");
   titlesCard.addEventListener("click", function(){ meGoSection("titles"); });
   grid.appendChild(titlesCard);
+  /* Vs — wins + challenges waiting, straight to the inbox. The
+     card makes the half-width count odd, so Team Duel (last) goes
+     wide below and the grid still closes flush. */
+  var vsCard = meCardEl("Vs", false);
+  var vsSum = typeof vsCardSummary === "function" ? vsCardSummary() : { big:"0", sub:"wins" };
+  meCardBig(vsCard, vsSum.big);
+  meCardSub(vsCard, vsSum.sub);
+  vsCard.addEventListener("click", function(){ closeWardrobe(); openInbox(); });
+  grid.appendChild(vsCard);
   /* Achievements */
   var ach = achSummary();
   var achCard = meCardEl("Achievements", false);
@@ -11058,7 +11395,7 @@ function renderWdHome(body){
   grid.appendChild(bossCard);
   /* Team Duel — straight to the existing duel view */
   var duel = duelCardSummary();
-  var duelCard = meCardEl("Team Duel", false);
+  var duelCard = meCardEl("Team Duel", true);
   meCardBig(duelCard, duel.big);
   meCardSub(duelCard, duel.sub);
   duelCard.addEventListener("click", function(){ closeWardrobe(); openDuel(); });
@@ -12383,7 +12720,7 @@ function aggregateProfile(entry){
   var key = name.toLowerCase();
   var own = !!(myName && myName.toLowerCase() === key);
   var prof = { name:name, own:own, a:entry.a || "", tt:entry.tt || "", lvl:0,
-               pf:"", bn:"", wn:"", tc:null, bs:0, best:0,
+               pf:"", bn:"", wn:"", vw:null, tc:null, bs:0, best:0,
                te:"", bc:"", dt:"", xp:null, bannerImg:"" };
   var pool = [{ e:entry, board:!entry.w }];
   function collect(list, board){
@@ -12402,6 +12739,7 @@ function aggregateProfile(entry){
     if (!prof.pf && e.pf) prof.pf = e.pf;
     if (!prof.bn && e.bn) prof.bn = e.bn;
     if (!prof.wn && e.wn) prof.wn = e.wn;
+    if (e.vw !== undefined && e.vw !== null) prof.vw = prof.vw === null ? e.vw : Math.max(prof.vw, e.vw);
     if (e.lvl) prof.lvl = Math.max(prof.lvl, e.lvl);
     if (e.tc !== undefined && e.tc !== null) prof.tc = prof.tc === null ? e.tc : Math.max(prof.tc, e.tc);
     if (e.bs) prof.bs = Math.max(prof.bs, e.bs);
@@ -12438,6 +12776,7 @@ function aggregateProfile(entry){
     if (f.pf) prof.pf = f.pf;
     prof.bn = bannerSyncId();
     if (f.wn) prof.wn = f.wn;
+    if (f.vw !== null && f.vw !== undefined) prof.vw = f.vw;
     if (f.tc !== null && f.tc !== undefined) prof.tc = f.tc;
     if (f.lvl) prof.lvl = f.lvl;
     if (f.te !== undefined) prof.te = f.te;
@@ -12557,7 +12896,8 @@ function renderPlayerProfile(prof){
   var wins = parseWinCounts(prof.wn);
   var trio = document.createElement("div");
   trio.className = "wd-trio";
-  [["Solo", wins ? wins.solo : "—"], ["Team", wins ? wins.team : "—"], ["Boss", wins ? wins.boss : "—"]].forEach(function(pair){
+  [["Normal", wins ? wins.solo : "—"], ["Team", wins ? wins.team : "—"], ["Boss", wins ? wins.boss : "—"],
+   ["Vs", prof.vw !== null && prof.vw !== undefined ? prof.vw : "—"]].forEach(function(pair){
     var cell = document.createElement("div");
     cell.className = "wd-trio-cell";
     var b = document.createElement("b");
@@ -12607,6 +12947,13 @@ function renderPlayerProfile(prof){
   hero.appendChild(shade);
   hero.appendChild(content);
   body.appendChild(hero);
+  /* the Vs door: Challenge / Play now / Waiting — one button, its
+     state from the inbox + the local active record */
+  var vsHost = document.createElement("div");
+  vsHost.id = "vsProfileAction";
+  body.appendChild(vsHost);
+  if (typeof renderVsProfileAction === "function") renderVsProfileAction(prof);
+  if (typeof fetchInbox === "function") fetchInbox();
   /* paint what is known now; an uploaded photo swaps in when it lands */
   var has = false;
   if (prof.bannerImg){ has = paintBannerLayer(layer, "custom", prof.bannerImg);
@@ -12868,6 +13215,7 @@ function renderProfileDuel(prof, view){
 }
 function openPlayerProfile(entry){
   if (!entry || !entry.name) return;
+  if (typeof vsToastCurrent !== "undefined" && vsToastCurrent) hideVsToast();
   var prof = aggregateProfile(entry);
   /* a known custom banner paints from cache synchronously; with no
      cached copy the hero shows the neutral loading state instead of
@@ -13970,9 +14318,11 @@ function rotateMatrix(m, dir){
 /* ---------- 7-bag ---------- */
 function refillQueue(){
   var bag = TYPES.slice();
-  /* a duel run shuffles its bags with the weekend's seeded RNG, so
-     every duellist that weekend is dealt the identical sequence */
-  var rnd = (duelMode && duelRng) ? duelRng : Math.random;
+  /* a duel run shuffles its bags with the weekend's seeded RNG and
+     a Vs run with the challenge seed, so both sides of either are
+     dealt the identical sequence */
+  var rnd = (duelMode && duelRng) ? duelRng
+    : (typeof vsMode !== "undefined" && vsMode && vsRng) ? vsRng : Math.random;
   for (var i = bag.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
   queue = queue.concat(bag);
 }
@@ -15960,6 +16310,7 @@ function setHudText(id, value){
   if (el) el.textContent = s;
 }
 function updateHUD(){
+  if (typeof vsPersistRunScore === "function") vsPersistRunScore();
   setHudText("uiScore", score.toLocaleString("en-US"));
   setHudText("uiLocal", localBest.toLocaleString("en-US"));
   setHudText("uiGlobal", globalBest.toLocaleString("en-US"));
@@ -15991,6 +16342,7 @@ function resetGame(){
   modTetrisScore = 0; lockScoreBefore = 0; lastLockGain = 0;
   undoStack = [];
   gameOverWasDuel = false;
+  gameOverWasVs = false;
   historyRecorded = false; /* this game may earn its history entry when it ends */
   snowShots = [];
   krakenShots = [];
@@ -16047,6 +16399,14 @@ function startGame(){
      clears any duel state, so a duel can never leak into free play */
   if (!duelStartPending){ duelMode = false; duelRng = null; duelRunTeam = ""; duelRunName = ""; duelMod = null; }
   duelStartPending = false;
+  /* a Vs start (beginVsRun) arms vsMode + the challenge seed just
+     before calling here; any other start while a Vs run is live
+     abandons it — the score as it stands is submitted, the one
+     attempt is spent — and clears the Vs state */
+  if (typeof vsMode !== "undefined" && vsMode && !vsStartPending
+      && (state === "playing" || state === "paused")) vsAbandonRun();
+  if (typeof vsMode !== "undefined" && !vsStartPending){ vsMode = false; vsRng = null; vsRun = null; }
+  if (typeof vsStartPending !== "undefined") vsStartPending = false;
   /* a co-op turn is never started here — a fresh Normal / Duel /
      Boss start clears any co-op turn state with it */
   coopMode = false; coopGame = null;
@@ -16071,6 +16431,7 @@ function startGame(){
   var odv = $("ovDuel"); if (odv) odv.hidden = true;
   $("startOverlay").hidden = true;
   $("overOverlay").hidden = true;
+  var vov = $("vsOverOverlay"); if (vov) vov.hidden = true;
   $("pauseOverlay").hidden = true;
   $("coopReadyOverlay").hidden = true; /* a waiting co-op turn never leaves its prompt over a fresh game */
   updatePauseBtn();
@@ -16094,6 +16455,27 @@ function gameOver(){
      (see checkBoardClaim). */
   var wasDuel = duelMode;
   gameOverWasDuel = wasDuel;
+  var wasVs = typeof vsMode !== "undefined" && vsMode;
+  gameOverWasVs = wasVs;
+  if (wasVs){
+    /* the one attempt ends here: submit the score at once; the
+       opponent's stays hidden until they have played too. The end
+       screen is the Vs one (showVsOver), never Normal Game Over. */
+    var vsFinal = vsRun, vsScore = score;
+    vsMode = false; vsRng = null; vsRun = null;
+    if (vsFinal){
+      showVsOver(vsFinal, vsScore, "checking", null);
+      vsSubmitScore(vsFinal.id, vsFinal.opponent, vsScore, vsFinal.expires_at)
+        .then(function(ch){
+          if (!ch){ showVsOver(vsFinal, vsScore, "unconfirmed", null); return; }
+          if (ch.done) showVsOver(vsFinal, vsScore, "done", ch);
+          else if (ch.state === "declined") showVsOver(vsFinal, vsScore, "declined", ch);
+          else if (ch.state === "expired") showVsOver(vsFinal, vsScore, "expired", ch);
+          else showVsOver(vsFinal, vsScore, "sent", ch);
+        })
+        .catch(function(){ showVsOver(vsFinal, vsScore, "unconfirmed", null); });
+    }
+  }
   if (wasDuel) applyDuelScoreModifiers(); /* Score Storm / Tetris Titan adjust the final score before the duel entry and the game-over screen read it */
   if (wasDuel && isPrivate()){
     /* Private Mode: the seeded duel game still played locally,
@@ -16173,10 +16555,10 @@ function gameOver(){
   /* this device's own hi score always updates silently — Normal
      games only: a duel or boss score never earned a place on the
      Normal board, so it must not rank against it */
-  if (!wasDuel && !wasBoss && score > localBest){ localBest = score; saveLocalScore(); }
+  if (!wasDuel && !wasBoss && !wasVs && score > localBest){ localBest = score; saveLocalScore(); }
   /* personal history: finished Normal games only — boss and duel
      runs never land in it (co-op returned at the top) */
-  if (!wasDuel && !wasBoss) recordHistoryGame();
+  if (!wasDuel && !wasBoss && !wasVs) recordHistoryGame();
   /* lifetime stats feed the wardrobe unlocks — anything this game
      earned is announced over the game-over screen */
   recordGameStats();
@@ -16206,7 +16588,7 @@ function gameOver(){
      over always puts "Game Over" back */
   var obig = document.querySelector("#overOverlay .big");
   if (obig) obig.textContent = "Game Over";
-  $("overOverlay").hidden = false;
+  if (!wasVs) $("overOverlay").hidden = false;
   /* beat the global best? Refresh the shared record first, then ask for a
      name before the crown changes hands */
   var cp = $("championPrompt");
@@ -16223,6 +16605,7 @@ function gameOver(){
   }
   setTimeout(settleChampion, 1800); /* stores unreachable — judge on last known */
   fetchGlobal().then(function(){ settleChampion(); });
+  if (typeof fetchInbox === "function") setTimeout(fetchInbox, 600); /* a result that landed mid-run toasts now, not at the next poll */
 }
 /* after the shared board settles, decide what this score earned:
    beating the champion gets the full celebration — confetti, fanfare
@@ -16271,7 +16654,7 @@ function checkBoardClaim(){
      scores carry modifiers and never take a place on the Normal
      boards, so there is never a prompt to suppress (the S1 legacy
      entries already on the boards stay untouched) */
-  if (gameOverWasDuel){
+  if (gameOverWasDuel || gameOverWasVs){
     championChecked = true;
     var cpD = $("championPrompt");
     if (cpD) cpD.hidden = true;
@@ -16349,7 +16732,7 @@ function showChampionCelebration(){
 function claimGlobal(){
   if (!pendingBoardScore || claimSaving) return;
   if (bossSuppressBoard) return; /* a boss run's score must never be written to the shared boards — last line of defence behind checkBoardClaim's refusal */
-  if (gameOverWasDuel) return; /* a duel run's score must never be written to the shared boards — last line of defence behind checkBoardClaim's refusal */
+  if (gameOverWasDuel || gameOverWasVs) return; /* a duel/Vs run's score must never be written to the shared boards — last line of defence behind checkBoardClaim's refusal */
   if (isPrivate()) return; /* Private Mode — never written to the shared boards, last line of defence behind checkBoardClaim's refusal */
   var name = cleanChampionName($("championName").value);
   if (!name) name = "Anonymous";
@@ -16688,6 +17071,15 @@ document.addEventListener("keydown", function(e){
      so the Space-to-start-turn path is untouched) */
   if (typeof coopOpen !== "undefined" && coopOpen) return;
   var k = e.key;
+  /* …and the inbox / challenge confirm — same paused-game swap */
+  if (typeof inboxOpen !== "undefined" && inboxOpen){
+    if (k === "Escape") closeInbox();
+    return;
+  }
+  if (typeof vsConfirmOpponent !== "undefined" && vsConfirmOpponent){
+    if (k === "Escape") closeVsConfirm();
+    return;
+  }
   /* …and the skip-claim confirm — Space/Enter must not start a game
      behind it, and Escape means "keep my score" */
   if (typeof claimConfirmOpen !== "undefined" && claimConfirmOpen){
@@ -16898,6 +17290,15 @@ bindHoldButton("tcHold",  function(){ if (madABActive()) tryRotate(1); else doHo
 /* ================= buttons & chrome ================= */
 $("startBtn").addEventListener("click", startGame);
 $("againBtn").addEventListener("click", startGame);
+var vsNormalBtn = $("vsPlayNormalBtn");
+if (vsNormalBtn) vsNormalBtn.addEventListener("click", function(){
+  $("vsOverOverlay").hidden = true;
+  startGame(); /* Normal mode, on the field */
+});
+var vsInboxBtn = $("vsOverInboxBtn");
+if (vsInboxBtn) vsInboxBtn.addEventListener("click", function(){
+  if (typeof openInbox === "function") openInbox();
+});
 $("championSave").addEventListener("click", claimGlobal);
 $("championSkip").addEventListener("click", skipGlobal);
 $("championName").addEventListener("keydown", function(e){
@@ -17041,6 +17442,7 @@ var adminOpen = false;
 function renderAdminList(){
   var box = $("adminList");
   if (!box) return;
+  if (typeof syncAdminHomeStatus === "function") syncAdminHomeStatus();
   box.innerHTML = "";
   if (!sharedBlocked.length){
     var empty = document.createElement("div");
@@ -17062,7 +17464,7 @@ function renderAdminList(){
     nm.textContent = label;
     var dev = document.createElement("span");
     dev.className = "admin-dev";
-    dev.textContent = deviceOnly ? "Device only" : (b.deviceId ? "Device " + b.deviceId.slice(0, 8) + "…" : "Name only — no device captured yet");
+    dev.textContent = "Private Mode forced";
     nm.appendChild(dev);
     var un = document.createElement("button");
     un.type = "button";
@@ -17185,26 +17587,65 @@ function adminBlockByDeviceId(raw){
   syncPrivateUI();
   if (lbOpen) renderBoard();
 }
+/* admin home list + sections: home rows carry a one-line status;
+   a section opens inside the panel with a back arrow, like Me */
+var adminSection = null;
+var ADMIN_SECTION_TITLES = { broadcast:"Broadcast", blocked:"Blocked players", codes:"Transfer codes" };
+function syncAdminHomeStatus(){
+  var blocked = $("adminHomeBlockedStatus");
+  if (blocked) blocked.textContent = sharedBlocked.length
+    ? sharedBlocked.length + " blocked" : "None blocked";
+}
+function showAdminSection(name){
+  adminSection = ADMIN_SECTION_TITLES[name] ? name : null;
+  $("adminHome").hidden = !!adminSection;
+  $("adminSectionBroadcast").hidden = adminSection !== "broadcast";
+  $("adminSectionBlocked").hidden = adminSection !== "blocked";
+  $("adminSectionCodes").hidden = adminSection !== "codes";
+  $("adminBack").hidden = !adminSection;
+  $("adminTitle").textContent = adminSection ? ADMIN_SECTION_TITLES[adminSection] : "Admin";
+  if (!adminSection) syncAdminHomeStatus();
+  if (adminSection === "broadcast" && typeof renderBroadcasts === "function") renderBroadcasts();
+  if (adminSection === "blocked") renderAdminList();
+  if (soundOn) sfx.ui();
+}
 function openAdmin(){
   if (adminOpen || !isOwnerAdmin()) return;
   adminOpen = true;
+  if (typeof vsToastCurrent !== "undefined" && vsToastCurrent) hideVsToast();
   try{
     var savedKey = localStorage.getItem(LS_OWNER_KEY);
     if (savedKey) $("adminReissueKey").value = savedKey;
   }catch(e){}
   if (state === "playing") togglePause(true);
+  adminSection = null;
+  showAdminSection(null);
   renderAdminList();
+  if (typeof renderBroadcasts === "function") renderBroadcasts();
   $("adminBackdrop").hidden = false;
   $("adminPanel").hidden = false;
 }
 function closeAdmin(){
   if (!adminOpen) return;
   adminOpen = false;
+  adminSection = null;
+  var sent = $("adminSentBackdrop");
+  if (sent) sent.hidden = true;
   $("adminBackdrop").hidden = true;
   $("adminPanel").hidden = true;
   if (soundOn) sfx.ui();
 }
 $("adminClose").addEventListener("click", closeAdmin);
+var adminBackEl = $("adminBack");
+if (adminBackEl) adminBackEl.addEventListener("click", function(){ showAdminSection(null); });
+document.querySelectorAll("[data-admin-section]").forEach(function(row){
+  row.addEventListener("click", function(){ showAdminSection(row.getAttribute("data-admin-section")); });
+});
+var adminSentOkEl = $("adminSentOk");
+if (adminSentOkEl) adminSentOkEl.addEventListener("click", function(){
+  $("adminSentBackdrop").hidden = true;
+  if (soundOn) sfx.ui();
+});
 $("adminBackdrop").addEventListener("click", closeAdmin);
 var adminBlockAddEl = $("adminBlockAdd");
 if (adminBlockAddEl) adminBlockAddEl.addEventListener("click", function(){ adminBlockByName($("adminBlockName").value); });
@@ -18643,13 +19084,15 @@ function updateModeUI(){
   var isDuel = !!duelMode;
   var isBoss = !!bossMode;
   var isCoop = !!coopMode;
+  var isVs = typeof vsMode !== "undefined" && !!vsMode;
   var label = $("modeLabel");
-  if (label) label.textContent = isBoss ? "Boss" : isDuel ? "Team Duel" : isCoop ? "Co-op" : "Normal";
+  if (label) label.textContent = isBoss ? "Boss" : isDuel ? "Team Duel" : isCoop ? "Co-op" : isVs ? "Vs" : "Normal";
   var box = $("modeBox");
   if (box){
     box.classList.toggle("duel", isDuel);
     box.classList.toggle("boss", isBoss);
     box.classList.toggle("coop", isCoop);
+    box.classList.toggle("vs", isVs);
   }
   updateBossUI(); /* the boss HUD follows the mode, in and out */
 }
@@ -18658,7 +19101,8 @@ function renderModePicker(){
   var isDuel = !!duelMode;
   var isBoss = !!bossMode;
   var isCoop = !!coopMode;
-  $("modeOptNormal").classList.toggle("on", !isDuel && !isBoss && !isCoop);
+  $("modeOptNormal").classList.toggle("on", !isDuel && !isBoss && !isCoop
+    && !(typeof vsMode !== "undefined" && vsMode));
   $("modeOptDuel").classList.toggle("on", isDuel);
   var bossOpt = $("modeOptBoss");
   if (bossOpt) bossOpt.classList.toggle("on", isBoss);
@@ -18712,8 +19156,9 @@ function pickMode(mode){
   var wasDuel = !!duelMode;
   var wasBoss = !!bossMode;
   var wasCoop = !!coopMode;
+  var wasVs = typeof vsMode !== "undefined" && !!vsMode;
   closeModePicker();
-  if (wasDuel || wasBoss || wasCoop) startGame(); /* a fresh normal game — startGame clears the duel/boss/co-op state itself */
+  if (wasDuel || wasBoss || wasCoop || wasVs) startGame(); /* a fresh normal game — startGame clears the duel/boss/co-op state itself */
 }
 var modeBoxEl = $("modeBox");
 if (modeBoxEl){
@@ -19167,7 +19612,11 @@ $("tutorialSkip").addEventListener("click", function(){ closeTutorial(); });
    game behind it.) */
 document.addEventListener("keydown", function(e){
   if (typeof adminOpen !== "undefined" && adminOpen){
-    if (e.key === "Escape"){ e.preventDefault(); closeAdmin(); }
+    if (e.key === "Escape"){ e.preventDefault();
+      if (!$("adminSentBackdrop").hidden) $("adminSentBackdrop").hidden = true;
+      else if (adminSection) showAdminSection(null);
+      else closeAdmin();
+    }
     return;
   }
   if (typeof namePromptOpen !== "undefined" && namePromptOpen){
@@ -19236,9 +19685,23 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.2.1";
+var APP_VERSION = "1.3.0";
+/* iOS Safari ignores user-scalable=no in some contexts and fires
+   gesturestart for pinch; cancelling it keeps the game unzoomed.
+   In-game pinch (banner crop) uses pointer events, unaffected. */
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.3.0", notes:[
+    "Vs is here: tap a player's profile and challenge them. Same pieces, one attempt each, 3 days to play — their score stays hidden until you've both played.",
+    "A new inbox (the bell) carries challenges, results and messages, with a popup when something lands.",
+    "Occasional messages from ghost. will land in your inbox too.",
+    "Solo wins are called Normal wins now, and your Vs wins get their own cell on your profile.",
+    "Fixed the screen occasionally zooming in and getting stuck."
+  ] },
+  { version:"1.2.2", notes:[
+    "Fixed the screen occasionally zooming in and getting stuck."
+  ] },
   /* 1.2.1 shipped silently at Alson's word — no patch notes.
      The empty-notes entry stays so release order still knows
      1.2.1 is newer than 1.2.0; changelogEntriesToShow filters
@@ -20135,6 +20598,1162 @@ $("namePromptSkip").addEventListener("click", function(){
 $("namePromptInput").addEventListener("keydown", function(e){
   if (e.key === "Enter"){ e.preventDefault(); saveNamePrompt(); }
 });
+
+/* ================= Vs + inbox (1.3.0) =================
+   One-attempt seeded challenges against another player, plus the
+   inbox that carries invites, results and broadcasts. The backend
+   contract (parallel build): POST /challenge, /challenge/start,
+   /challenge/submit, /challenge/decline, GET /challenge?id=,
+   GET /inbox, POST /inbox/read, /inbox/dismiss, POST /broadcast,
+   GET /broadcasts — all signed with the transfer code + device
+   headers, exactly like banner/cloud-save. Every call degrades
+   quietly: before the backend ships these endpoints 404, the bell
+   opens an empty inbox, and the game never notices.
+   Anti-retry: the moment a Vs run starts, a pending record (id,
+   opponent, seed, live score) is kept on-device (and rides the
+   cloud save). Game over, abandoning (Reset / mode switch), or a
+   refresh mid-run all submit that stored score exactly once — the
+   attempt is spent however it ends, and /challenge/start's 409
+   stops a second run server-side.
+   XP: a Vs run earns the usual play XP (lines/Tetrises/T-spins,
+   like Duel and Boss runs) win or lose; winning adds a flat +25
+   bonus when the result first lands, counted once per challenge. */
+var LS_VS = "tetoris_vs";
+var vsMode = false;          /* the game currently running is a Vs run */
+var vsStartPending = false;  /* startGame() keeps vsMode when this is set */
+var vsRng = null;            /* the seeded RNG driving a Vs run's queue */
+var vsRun = null;            /* { id, opponent, expires_at } of the live run */
+var gameOverWasVs = false;   /* the run that just ended was Vs — no Normal board claim */
+var inboxOpen = false, inboxOpenPress = null;
+var inboxMessages = [];      /* last GET /inbox payload, newest first as sent */
+var vsAvailable = true;      /* false once an endpoint 404s (pre-deploy) */
+var vsToastCurrent = null;   /* message id of the popup toast on screen */
+var vsConfirmOpponent = "";  /* who the confirm popup is challenging */
+var vsState = { wins:0, counted:[], active:{}, pending:null, seenToasts:[], revealed:[] };
+function vsLoad(){
+  try{
+    var s = JSON.parse(localStorage.getItem(LS_VS) || "null");
+    if (s && typeof s === "object"){
+      vsState.wins = Math.max(0, Math.floor(+s.wins) || 0);
+      vsState.counted = Array.isArray(s.counted) ? s.counted.slice(-200) : [];
+      vsState.active = (s.active && typeof s.active === "object") ? s.active : {};
+      vsState.pending = (s.pending && s.pending.id) ? s.pending : null;
+      vsState.seenToasts = Array.isArray(s.seenToasts) ? s.seenToasts.slice(-200) : [];
+      vsState.revealed = Array.isArray(s.revealed) ? s.revealed.slice(-200) : [];
+    }
+  }catch(e){ /* fresh Vs state — wins re-sync from the profile field */ }
+  vsPruneActive();
+}
+function vsSave(){
+  try{ localStorage.setItem(LS_VS, JSON.stringify(vsState)); }catch(e){}
+  if (typeof scheduleCloudBackup === "function") scheduleCloudBackup();
+}
+function vsWins(){ return vsState ? (vsState.wins || 0) : 0; }
+function vsPruneActive(){
+  var now = Date.now(), changed = false;
+  Object.keys(vsState.active).forEach(function(k){
+    var a = vsState.active[k];
+    var exp = a ? vsParseTime(a.expires_at) : NaN;
+    if (isFinite(exp) && exp < now && !(vsState.pending && vsState.pending.id === a.id)){
+      delete vsState.active[k]; changed = true;
+    }
+  });
+  return changed;
+}
+/* challenges still in flight: mine waiting on them, plus invites
+   waiting on me — the Me Vs card's waiting count */
+function vsWaitingCount(){
+  var n = 0, seen = {};
+  Object.keys(vsState.active).forEach(function(k){
+    var a = vsState.active[k];
+    if (a && a.id && !seen[a.id]){ seen[a.id] = 1; n++; }
+  });
+  inboxMessages.forEach(function(m){
+    if (m && m.type === "challenge_invite" && m.payload && m.payload.challenge_id
+        && !seen[m.payload.challenge_id]){ seen[m.payload.challenge_id] = 1; n++; }
+  });
+  return n;
+}
+function vsApi(method, path, body){
+  if (typeof isPrivate === "function" && isPrivate())
+    return Promise.resolve({ ok:false, status:0, code:"private", data:null });
+  if (!GLOBAL_BACKEND_URL || typeof fetch !== "function")
+    return Promise.resolve({ ok:false, status:0, code:"no_backend", data:null });
+  var headers = cloudSaveHeaders();
+  if (!headers) headers = { "Content-Type":"application/json", "X-Tetoris-Device":getDeviceId() };
+  if (path.indexOf("/broadcast") === 0){
+    try{
+      var ownerKey = localStorage.getItem(LS_OWNER_KEY);
+      if (ownerKey) headers["X-Tetoris-Owner-Key"] = ownerKey;
+    }catch(e){}
+  }
+  var opts = { method:method, headers:headers, cache:"no-store" };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  return fetchWithTimeout(backendBaseUrl() + path, opts, 10000).then(function(r){
+    return r.text().then(function(t){
+      var d = null;
+      try{ d = JSON.parse(t); }catch(e){}
+      if (r.status === 404) vsAvailable = false;
+      else if (r.ok) vsAvailable = true;
+      return { ok:!!r.ok, status:r.status, code:(d && d.code) || "", data:d };
+    });
+  }).catch(function(){ return { ok:false, status:0, code:"network", data:null }; });
+}
+/* the contract's field names, with the obvious aliases tolerated so
+   a naming drift on either side never breaks the client */
+function vsNormChallenge(d, fallbackOpponent){
+  if (!d || typeof d !== "object") return null;
+  var c = d.challenge && typeof d.challenge === "object" ? d.challenge : d;
+  var own = c.own_score != null ? c.own_score : (c.ownScore != null ? c.ownScore : c.score);
+  var opp = c.opponent_score != null ? c.opponent_score
+    : (c.opp_score != null ? c.opp_score : c.opponentScore);
+  var state = String(c.state || c.status || "");
+  return {
+    id: c.id || c.challenge_id || "",
+    opponent: cleanChampionName(c.opponent || c.opponent_name || fallbackOpponent || ""),
+    seed: c.seed != null ? c.seed : null,
+    expires_at: c.expires_at || c.expiresAt || "",
+    state: state,
+    own_score: own != null && isFinite(+own) ? Math.max(0, Math.floor(+own)) : null,
+    opponent_score: opp != null && isFinite(+opp) ? Math.max(0, Math.floor(+opp)) : null,
+    outcome: String(c.outcome || c.result || ""),
+    own_started: !!c.own_started,
+    done: /^(done|complete|completed|finished)$/i.test(state)
+      || (own != null && opp != null)
+  };
+}
+function vsOutcomeOf(outcome, own, opp){
+  var o = String(outcome || "").toLowerCase();
+  if (/^(win|won|victory)$/.test(o)) return "win";
+  if (/^(loss|lose|lost|defeat)$/.test(o)) return "loss";
+  if (/^(draw|tie|tied)$/.test(o)) return "draw";
+  if (own != null && opp != null) return own > opp ? "win" : (own < opp ? "loss" : "draw");
+  return "";
+}
+/* a result lands exactly once: wins + the +25 win bonus are counted
+   here, whether the news came from the submit response or the inbox */
+function vsCountResult(id, outcome, own, opp){
+  if (!id || vsState.counted.indexOf(id) !== -1) return false;
+  var result = vsOutcomeOf(outcome, own, opp);
+  if (!result) return false;
+  vsState.counted.push(id);
+  if (vsState.counted.length > 200) vsState.counted = vsState.counted.slice(-200);
+  if (result === "win"){
+    vsState.wins = (vsState.wins || 0) + 1;
+    if (typeof awardXp === "function") awardXp(25, true);
+    if (typeof syncOwnProfile === "function") syncOwnProfile();
+  }
+  vsSave();
+  return true;
+}
+/* ---------- seeded pieces ---------- */
+function vsSeedRng(seed){
+  return duelMulberry32(duelHashSeed("tetoris-vs-" + String(seed)));
+}
+/* the dealt sequence for a seed, pure for tests: 7-bags shuffled by
+   the seeded RNG, exactly as refillQueue deals them in a Vs run */
+function vsPieceSequence(seed, n){
+  var rnd = vsSeedRng(seed), out = [];
+  while (out.length < n){
+    var bag = TYPES.slice();
+    for (var i = bag.length - 1; i > 0; i--){
+      var j = Math.floor(rnd() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+    }
+    out = out.concat(bag);
+  }
+  return out.slice(0, n);
+}
+/* ---------- time lines ---------- */
+/* backend timestamps are epoch ms; ISO strings tolerated too */
+function vsParseTime(v){
+  if (v == null || v === "") return NaN;
+  if (typeof v === "number") return v;
+  var n = Number(v);
+  return isFinite(n) && /^\d+$/.test(String(v).trim()) ? n : Date.parse(v);
+}
+function vsTimeLeft(expiresAt, nowMs){
+  var exp = vsParseTime(expiresAt);
+  if (!isFinite(exp)) return "";
+  var ms = exp - (nowMs || Date.now());
+  if (ms <= 0) return "Expired";
+  var mins = Math.floor(ms / 60000), hours = Math.floor(mins / 60), days = Math.floor(hours / 24);
+  if (days >= 1) return days + (days === 1 ? " day " : " days ") + (hours % 24) + "h";
+  if (hours >= 1) return hours + "h";
+  return Math.max(1, mins) + "m";
+}
+function vsExpiresLine(expiresAt, nowMs){
+  var left = vsTimeLeft(expiresAt, nowMs);
+  if (!left) return "";
+  return left === "Expired" ? "Expired" : "Expires in " + left;
+}
+function vsToastDaysLeft(expiresAt, nowMs){
+  var exp = vsParseTime(expiresAt);
+  if (!isFinite(exp)) return "3 days left";
+  var ms = exp - (nowMs || Date.now());
+  if (ms <= 0) return "Expired";
+  if (ms < 86400000) return Math.max(1, Math.ceil(ms / 3600000)) + "h left";
+  var d = Math.ceil(ms / 86400000);
+  return d + (d === 1 ? " day left" : " days left");
+}
+function vsWhenLine(createdAt, nowMs){
+  var t = vsParseTime(createdAt);
+  if (!isFinite(t)) return "";
+  var now = nowMs || Date.now(), ms = now - t;
+  if (ms < 60000) return "Just now";
+  if (ms < 3600000) return Math.floor(ms / 60000) + "m ago";
+  if (ms < 86400000) return Math.floor(ms / 3600000) + "h ago";
+  var d = new Date(t), today = new Date(now);
+  var dayMs = 86400000;
+  var startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  var startThat = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var daysAgo = Math.round((startToday - startThat) / dayMs);
+  if (daysAgo === 1) return "Yesterday";
+  if (daysAgo > 1 && daysAgo < 7)
+    return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()];
+  return d.toLocaleDateString("en-SG", { day:"numeric", month:"short" });
+}
+function vsFmt(n){ return (+n || 0).toLocaleString("en-US"); }
+function vsAnimalFor(name){
+  var key = String(name || "").toLowerCase(), found = "";
+  [globalBoard, allTimeTop, duelEntries].forEach(function(list){
+    (list || []).forEach(function(e){
+      if (!found && e && String(e.name || "").toLowerCase() === key && e.a) found = e.a;
+    });
+  });
+  return found;
+}
+/* one inbox row as data — renderInbox paints it, tests read it */
+function vsInboxItemModel(m, nowMs){
+  var p = (m && m.payload) || {};
+  var model = { id:m && m.id, type:(m && m.type) || "", icon:"⚔️", title:"", text:"",
+                when:"", actions:[], dismissible:true, unread:!(m && m.read_at),
+                tone:"", challengeId:p.challenge_id || "", opponent:"", wrapTitle:false };
+  if (model.type === "challenge_invite"){
+    model.opponent = cleanChampionName(p.from || "");
+    model.icon = vsAnimalFor(model.opponent) || "⚔️";
+    model.title = model.opponent + " challenged you";
+    model.when = vsExpiresLine(p.expires_at, nowMs);
+    if (model.when === "Expired"){
+      /* stale invite: no actions to tap, dismissible like any
+         other dead message (server consumes these too) */
+      model.actions = [];
+      model.dismissible = true;
+    } else {
+      model.actions = ["play", "decline"];
+      model.dismissible = false;
+    }
+  } else if (model.type === "vs_result"){
+    model.opponent = cleanChampionName(p.opponent || "");
+    var own = p.own_score != null ? +p.own_score : null;
+    var opp = p.opp_score != null ? +p.opp_score
+      : (p.opponent_score != null ? +p.opponent_score : null);
+    var result = vsOutcomeOf(p.outcome, own, opp);
+    if (result === "win"){
+      model.title = "You beat " + model.opponent;
+      model.tone = "win";
+      model.text = vsFmt(own) + " vs " + vsFmt(opp) + " — nice one.";
+    } else if (result === "loss"){
+      model.title = model.opponent + " beat you";
+      model.tone = "lose";
+      model.text = vsFmt(opp) + " vs " + vsFmt(own) + ". Rematch?";
+      model.actions = ["challenge-back"];
+    } else {
+      model.title = "Draw with " + model.opponent;
+      model.text = vsFmt(own) + " vs " + vsFmt(opp) + ".";
+    }
+    model.when = vsWhenLine(m.created_at, nowMs);
+    /* a result is the record of the match — no dismiss ✕, so a
+       stray tap can't lose the summary (Alson, 2026-12-13) */
+    model.dismissible = false;
+  } else if (model.type === "challenge_declined"){
+    model.opponent = cleanChampionName(p.opponent || "");
+    model.title = model.opponent + " declined";
+    model.when = vsWhenLine(m.created_at, nowMs);
+  } else if (model.type === "challenge_expired"){
+    model.opponent = cleanChampionName(p.opponent || "");
+    model.title = "Challenge with " + model.opponent + " expired";
+    model.when = vsWhenLine(m.created_at, nowMs);
+  } else if (model.type === "broadcast"){
+    model.icon = "📣";
+    model.title = p.from ? "From " + cleanChampionName(p.from) : "Message";
+    model.text = String(p.text || "");
+    model.when = vsWhenLine(m.created_at, nowMs);
+  } else { /* system — and anything unknown still reads cleanly */
+    model.icon = "✨";
+    model.title = String(p.text || "Message");
+    model.wrapTitle = true;
+    model.when = vsWhenLine(m.created_at, nowMs);
+  }
+  return model;
+}
+function vsUnreadCount(){
+  return inboxMessages.filter(function(m){ return m && !m.read_at; }).length;
+}
+function updateInboxBadge(){
+  var badge = $("inboxBadge"), btn = $("inboxBtn");
+  var n = vsUnreadCount();
+  if (badge){ badge.textContent = n > 9 ? "9+" : String(n); badge.hidden = n === 0; }
+  if (btn) btn.setAttribute("aria-label", n ? "Inbox — " + n + " unread" : "Inbox");
+}
+/* loading feedback for Vs actions: disable + spinner + label on
+   tap, siblings disabled too (Play now locks Decline/Later, Send
+   locks Cancel), double-tap guarded, restore() puts everything
+   back on error. Returns null if already loading. */
+var vsLoadingInviteId = null;
+function vsBtnLoading(btn, label, siblings){
+  if (!btn || btn.classList.contains("loading")) return null;
+  var orig = btn.textContent;
+  var sibs = (siblings || []).filter(function(b){ return b && b !== btn; });
+  btn.disabled = true;
+  btn.classList.add("loading");
+  btn.setAttribute("aria-busy", "true");
+  btn.textContent = label;
+  sibs.forEach(function(b){ b.disabled = true; });
+  var done = false;
+  return function(){
+    if (done) return;
+    done = true;
+    btn.disabled = false;
+    btn.classList.remove("loading");
+    btn.removeAttribute("aria-busy");
+    btn.textContent = orig;
+    sibs.forEach(function(b){ b.disabled = false; });
+  };
+}
+/* ---------- inbox panel ---------- */
+function renderInbox(){
+  var body = $("inboxBody");
+  if (!body) return;
+  body.innerHTML = "";
+  if (!inboxMessages.length){
+    var empty = document.createElement("div");
+    empty.className = "inbox-empty";
+    empty.textContent = "Nothing here yet.";
+    body.appendChild(empty);
+    return;
+  }
+  inboxMessages.forEach(function(m){
+    var model = vsInboxItemModel(m);
+    var row = document.createElement("div");
+    row.className = "inbox-msg" + (model.unread ? " unread" : "");
+    var ava = document.createElement("div");
+    ava.className = "inbox-ava";
+    ava.textContent = model.icon;
+    row.appendChild(ava);
+    var main = document.createElement("div");
+    main.className = "inbox-msg-body";
+    var title = document.createElement("div");
+    title.className = "inbox-msg-title" + (model.tone ? " " + model.tone : "");
+    if (model.wrapTitle) title.style.whiteSpace = "normal";
+    title.textContent = model.title;
+    main.appendChild(title);
+    if (model.text){
+      var text = document.createElement("div");
+      text.className = "inbox-msg-text";
+      text.textContent = model.text;
+      main.appendChild(text);
+    }
+    if (model.when){
+      var when = document.createElement("div");
+      when.className = "inbox-when";
+      when.textContent = model.when;
+      main.appendChild(when);
+    }
+    if (model.actions.length){
+      var acts = document.createElement("div");
+      acts.className = "inbox-acts";
+      model.actions.forEach(function(action){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "vs-btn" + (action === "play" ? "" : " ghost");
+        b.textContent = action === "play" ? "Play now"
+          : action === "decline" ? "Decline" : "Challenge back";
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          if (b.classList.contains("loading")) return;
+          if (action === "play") vsPlayInvite(model, b);
+          else if (action === "decline") vsDeclineInvite(model);
+          else {
+            var restore = vsBtnLoading(b, "Loading…");
+            if (restore) openVsConfirm(model.opponent, restore);
+          }
+          vsMarkRead(m);
+        });
+        acts.appendChild(b);
+      });
+      if (model.challengeId && model.challengeId === vsLoadingInviteId){
+        Array.prototype.forEach.call(acts.querySelectorAll("button"), function(b){
+          b.disabled = true;
+          if (b.textContent === "Play now"){
+            b.classList.add("loading");
+            b.setAttribute("aria-busy", "true");
+            b.textContent = "Loading…";
+          }
+        });
+      }
+      main.appendChild(acts);
+    }
+    row.appendChild(main);
+    if (model.dismissible){
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "inbox-x";
+      x.textContent = "✕";
+      x.setAttribute("aria-label", "Dismiss");
+      x.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        vsDismissMessage(m);
+      });
+      row.appendChild(x);
+    }
+    row.addEventListener("click", function(){ vsMarkRead(m); });
+    body.appendChild(row);
+  });
+}
+function openInbox(ev){
+  if (inboxOpen) return;
+  inboxOpen = true;
+  /* opening-press guard (same as Settings/Me/wheel): bindFastTap
+     fires on pointerdown, the backdrop appears under the finger,
+     and the tap's own trailing click lands on the backdrop —
+     closing the inbox the instant the finger lifts, so only a
+     press-and-hold kept it open. The backdrop/panel handlers
+     below ignore that one click. */
+  inboxOpenPress = (ev && ev.type === "pointerdown" && typeof ev.clientX === "number")
+    ? { x:ev.clientX, y:ev.clientY, t:performance.now() } : null;
+  if (vsToastCurrent) hideVsToast(); /* the popup yields to the panel; it stays unread inside */
+  if (state === "playing") togglePause(true);
+  renderInbox();
+  $("inboxBackdrop").hidden = false;
+  $("inboxPanel").hidden = false;
+  if (soundOn) sfx.ui();
+  fetchInbox();
+}
+function closeInbox(){
+  if (!inboxOpen) return;
+  inboxOpen = false;
+  inboxOpenPress = null;
+  $("inboxBackdrop").hidden = true;
+  $("inboxPanel").hidden = true;
+  if (soundOn) sfx.ui();
+  pumpVsToasts();
+}
+function vsMarkRead(m){
+  if (!m || m.read_at) return;
+  m.read_at = new Date().toISOString();
+  updateInboxBadge();
+  if (inboxOpen) renderInbox();
+  vsApi("POST", "/inbox/read", { id:m.id });
+}
+function vsDismissMessage(m){
+  inboxMessages = inboxMessages.filter(function(x){ return x !== m; });
+  updateInboxBadge();
+  if (inboxOpen) renderInbox();
+  vsApi("POST", "/inbox/dismiss", { id:m.id });
+}
+function vsDeclineInvite(model){
+  inboxMessages = inboxMessages.filter(function(m){
+    return !(m.type === "challenge_invite" && m.payload
+      && m.payload.challenge_id === model.challengeId);
+  });
+  var key = model.opponent.toLowerCase();
+  if (vsState.active[key] && vsState.active[key].id === model.challengeId){
+    delete vsState.active[key]; vsSave();
+  }
+  updateInboxBadge();
+  if (inboxOpen) renderInbox();
+  vsApi("POST", "/challenge/decline", { id:model.challengeId });
+}
+/* ---------- fetching + popup toasts ---------- */
+function fetchInbox(){
+  if (typeof isPrivate === "function" && isPrivate()) return Promise.resolve(false);
+  return vsApi("GET", "/inbox").then(function(res){
+    if (!res.ok){ /* pre-deploy 404 / offline: empty inbox, no fuss */
+      updateInboxBadge();
+      if (inboxOpen) renderInbox();
+      return false;
+    }
+    var list = (res.data && (res.data.messages || res.data.inbox)) || [];
+    inboxMessages = Array.isArray(list) ? list : [];
+    /* an invite whose challenge already resolved (result /
+       declined / expired in the same inbox, or my run already
+       submitted) must never render stale Play now / Decline —
+       the server consumes invites too, this guards old rows
+       and races (Alson, 2026-12-13) */
+    var resolvedIds = {};
+    inboxMessages.forEach(function(m){
+      if (m && m.payload && m.payload.challenge_id
+          && (m.type === "vs_result" || m.type === "challenge_declined"
+              || m.type === "challenge_expired"))
+        resolvedIds[m.payload.challenge_id] = true;
+    });
+    inboxMessages = inboxMessages.filter(function(m){
+      if (!m || m.type !== "challenge_invite" || !m.payload) return true;
+      if (resolvedIds[m.payload.challenge_id]) return false;
+      var a = vsState.active[cleanChampionName(m.payload.from || "").toLowerCase()];
+      if (a && a.id === m.payload.challenge_id && a.own_score != null) return false;
+      return true;
+    });
+    var changed = vsPruneActive();
+    inboxMessages.forEach(function(m){
+      if (m && m.type === "vs_result" && m.payload){
+        var p = m.payload;
+        if (vsCountResult(p.challenge_id, p.outcome, p.own_score,
+            p.opp_score != null ? p.opp_score : p.opponent_score)) changed = true;
+        var key = cleanChampionName(p.opponent || "").toLowerCase();
+        if (vsState.active[key] && (vsState.active[key].id === p.challenge_id
+            || vsState.active[key].id === "active")){
+          delete vsState.active[key]; changed = true;
+        }
+      }
+      if (m && (m.type === "challenge_declined" || m.type === "challenge_expired") && m.payload){
+        var k2 = cleanChampionName(m.payload.opponent || "").toLowerCase();
+        if (vsState.active[k2]){ delete vsState.active[k2]; changed = true; }
+      }
+    });
+    if (changed) vsSave();
+    updateInboxBadge();
+    if (inboxOpen) renderInbox();
+    if (typeof profileOpen !== "undefined" && profileOpen && profileProf)
+      renderVsProfileAction(profileProf);
+    pumpVsToasts();
+    return true;
+  });
+}
+function vsToastModel(m, nowMs){
+  var p = (m && m.payload) || {};
+  if (m.type === "challenge_invite"){
+    var from = cleanChampionName(p.from || "");
+    return { title:"⚔️ " + from + " challenged you (" + vsToastDaysLeft(p.expires_at, nowMs) + ")",
+             text:"", primary:"Play now", model:vsInboxItemModel(m, nowMs) };
+  }
+  var item = vsInboxItemModel(m, nowMs);
+  return { title:item.title, text:item.text, primary:"Open", model:item };
+}
+/* a result the Vs end screen already revealed (own run decided
+   on the spot) needs no popup toast saying it again — the inbox
+   summary still arrives unread and counts on the badge; only the
+   duplicate toast is suppressed (Alson, 2026-12-13). Results
+   decided while elsewhere still toast as before. */
+function vsMarkRevealed(id){
+  if (!id || vsState.revealed.indexOf(id) !== -1) return;
+  vsState.revealed.push(id);
+  if (vsState.revealed.length > 200) vsState.revealed = vsState.revealed.slice(-200);
+  vsSave();
+}
+function vsToastSuppressed(m){
+  return !!(m && m.payload && m.payload.challenge_id
+    && (m.type === "vs_result" || m.type === "challenge_declined"
+        || m.type === "challenge_expired")
+    && vsState.revealed.indexOf(m.payload.challenge_id) !== -1);
+}
+function vsNextToast(){
+  for (var i = 0; i < inboxMessages.length; i++){
+    var m = inboxMessages[i];
+    if (m && !m.read_at && vsState.seenToasts.indexOf(m.id) === -1
+        && !vsToastSuppressed(m)) return m;
+  }
+  return null;
+}
+/* popups never interrupt a run: mid-game (playing or paused) or
+   under another panel they queue, and pump on game over / close.
+   No auto-dismiss timer: a toast stays until Play now / Later
+   (or Open / Later) is tapped — Later leaves it in the inbox. */
+function pumpVsToasts(){
+  if (vsToastCurrent) return;
+  if (typeof state !== "undefined" && (state === "playing" || state === "paused")) return;
+  if (inboxOpen) return;
+  var vov = $("vsOverOverlay");
+  if (vov && !vov.hidden) return; /* summary on screen — toasts queue behind it */
+  if (typeof profileOpen !== "undefined" && profileOpen) return;
+  if (typeof wdOpen !== "undefined" && wdOpen) return;
+  if (typeof settingsOpen !== "undefined" && settingsOpen) return;
+  if (typeof adminOpen !== "undefined" && adminOpen) return;
+  var m = vsNextToast();
+  if (!m) return;
+  vsToastCurrent = m.id;
+  vsState.seenToasts.push(m.id);
+  if (vsState.seenToasts.length > 200) vsState.seenToasts = vsState.seenToasts.slice(-200);
+  vsSave();
+  var t = vsToastModel(m);
+  var box = $("vsToast");
+  if (!box){ vsToastCurrent = null; return; }
+  $("vsToastTitle").textContent = t.title;
+  $("vsToastText").textContent = t.text;
+  var primary = $("vsToastPrimary");
+  primary.disabled = false;
+  primary.classList.remove("loading");
+  primary.removeAttribute("aria-busy");
+  $("vsToastLater").disabled = false;
+  primary.textContent = t.primary;
+  primary.onclick = function(){
+    if (primary.classList.contains("loading")) return;
+    vsMarkRead(m);
+    if (t.primary === "Play now") vsPlayInvite(t.model, primary, function(){ hideVsToast(); });
+    else { hideVsToast(); openInbox(); }
+  };
+  $("vsToastLater").onclick = function(){
+    if ($("vsToastPrimary").classList.contains("loading")) return;
+    hideVsToast();
+  };
+  box.hidden = false;
+  if (soundOn) sfx.ui();
+}
+function hideVsToast(){
+  var box = $("vsToast");
+  if (box) box.hidden = true;
+  vsToastCurrent = null;
+  setTimeout(pumpVsToasts, 350);
+}
+/* ---------- challenge flow ---------- */
+function vsProfileState(name){
+  var key = String(name || "").toLowerCase();
+  if (!name || (myName && myName.toLowerCase() === key)) return { kind:"none" };
+  if (typeof isPrivate === "function" && isPrivate()) return { kind:"none" };
+  for (var i = 0; i < inboxMessages.length; i++){
+    var m = inboxMessages[i];
+    if (m && m.type === "challenge_invite" && m.payload
+        && cleanChampionName(m.payload.from || "").toLowerCase() === key
+        && vsExpiresLine(m.payload.expires_at) !== "Expired"
+        && !inboxMessages.some(function(x){
+             return x && x.payload
+               && x.payload.challenge_id === m.payload.challenge_id
+               && (x.type === "vs_result" || x.type === "challenge_declined"
+                   || x.type === "challenge_expired");
+           })){
+      return { kind:"play", challengeId:m.payload.challenge_id,
+               expires_at:m.payload.expires_at || "" };
+    }
+  }
+  var a = vsState.active[key];
+  if (a && a.id) return { kind:"waiting", challengeId:a.id,
+                          own_score:a.own_score, expires_at:a.expires_at || "" };
+  return { kind:"challenge" };
+}
+function renderVsProfileAction(prof){
+  var host = $("vsProfileAction");
+  if (!host || !prof) return;
+  host.innerHTML = "";
+  if (typeof profileSection !== "undefined" && profileSection !== "home") return;
+  var st = vsProfileState(prof.name);
+  if (st.kind === "none") return;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "vs-btn vs-challenge-btn";
+  if (st.kind === "play"){
+    btn.textContent = "Accept challenge now";
+    if (st.challengeId === vsLoadingInviteId){
+      btn.disabled = true;
+      btn.classList.add("loading");
+      btn.setAttribute("aria-busy", "true");
+      btn.textContent = "Loading…";
+    }
+    btn.addEventListener("click", function(){
+      vsPlayInvite({ challengeId:st.challengeId, opponent:prof.name, expires_at:st.expires_at }, btn);
+    });
+    host.appendChild(btn);
+  } else if (st.kind === "waiting"){
+    btn.className += " ghost";
+    btn.disabled = true;
+    btn.textContent = "Waiting for " + prof.name + "…";
+    host.appendChild(btn);
+    if (st.own_score != null){
+      var sheet = document.createElement("div");
+      sheet.className = "vs-waiting-sheet";
+      var h = document.createElement("h3");
+      h.textContent = "Your score: " + vsFmt(st.own_score);
+      var p = document.createElement("p");
+      var left = vsTimeLeft(st.expires_at);
+      p.textContent = "Hidden from " + prof.name + (left && left !== "Expired" ? " · " + left + " left" : "");
+      sheet.appendChild(h);
+      sheet.appendChild(p);
+      host.appendChild(sheet);
+    }
+  } else {
+    btn.textContent = "⚔️ Challenge " + prof.name;
+    btn.addEventListener("click", function(){ openVsConfirm(prof.name); });
+    host.appendChild(btn);
+  }
+}
+var vsConfirmRestore = null;
+function openVsConfirm(name, restore){
+  vsConfirmOpponent = cleanChampionName(name);
+  if (!vsConfirmOpponent){ if (restore) restore(); return; }
+  vsConfirmRestore = restore || null;
+  $("vsConfirmTitle").textContent = "Challenge " + vsConfirmOpponent + "?";
+  $("vsConfirmText").textContent = "Same pieces · One attempt · 3 days";
+  var send = $("vsConfirmSend");
+  send.disabled = false;
+  send.classList.remove("loading");
+  send.removeAttribute("aria-busy");
+  send.textContent = "Send challenge";
+  $("vsConfirmCancel").disabled = false;
+  $("vsConfirmBackdrop").hidden = false;
+  if (soundOn) sfx.ui();
+}
+function closeVsConfirm(force){
+  if (!force && $("vsConfirmSend").classList.contains("loading")) return;
+  $("vsConfirmBackdrop").hidden = true;
+  vsConfirmOpponent = "";
+  if (vsConfirmRestore){ var r = vsConfirmRestore; vsConfirmRestore = null; r(); }
+}
+function vsConfirmError(text){
+  $("vsConfirmText").textContent = text;
+  var send = $("vsConfirmSend");
+  send.disabled = false;
+  send.classList.remove("loading");
+  send.removeAttribute("aria-busy");
+  send.textContent = "Send challenge";
+  $("vsConfirmCancel").disabled = false;
+}
+function sendVsChallenge(){
+  var name = vsConfirmOpponent;
+  if (!name) return;
+  var restore = vsBtnLoading($("vsConfirmSend"), "Sending…", [$("vsConfirmCancel")]);
+  if (!restore) return; /* double-tap while in flight */
+  vsApi("POST", "/challenge", { opponent:name }).then(function(res){
+    if (res.ok && res.data){
+      var ch = vsNormChallenge(res.data, name);
+      if (ch && ch.id){
+        ch.role = "challenger";
+        /* spinner stays until the run actually starts on the field */
+        startVsRun(ch, function(){ restore(); closeVsConfirm(true); });
+        return;
+      }
+      restore();
+      vsConfirmError("Vs isn't live yet — try again soon.");
+      return;
+    }
+    restore();
+    if (res.status === 409){
+      /* an active pair challenge already exists (maybe from another
+         device): the profile button becomes the waiting state */
+      vsState.active[name.toLowerCase()] = {
+        id:(res.data && res.data.id) || "active", opponent:name,
+        expires_at:(res.data && res.data.expires_at) || "", own_score:null };
+      vsSave();
+      if (typeof profileProf !== "undefined" && profileProf) renderVsProfileAction(profileProf);
+      vsConfirmError("A challenge with " + name + " is already active.");
+      return;
+    }
+    if (res.status === 401 || res.code === "private")
+      vsConfirmError("You need a transfer code first — Settings, then Transfer code.");
+    else if (res.status === 404 || res.status === 503)
+      vsConfirmError("Vs isn't live yet — try again soon.");
+    else
+      vsConfirmError("Couldn't send just now — try again in a moment.");
+  });
+}
+function vsPlayInvite(model, btn, onDone){
+  if (!model || !model.challengeId) return;
+  var sibs = btn && btn.parentNode
+    ? Array.prototype.slice.call(btn.parentNode.querySelectorAll("button")) : [];
+  var restore = btn ? vsBtnLoading(btn, "Loading…", sibs) : null;
+  if (btn && !restore) return; /* double-tap while in flight */
+  if (vsLoadingInviteId === model.challengeId){ if (restore) restore(); return; }
+  vsLoadingInviteId = model.challengeId;
+  var settle = function(){
+    vsLoadingInviteId = null;
+    if (restore) restore();
+    if (inboxOpen) renderInbox();
+    if (typeof profileOpen !== "undefined" && profileOpen && profileProf)
+      renderVsProfileAction(profileProf);
+    if (onDone) onDone();
+  };
+  vsApi("GET", "/challenge?id=" + encodeURIComponent(model.challengeId)).then(function(res){
+    var ch = res.ok ? vsNormChallenge(res.data, model.opponent) : null;
+    if (ch && ch.done){
+      vsCountResult(ch.id || model.challengeId, ch.outcome, ch.own_score, ch.opponent_score);
+      settle();
+      fetchInbox();
+      return;
+    }
+    if (ch && (ch.own_started || ch.own_score != null)
+        && !(vsState.pending && vsState.pending.id === ch.id)){
+      /* the attempt already started (or submitted) on another
+         device: no second run — settle into the waiting state */
+      vsState.active[model.opponent.toLowerCase()] = { id:ch.id, opponent:model.opponent,
+        expires_at:ch.expires_at || "", own_score:ch.own_score };
+      vsSave();
+      inboxMessages = inboxMessages.filter(function(m){
+        return !(m.type === "challenge_invite" && m.payload
+          && m.payload.challenge_id === model.challengeId);
+      });
+      updateInboxBadge();
+      settle();
+      if (inboxOpen) renderInbox();
+      if (typeof profileProf !== "undefined" && profileProf) renderVsProfileAction(profileProf);
+      return;
+    }
+    if (ch && ch.id){
+      if (!ch.opponent) ch.opponent = model.opponent;
+      ch.role = "opponent";
+      startVsRun(ch, settle);
+      return;
+    }
+    /* no state to play from (pre-deploy / offline): stay put, the
+       invite keeps its place in the inbox */
+    vsLoadingInviteId = null;
+    if (restore) restore();
+    if (inboxOpen) renderInbox();
+    if (typeof profileOpen !== "undefined" && profileOpen && profileProf)
+      renderVsProfileAction(profileProf);
+  });
+}
+/* begin the one attempt: claim the start server-side, arm the seed,
+   and play straight away. A network hiccup still plays — the
+   pending record + submit retry settle it afterwards. */
+function startVsRun(ch, onDone){
+  var finished = false;
+  var done = function(){ if (!finished){ finished = true; if (onDone) onDone(); } };
+  /* a pending record for this challenge means the attempt already
+     started (refresh, crash, lost submit): settle the stored score,
+     never deal a second run */
+  if (vsState.pending && vsState.pending.id === ch.id){ vsRecoverPending(); done(); return; }
+  vsApi("POST", "/challenge/start", { id:ch.id }).then(function(res){
+    if (res.status === 409){
+      /* already started elsewhere: the attempt is spent */
+      done();
+      fetchInbox();
+      return;
+    }
+    var started = res.ok ? vsNormChallenge(res.data, ch.opponent) : null;
+    var seed = started && started.seed != null ? started.seed : ch.seed;
+    if (seed == null){
+      vsApi("GET", "/challenge?id=" + encodeURIComponent(ch.id)).then(function(r2){
+        var got = r2.ok ? vsNormChallenge(r2.data, ch.opponent) : null;
+        if (got && got.seed != null){ ch.seed = got.seed; beginVsRun(ch); }
+        done();
+      });
+      return;
+    }
+    ch.seed = seed;
+    beginVsRun(ch);
+    done();
+  });
+}
+/* the Vs end screen — completely separate from Normal Game Over:
+   no Play again (one attempt, spent), Play Normal mode back to the
+   field. phase: "sent" (challenger, opponent to play), "waiting"
+   (opponent played, challenger score still to land), "done",
+   "declined", "expired", "saved" (submit retrying). */
+/* scoreboard numbers shrink to fit their side: 6-7 digit scores
+   (635,486 … 1,000,000+) must never overflow or wrap, at 320px
+   or Fold widths. Baloo digits run ~0.58em wide; both sides
+   share one size, set by the longer number. Pure for tests. */
+function vsScoreFontPx(textLen, sidePx){
+  var cap = 28, floor = 13;
+  if (!sidePx || sidePx <= 0) sidePx = 110;
+  var fit = Math.floor(sidePx / (0.58 * Math.max(1, textLen)));
+  return Math.max(floor, Math.min(cap, fit));
+}
+function vsFitScoreboard(){
+  var own = $("vsOverScore"), opp = $("vsOverOppScore");
+  var side = $("vsOverOwnSide");
+  var board = side && side.parentNode;
+  if (!own || !opp || !side || !board) return;
+  var len = Math.max(own.textContent.length, opp.textContent.length);
+  /* too narrow side-by-side for this many digits: stack */
+  board.classList.toggle("stacked", board.clientWidth < len * 15);
+  var sidePx = side.clientWidth - 12; /* side padding */
+  var px = vsScoreFontPx(len, sidePx) + "px";
+  own.style.fontSize = px;
+  opp.style.fontSize = px;
+}
+function showVsOver(run, finalScore, phase, ch){
+  var ov = $("vsOverOverlay"); if (!ov || !run) return;
+  var opp = run.opponent || "them";
+  var title = $("vsOverTitle"), note = $("vsOverNote");
+  /* hero: your score vs theirs, names labelled, winner lit.
+     No global/hi/local-best lines on the Vs end (Alson,
+     2026-12-13) — stat tiles stay, everything else goes. */
+  $("vsOverOwnName").textContent = (typeof myName !== "undefined" && myName) ? myName : "You";
+  $("vsOverOppName").textContent = opp;
+  $("vsOverScore").textContent = finalScore.toLocaleString("en-US");
+  $("vsOverOppScore").textContent = "—";
+  $("vsOverOwnSide").classList.remove("win");
+  $("vsOverOppSide").classList.remove("win");
+  /* compact run stats, same tiles as Normal game over */
+  $("vsOvLines").textContent = typeof lines !== "undefined" ? lines : 0;
+  $("vsOvLevel").textContent = typeof level !== "undefined" ? level : 1;
+  $("vsOvTime").textContent = typeof playMs !== "undefined" ? formatPlayTime(playMs) : "0:00";
+  $("vsOvCombo").textContent = (typeof maxCombo !== "undefined" && maxCombo >= 1) ? "x" + maxCombo : "—";
+  $("vsOvTspin").textContent = typeof tspinCount !== "undefined" ? tspinCount : 0;
+  $("vsOvPieces").textContent = typeof piecesPlaced !== "undefined" ? piecesPlaced : 0;
+  if (phase === "done" || phase === "declined" || phase === "expired")
+    vsMarkRevealed(run.id); /* this screen IS the reveal — no duplicate toast */
+  if (phase === "done" && ch){
+    var result = vsOutcomeOf(ch.outcome, ch.own_score != null ? ch.own_score : finalScore,
+                             ch.opponent_score);
+    title.textContent = result === "win" ? "⚔ You beat " + opp
+      : result === "loss" ? "⚔ " + opp + " beat you"
+      : "⚔ Draw with " + opp;
+    $("vsOverOppScore").textContent = (ch.opponent_score || 0).toLocaleString("en-US");
+    if (result === "win") $("vsOverOwnSide").classList.add("win");
+    else if (result === "loss") $("vsOverOppSide").classList.add("win");
+    note.textContent = "Result in your inbox.";
+  } else if (phase === "declined"){
+    title.textContent = "Challenge declined";
+    note.textContent = opp + " declined. No penalty.";
+  } else if (phase === "expired"){
+    title.textContent = "Challenge expired";
+    note.textContent = "The 3 days ran out. No penalty.";
+  } else if (run.role === "opponent"){
+    title.textContent = "Score sent";
+    note.textContent = "Waiting for " + opp + "…"
+      + (phase === "unconfirmed" ? " Result will land in your inbox." : "");
+  } else {
+    title.textContent = "Challenge sent";
+    note.textContent = "Waiting for " + opp + "… Your score is hidden from " + opp + "."
+      + (phase === "unconfirmed" ? " Result will land in your inbox." : "");
+  }
+  /* while the submit/result round trip is in flight: spinner +
+     "Checking result…", buttons locked so Play Normal can't
+     abandon the reveal mid-check. Every settle phase above
+     (done / declined / expired / sent / unconfirmed) clears it. */
+  var checking = phase === "checking";
+  var loadRow = $("vsOverLoading");
+  if (loadRow) loadRow.hidden = !checking;
+  if (checking) note.textContent = "";
+  ov.setAttribute("aria-busy", checking ? "true" : "false");
+  var playBtn = $("vsPlayNormalBtn"), inboxBtn = $("vsOverInboxBtn");
+  if (playBtn) playBtn.disabled = checking;
+  if (inboxBtn) inboxBtn.disabled = checking;
+  $("overOverlay").hidden = true;
+  $("startOverlay").hidden = true;
+  ov.hidden = false;
+  vsFitScoreboard();
+  if (typeof requestAnimationFrame === "function")
+    requestAnimationFrame(vsFitScoreboard);
+}
+function beginVsRun(ch){
+  vsRun = { id:ch.id, opponent:ch.opponent, expires_at:ch.expires_at || "",
+            role:ch.role || "challenger" };
+  vsState.pending = { id:ch.id, opponent:ch.opponent, seed:ch.seed,
+                      expires_at:ch.expires_at || "", score:0, started:true };
+  vsState.active[ch.opponent.toLowerCase()] = { id:ch.id, opponent:ch.opponent,
+    expires_at:ch.expires_at || "", own_score:null };
+  vsSave();
+  /* accepted = consumed: the invite leaves the inbox now, the
+     result message replaces it when the challenge decides */
+  inboxMessages = inboxMessages.filter(function(m){
+    return !(m.type === "challenge_invite" && m.payload
+      && m.payload.challenge_id === ch.id);
+  });
+  updateInboxBadge();
+  vsMode = true;
+  vsRng = vsSeedRng(ch.seed);
+  vsStartPending = true;
+  closeVsConfirm(true);
+  closeInbox();
+  if (typeof profileOpen !== "undefined" && profileOpen) closePlayerProfile();
+  if (typeof wdOpen !== "undefined" && wdOpen) closeWardrobe();
+  /* the profile sits ON the leaderboard: closing only the profile
+     left the board panel over the field and the run started behind
+     it (Alson, 2026-12-13). Close every panel — a Vs run always
+     starts on the playing field. */
+  if (typeof lbOpen !== "undefined" && lbOpen) closeLeaderboard();
+  if (typeof duelOpen !== "undefined" && duelOpen) closeDuel();
+  if (typeof settingsOpen !== "undefined" && settingsOpen) closeSettings();
+  startGame();
+}
+/* the live score rides the pending record, so a refresh mid-run
+   submits exactly what had been earned when it vanished */
+function vsPersistRunScore(){
+  if (!vsMode || !vsState.pending) return;
+  var s = Math.max(0, Math.floor(score) || 0);
+  if (vsState.pending.score !== s){
+    vsState.pending.score = s;
+    vsSave();
+  }
+}
+function vsSubmitScore(id, opponent, finalScore, expiresAt, retried){
+  return vsApi("POST", "/challenge/submit", { id:id, score:finalScore }).then(function(res){
+    if (!res.ok && res.code === "not_started" && !retried){
+      /* the run played offline before its start landed: claim the
+         start now, then submit the stored score */
+      return vsApi("POST", "/challenge/start", { id:id }).then(function(){
+        return vsSubmitScore(id, opponent, finalScore, expiresAt, true);
+      });
+    }
+    if (!res.ok && (res.code === "already_submitted" || res.code === "challenge_closed")){
+      return vsApi("GET", "/challenge?id=" + encodeURIComponent(id)).then(function(r2){
+        var got = r2.ok ? vsNormChallenge(r2.data, opponent) : null;
+        if (vsState.pending && vsState.pending.id === id) vsState.pending = null;
+        var k = String(opponent || "").toLowerCase();
+        if (got && got.done){
+          vsCountResult(id, got.outcome, got.own_score, got.opponent_score);
+          delete vsState.active[k];
+        } else if (got && got.state === "pending"){
+          vsState.active[k] = { id:id, opponent:opponent,
+            expires_at:got.expires_at || expiresAt || "",
+            own_score:got.own_score != null ? got.own_score : finalScore };
+        } else {
+          delete vsState.active[k];
+        }
+        vsSave();
+        fetchInbox();
+        return got;
+      });
+    }
+    if (!res.ok){
+      /* keep the pending record — the poll / next launch retries,
+         and the run can never be replayed meanwhile */
+      if (!vsState.pending || vsState.pending.id === id){
+        vsState.pending = { id:id, opponent:opponent, seed:null,
+                            expires_at:expiresAt || "", score:finalScore, started:true };
+        vsSave();
+      }
+      return null;
+    }
+    var ch = vsNormChallenge(res.data, opponent);
+    if (vsState.pending && vsState.pending.id === id) vsState.pending = null;
+    var key = String(opponent || "").toLowerCase();
+    if (ch && ch.done){
+      vsCountResult(id, ch.outcome, ch.own_score != null ? ch.own_score : finalScore,
+                    ch.opponent_score);
+      delete vsState.active[key];
+    } else {
+      vsState.active[key] = { id:id, opponent:opponent,
+        expires_at:(ch && ch.expires_at) || expiresAt || "", own_score:finalScore };
+    }
+    vsSave();
+    if (typeof profileProf !== "undefined" && profileProf
+        && typeof profileOpen !== "undefined" && profileOpen)
+      renderVsProfileAction(profileProf);
+    fetchInbox();
+    return ch;
+  });
+}
+/* abandoning (Reset, mode switch) submits the score as it stands */
+function vsAbandonRun(){
+  if (!vsMode || !vsRun) return;
+  var run = vsRun, finalScore = Math.max(0, Math.floor(score) || 0);
+  vsMode = false; vsRng = null; vsRun = null;
+  vsSubmitScore(run.id, run.opponent, finalScore, run.expires_at);
+}
+/* refresh / crash mid-run, or a submit that never landed: the
+   stored score is submitted on load and on every poll retry */
+function vsRecoverPending(){
+  if (vsMode || !vsState.pending || !vsState.pending.id) return;
+  var p = vsState.pending;
+  vsSubmitScore(p.id, p.opponent, Math.max(0, Math.floor(+p.score) || 0), p.expires_at);
+}
+function vsCardSummary(){
+  var w = vsWins(), waiting = vsWaitingCount();
+  return { big:String(w),
+           sub:(w === 1 ? "win" : "wins") + " · "
+             + (waiting ? waiting + (waiting === 1 ? " challenge waiting" : " challenges waiting")
+                        : "No challenges waiting") };
+}
+/* ---------- admin broadcast ---------- */
+function renderBroadcasts(){
+  var host = $("adminBroadcastList");
+  if (!host || !isOwnerAdmin()) return;
+  vsApi("GET", "/broadcasts").then(function(res){
+    host.innerHTML = "";
+    var list = res.ok && res.data ? (res.data.broadcasts || res.data.items || []) : [];
+    var homeStatus = $("adminHomeBroadcastStatus");
+    if (!Array.isArray(list) || !list.length){
+      if (homeStatus) homeStatus.textContent = "Message everyone";
+      return;
+    }
+    var latest = list[0] || {};
+    var lrc = latest.read_count != null ? latest.read_count : latest.read;
+    var ltotal = latest.total != null ? latest.total
+      : (latest.recipients != null ? latest.recipients : latest.sent);
+    if (homeStatus) homeStatus.textContent = lrc == null ? "Last sent"
+      : "Last sent · " + (ltotal == null ? lrc + " read" : lrc + "/" + ltotal + " read");
+    var head = document.createElement("p");
+    head.className = "admin-sec-label admin-recent-label";
+    head.textContent = "Recent";
+    host.appendChild(head);
+    list.slice(0, 8).forEach(function(b){
+      var row = document.createElement("div");
+      row.className = "admin-broadcast-row";
+      var text = document.createElement("span");
+      text.className = "bc-text";
+      text.textContent = String((b && b.text) || "");
+      var read = document.createElement("span");
+      read.className = "bc-read";
+      var rc = b && (b.read_count != null ? b.read_count : b.read);
+      var total = b && (b.total != null ? b.total : (b.recipients != null ? b.recipients : b.sent));
+      read.textContent = rc == null ? "" : (total == null ? rc + " read" : rc + "/" + total + " read");
+      row.appendChild(text);
+      row.appendChild(read);
+      host.appendChild(row);
+    });
+  });
+}
+function sendBroadcast(){
+  var input = $("adminBroadcastText"), status = $("adminBroadcastStatus");
+  var text = input ? input.value.trim() : "";
+  if (!text){ if (status) status.textContent = "Write a message first."; return; }
+  var btn = $("adminBroadcastSend");
+  var restore = btn ? vsBtnLoading(btn, "Sending…") : null;
+  if (btn && !restore) return;
+  vsApi("POST", "/broadcast", { text:text }).then(function(res){
+    if (restore) restore();
+    if (res.ok){
+      var n = res.data && (res.data.sent != null ? res.data.sent
+        : (res.data.recipients != null ? res.data.recipients : res.data.total));
+      if (status) status.textContent = "";
+      if (input) input.value = "";
+      $("adminSentTitle").textContent = n != null
+        ? "Sent to " + n + (n === 1 ? " player" : " players") : "Sent";
+      $("adminSentBackdrop").hidden = false;
+      renderBroadcasts();
+    } else if (status){
+      status.textContent = (res.status === 404 || res.status === 503)
+        ? "Broadcasts aren't live yet — try again soon."
+        : "Couldn't send just now — try again in a moment.";
+    }
+  });
+}
+/* ---------- wiring ---------- */
+vsLoad();
+var inboxBtnEl = $("inboxBtn");
+if (inboxBtnEl) bindFastTap(inboxBtnEl, openInbox);
+var inboxCloseEl = $("inboxClose");
+if (inboxCloseEl) inboxCloseEl.addEventListener("click", closeInbox);
+var inboxBackdropEl = $("inboxBackdrop");
+if (inboxBackdropEl) inboxBackdropEl.addEventListener("click", function(e){
+  if (inboxOpenPress){
+    var press = inboxOpenPress;
+    inboxOpenPress = null; /* one-shot: only the opening tap's own trailing click is ignored */
+    if (performance.now() - press.t < 600 &&
+        Math.abs(e.clientX - press.x) <= 24 && Math.abs(e.clientY - press.y) <= 24) return;
+  }
+  closeInbox();
+});
+/* the trailing click can also land on a message/button inside the
+   panel — swallow that one click in capture, like Settings */
+$("inboxPanel").addEventListener("click", function(e){
+  if (inboxOpenPress){
+    var press = inboxOpenPress;
+    inboxOpenPress = null;
+    if (performance.now() - press.t < 600 &&
+        Math.abs(e.clientX - press.x) <= 24 && Math.abs(e.clientY - press.y) <= 24){
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }
+}, true);
+var vsConfirmSendEl = $("vsConfirmSend");
+if (vsConfirmSendEl) vsConfirmSendEl.addEventListener("click", sendVsChallenge);
+var vsConfirmCancelEl = $("vsConfirmCancel");
+if (vsConfirmCancelEl) vsConfirmCancelEl.addEventListener("click", closeVsConfirm);
+var vsConfirmBackdropEl = $("vsConfirmBackdrop");
+if (vsConfirmBackdropEl) vsConfirmBackdropEl.addEventListener("click", function(e){
+  if (e.target === vsConfirmBackdropEl) closeVsConfirm();
+});
+var adminBroadcastSendEl = $("adminBroadcastSend");
+if (adminBroadcastSendEl) adminBroadcastSendEl.addEventListener("click", sendBroadcast);
+window.addEventListener("beforeunload", vsPersistRunScore);
+setTimeout(function(){ vsRecoverPending(); fetchInbox(); }, 1600);
+setInterval(function(){ vsRecoverPending(); fetchInbox(); }, 60000);
+setInterval(pumpVsToasts, 2000);
+
 
 /* ================= init ================= */
 
