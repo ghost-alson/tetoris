@@ -101,6 +101,14 @@
           var(--bg);
         min-height:100dvh; padding:10px 12px calc(14px + env(safe-area-inset-bottom));
       }
+      /* themed page: glows follow the accent pair over the tinted bg */
+      body.theme-on{
+        background:
+          radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 34%),
+          radial-gradient(circle at 88% 4%, color-mix(in srgb, var(--accent2) 28%, transparent), transparent 32%),
+          radial-gradient(circle at 50% 108%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 42%),
+          var(--bg);
+      }
       .app{ max-width:1060px; margin:0 auto; }
 
       /* ---------- score box — now lives at the top of the right-hand bar ---------- */
@@ -405,9 +413,13 @@
         --groups-w:calc(var(--dp-track) * 3 + var(--ab-w));
         --ctl-gap:14.4px; --ctl-inset-cap:10%;
         display:flex; align-items:center; justify-content:space-between; gap:var(--ctl-gap);
-        touch-action:none;
-        background:var(--panel);
-        border:2px solid var(--panel-edge); border-radius:21.6px; box-shadow:var(--shadow);
+        touch-action:none; position:relative;
+        /* pad deck skin (Style > Board > Pad): the whole deck —
+           background, pattern, border and shadow — recolours;
+           unset vars fall back to the classic panel look */
+        background:var(--pad-deck-bg, var(--panel));
+        border:2px solid var(--pad-deck-border, var(--panel-edge)); border-radius:21.6px;
+        box-shadow:var(--pad-deck-shadow, var(--shadow));
         padding-block:14.4px;
         padding-inline:min(var(--ctl-inset-cap), max(4px, calc((100% - var(--groups-w) - var(--ctl-gap) - 4px) / 2)));
       }
@@ -425,6 +437,13 @@
          diagonally.) The same 0.85 button scale and ~1.08 track
          scale are applied at every phone breakpoint below, so
          the proportions hold at all sizes. */
+      .controller::before{
+        content:""; position:absolute; inset:0; border-radius:inherit;
+        pointer-events:none; background:var(--deck-pattern, none);
+        background-size:var(--deck-pattern-size, auto);
+        background-position:0 0, 9px 9px;
+      }
+      .controller > *{ position:relative; z-index:1; }
       .dpad{
         /* the pad's base geometry at this breakpoint, as custom
            properties: the Button Configuration levels (--bc-sizef /
@@ -448,8 +467,8 @@
       }
       .dpad-btn{
         width:calc(var(--dp-btn) * var(--bc-sizef, 1)); height:calc(var(--dp-btn) * var(--bc-sizef, 1)); min-height:calc(var(--dp-btn) * var(--bc-sizef, 1)); border-radius:50%; cursor:pointer;
-        font-size:calc(var(--dp-font) * var(--bc-sizef, 1)); line-height:1; background:var(--dpad); color:#fff; border:none;
-        border-bottom:3.8px solid var(--dpad-edge);
+        font-size:calc(var(--dp-font) * var(--bc-sizef, 1)); line-height:1; background:var(--pad-dpad, var(--dpad)); color:#fff; border:none;
+        border-bottom:3.8px solid var(--pad-dpad-edge, var(--dpad-edge));
         display:flex; align-items:center; justify-content:center;
         user-select:none; -webkit-user-select:none; touch-action:none; padding:0;
       }
@@ -833,7 +852,7 @@
          small line under it — no pill, the same in every list */
       .lb-row .lb-who{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px; }
       .lb-row .lb-who-col{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; }
-      .lb-row .lb-who .lb-photo, .lb-row .lb-who .lb-animal{ margin-right:0; flex:0 0 auto; }
+      .lb-row .lb-who .lb-photo, .lb-row .lb-who .init-avatar{ margin-right:0; flex:0 0 auto; }
       .lb-row .lb-who .lb-name{ flex:0 1 auto; }
       .lb-row .lb-title{ font-size:.68rem; font-weight:700; color:var(--accent-deep); opacity:.78; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .wd-id-title{ font-size:.68rem; font-weight:700; color:var(--accent-deep); opacity:.82; line-height:1.3; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -997,10 +1016,14 @@
          A fixed layer above the page background and the level tint,
          below the whole game UI: the wardrobe's silhouette themes
          (forest, space, ocean, meadow) paint here at low opacity. */
+      /* each unlockable background paints its own palette gradient
+         (BG_PALETTES, set inline by renderBg) with the silhouette in
+         its own colour — Space near-black, Forest deep green, night
+         backgrounds stay dark even in light mode */
       #bgOverlay{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; color:var(--ink); }
       #bgOverlay[hidden]{ display:none; }
-      #bgOverlay svg{ width:100%; height:100%; display:block; opacity:.12; }
-      @media (prefers-color-scheme: dark){ #bgOverlay svg{ opacity:.17; } }
+      #bgOverlay svg{ width:100%; height:100%; display:block; opacity:.5; }
+      @media (prefers-color-scheme: dark){ #bgOverlay svg{ opacity:.55; } }
 
       /* ---------- board frames (wardrobe) ----------
          Decorations drawn around the board inside .board-wrap: SVG
@@ -1081,15 +1104,27 @@
         width:30px; height:30px; flex:0 0 auto; margin-right:6px; vertical-align:middle;
       }
       .lb-avatar-wrap .lb-photo{ margin-right:0; }
-      .lb-avatar-wrap .lb-animal{ margin-right:0; font-size:1.02rem; line-height:1; }
       .lb-avatar-wrap .pframe-badge{ font-size:.4rem; padding:0 3px; bottom:-16%; }
-      /* the profile-frame picker preview circle (Profile Frame tab) */
+      /* the profile-frame picker: the frame alone, no avatar
+         circle or initial inside it */
       .wd-pframe-preview{
-        position:relative; width:60px; height:60px; flex:0 0 auto; border-radius:50%;
-        background:var(--chip); border:2.5px solid var(--panel-edge);
-        display:flex; align-items:center; justify-content:center;
-        font-size:1.8rem; line-height:1;
+        position:relative; width:56px; height:56px; flex:0 0 auto;
       }
+      .wd-pframe-preview .pframe-overlay{ inset:0; }
+      .wd-pframe-preview .pframe-badge{ bottom:-4%; }
+      /* None: a faint dashed ring with a slash — no frame */
+      .wd-pframe-none{
+        position:absolute; inset:5px; border-radius:50%;
+        border:2px dashed var(--muted); opacity:.65;
+      }
+      .wd-pframe-none::after{
+        content:""; position:absolute; left:50%; top:6%;
+        width:2px; height:88%; background:var(--muted);
+        transform:translateX(-50%) rotate(45deg); border-radius:2px;
+      }
+      /* Wearing tag top-right like every other item; z-index above
+         the crown frame overlay (z-index:3) so it is never covered */
+      .wd-lane-pframe .wd-tag{ top:6px; right:6px; z-index:5; }
 
       /* ---------- seasonal decorations ----------
          A festive layer that sits ON TOP of the player's own look —
@@ -2007,16 +2042,14 @@
         font-weight:800; font-size:.37rem; line-height:1; cursor:pointer;
       }
       .wd-hero-edit:active{ transform:scale(.95); }
-      .banner-preset-silent-night{ background:radial-gradient(circle at 82% 22%, #fff7d6 0 9%, rgba(255,247,214,.25) 10% 16%, transparent 17%), radial-gradient(circle at 18% 30%, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px), radial-gradient(circle at 38% 62%, rgba(255,255,255,.8) 0 1.5px, transparent 2.5px), radial-gradient(circle at 62% 44%, rgba(255,255,255,.85) 0 1.5px, transparent 2.5px), linear-gradient(160deg,#1d2a52,#3a4a7d 55%,#7d93c4); }
-      .banner-preset-garland{ background:radial-gradient(circle at 12% 18%, #e5639a 0 4%, transparent 5%), radial-gradient(circle at 30% 10%, #f7c948 0 3.5%, transparent 4.5%), radial-gradient(circle at 52% 16%, #ff7d9c 0 4%, transparent 5%), radial-gradient(circle at 74% 10%, #f7c948 0 3.5%, transparent 4.5%), radial-gradient(circle at 90% 20%, #e5639a 0 4%, transparent 5%), linear-gradient(155deg,#14532d,#1e6b3c 60%,#2e8b57); }
-      .banner-preset-sakura{ background:radial-gradient(ellipse at 20% 30%, rgba(255,255,255,.75) 0 6%, transparent 7%), radial-gradient(ellipse at 68% 18%, rgba(255,214,232,.9) 0 7%, transparent 8%), radial-gradient(ellipse at 86% 58%, rgba(255,255,255,.65) 0 5%, transparent 6%), radial-gradient(ellipse at 42% 76%, rgba(255,183,213,.8) 0 6%, transparent 7%), linear-gradient(140deg,#f9a8c9,#e5639a 65%,#c2185b); }
-      .banner-preset-kraken{ background:radial-gradient(ellipse at 78% 88%, rgba(110,193,232,.5) 0 18%, transparent 19%), radial-gradient(circle at 24% 26%, rgba(255,255,255,.55) 0 2px, transparent 3px), radial-gradient(circle at 56% 40%, rgba(255,255,255,.45) 0 2px, transparent 3px), linear-gradient(165deg,#07304a,#0b5a73 58%,#12809c); }
-      .banner-preset-sunset{ background:radial-gradient(circle at 50% 78%, #ffe9a8 0 13%, rgba(255,190,90,.55) 14% 22%, transparent 23%), linear-gradient(180deg,#5b3a8e 0%,#c24b78 48%,#f28c5a 78%,#ffc46b); }
-      .banner-preset-ocean{ background:radial-gradient(ellipse at 18% 92%, rgba(255,255,255,.4) 0 16%, transparent 17%), radial-gradient(ellipse at 82% 96%, rgba(255,255,255,.32) 0 20%, transparent 21%), linear-gradient(160deg,#7fd4e8,#3f9fd2 55%,#1d6fa8); }
-      .banner-preset-dragon{ background:radial-gradient(circle at 84% 24%, rgba(247,201,72,.85) 0 6%, rgba(247,201,72,.25) 7% 12%, transparent 13%), radial-gradient(ellipse at 24% 84%, rgba(255,255,255,.5) 0 15%, transparent 16%), linear-gradient(150deg,#0f5132,#1e7d4f 55%,#57a773); }
-      .banner-preset-midnight{ background:radial-gradient(circle at 16% 24%, rgba(255,255,255,.95) 0 1.6px, transparent 2.6px), radial-gradient(circle at 44% 58%, rgba(255,255,255,.8) 0 1.4px, transparent 2.4px), radial-gradient(circle at 72% 20%, rgba(255,255,255,.9) 0 1.6px, transparent 2.6px), radial-gradient(circle at 88% 66%, rgba(255,255,255,.75) 0 1.4px, transparent 2.4px), linear-gradient(150deg,#241b3a,#46306e 60%,#6d4a9e); }
-      .banner-preset-pink{ background:linear-gradient(135deg,#f49ac1,#e5639a); }
-      @media (prefers-color-scheme: dark){ .banner-preset-pink{ background:linear-gradient(135deg,#c2185b,#8e2450); } }
+      .banner-preset-silent-night.banner-preset-silent-night{ background:radial-gradient(circle at 82% 22%, #fff7d6 0 9%, rgba(255,247,214,.25) 10% 16%, transparent 17%), radial-gradient(circle at 18% 30%, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px), radial-gradient(circle at 38% 62%, rgba(255,255,255,.8) 0 1.5px, transparent 2.5px), radial-gradient(circle at 62% 44%, rgba(255,255,255,.85) 0 1.5px, transparent 2.5px), linear-gradient(160deg,#1d2a52,#3a4a7d 55%,#7d93c4); }
+      .banner-preset-garland.banner-preset-garland{ background:radial-gradient(circle at 12% 18%, #e5639a 0 4%, transparent 5%), radial-gradient(circle at 30% 10%, #f7c948 0 3.5%, transparent 4.5%), radial-gradient(circle at 52% 16%, #ff7d9c 0 4%, transparent 5%), radial-gradient(circle at 74% 10%, #f7c948 0 3.5%, transparent 4.5%), radial-gradient(circle at 90% 20%, #e5639a 0 4%, transparent 5%), linear-gradient(155deg,#14532d,#1e6b3c 60%,#2e8b57); }
+      .banner-preset-sakura.banner-preset-sakura{ background:radial-gradient(ellipse at 20% 30%, rgba(255,255,255,.75) 0 6%, transparent 7%), radial-gradient(ellipse at 68% 18%, rgba(255,214,232,.9) 0 7%, transparent 8%), radial-gradient(ellipse at 86% 58%, rgba(255,255,255,.65) 0 5%, transparent 6%), radial-gradient(ellipse at 42% 76%, rgba(255,183,213,.8) 0 6%, transparent 7%), linear-gradient(140deg,#f9a8c9,#e5639a 65%,#c2185b); }
+      .banner-preset-kraken.banner-preset-kraken{ background:radial-gradient(ellipse at 78% 88%, rgba(110,193,232,.5) 0 18%, transparent 19%), radial-gradient(circle at 24% 26%, rgba(255,255,255,.55) 0 2px, transparent 3px), radial-gradient(circle at 56% 40%, rgba(255,255,255,.45) 0 2px, transparent 3px), linear-gradient(165deg,#07304a,#0b5a73 58%,#12809c); }
+      .banner-preset-sunset.banner-preset-sunset{ background:radial-gradient(circle at 50% 78%, #ffe9a8 0 13%, rgba(255,190,90,.55) 14% 22%, transparent 23%), linear-gradient(180deg,#5b3a8e 0%,#c24b78 48%,#f28c5a 78%,#ffc46b); }
+      .banner-preset-ocean.banner-preset-ocean{ background:radial-gradient(ellipse at 18% 92%, rgba(255,255,255,.4) 0 16%, transparent 17%), radial-gradient(ellipse at 82% 96%, rgba(255,255,255,.32) 0 20%, transparent 21%), linear-gradient(160deg,#7fd4e8,#3f9fd2 55%,#1d6fa8); }
+      .banner-preset-dragon.banner-preset-dragon{ background:radial-gradient(circle at 84% 24%, rgba(247,201,72,.85) 0 6%, rgba(247,201,72,.25) 7% 12%, transparent 13%), radial-gradient(ellipse at 24% 84%, rgba(255,255,255,.5) 0 15%, transparent 16%), linear-gradient(150deg,#0f5132,#1e7d4f 55%,#57a773); }
+      .banner-preset-midnight.banner-preset-midnight{ background:radial-gradient(circle at 16% 24%, rgba(255,255,255,.95) 0 1.6px, transparent 2.6px), radial-gradient(circle at 44% 58%, rgba(255,255,255,.8) 0 1.4px, transparent 2.4px), radial-gradient(circle at 72% 20%, rgba(255,255,255,.9) 0 1.6px, transparent 2.6px), radial-gradient(circle at 88% 66%, rgba(255,255,255,.75) 0 1.4px, transparent 2.4px), linear-gradient(150deg,#241b3a,#46306e 60%,#6d4a9e); }
       /* leaderboard rows are tappable — they open that player's profile */
       .lb-row.tappable{ cursor:pointer; }
       .lb-row.tappable:active{ transform:scale(.99); }
@@ -2050,14 +2083,10 @@
       #bannerBackdrop{ z-index:119; }
       .lb-panel.banner-panel{ z-index:121; width:min(480px, calc(100vw - 20px)); max-height:min(90dvh, 760px); overflow-y:auto; }
       .banner-privacy{ font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.45; margin:0 0 12px; }
-      .banner-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:12px; }
-      @media (max-width:380px){ .banner-grid{ grid-template-columns:repeat(2, 1fr); } }
-      .banner-swatch{ display:block; border:2px solid var(--panel-edge); background:var(--chip); color:var(--ink); border-radius:14px; padding:8px; cursor:pointer; text-align:center; font:inherit; min-width:0; }
-      .banner-swatch.selected{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
-      .banner-swatch:active{ transform:scale(.98); }
       .banner-swatch-img{ height:48px; border-radius:9px; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; color:#fff; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.8rem; text-shadow:0 1px 5px rgba(0,0,0,.45); overflow:hidden; }
-      .banner-swatch-name{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.82rem; margin-top:6px; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      .banner-stage{ position:relative; width:100%; aspect-ratio:2.6; border-radius:14px; overflow:hidden; background:var(--board); touch-action:none; cursor:grab; }
+      /* aspect-ratio is set from the live Me hero by JS (bannerHeroRatio)
+         so the crop window matches the hero exactly on this device */
+      .banner-stage{ position:relative; width:100%; flex:0 0 auto; border-radius:14px; overflow:hidden; background:var(--board); touch-action:none; cursor:grab; }
       .banner-stage img{ position:absolute; left:0; top:0; max-width:none; pointer-events:none; }
       .banner-stage[hidden]{ display:none; }
       .banner-actions{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
@@ -2101,10 +2130,12 @@
       /* Style sub-tabs are plain text with an underline marking the
          active one — deliberately not pills, so this second level
          reads clearly differently from the section pills above it */
-      .wd-tabs{ margin:0 0 12px; gap:2px; border-bottom:2px solid var(--panel-edge); flex-wrap:wrap; }
+      .wd-tabs{ margin:0 0 12px; gap:2px; justify-content:space-between; border-bottom:2px solid var(--panel-edge); flex-wrap:wrap; }
+      /* Style header sits closer to its tabs (Alson, 2026-12-14) */
+      .wd-sec-bar + .wd-tabs{ margin-top:-6px; }
       .wd-tabs[hidden]{ display:none; }
       .wd-tabs .lb-tab{
-        font-size:.78rem; flex:1 1 0; padding:8px 2px 9px; min-height:40px; white-space:nowrap;
+        font-size:.8rem; flex:0 0 auto; padding:8px 6px 9px; min-height:40px; white-space:nowrap;
         background:transparent; border:none; border-bottom:3px solid transparent;
         border-radius:0; color:var(--muted); margin-bottom:-2px;
       }
@@ -2116,33 +2147,11 @@
       .wd-body{ overflow-y:auto; padding:2px; }
       .wd-note{ margin:0 0 10px; font-size:.82rem; font-weight:700; color:var(--muted); line-height:1.45; }
       .wd-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-      .wd-grid.animals{ grid-template-columns:repeat(4, 1fr); }
-      /* animal picker scroll cue: a small pill that sticks to the
-         bottom of the Me body while more animals sit below the
-         fold, and fades away once the end is reached (wdGrid
-         toggles .is-hidden from the body's scroll position) */
-      .wd-scroll-cue{
-        position:sticky; bottom:2px; z-index:3; width:max-content;
-        margin:8px auto 0; padding:4px 12px; pointer-events:none;
-        border:2px solid var(--panel-edge); border-radius:999px;
-        background:var(--panel); color:var(--accent-deep);
-        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.74rem; line-height:1.3;
-        box-shadow:0 4px 14px rgba(0,0,0,.18);
-        transition:opacity .2s ease, transform .2s ease;
-      }
-      @media (prefers-color-scheme: dark){ .wd-scroll-cue{ color:var(--accent); } }
-      .wd-scroll-cue.is-hidden{ opacity:0; transform:translateY(4px); }
       /* the empty choice (None / Plain) is a deliberate choice, not a
          missing tile: dashed edge and a faint hatch in the preview */
       .wd-card-empty{ border-style:dashed; }
       .wd-card-empty .wd-preview{
         background:repeating-linear-gradient(45deg, var(--panel) 0 8px, var(--chip) 8px 16px);
-      }
-      .wd-animal.wd-animal-none{
-        display:inline-flex; align-items:center; justify-content:center;
-        min-height:1.9rem; padding:0 10px; border:2px dashed var(--panel-edge);
-        border-radius:999px; color:var(--muted);
-        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.72rem; line-height:1.2;
       }
       .wd-card{
         position:relative; border:2px solid var(--panel-edge); background:var(--chip);
@@ -2165,17 +2174,98 @@
       .wd-none{ font-family:"Baloo 2",sans-serif; font-weight:800; color:var(--muted); }
       .wd-frame-box{ position:relative; width:48px; height:92px; border-radius:9px; background:var(--board); flex:0 0 auto; }
       .wd-name{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.95rem; margin-top:7px; line-height:1.15; }
-      .wd-grid.animals .wd-name{ font-size:.72rem; margin-top:4px; }
       .wd-tag{
         position:absolute; top:6px; right:6px; z-index:2;
         font-size:.56rem; font-weight:900; letter-spacing:.05em;
         background:var(--accent); color:var(--on-accent); border-radius:999px; padding:2px 7px;
       }
-      .wd-grid.animals .wd-tag{ top:4px; right:4px; padding:1px 5px; }
       .wd-lock{ margin-top:5px; font-size:.72rem; font-weight:800; color:var(--muted); line-height:1.4; }
       .wd-prog{ height:6px; border-radius:3px; background:var(--panel-edge); margin:6px 2px 3px; overflow:hidden; }
       .wd-prog i{ display:block; height:100%; background:var(--accent); border-radius:3px; }
-      .wd-animal{ font-size:1.9rem; line-height:1.25; }
+
+      /* ---------- Style swimlanes (1.5.0: Board / Profile / Theme) ----------
+         Pieces, Background, Frame and Pad are one outfit, so they
+         share the Board tab as four horizontal swimlanes — no preview
+         window (hero + preview took the whole page); the cards show
+         each item and closing Style shows the real board wearing it.
+         Profile uses the same lanes, hero up top as its preview. */
+      .wd-lane-head{
+        font-family:"Baloo 2",sans-serif; font-size:.95rem; font-weight:800;
+        margin:16px 0 8px; color:var(--ink);
+      }
+      .wd-lane{
+        display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px;
+        scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch;
+        scrollbar-width:none;
+      }
+      .wd-lane::-webkit-scrollbar{ display:none; }
+      /* every swimlane card one size, Board and Profile alike —
+         the profile-frame lane once ran 8px taller than the rest */
+      .wd-lane .wd-card{ flex:0 0 118px; min-width:0; height:106px; scroll-snap-align:start; padding:8px; }
+      .wd-lane .wd-preview{ height:64px; }
+      .wd-lane .wd-name{
+        font-size:.82rem; margin-top:6px; white-space:nowrap;
+        overflow:hidden; text-overflow:ellipsis;
+      }
+      .wd-lane .wd-preview.tall{ height:64px; }
+      .wd-lane .wd-frame-box{ transform:scale(.62); }
+      .wd-lock-badge{
+        position:absolute; top:6px; right:6px; z-index:5; font-size:.8rem;
+        line-height:1; text-shadow:0 1px 3px rgba(0,0,0,.45);
+      }
+      .wd-lane-hint{
+        min-height:20px; margin-top:6px; font-size:.82rem; font-weight:800;
+        color:var(--accent-deep); line-height:1.4;
+        /* sticks to the top of the scrolling body so a locked
+           tap far down a lane still shows its hint */
+        position:sticky; top:0; z-index:5; background:var(--panel);
+        padding:2px 0;
+      }
+      /* empty hint takes no space, so "Pieces" sits under the
+         tabs with the same gap as Profile's first lane */
+      .wd-lane-hint:empty{
+        background:transparent; min-height:0; margin-top:0; padding:0;
+      }
+      @media (prefers-color-scheme: dark){ .wd-lane-hint{ color:var(--accent); } }
+      .pad-thumb::before{
+        content:""; position:absolute; inset:0; pointer-events:none;
+        background:var(--deck-pattern, none);
+        background-size:var(--deck-pattern-size, auto);
+        background-position:0 0, 9px 9px;
+      }
+      .pad-thumb > *{ position:relative; z-index:1; }
+      /* pad lane thumbnail: the whole deck in miniature */
+      .pad-thumb{
+        position:relative; gap:5px; border:2px solid var(--panel-edge);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+      }
+      .mini-dpad{ position:relative; width:34px; height:34px; flex:0 0 auto; }
+      .mini-dpad i{
+        position:absolute; background:var(--pad-dpad, var(--dpad));
+        border:1.5px solid var(--pad-deck-border, var(--panel-edge));
+      }
+      .mini-dpad .u{ left:11px; top:0; width:12px; height:13px; border-radius:4px 4px 0 0; border-bottom:none; }
+      .mini-dpad .d{ left:11px; bottom:0; width:12px; height:13px; border-radius:0 0 4px 4px; border-top:none; }
+      .mini-dpad .l{ left:0; top:11px; width:13px; height:12px; border-radius:4px 0 0 4px; border-right:none; }
+      .mini-dpad .r{ right:0; top:11px; width:13px; height:12px; border-radius:0 4px 4px 0; border-left:none; }
+      .mini-dpad .c{ left:11px; top:11px; width:12px; height:12px; border:none; }
+      .mini-dot{ width:17px; height:17px; border-radius:50%; flex:0 0 auto; background:var(--accent); }
+      .mini-dot.b{ background:#5b8def; }
+      body.theme-on .mini-dot.b{ background:var(--accent2); }
+      /* Profile lanes: photo / banner card previews */
+      .lane-upload{
+        border:2px dashed var(--panel-edge); background:var(--chip);
+        color:var(--accent-deep); font-size:1.4rem; font-weight:800;
+      }
+      @media (prefers-color-scheme: dark){ .lane-upload{ color:var(--accent); } }
+      .lane-avatar{
+        width:52px; height:52px; border-radius:50%; overflow:hidden; flex:0 0 auto;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .lane-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .lane-avatar .init-avatar{ width:100%; height:100%; margin-right:0; font-size:1.4rem; }
+      .lane-banner{ background-size:cover; background-position:center; }
+      .prof-photo-remove.lane-remove{ left:6px; top:6px; }
       
 
       /* ---------- achievements & lifetime stats (Me sections) ---------- */
@@ -2282,7 +2372,79 @@
       .unlock-toast.show{ transform:translate(-50%, 0); }
 
       /* the player's animal, next to their name on the leaderboard */
-      .lb-animal{ margin-right:6px; }
+      /* generic initial-circle avatar (1.5.0, animals retired):
+         coloured circle + name initial until a photo is uploaded;
+         colour comes from a name hash so it is stable everywhere */
+      .init-avatar{
+        display:inline-flex; align-items:center; justify-content:center;
+        width:30px; height:30px; border-radius:50%; flex:0 0 auto;
+        margin-right:6px; vertical-align:middle;
+        color:#fff; font-family:"Baloo 2",sans-serif; font-weight:800;
+        font-size:.95rem; line-height:1; text-transform:uppercase;
+        box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
+      }
+      .lb-avatar-wrap .init-avatar{ margin-right:0; }
+      .wd-id-avatar .init-avatar, .profile-avatar-btn .init-avatar{
+        width:100%; height:100%; margin-right:0; font-size:1.5rem;
+      }
+      #profileAvatarEmoji, #wdIdEmoji{ display:flex; width:100%; height:100%; }
+      #profileAvatarEmoji[hidden], #wdIdEmoji[hidden]{ display:none; }
+      .wd-photo-preview .init-avatar{ width:52px; height:52px; margin-right:0; font-size:1.55rem; }
+      .profile-animal .init-avatar{ width:56px; height:56px; margin-right:0; font-size:1.7rem; }
+      /* theme swatches (Style > Theme): small split circles, no
+         colour names, grouped rows; selected gets a ring */
+      .theme-group-head{
+        font-size:.68rem; font-weight:900; letter-spacing:.12em;
+        text-transform:uppercase; color:var(--muted); margin:14px 0 8px;
+      }
+      .theme-group-head:first-child{ margin-top:2px; }
+      .theme-row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; }
+      .theme-swatch{
+        position:relative; width:34px; height:34px; margin:0 auto;
+        border-radius:50%; border:none; padding:0; cursor:pointer;
+        box-shadow:inset 0 -3px 0 rgba(0,0,0,.18), 0 1px 4px rgba(0,0,0,.18);
+      }
+      .theme-swatch:active{ transform:scale(.94); }
+      .theme-swatch.selected{
+        box-shadow:0 0 0 2px var(--panel), 0 0 0 5px var(--accent-deep);
+        cursor:default;
+      }
+      .theme-swatch.selected:active{ transform:none; }
+      /* Unique themes / pad decks are not ready yet: one quiet
+         Coming Soon placeholder instead of locked teasers */
+      .coming-soon{
+        border:2px dashed var(--panel-edge); border-radius:999px;
+        color:var(--muted); font-family:"Baloo 2",sans-serif;
+        font-weight:800; font-size:.85rem; text-align:center;
+        padding:9px 14px;
+      }
+      .wd-card.coming-soon-card{ cursor:default; border-style:dashed; }
+      .wd-card.coming-soon-card:active{ transform:none; }
+      .coming-soon-preview{ color:var(--muted); font-size:1.2rem; font-weight:800; }
+      /* chosen theme rings the DEFAULT board frame in the pair —
+         secondary inner ring, primary outer; unlockable frames
+         keep their own colours (no ring). Buttons are solid
+         primary with a solid secondary bottom edge: two-colour
+         blocking, no gradient anywhere in the accent system. */
+      body.theme-on .board-wrap.plain-frame{
+        box-shadow:var(--shadow), 0 0 0 3px var(--accent2), 0 0 0 6px var(--accent-deep);
+      }
+      body.theme-on .wd-frame-box.plain-frame{
+        box-shadow:0 0 0 3px var(--accent2), 0 0 0 5px var(--accent-deep);
+      }
+      body.theme-on .bigbtn{
+        border-bottom-color:var(--accent2);
+      }
+      /* A/B duotone: A solid primary, B solid secondary (D-pad
+         keeps its fixed colour at every theme) */
+      body.theme-on .a-btn{
+        background:var(--accent); border-color:var(--accent-deep);
+        border-bottom-color:var(--accent-deep);
+      }
+      body.theme-on .b-btn{
+        background:var(--accent2); border-color:var(--accent2-deep);
+        border-bottom-color:var(--accent2-deep);
+      }
       /* ---------- profile photos ----------
          A player's uploaded photo (a tiny JPEG carried as a data URL
          in the shared record) replaces their animal everywhere: the
@@ -2294,12 +2456,17 @@
       /* the photo block at the top of the wardrobe's Profile tab */
       .wd-photo-row{ display:flex; align-items:center; gap:12px; margin:0 0 6px; }
       .wd-photo-preview{
-        width:64px; height:64px; min-height:64px; border-radius:50%; flex:0 0 auto; overflow:hidden;
+        width:52px; height:52px; min-height:52px; border-radius:50%; flex:0 0 auto; overflow:hidden;
         border:2.5px solid var(--accent); background:var(--chip);
         display:flex; align-items:center; justify-content:center; font-size:1.9rem; line-height:1;
       }
       .wd-photo-preview img{ width:100%; height:100%; object-fit:cover; display:block; }
-      .wd-photo-btns{ display:flex; flex-direction:column; gap:6px; flex:1 1 auto; }
+      .wd-photo-btns{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; flex:0 1 auto; }
+      .wd-photo-btns .wd-photo-btn{ padding:6px 14px; min-height:34px; font-size:.8rem; }
+      .wd-grid-compact{ grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
+      .wd-grid-compact .wd-card{ padding:8px; }
+      .wd-grid-compact .wd-preview{ height:52px; }
+      .wd-grid-compact .wd-name{ font-size:.82rem; margin-top:5px; }
       .wd-photo-btn{
         font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; cursor:pointer;
         border:2px solid var(--accent-deep); background:var(--accent); color:var(--on-accent);
@@ -2309,6 +2476,16 @@
       .wd-photo-btn:active{ transform:scale(.97); }
       .wd-photo-status{ margin:2px 0 10px; font-size:.8rem; font-weight:700; color:var(--muted); line-height:1.45; }
       .wd-photo-status:empty{ display:none; }
+      /* Profile swimlanes: the photo card's remove cross */
+      .prof-photo-remove{
+        position:absolute; left:6px; top:6px; z-index:6;
+        width:22px; min-width:22px; height:22px; min-height:22px; aspect-ratio:1; padding:0; border-radius:50%;
+        border:2px solid var(--panel); background:var(--ink); color:var(--panel);
+        font-family:"Nunito",sans-serif; font-weight:900; font-size:.72rem; line-height:1;
+        display:flex; align-items:center; justify-content:center; cursor:pointer;
+        box-shadow:0 1px 4px rgba(0,0,0,.30);
+      }
+      .prof-photo-remove:active{ transform:scale(.94); }
       /* transfer code popup, opened from its chevron row in Settings:
          two tidy groups — your code, then the new-phone form —
          split by a divider, with the status line at the foot */
@@ -3131,13 +3308,13 @@
          main tabs, and shrink with the viewport — equal shares at a
          fixed size squeezed "Profile Frame" on narrow phones */
       .wd-tabs .lb-tab{
-        font-size:clamp(.68rem, 3.4vw, .78rem); min-width:0;
+        font-size:clamp(.62rem, 3vw, .72rem); min-width:0;
       }
-      .wd-tabs .lb-tab:nth-child(1){ flex:0.85 1 0; }
-      .wd-tabs .lb-tab:nth-child(2){ flex:1.2 1 0; }
-      .wd-tabs .lb-tab:nth-child(3){ flex:0.75 1 0; }
-      .wd-tabs .lb-tab:nth-child(4){ flex:1.35 1 0; }
-      .wd-tabs .lb-tab:nth-child(5){ flex:0.85 1 0; }
+      .wd-tabs .lb-tab:nth-child(1){ flex:0.8 1 0; }
+      .wd-tabs .lb-tab:nth-child(2){ flex:1.4 1 0; }
+      .wd-tabs .lb-tab:nth-child(3){ flex:0.7 1 0; }
+      .wd-tabs .lb-tab:nth-child(4){ flex:0.85 1 0; }
+      .wd-tabs .lb-tab:nth-child(5){ flex:0.75 1 0; }
     </style>
   </head>
   <body>
@@ -3323,7 +3500,7 @@
       <div class="stage">
         <!-- sound icon buttons — top left, beside the playing field -->
         <div class="sound-rail">
-          <button class="profile-avatar-btn is-empty" id="profileAvatarBtn" type="button" aria-label="No profile animal picked yet — open Me to pick one" title="Pick your profile animal"><img class="avatar-photo" id="profileAvatarImg" alt="" hidden /><span id="profileAvatarEmoji" aria-hidden="true">👤</span></button>
+          <button class="profile-avatar-btn" id="profileAvatarBtn" type="button" aria-label="Your profile — open Me" title="Your profile"><img class="avatar-photo" id="profileAvatarImg" alt="" hidden /><span id="profileAvatarEmoji" aria-hidden="true"></span></button>
           <button class="icon-sound-btn on inbox-btn" id="inboxBtn" type="button" aria-haspopup="dialog" aria-label="Inbox" title="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="inbox-badge" id="inboxBadge" hidden aria-hidden="true"></span></button>
           <button class="icon-sound-btn on duel-btn" id="duelBtn" type="button" aria-label="Weekend Team Duel" title="Weekend Team Duel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 3 L14.5 12.5"/><path d="M13 14 L17 10"/><path d="M15.5 13.5 L19 17"/><circle cx="20" cy="18" r="1.1" fill="currentColor" stroke="none"/><path d="M19 3 L9.5 12.5"/><path d="M7 10 L11 14"/><path d="M8.5 13.5 L5 17"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></button>
           <button class="icon-sound-btn on" id="settingsBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open settings" title="Settings — music, sound, haptics &amp; controller"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.52-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.47-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.52.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.52.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .52-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
@@ -3705,7 +3882,7 @@
         <div class="wd-hero-shade" id="wdHeroShade" hidden></div>
         <div class="wd-hero-content">
         <div class="wd-hero-row">
-          <button class="wd-id-avatar" id="wdIdAvatar" type="button" aria-label="Change your profile animal" title="Change your profile animal"><img class="avatar-photo" id="wdIdImg" alt="" hidden /><span id="wdIdEmoji">👤</span></button>
+          <button class="wd-id-avatar" id="wdIdAvatar" type="button" aria-label="Change your profile photo" title="Change your profile photo"><img class="avatar-photo" id="wdIdImg" alt="" hidden /><span id="wdIdEmoji"></span></button>
           <div class="wd-id-main">
             <div class="wd-id-name" id="wdIdName">You</div>
             <div class="wd-id-title" id="wdIdTitle" hidden></div>
@@ -3735,12 +3912,9 @@
         <h3 class="wd-sec-title" id="wdSecTitle"></h3>
       </div>
       <div class="lb-tabs wd-tabs" id="wdSubTabs" role="tablist" aria-label="Style categories">
-        <button class="lb-tab on" id="wdTabPieces" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Pieces</button>
-        <button class="lb-tab" id="wdTabBg" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Background</button>
-        <button class="lb-tab" id="wdTabFrame" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Frame</button>
-        <button class="lb-tab" id="wdTabPFrame" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Profile Frame</button>
-        <button class="lb-tab" id="wdTabProfile" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Animal</button>
-        <button class="lb-tab" id="wdTabBanner" type="button">Banner</button>
+        <button class="lb-tab on" id="wdTabSet" type="button" role="tab" aria-controls="wdBody" aria-selected="true">Board</button>
+        <button class="lb-tab" id="wdTabProfile" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Profile</button>
+        <button class="lb-tab" id="wdTabTheme" type="button" role="tab" aria-controls="wdBody" aria-selected="false">Theme</button>
       </div>
       <div class="wd-body" id="wdBody" role="tabpanel"></div>
     </section>
@@ -4101,20 +4275,18 @@
     </section>
     <input type="file" id="photoFile" accept="image/*" hidden />
     <input type="file" id="bannerFile" accept="image/*" hidden />
-    <!-- banner editor — pick a preset scene or upload your own
-         photo for the Me hero. An uploaded photo is dragged and
-         zoomed inside a wide stage, shrunk on this device, then
-         saved through the backend under the player's transfer
-         code; without a code (or before the backend banner route
-         is live) it still shows on this device. -->
+    <!-- banner crop editor — opened only after a photo is picked
+         from the Profile Banner lane (theme colour and preset
+         scenes live in that lane, not here). The photo is dragged
+         and zoomed inside a wide stage, shrunk on this device,
+         then saved through the backend under the player's
+         transfer code; without a code it still shows here. -->
     <div class="lb-backdrop" id="bannerBackdrop" hidden></div>
     <section class="lb-panel banner-panel" id="bannerPanel" hidden role="dialog" aria-modal="true" aria-labelledby="bannerTitle">
       <div class="lb-head">
-        <h2 id="bannerTitle">Banner</h2>
+        <h2 id="bannerTitle">Adjust banner</h2>
         <button class="lb-close" id="bannerClose" type="button" aria-label="Close banner editor">✕</button>
       </div>
-      <p class="banner-privacy">Your banner is visible to anyone who taps your profile.</p>
-      <div class="banner-grid" id="bannerGrid"></div>
       <div class="banner-stage" id="bannerStage" hidden><img id="bannerImg" alt="" /></div>
       <div class="photo-zoom-row" id="bannerZoomRow" hidden>
         <label for="bannerZoom">Zoom</label>
@@ -5324,6 +5496,7 @@ var CLOUD_SAVE_KEYS = [
   "tetoris_local_hi", "tetoris_my_photo", "tetoris_banner",
   "tetoris_btncfg", "tetoris_control_choice", "tetoris_haptics",
   "tetoris_season", "tetoris_hard_mode", "tetoris_wheel_mod",
+  "tetoris_music", "tetoris_sound",
   "tetoris_tutorial_seen_v1", "tetoris_control_onboarding_seen_v1",
   "tetoris_name_asked_v1"
 ];
@@ -6000,34 +6173,27 @@ function saveMyLocalPhoto(){
 function photoNewId(){
   return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 }
-/* a photo replaces the animal entirely, never alongside it: this
-   device's own animal pick reverts to None while it has a photo,
-   and any animal still riding on a photo-holder's shared board or
-   duel entries is stripped, so no surface (or later write) can
-   show — or re-send — the two together */
-function applyPhotoReplacesAnimal(){
+/* animals retired in 1.5.0: strip any legacy "a" still riding
+   on shared entries, so the next write converges both stores
+   without it. Initial circles render from the name instead. */
+function stripLegacyAnimals(){
   var changed = false;
-  if (currentMyPhoto() && styleSel.animal){
-    styleSel.animal = "";
-    saveStyle();
-    changed = true;
-  }
   function strip(list){
     if (!Array.isArray(list)) return;
     list.forEach(function(e){
-      if (e && e.a && photoFor(e.name)){ delete e.a; changed = true; }
+      if (e && e.a){ delete e.a; changed = true; }
     });
   }
   strip(globalBoard);
   strip(allTimeTop);
   strip(duelEntries);
-  if (Array.isArray(weeklyWinners)) weeklyWinners.forEach(function(w){ strip(w && w.top); });
+  if (Array.isArray(weeklyWinners)) weeklyWinners.forEach(function(w){ strip(w && w.top); strip(w && w.extra); });
   if (changed) saveGlobalCache();
   return changed;
 }
 /* repaint every surface a photo can appear on */
 function refreshPhotoDisplays(){
-  applyPhotoReplacesAnimal();
+  stripLegacyAnimals();
   updateProfileAvatar();
   renderWdId();
   if (lbOpen) renderBoard();
@@ -8030,7 +8196,6 @@ function loadScores(){
   }catch(e){ /* storage unavailable — scores still work for this session */ }
   applyBlockedFiltering(); /* a block that arrived with the cache hides those rows before anything renders or seeds the all-time pool — the stores may not answer for seconds, and blocked rows must not show meanwhile */
   settleWeekLocal();
-  backfillChampionAnimal(); /* the champion's bear shows even from the on-device cache, before the stores answer */
 }
 function saveLocalScore(){
   try{ localStorage.setItem(LS_LOCAL, String(localBest)); }catch(e){}
@@ -8174,33 +8339,6 @@ function readGlobalMirror(){
 }
 function stateAsRecord(){
   return { score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, coop:coopGames, photos:sharedPhotos, blocked:sharedBlocked, blockTombstones:sharedBlockTombstones };
-}
-/* One-time backfill, at the champion's own request: his 27,906 crown
-   was claimed before profile animals existed, so every shared copy of
-   that entry carries no animal and the leaderboard shows a bare name.
-   Stamp the bear onto each copy of that exact entry — this week's
-   board, the all-time top 3, any archived week's podium — wherever it
-   is still missing one. Returns true when anything changed, so the
-   caller can write the record back and both stores converge with the
-   bear on them. Leaderboard rows already render an entry's animal;
-   the game screen's hi-score cell is name-only and stays that way. */
-var CHAMP_BACKFILL = { name:"Ghost.", score:27906, animal:"🐻" };
-function backfillChampionAnimal(){
-  if (photoFor(CHAMP_BACKFILL.name)) return false; /* a photo replaces the animal entirely — never stamp one back on */
-  var changed = false;
-  function stamp(list){
-    if (!Array.isArray(list)) return;
-    list.forEach(function(e){
-      if (e && e.name === CHAMP_BACKFILL.name && e.score === CHAMP_BACKFILL.score && !e.a){
-        e.a = CHAMP_BACKFILL.animal;
-        changed = true;
-      }
-    });
-  }
-  stamp(globalBoard);
-  stamp(allTimeTop);
-  weeklyWinners.forEach(function(w){ stamp(w && w.top); stamp(w && w.extra); });
-  return changed;
 }
 /* pull the shared record; resolves true if any store answered. The two
    stores' records are merged with this device's last known record:
@@ -8358,7 +8496,6 @@ function fetchGlobalInner(){
       globalBest = globalBoard[0].score;
       globalName = globalBoard[0].name;
     } else { globalBest = 0; globalName = ""; }
-    if (backfillChampionAnimal()) dirty = true; /* the champion's bear — write it back so both stores converge with it */
     boardStale = false;
     saveGlobalCache();
     updateHUD();
@@ -8737,7 +8874,9 @@ var nextCv = $("nextCanvas"), nctx = nextCv.getContext("2d");
 var CELL = 60; /* board canvas is 600x1200 logical px */
 
 /* ---------- tiny sound (WebAudio, resumed on first tap) ---------- */
+var LS_SOUND = "tetoris_sound";
 var audioCtx = null, soundOn = true;
+try{ if (localStorage.getItem(LS_SOUND) === "0") soundOn = false; }catch(e){}
 function beep(freq, dur, type, vol, when){
   if (!soundOn) return;
   try{
@@ -9034,6 +9173,13 @@ function applyBossAtmosphere(){
     document.body.classList.toggle("boss-nian", nian);
     document.body.classList.toggle("boss-dragon", dragon);
   }
+  if (document.body){
+    /* an equipped boss background paints its own palette on the
+       page; a live fight keeps its fight colours (CSS) */
+    var wardrobePal = (!active && kind && typeof bgPaletteCss === "function") ? bgPaletteCss("bg-" + kind, themeIsDark()) : "";
+    if (document.body.style) document.body.style.background = wardrobePal;
+    document.body.classList.toggle("wardrobe-bg", !!wardrobePal);
+  }
   var stars = $("starLayer");
   if (stars) stars.hidden = !spaceship;
   var ice = $("iceLayer");
@@ -9095,17 +9241,175 @@ function applyBossAtmosphere(){
    Achievements and Stats tabs show them all, and each locked item
    names the achievement that unlocks it plus the player's progress. */
 var LS_STATS = "tetoris_stats", LS_STYLE = "tetoris_style";
-var ANIMALS = [
-  ["🐻","Bear"],["🐰","Rabbit"],["🐱","Cat"],["🐶","Dog"],["🦊","Fox"],["🐼","Panda"],
-  ["🐸","Frog"],["🦁","Lion"],["🐨","Koala"],["🐯","Tiger"],["🐷","Pig"],["🐵","Monkey"],
-  ["🐧","Penguin"],["🐢","Turtle"],["🦉","Owl"],["🦄","Unicorn"]
+/* profile animals retired in 1.5.0: a generic initial circle
+   stands in until a photo is uploaded. Old shared entries may
+   still carry an "a" animal — it is dropped, never rendered. */
+function cleanAnimal(v){ return ""; }
+
+/* ---------- initial-circle avatars ----------
+   Teams-style: a coloured circle with the name's initial. The
+   colour is hashed from the name over a fixed palette, so the
+   same player wears the same colour on every surface and device.
+   A photo, when uploaded, replaces the circle entirely. */
+var INIT_PALETTE = ["#c2185b","#7b5ea7","#2b6cb0","#008080","#2e7d32",
+                    "#e67e22","#c62828","#3949ab","#00acc1","#8e24aa"];
+function initialFor(name){
+  var m = String(name || "").match(/[A-Za-z0-9]/);
+  return m ? m[0].toUpperCase() : "T";
+}
+function initialColour(name){
+  var key = String(name || "").trim().toLowerCase(), h = 0;
+  for (var i = 0; i < key.length; i++) h = ((h * 31) + key.charCodeAt(i)) >>> 0;
+  return INIT_PALETTE[h % INIT_PALETTE.length];
+}
+function fillInitial(span, name){
+  if (!span) return;
+  span.innerHTML = "";
+  span.appendChild(initialAvatarEl(name));
+}
+function initialAvatarEl(name){
+  var el = document.createElement("span");
+  el.className = "init-avatar";
+  el.style.background = initialColour(name);
+  el.textContent = initialFor(name);
+  el.setAttribute("aria-hidden", "true");
+  return el;
+}
+
+/* ---------- theme colours (Style > Theme) ----------
+   Personal accent pair: primary + secondary recolour the UI
+   accents and the default board frame only — unlockables, level
+   themes and pieces keep their colours. Small split-circle
+   swatches, no names shown, grouped monotone / duotone
+   complementary / duotone opposite; Unique is Coming Soon.
+   Stored in the style record, so it rides the cloud save. */
+var THEME_GROUPS = [
+  { label:"Monotone", themes:[
+    { id:"mono-pink",   name:"Pink",   a:"#c2185b" },
+    { id:"mono-purple", name:"Purple", a:"#7b5ea7" },
+    { id:"mono-blue",   name:"Blue",   a:"#2b6cb0" },
+    { id:"mono-teal",   name:"Teal",   a:"#008080" },
+    { id:"mono-green",  name:"Green",  a:"#2e7d32" },
+    { id:"mono-orange", name:"Orange", a:"#e67e22" },
+    { id:"mono-red",    name:"Red",    a:"#c62828" },
+    { id:"mono-grey",   name:"Grey",   a:"#5a5a6e" }
+  ] },
+  { label:"Duotone · Complementary", themes:[
+    { id:"duo-pink-purple",   name:"Pink and purple",   a:"#c2185b", b:"#7b5ea7" },
+    { id:"duo-purple-blue",   name:"Purple and blue",   a:"#7b5ea7", b:"#2b6cb0" },
+    { id:"duo-blue-cyan",     name:"Blue and cyan",     a:"#2b6cb0", b:"#00a6a6" },
+    { id:"duo-cyan-green",    name:"Cyan and green",    a:"#00a6a6", b:"#2e7d32" },
+    { id:"duo-green-lime",    name:"Green and lime",    a:"#2e7d32", b:"#9ccc2e" },
+    { id:"duo-amber-orange",  name:"Amber and orange",  a:"#f2a007", b:"#e67e22" },
+    { id:"duo-orange-red",    name:"Orange and red",    a:"#e67e22", b:"#c62828" },
+    { id:"duo-red-pink",      name:"Red and pink",      a:"#c62828", b:"#c2185b" }
+  ] },
+  { label:"Duotone · Opposite", themes:[
+    { id:"opp-pink-cyan",     name:"Pink and cyan",     a:"#c2185b", b:"#00a6a6" },
+    { id:"opp-purple-yellow", name:"Purple and yellow", a:"#7b5ea7", b:"#f2c007" },
+    { id:"opp-blue-orange",   name:"Blue and orange",   a:"#2b6cb0", b:"#e67e22" },
+    { id:"opp-red-teal",      name:"Red and teal",      a:"#c62828", b:"#008080" },
+    { id:"opp-green-magenta", name:"Green and magenta", a:"#2e7d32", b:"#d81b8c" },
+    { id:"opp-indigo-amber",  name:"Indigo and amber",  a:"#3949ab", b:"#ffb300" },
+    { id:"opp-cyan-coral",    name:"Cyan and coral",    a:"#00acc1", b:"#ff6f61" },
+    { id:"opp-violet-lime",   name:"Violet and lime",   a:"#8e24aa", b:"#9ccc2e" }
+  ] }
 ];
-var ANIMAL_SET = {};
-ANIMALS.forEach(function(pair){ ANIMAL_SET[pair[0]] = true; });
-/* leaderboard entries come back from shared, world-writable stores,
-   so they are untrusted: an animal is only ever one of the sixteen
-   known faces — anything else is dropped, never rendered. */
-function cleanAnimal(v){ return (typeof v === "string" && ANIMAL_SET[v]) ? v : ""; }
+var THEME_BY_ID = {};
+THEME_GROUPS.forEach(function(g){ g.themes.forEach(function(t){ THEME_BY_ID[t.id] = t; }); });
+function cleanTheme(v){
+  var t = (typeof v === "string") ? THEME_BY_ID[v] : null;
+  return t ? t.id : "";
+}
+/* hex -> hsl -> hex with a lightness shift, for soft/deep variants */
+function shiftLight(hex, delta){
+  var r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
+  var mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2, h = 0, s = 0;
+  if (mx !== mn){
+    var d = mx - mn;
+    s = l > .5 ? d/(2-mx-mn) : d/(mx+mn);
+    if (mx === r) h = ((g-b)/d + (g < b ? 6 : 0));
+    else if (mx === g) h = (b-r)/d + 2;
+    else h = (r-g)/d + 4;
+    h *= 60;
+  }
+  l = Math.min(.92, Math.max(.08, l + delta));
+  var c = (1 - Math.abs(2*l - 1)) * s, x = c * (1 - Math.abs(((h/60) % 2) - 1)), m = l - c/2;
+  var rgb = h < 60 ? [c,x,0] : h < 120 ? [x,c,0] : h < 180 ? [0,c,x]
+          : h < 240 ? [0,x,c] : h < 300 ? [x,0,c] : [c,0,x];
+  return "#" + rgb.map(function(v){
+    var n = Math.round((v + m) * 255).toString(16);
+    return n.length < 2 ? "0" + n : n;
+  }).join("");
+}
+/* blend two hex colours: t=0 is hex, t=1 is target */
+function mixHex(hex, target, t){
+  function rgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+  var a = rgb(hex), b = rgb(target);
+  return "#" + a.map(function(v, i){
+    var n = Math.round(v + (b[i] - v) * t).toString(16);
+    return n.length < 2 ? "0" + n : n;
+  }).join("");
+}
+function themeIsDark(){
+  return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+/* the CSS variables a theme sets; null = classic pink defaults.
+   Light: accent = primary softened, deep = primary itself.
+   Dark: both lifted so they read on the dark panel. Page and
+   panel neutrals take a subtle tint of the primary hue so the
+   whole game feels themed (unlockable backgrounds paint over
+   the page tint with their own palettes). */
+function themeVars(id, dark){
+  var t = THEME_BY_ID[id];
+  if (!t) return null;
+  var a = t.a, b = t.b || t.a; /* monotone: secondary is the same colour */
+  if (dark) return {
+    "--accent": shiftLight(a, .22),
+    "--accent-deep": shiftLight(a, .10),
+    "--accent2": shiftLight(b, .18),
+    "--accent2-deep": shiftLight(b, .02),
+    "--on-accent": "#2b1a20",
+    "--bg": mixHex(a, "#141118", .88),
+    "--bg-soft": mixHex(a, "#1d1620", .84),
+    "--panel": mixHex(a, "#241c28", .82),
+    "--panel-edge": mixHex(a, "#463447", .68),
+    "--chip": mixHex(a, "#322636", .80),
+    "--ink": mixHex(a, "#ffeee6", .92),
+    "--muted": mixHex(a, "#c4a49d", .82)
+  };
+  return {
+    "--accent": shiftLight(a, .16),
+    "--accent-deep": a,
+    "--accent2": shiftLight(b, .06),
+    "--accent2-deep": shiftLight(b, -.10),
+    "--on-accent": "#46302c",
+    "--bg": mixHex(a, "#fff8f1", .93),
+    "--bg-soft": mixHex(a, "#fff3f6", .90),
+    "--panel": mixHex(a, "#ffffff", .97),
+    "--panel-edge": mixHex(a, "#f3ddd2", .78),
+    "--chip": mixHex(a, "#fff4e8", .90),
+    "--ink": mixHex(a, "#3d2c28", .88),
+    "--muted": mixHex(a, "#6d4c41", .82)
+  };
+}
+var THEME_VAR_KEYS = ["--accent","--accent-deep","--accent2","--accent2-deep","--on-accent",
+  "--bg","--bg-soft","--panel","--panel-edge","--chip","--ink","--muted"];
+function applyTheme(){
+  var root = document.documentElement;
+  var vars = themeVars(styleSel.theme, themeIsDark());
+  THEME_VAR_KEYS.forEach(function(k){
+    if (vars) root.style.setProperty(k, vars[k]);
+    else root.style.removeProperty(k);
+  });
+  document.body.classList.toggle("theme-on", !!vars);
+  if (typeof renderBg === "function") renderBg(); /* bg palette follows light/dark */
+  if (typeof applyPadSkin === "function") applyPadSkin(); /* deck light/dark variant */
+}
+if (window.matchMedia){
+  var themeMq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (themeMq.addEventListener) themeMq.addEventListener("change", function(){ applyTheme(); });
+}
 function cleanLevel(v){ var n = parseInt(v, 10); return (isFinite(n) && n >= 1 && n <= 9999) ? n : 0; }
 
 function unlockCond(stat, need, label){ return { stat:stat, need:need, label:label }; }
@@ -9244,7 +9548,26 @@ function findBannerPreset(id){
 }
 function cleanBannerId(v){
   if (v === "custom") return "custom";
+  if (typeof v === "string" && v.indexOf("theme:") === 0){
+    var tid = cleanTheme(v.slice(6));
+    return tid ? "theme:" + tid : "";
+  }
   return (typeof v === "string" && findBannerPreset(v)) ? v : "";
+}
+/* thematic banner: a gradient from primary to secondary.
+   The synced value is "theme:<id>" — a snapshot of the owner's
+   current theme, re-stamped on every theme change, so viewers
+   resolve the same catalogue colours on their own client. */
+function themeBannerCss(themeId){
+  var t = THEME_BY_ID[cleanTheme(themeId) || "mono-pink"];
+  var a = t.a, b = t.b || t.a;
+  if (typeof themeIsDark === "function" && themeIsDark()){
+    a = shiftLight(a, .10); b = shiftLight(b, .06);
+  }
+  return "linear-gradient(135deg, " + a + ", " + b + ")";
+}
+function currentThemeBannerId(){
+  return "theme:" + (cleanTheme(styleSel.theme) || "mono-pink");
 }
 function cleanStylePick(v){
   if (typeof v !== "string") return "";
@@ -9582,6 +9905,65 @@ var FRAME_CATALOG = [
   /* Christmas frame — earned only by playing in December */
   { id:"holly",         name:"Holly",          xmas:true, unlock:unlockCond("xmasLines", 20, "Clear 20 lines in December") }
 ];
+/* ---------- pad decks (Style > Board > Pad) ----------
+   A pad skin is the WHOLE deck — background, pattern, border,
+   shadow and the D-pad tint — not just the buttons. A / B keep
+   the theme colours (A primary, B secondary) under every skin.
+   Default is the only wearable pad for now; future pad decks
+   show as a single Coming Soon placeholder in the lane.
+   The pick rides the style
+   record, so it persists locally and in the cloud save.
+   Default is the old plain deck — no skin at all, just the
+   classic panel look everyone already had. */
+var PAD_CATALOG = [
+  { id:"default", name:"Default", plain:true }
+];
+function findPad(id){
+  for (var i = 0; i < PAD_CATALOG.length; i++) if (PAD_CATALOG[i].id === id) return PAD_CATALOG[i];
+  return null;
+}
+/* only wearable pads ever equip — an unknown pick in a saved
+   record falls back to Default */
+function cleanPad(v){
+  var p = (typeof v === "string") ? findPad(v) : null;
+  return p ? p.id : "default";
+}
+/* paint a whole deck onto an element (real controller bar, lane
+   thumbnail): background, pattern, border,
+   shadow and the D-pad tint travel together */
+function paintPadDeck(el, pad){
+  if (!el || !pad) return;
+  if (pad.plain){
+    /* Default: clear every skin override so the element falls
+       back to the classic plain panel deck (var(--panel) etc.) */
+    el.style.background = "";
+    el.style.borderColor = "";
+    el.style.boxShadow = "";
+    el.style.removeProperty("--deck-pattern");
+    el.style.removeProperty("--deck-pattern-size");
+    el.style.removeProperty("--pad-deck-border");
+    el.style.removeProperty("--pad-dpad");
+    el.style.removeProperty("--pad-dpad-edge");
+    return;
+  }
+  var dark = (typeof themeIsDark === "function") && themeIsDark();
+  el.style.background = (!dark && pad.deckLight) ? pad.deckLight : pad.deck;
+  el.style.borderColor = (!dark && pad.borderLight) ? pad.borderLight : pad.border;
+  el.style.boxShadow = (!dark && pad.shadowLight) ? pad.shadowLight : pad.shadow;
+  el.style.setProperty("--deck-pattern", (!dark && pad.patternLight) ? pad.patternLight : pad.pattern);
+  el.style.setProperty("--deck-pattern-size", pad.patternSize || "auto");
+  el.style.setProperty("--pad-deck-border", (!dark && pad.borderLight) ? pad.borderLight : pad.border);
+  el.style.setProperty("--pad-dpad", pad.dpad);
+  el.style.setProperty("--pad-dpad-edge", pad.dpadEdge);
+}
+/* the worn deck on the real game pad (and its Button
+   Configuration preview twin) */
+function applyPadSkin(){
+  if (typeof styleSel === "undefined" || !styleSel) return;
+  var pad = findPad(cleanPad(styleSel.pad));
+  var bars = document.querySelectorAll(".controller");
+  for (var i = 0; i < bars.length; i++) paintPadDeck(bars[i], pad);
+}
 function findItem(cat, id){ for (var i = 0; i < cat.length; i++) if (cat[i].id === id) return cat[i]; return null; }
 function findAnyItem(id){
   var it = findItem(MATERIAL_CATALOG, id); if (it) return { item:it, kind:"material" };
@@ -9699,9 +10081,13 @@ function fmtHistoryDate(ts){
    the shape can be tested without a canvas. */
 function historyGraphData(list){
   var pts = (list || []).slice().reverse().map(function(e){ return e.score; });
-  var max = 0;
-  pts.forEach(function(s){ if (s > max) max = s; });
-  return { points:pts, max:max };
+  var max = 0, sum = 0, peakIdx = -1;
+  pts.forEach(function(s, i){ sum += s; if (s > max){ max = s; peakIdx = i; } });
+  var avg = pts.length ? sum / pts.length : 0;
+  return { points:pts, max:max, peakIdx:peakIdx, avg:avg,
+    avgLabel:"avg " + Math.floor(avg / 1000) + "k",
+    latest:pts.length ? pts[pts.length - 1] : 0,
+    latestIsPeak:pts.length > 0 && peakIdx === pts.length - 1 };
 }
 /* rates over the kept history: Tetris rate is the share of cleared
    lines that came from Tetrises (4 lines each); pieces per minute
@@ -10173,9 +10559,10 @@ function refreshCrowns(){
 var unlockedSet = {}; /* items genuinely earned by playing — the only
    set checkUnlocks ever writes, and the one other players live by */
 function isUnlocked(id){ return !!unlockedSet[id]; }
-var styleSel = { material:"crystal", bg:"", frame:"", animal:"", profileFrame:"", title:"" };
+var styleSel = { material:"crystal", bg:"", frame:"", animal:"", profileFrame:"", title:"", theme:"", pad:"default" };
 var curMaterial = "crystal"; /* the finish drawCell paints right now */
-var wdOpen = false, wdSection = "home", wdSub = "pieces", wdOpenPress = null, wdLastView = "";
+var wdOpen = false, wdSection = "home", wdSub = "set", wdOpenPress = null, wdLastView = "";
+var wdSetHint = ""; /* locked-item hint line above the Board lanes */
 /* an id in the saved unlocked list is only trusted when it names a
    real wardrobe item — a season frame (gold-sN) or a profile frame
    (crown-sN) — so a corrupt or hand-edited record can't smuggle in
@@ -10188,7 +10575,9 @@ function loadStyle(){
     var s = JSON.parse(localStorage.getItem(LS_STYLE) || "null");
     if (s){
       if (Array.isArray(s.unlocked)) s.unlocked.forEach(function(id){ if (isKnownUnlockId(id)) unlockedSet[id] = true; });
-      styleSel.animal = cleanAnimal(s.animal);
+      styleSel.animal = ""; /* animals retired in 1.5.0 — old picks ignored */
+      styleSel.theme = (typeof cleanTheme === "function") ? cleanTheme(s.theme) : "";
+      styleSel.pad = (typeof cleanPad === "function") ? cleanPad(s.pad) : "default";
       if (s.material === "crystal" || (findItem(MATERIAL_CATALOG, s.material) && isUnlocked(s.material))) styleSel.material = s.material;
       if (s.bg && findItem(BG_CATALOG, s.bg) && isUnlocked(s.bg)) styleSel.bg = s.bg;
       if (s.frame && isUnlocked(s.frame) && (findItem(FRAME_CATALOG, s.frame) || isSeasonFrameId(s.frame))) styleSel.frame = s.frame;
@@ -10198,7 +10587,8 @@ function loadStyle(){
     }
   }catch(e){ /* corrupted style record — fall back to the base look */ }
   curMaterial = styleSel.material;
-  applyPhotoReplacesAnimal(); /* a photo saved on an earlier build still retires the animal pick to None */
+  if (typeof applyTheme === "function") applyTheme();
+  if (typeof applyPadSkin === "function") applyPadSkin();
   updateProfileAvatar();
 }
 /* keep the big circle at the top of the rail in step with the
@@ -10209,26 +10599,20 @@ function updateProfileAvatar(){
   if (!btn || !span) return;
   var img = $("profileAvatarImg");
   var ph = currentMyPhoto();
-  var a = styleSel.animal || "";
   if (img){
     if (ph){ img.src = ph; img.hidden = false; span.hidden = true; }
     else { img.hidden = true; img.removeAttribute("src"); span.hidden = false; }
   }
-  span.textContent = a || "👤";
-  btn.classList.toggle("is-empty", !a && !ph);
-  btn.title = ph ? "Your profile photo — tap to change it" : a ? "Your profile animal — tap to change it" : "Pick your profile animal";
-  btn.setAttribute("aria-label", ph
-    ? "Your profile photo — open Me"
-    : a
-    ? "Your profile animal " + a + " — open Me"
-    : "No profile animal picked yet — open Me to pick one");
+  fillInitial(span, myName);
+  btn.title = ph ? "Your profile photo — tap to change it" : "Your profile — tap to add a photo";
+  btn.setAttribute("aria-label", "Your profile — open Me");
   applyOwnPFrame(btn);
 }
 function saveStyle(){
   try{
     localStorage.setItem(LS_STYLE, JSON.stringify({
       material:styleSel.material, bg:styleSel.bg, frame:styleSel.frame,
-      animal:styleSel.animal, profileFrame:styleSel.profileFrame, title:styleSel.title, unlocked:Object.keys(unlockedSet)
+      profileFrame:styleSel.profileFrame, title:styleSel.title, theme:styleSel.theme, pad:(typeof cleanPad === "function" ? cleanPad(styleSel.pad) : "default"), unlocked:Object.keys(unlockedSet)
     }));
   }catch(e){}
   if (typeof scheduleCloudBackup === "function") scheduleCloudBackup();
@@ -10389,7 +10773,7 @@ function applyOwnPFrame(el){
 /* a leaderboard / duel row avatar (photo or animal) wrapped in
    this device's worn crown profile frame — only ever built for
    the player's own rows, since only this device knows its frame */
-function framedAvatarEl(photoUrl, animal){
+function framedAvatarEl(photoUrl, name){
   var wrap = document.createElement("span");
   wrap.className = "lb-avatar-wrap";
   if (photoUrl){
@@ -10399,10 +10783,7 @@ function framedAvatarEl(photoUrl, animal){
     im.alt = "";
     wrap.appendChild(im);
   } else {
-    var an = document.createElement("span");
-    an.className = "lb-animal";
-    an.textContent = animal || "";
-    wrap.appendChild(an);
+    wrap.appendChild(initialAvatarEl(name));
   }
   var n = currentProfileFrameSeason();
   if (n) wrap.appendChild(makePFrameOverlay(n));
@@ -10479,6 +10860,56 @@ function pumpUnlockToast(){
   }, 3600);
 }
 
+/* every unlockable background carries its own palette (1.5.0):
+   [light top, light bottom, light silhouette, dark top, dark
+   bottom, dark silhouette]. Night backgrounds stay dark even in
+   light mode — Space is near-black, Aurora deep teal. */
+var BG_PALETTES = {
+  forest:      ["#dcefe0","#b7dcc0","#2e6b45", "#0e2a1c","#071a10","#1d4d30"],
+  space:       ["#3a3f52","#171a26","#e8ecff", "#05060a","#000000","#cfd8ff"],
+  ocean:       ["#cdeef7","#8fd0e8","#14607e", "#06283d","#03141f","#1a5d7d"],
+  meadow:      ["#f2f7d8","#cfe8a8","#5d8a3c", "#22331a","#121f0e","#3f6128"],
+  aurora:      ["#20304a","#101c2c","#5fe8b0", "#0a1420","#050a12","#3fd69a"],
+  sunset:      ["#ffe3c2","#ffb59a","#a34a3a", "#3d1f2a","#1f0f18","#7d3a44"],
+  blossom:     ["#fff0f4","#ffd3e0","#c45d84", "#33202a","#1d1219","#8a4a63"],
+  winter:      ["#eef6fd","#cfe4f5","#5d84a8", "#16222f","#0b1219","#33506b"],
+  "bg-spaceship": ["#262a3d","#0a0c16","#aebaff", "#030409","#000000","#8d9bff"],
+  "bg-snowman":   ["#1d2c47","#0d1626","#bfe0ff", "#0a1220","#050910","#7fa8d8"],
+  "bg-kraken":    ["#33505c","#16262e","#9fd8e0", "#101e26","#070f14","#4d7d8c"],
+  "bg-sakura":    ["#ffeef2","#ffc9d6","#b04a6e", "#2e1a22","#190d13","#7d3a52"],
+  "bg-scientist": ["#d8ecd2","#a8cfa0","#2e5d33", "#0f2412","#061208","#2e7d3a"],
+  "bg-mammoth":   ["#e8eef2","#c3d2dc","#5d7284", "#1a242e","#0d141b","#3d556b"],
+  "bg-nian":      ["#ffe8d0","#ffc4a0","#8a4a3a", "#2e1c1a","#170d0c","#6e3d33"],
+  "bg-dragon":    ["#e2f2ec","#b8ded0","#3d7d68", "#12241f","#08120f","#2e5d4d"],
+  lanternfest: ["#ffe9d6","#ffc9a8","#b03a2e", "#33150f","#1a0a07","#d84a33"],
+  liondance:   ["#fff0d6","#ffd9a0","#a83226", "#2e120c","#170806","#c23d2b"],
+  fireworks:   ["#1d2440","#0c1024","#ffd97a", "#080b1a","#03040c","#ffb84d"],
+  silentnight: ["#1a2440","#0a1024","#d8e4ff", "#0a1020","#04060f","#8fa8d8"],
+  dusk:        ["#f7dcc8","#d8a8b8","#6e4458", "#241622","#120a12","#4d2e40"],
+  lagoon:      ["#d2f2ea","#94dcc8","#1a6e5d", "#0a2a24","#051512","#1f6e5a"],
+  bloom:       ["#fdeef4","#f8c8dc","#b85d8a", "#2a1822","#160c12","#7d4060"],
+  volcano:     ["#f2d8c8","#d89a80","#6e2e1f", "#241008","#120604","#8a3a24"],
+  galaxy:      ["#2a2447","#120e28","#c8b8ff", "#0d0a1f","#05030f","#8a76e8"],
+  rainforest:  ["#d8f0d8","#9ed0a0","#1f5d33", "#0a2412","#041208","#1f5d33"],
+  northern:    ["#16283d","#081420","#5fe8c0", "#060f18","#02070c","#3fd6a8"]
+};
+function bgPalette(id, dark){
+  if (typeof BG_PALETTES === "undefined") return null; /* early init, before the table loads */
+  var pal = BG_PALETTES[id];
+  if (!pal) return null;
+  var o = dark ? 3 : 0;
+  return { top:pal[o], bottom:pal[o + 1], sil:pal[o + 2] };
+}
+function bgPaletteCss(id, dark){
+  var pal = bgPalette(id, dark);
+  return pal ? "linear-gradient(180deg," + pal.top + "," + pal.bottom + ")" : "";
+}
+function paintBgPreview(el, id){
+  var pal = bgPalette(id, typeof themeIsDark === "function" && themeIsDark());
+  if (!el || !pal) return;
+  el.style.background = bgPaletteCss(id, typeof themeIsDark === "function" && themeIsDark());
+  el.style.color = pal.sil;
+}
 /* ---------- background silhouette overlays ----------
    One inline SVG per theme, painted into the fixed #bgOverlay layer
    (above the page background and level tint, below the whole game
@@ -10527,9 +10958,14 @@ function renderBg(){
   if (!el) return;
   if (styleSel.bg && BG_SVGS[styleSel.bg]){
     el.innerHTML = BG_SVGS[styleSel.bg];
+    var pal = bgPalette(styleSel.bg, themeIsDark());
+    el.style.background = pal ? bgPaletteCss(styleSel.bg, themeIsDark()) : "";
+    el.style.color = pal ? pal.sil : "";
     el.hidden = false;
   } else {
     el.innerHTML = "";
+    el.style.background = "";
+    el.style.color = "";
     el.hidden = true;
   }
   /* a boss background is the boss's own layers, not an SVG — the
@@ -10565,6 +11001,8 @@ function renderFrame(){
   if (!fl) return;
   fl.className = "frame-layer";
   fl.innerHTML = "";
+  var wrap = fl.parentElement;
+  if (wrap) wrap.classList.toggle("plain-frame", !styleSel.frame);
   if (!styleSel.frame){ fl.hidden = true; return; }
   fl.hidden = false;
   if (styleSel.frame === "vines") fl.innerHTML = FRAME_SVGS.vines;
@@ -11353,8 +11791,9 @@ function drawCellMaterial(ctx, px, py, s, type){
      first, ten to a page. */
 function openWardrobe(tab, ev){
   /* Me opens on the home cards. An optional name opens straight
-     on that spot instead: a Style sub-tab ("pieces" / "bg" /
-     "frame" / "profile" / "pframe") or a section ("stats" /
+     on that spot instead: a Style sub-tab ("set" / "profile" /
+     "theme"; the old "pieces" / "bg" / "frame" names land on
+     Set) or a section ("stats" /
      "titles" / "ach" / "unwrapped"; "history" lands on Stats,
      where History now lives) — the profile avatar button in the
      rail uses "profile" to land on the Animal picker. Click
@@ -11366,7 +11805,8 @@ function openWardrobe(tab, ev){
   if (typeof tab === "string"){
     if (tab === "history") want = { sec:"stats" };
     else if (tab === "ach" || tab === "stats" || tab === "titles" || tab === "unwrapped" || tab === "home") want = { sec:tab };
-    else if (["pieces", "bg", "frame", "profile", "pframe"].indexOf(tab) !== -1) want = { sec:"style", sub:tab };
+    else if (["set", "pieces", "bg", "frame"].indexOf(tab) !== -1) want = { sec:"style", sub:"set" };
+    else if (["profile", "theme"].indexOf(tab) !== -1) want = { sec:"style", sub:tab };
   }
   if (wdOpen){
     if (want && (wdSection !== want.sec || (want.sub && wdSub !== want.sub))){
@@ -11479,27 +11919,50 @@ function wdWire(card, fn){
     if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fn(); }
   });
 }
-function wdGrid(body, animals){
+function wdGrid(body){
   var g = document.createElement("div");
-  g.className = "wd-grid" + (animals ? " animals" : "");
+  g.className = "wd-grid";
   body.appendChild(g);
-  if (animals){
-    /* the picker is taller than the panel on most phones — say so,
-       with a sticky pill that hides itself at the end of the grid */
-    var cue = document.createElement("div");
-    cue.className = "wd-scroll-cue";
-    cue.setAttribute("aria-hidden", "true");
-    cue.textContent = "⌄ More animals below";
-    body.appendChild(cue);
-    var syncCue = function(){
-      var more = body.scrollHeight - body.clientHeight - body.scrollTop > 12;
-      cue.classList.toggle("is-hidden", !more);
-    };
-    body.onscroll = syncCue;
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(syncCue);
-    else setTimeout(syncCue, 0);
-  }
   return g;
+}
+/* one labelled horizontal swimlane (Style > Board / Profile) */
+function wdLane(body, label, key){
+  var head = document.createElement("h3");
+  head.className = "wd-lane-head";
+  head.textContent = label;
+  body.appendChild(head);
+  var lane = document.createElement("div");
+  lane.className = "wd-lane";
+  lane.setAttribute("data-lane", key);
+  body.appendChild(lane);
+  return lane;
+}
+/* what a locked lane card says when tapped — the same words the
+   old grid lock note carried, as one hint line */
+function wdLockHint(item){
+  if (item.cny && !cnyContentOpen()) return "🔒 " + item.name + " — available 1 Jan 2027";
+  if (item.xmas && !xmasSeasonOpen()) return "🔒 " + item.name + " — available in December";
+  if (item.boss) return "🔒 " + item.name + " — " + item.label;
+  var cond = condOf(item);
+  var have = Math.min(statVal(cond.stat), cond.need);
+  return "🔒 " + item.name + " — " + cond.label + " (" +
+    fmtStatVal(cond.stat, have) + " / " + fmtStatVal(cond.stat, cond.need) + ")";
+}
+/* locked lane card: dimmed preview, lock badge top-right, tap
+   shows the hint only */
+function wdLockedLane(card, item){
+  card.classList.add("locked");
+  var badge = document.createElement("span");
+  badge.className = "wd-lock-badge";
+  badge.textContent = "🔒";
+  badge.setAttribute("aria-hidden", "true");
+  card.appendChild(badge);
+  card.setAttribute("aria-label", item.name + " — locked");
+  wdWire(card, function(){
+    wdSetHint = wdLockHint(item);
+    renderWardrobe();
+    if (soundOn) sfx.ui();
+  });
 }
 /* a strip of four blocks painted in the given material */
 function drawMaterialPreview(cv, matId){
@@ -11522,6 +11985,7 @@ function syncOwnProfile(){
   if (duelOpen) renderDuel();
 }
 function equipMaterial(id){
+  wdSetHint = "";
   styleSel.material = id;
   curMaterial = id;
   saveStyle();
@@ -11531,6 +11995,7 @@ function equipMaterial(id){
   if (soundOn) sfx.ui();
 }
 function equipBg(id){
+  wdSetHint = "";
   styleSel.bg = id;
   saveStyle();
   syncOwnProfile();
@@ -11539,10 +12004,20 @@ function equipBg(id){
   if (soundOn) sfx.ui();
 }
 function equipFrame(id){
+  wdSetHint = "";
   styleSel.frame = id;
   saveStyle();
   syncOwnProfile();
   renderFrame();
+  renderWardrobe();
+  if (soundOn) sfx.ui();
+}
+function equipPad(id){
+  if (cleanPad(id) !== id) return; /* unknown pads never wear */
+  wdSetHint = "";
+  styleSel.pad = id;
+  saveStyle(); /* rides the cloud save with the rest of Style */
+  applyPadSkin(); /* the real game deck recolours at once */
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -11575,23 +12050,16 @@ function equipTitle(id){
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
-function equipAnimal(a){
-  /* picking an animal while a photo is set swaps back to the
-     animal: the two never sit alongside each other, so the photo
-     goes — the same removal Remove photo does, just without its
-     status line (the pick itself is the feedback) */
-  if (a && currentMyPhoto()){
-    sharedPhotos = sharedPhotos.filter(function(e){ return !entryIsOwn(e); }); /* only MY photo goes — a shared name never takes somebody else's picture with it */
-    myLocalPhoto = null;
-    saveMyLocalPhoto();
-    saveGlobalCache();
-    photoStatusMsg = "";
-    pushBoard(globalBoard, allTimeTop);
+function equipTheme(id){
+  if (!cleanTheme(id)) return; /* unknown swatches never equip */
+  styleSel.theme = id;
+  saveStyle(); /* rides the cloud save with the rest of Style */
+  applyTheme(); /* instant preview: UI + default frame recolour now */
+  if (typeof bannerSel !== "undefined" && bannerSel.kind === "theme"){
+    bannerSel.preset = id; /* snapshot follows the live theme */
+    saveBanner(); syncOwnProfile();
+    if (typeof renderWdHeroBanner === "function") renderWdHeroBanner();
   }
-  styleSel.animal = a;
-  saveStyle();
-  syncOwnProfile();
-  updateProfileAvatar();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -11606,9 +12074,9 @@ function renderWdId(){
       if (ph){ wimg.src = ph; wimg.hidden = false; wem.hidden = true; }
       else { wimg.hidden = true; wimg.removeAttribute("src"); wem.hidden = false; }
     }
-    if (wem) wem.textContent = styleSel.animal || "👤";
-    av.setAttribute("aria-label", ph ? "Change your profile photo" : "Change your profile animal");
-    av.title = ph ? "Change your profile photo" : "Change your profile animal";
+    fillInitial(wem, myName);
+    av.setAttribute("aria-label", ph ? "Change your profile photo" : "Add a profile photo");
+    av.title = ph ? "Change your profile photo" : "Add a profile photo";
     applyOwnPFrame(av);
   }
   var nm = $("wdIdName");
@@ -11646,7 +12114,7 @@ function renderWardrobe(){
   if (secTitle) secTitle.textContent = WD_SECTION_TITLES[wdSection] || "";
   var subTabs = $("wdSubTabs");
   if (subTabs) subTabs.hidden = wdSection !== "style";
-  [["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"], ["wdTabPFrame", "pframe"]].forEach(function(pair){
+  [["wdTabSet", "set"], ["wdTabProfile", "profile"], ["wdTabTheme", "theme"]].forEach(function(pair){
     var btn = $(pair[0]);
     if (!btn) return;
     var on = wdSub === pair[1];
@@ -11660,6 +12128,12 @@ function renderWardrobe(){
      equipping a title or paging History keeps your place */
   var view = wdSection + "/" + wdSub;
   var keepScroll = view === wdLastView ? body.scrollTop : 0;
+  var laneScroll = {};
+  if (view === wdLastView){
+    var oldLanes = body.querySelectorAll(".wd-lane");
+    for (var li = 0; li < oldLanes.length; li++)
+      laneScroll[oldLanes[li].getAttribute("data-lane")] = oldLanes[li].scrollLeft;
+  }
   wdLastView = view;
   body.innerHTML = "";
   body.onscroll = null;
@@ -11668,12 +12142,23 @@ function renderWardrobe(){
   else if (wdSection === "stats"){ renderWdStats(body); renderWdHistorySection(body); }
   else if (wdSection === "titles") renderTitlePicker(body);
   else if (wdSection === "unwrapped") renderWdUnwrapped(body);
-  else if (wdSub === "pieces") renderWdPieces(body);
-  else if (wdSub === "bg") renderWdBackgrounds(body);
-  else if (wdSub === "frame") renderWdFrames(body);
-  else if (wdSub === "pframe") renderWdProfileFrames(body);
-  else renderWdProfile(body);
+  else if (wdSub === "theme") renderWdTheme(body);
+  else if (wdSub === "profile") renderWdProfile(body);
+  else renderWdSet(body);
   body.scrollTop = keepScroll;
+  /* swimlanes keep their sideways place across a re-render
+     (equipping must not snap the lane back); on a fresh view
+     each lane opens with the worn item in sight */
+  var lanes = body.querySelectorAll(".wd-lane");
+  for (var lj = 0; lj < lanes.length; lj++){
+    var key = lanes[lj].getAttribute("data-lane");
+    if (key in laneScroll) lanes[lj].scrollLeft = laneScroll[key];
+    else {
+      var sel = lanes[lj].querySelector(".wd-card.selected");
+      if (sel) lanes[lj].scrollLeft = Math.max(0,
+        sel.offsetLeft - (lanes[lj].clientWidth - sel.offsetWidth) / 2);
+    }
+  }
 }
 /* History lives at the foot of Stats now — same list, same paging */
 function renderWdHistorySection(body){
@@ -11841,13 +12326,20 @@ function renderWdHome(body){
   duelCard.addEventListener("click", function(){ closeWardrobe(); openDuel(); });
   grid.appendChild(duelCard);
 }
-/* the home card's mini graph: the Stats graph's line and fill,
-   without dots or labels, at card height */
-function drawMiniScoreGraph(cv){
+/* the home card's mini graph: same peak/average/latest
+   annotations as the full Stats graph, at card height */
+function drawMiniScoreGraph(cv){ drawScoreGraphCanvas(cv, true); }
+/* shared score-graph renderer (1.4.3, mockup F): peak exact
+   score + dotted line at peak height, average dotted line
+   labelled avg rounded-down k, latest exact score as plain
+   text (no pill, subtle halo for readability); no
+   axis labels. Latest == peak shows one label. Labels are
+   clamped inside the canvas and nudged apart on collision. */
+function drawScoreGraphCanvas(cv, mini){
   var data = historyGraphData(gameHistory);
   var pts = data.points;
   if (pts.length < 2 || !data.max) return;
-  var w = cv.clientWidth || 300, h = 44;
+  var w = cv.clientWidth || 300, h = mini ? 72 : 132;
   var dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(w * dpr);
   cv.height = Math.round(h * dpr);
@@ -11855,27 +12347,113 @@ function drawMiniScoreGraph(cv){
   var ctx = cv.getContext("2d");
   if (!ctx) return;
   ctx.scale(dpr, dpr);
-  var pad = 4, iw = w - pad * 2, ih = h - pad * 2;
-  function px(i){ return pad + iw * (i / (pts.length - 1)); }
-  function py(s){ return pad + ih * (1 - s / data.max); }
+  var padL = 8, padR = 8, padT = mini ? 18 : 22, padB = 8;
+  var iw = w - padL - padR, ih = h - padT - padB;
+  function px(i){ return padL + iw * (i / (pts.length - 1)); }
+  function py(v){ return padT + ih * (1 - v / data.max); }
   var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var tv = (typeof themeVars === "function" && typeof styleSel !== "undefined") ? themeVars(styleSel.theme, dark) : null;
+  var line = tv ? tv["--accent-deep"] : (dark ? "#ff8fab" : "#c2185b");
+  var avgCol = tv ? tv["--accent2"] : (dark ? "#c4a7e7" : "#7b4fa6");
+  var ink = dark ? "#f3e2dc" : "#4a2c2a";
+  var muted = dark ? "#c4a49d" : "#6d4c41";
+  /* area fill */
   ctx.beginPath();
-  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
-  ctx.lineTo(px(pts.length - 1), pad + ih);
-  ctx.lineTo(px(0), pad + ih);
+  pts.forEach(function(v, i){ if (i === 0) ctx.moveTo(px(i), py(v)); else ctx.lineTo(px(i), py(v)); });
+  ctx.lineTo(px(pts.length - 1), padT + ih);
+  ctx.lineTo(px(0), padT + ih);
   ctx.closePath();
-  ctx.fillStyle = dark ? "rgba(255,143,171,.20)" : "rgba(229,99,154,.20)";
+  ctx.fillStyle = line + "33"; /* peak colour at 20% alpha */
   ctx.fill();
+  /* dotted peak + average lines */
+  function dotted(y, col){
+    ctx.save();
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.restore();
+  }
+  dotted(py(data.max), line);
+  if (data.avg < data.max) dotted(py(data.avg), avgCol);
+  /* the line */
   ctx.beginPath();
-  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
-  ctx.strokeStyle = dark ? "#ff8fab" : "#c2185b";
+  pts.forEach(function(v, i){ if (i === 0) ctx.moveTo(px(i), py(v)); else ctx.lineTo(px(i), py(v)); });
+  ctx.strokeStyle = line;
   ctx.lineWidth = 2;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   ctx.stroke();
+  /* dots: every game on full, peak/latest only on mini */
+  pts.forEach(function(v, i){
+    var big = i === data.peakIdx || i === pts.length - 1;
+    if (mini && !big) return;
+    ctx.beginPath();
+    ctx.arc(px(i), py(v), big ? 3.4 : 1.8, 0, 7);
+    ctx.fillStyle = line;
+    ctx.fill();
+  });
+  /* labels */
+  var fs = mini ? 10 : 11;
+  ctx.font = "800 " + fs + "px 'Baloo 2', sans-serif";
+  function clampX(cx, text){
+    var half = ctx.measureText(text).width / 2 + 2;
+    return Math.min(Math.max(cx, half), w - half);
+  }
+  function box(cx, cy, text){
+    var tw = ctx.measureText(text).width;
+    return { x1:cx - tw/2 - 4, x2:cx + tw/2 + 4, y1:cy - fs/2 - 3, y2:cy + fs/2 + 3 };
+  }
+  function overlaps(a, b){ return a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2; }
+  var placed = [];
+  /* peak exact, above its point (top row) */
+  var peakText = data.max.toLocaleString("en-US");
+  var peakX = clampX(px(data.peakIdx), peakText);
+  var peakY = Math.max(fs/2 + 2, py(data.max) - 9);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = ink;
+  ctx.fillText(peakText, peakX, peakY);
+  placed.push(box(peakX, peakY, peakText));
+  /* average label, left, just above its dotted line */
+  var avgText = data.avgLabel;
+  var avgHalf = ctx.measureText(avgText).width / 2 + 2;
+  var avgX = padL + avgHalf;
+  var avgY = py(data.avg) - fs/2 - 3;
+  if (avgY < fs/2 + 2) avgY = py(data.avg) + fs/2 + 4;
+  if (overlaps(box(avgX, avgY, avgText), placed[0])){
+    avgX = w - padR - avgHalf;
+    if (overlaps(box(avgX, avgY, avgText), placed[0])) avgY = py(data.avg) + fs/2 + 4;
+  }
+  avgY = Math.min(Math.max(avgY, fs/2 + 2), h - fs/2 - 2);
+  ctx.fillStyle = avgCol;
+  ctx.fillText(avgText, avgX, avgY);
+  placed.push(box(avgX, avgY, avgText));
+  /* latest exact, plain text above its point; skipped when latest is peak */
+  if (!data.latestIsPeak){
+    var latText = data.latest.toLocaleString("en-US");
+    var latX = clampX(px(pts.length - 1), latText);
+    var latY = py(data.latest) - fs/2 - 9;
+    if (latY < fs/2 + 2) latY = py(data.latest) + fs/2 + 9;
+    var lb = box(latX, latY, latText);
+    if (placed.some(function(b){ return overlaps(lb, b); })){
+      var altY = py(data.latest) + fs/2 + 9;
+      if (altY <= h - fs/2 - 2 && !placed.some(function(b){ return overlaps(box(latX, altY, latText), b); }))
+        latY = altY;
+      else latY = Math.min(h - fs/2 - 2, Math.max.apply(null, placed.map(function(b){ return b.y2; })) + fs/2 + 2);
+    }
+    latY = Math.min(Math.max(latY, fs/2 + 2), h - fs/2 - 2);
+    /* plain text, no pill — a soft halo in the card colour keeps
+       it readable where the line or dashes pass behind it */
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = dark ? "rgba(42,32,36,.85)" : "rgba(255,248,246,.9)";
+    ctx.lineWidth = 3;
+    ctx.strokeText(latText, latX, latY);
+    ctx.fillStyle = ink;
+    ctx.fillText(latText, latX, latY);
+  }
 }
-function renderWdPieces(body){
-  var grid = wdGrid(body, false);
+function renderWdPieces(lane){
   /* the base look — always available; it is what new players wear */
   var base = wdCardEl();
   if (styleSel.material === "crystal"){ base.classList.add("selected"); wdTagEl(base); }
@@ -11884,9 +12462,8 @@ function renderWdPieces(body){
   bp.appendChild(bcv);
   base.appendChild(bp);
   base.appendChild(wdNameEl("Crystal"));
-  wdNoteEl(base, "The original look");
   wdWire(base, function(){ equipMaterial("crystal"); });
-  grid.appendChild(base);
+  lane.appendChild(base);
   drawMaterialPreview(bcv, "crystal");
   MATERIAL_CATALOG.forEach(function(it){
     var card = wdCardEl();
@@ -11898,13 +12475,12 @@ function renderWdPieces(body){
     card.appendChild(pv);
     card.appendChild(wdNameEl(it.name));
     if (unlocked) wdWire(card, function(){ equipMaterial(it.id); });
-    else wdLockEl(card, it);
-    grid.appendChild(card);
+    else wdLockedLane(card, it);
+    lane.appendChild(card);
     drawMaterialPreview(cv, it.id);
   });
 }
-function renderWdBackgrounds(body){
-  var grid = wdGrid(body, false);
+function renderWdBackgrounds(lane){
   var base = wdCardEl();
   base.classList.add("wd-card-empty");
   if (!styleSel.bg){ base.classList.add("selected"); wdTagEl(base); }
@@ -11913,26 +12489,25 @@ function renderWdBackgrounds(body){
   bp.appendChild(btxt);
   base.appendChild(bp);
   base.appendChild(wdNameEl("None"));
-  wdNoteEl(base, "No silhouette overlay");
   wdWire(base, function(){ equipBg(""); });
-  grid.appendChild(base);
+  lane.appendChild(base);
   BG_CATALOG.forEach(function(it){
     var card = wdCardEl();
     var unlocked = isUnlocked(it.id);
     if (styleSel.bg === it.id){ card.classList.add("selected"); wdTagEl(card); }
     var pv = document.createElement("div"); pv.className = "wd-preview wd-bgprev";
     pv.innerHTML = BG_SVGS[it.id] || BOSS_BG_PREVIEWS[it.id] || "";
+    paintBgPreview(pv, it.id);
     card.appendChild(pv);
     card.appendChild(wdNameEl(it.name));
     if (unlocked) wdWire(card, function(){ equipBg(it.id); });
-    else wdLockEl(card, it);
-    grid.appendChild(card);
+    else wdLockedLane(card, it);
+    lane.appendChild(card);
   });
 }
-/* a miniature board wearing the given frame ("" = the plain base) */
-function framePreviewEl(frameId){
-  var box = document.createElement("div");
-  box.className = "wd-frame-box";
+/* the frame decoration layer for a frame id ("" = none) — shared
+   by the lane miniature and the Board preview field */
+function frameLayerEl(frameId){
   var fl = document.createElement("div");
   fl.className = "frame-layer";
   if (frameId === "vines") fl.innerHTML = FRAME_SVGS.vines;
@@ -11957,11 +12532,16 @@ function framePreviewEl(frameId){
     fbadge.textContent = "👑 " + seasonLabel(seasonOfFrameId(frameId));
     fl.appendChild(fbadge);
   }
-  box.appendChild(fl);
+  return fl;
+}
+/* a miniature board wearing the given frame ("" = the plain base) */
+function framePreviewEl(frameId){
+  var box = document.createElement("div");
+  box.className = "wd-frame-box" + (frameId ? "" : " plain-frame");
+  box.appendChild(frameLayerEl(frameId));
   return box;
 }
-function renderWdFrames(body){
-  var grid = wdGrid(body, false);
+function renderWdFrames(lane){
   var base = wdCardEl();
   base.classList.add("wd-card-empty");
   if (!styleSel.frame){ base.classList.add("selected"); wdTagEl(base); }
@@ -11969,9 +12549,8 @@ function renderWdFrames(body){
   bp.appendChild(framePreviewEl(""));
   base.appendChild(bp);
   base.appendChild(wdNameEl("Plain"));
-  wdNoteEl(base, "The frame you start with");
   wdWire(base, function(){ equipFrame(""); });
-  grid.appendChild(base);
+  lane.appendChild(base);
   FRAME_CATALOG.forEach(function(it){
     var card = wdCardEl();
     var unlocked = isUnlocked(it.id);
@@ -11981,8 +12560,8 @@ function renderWdFrames(body){
     card.appendChild(pv);
     card.appendChild(wdNameEl(it.name));
     if (unlocked) wdWire(card, function(){ equipFrame(it.id); });
-    else wdLockEl(card, it);
-    grid.appendChild(card);
+    else wdLockedLane(card, it);
+    lane.appendChild(card);
   });
   /* one golden frame per Team Duel season won, stamped with its
      season — earned only through checkSeasonRewards, so a season
@@ -11995,33 +12574,27 @@ function renderWdFrames(body){
     pv.appendChild(framePreviewEl(id));
     card.appendChild(pv);
     card.appendChild(wdNameEl("Golden Champion " + seasonLabel(n)));
-    wdNoteEl(card, "Won Team Duel Season " + n);
     wdWire(card, function(){ equipFrame(id); });
-    grid.appendChild(card);
+    lane.appendChild(card);
   });
 }
-/* a miniature profile circle wearing the given season's crown
-   frame (0 = the plain base circle) */
+/* the given season's crown profile frame on its own — no avatar
+   circle, photo or initial inside it (0 = None, a dashed ring) */
 function pframePreviewEl(n){
   var pv = document.createElement("div"); pv.className = "wd-preview";
   var circ = document.createElement("div"); circ.className = "wd-pframe-preview";
-  var ph = currentMyPhoto();
-  if (ph){
-    var im = document.createElement("img");
-    im.className = "avatar-photo";
-    im.src = ph;
-    im.alt = "";
-    circ.appendChild(im);
+  if (n){
+    circ.appendChild(makePFrameOverlay(n));
   } else {
-    var em = document.createElement("span");
-    em.textContent = styleSel.animal || "👤";
-    circ.appendChild(em);
+    var none = document.createElement("span"); none.className = "wd-pframe-none";
+    none.setAttribute("aria-hidden", "true");
+    circ.appendChild(none);
   }
-  if (n) circ.appendChild(makePFrameOverlay(n));
   pv.appendChild(circ);
   return pv;
 }
 function equipProfileFrame(id){
+  wdSetHint = "";
   styleSel.profileFrame = id;
   saveStyle();
   syncOwnProfile();
@@ -12029,12 +12602,11 @@ function equipProfileFrame(id){
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
-/* the Profile Frame sub-tab: pick which crown profile frame to
-   wear (or none). Starts empty — frames exist only once a Team
-   Duel season has been won on this device. */
-function renderWdProfileFrames(body){
-  var won = seasonsWon();
-  var grid = wdGrid(body, false);
+/* the Profile frame lane: pick which crown profile frame to
+   wear (or none), frame alone in each card. Starts with None
+   only — frames exist once a Team Duel season has been won. */
+function renderWdProfileFrames(lane){
+  lane.classList.add("wd-lane-pframe");
   var none = wdCardEl();
   none.classList.add("wd-card-empty");
   none.setAttribute("aria-label", "None");
@@ -12042,8 +12614,8 @@ function renderWdProfileFrames(body){
   none.appendChild(pframePreviewEl(0));
   none.appendChild(wdNameEl("None"));
   wdWire(none, function(){ equipProfileFrame(""); });
-  grid.appendChild(none);
-  won.forEach(function(n){
+  lane.appendChild(none);
+  seasonsWon().forEach(function(n){
     var id = "crown-s" + n;
     var card = wdCardEl();
     card.setAttribute("aria-label", "Crown " + seasonLabel(n));
@@ -12051,70 +12623,221 @@ function renderWdProfileFrames(body){
     card.appendChild(pframePreviewEl(n));
     card.appendChild(wdNameEl(seasonLabel(n) + " Duel Winner"));
     wdWire(card, function(){ equipProfileFrame(id); });
-    grid.appendChild(card);
+    lane.appendChild(card);
   });
 }
+function pickBannerPreset(kind, presetId){
+  wdSetHint = "";
+  bannerSel.kind = kind; bannerSel.preset = presetId || "";
+  saveBanner(); syncOwnProfile(); renderWdHeroBanner();
+  bannerStatusMsg = "";
+  renderWardrobe();
+  if (soundOn) sfx.ui();
+}
+/* ---------- Style > Board ----------
+   Pieces, Background, Frame and Pad are one outfit: four
+   horizontal swimlanes, no preview window. Tapping any unlocked
+   item equips it; locked items are dimmed with a lock badge and
+   show their hint on tap. Future pad decks are one Coming Soon
+   placeholder card at the end of the Pad lane. */
+function padThumbEl(pad){
+  var pv = document.createElement("div");
+  pv.className = "wd-preview pad-thumb";
+  paintPadDeck(pv, pad);
+  var dp = document.createElement("span");
+  dp.className = "mini-dpad";
+  dp.setAttribute("aria-hidden", "true");
+  dp.innerHTML = '<i class="u"></i><i class="l"></i><i class="c"></i><i class="r"></i><i class="d"></i>';
+  pv.appendChild(dp);
+  var b = document.createElement("span"); b.className = "mini-dot b";
+  var a = document.createElement("span"); a.className = "mini-dot";
+  pv.appendChild(b); pv.appendChild(a);
+  return pv;
+}
+function renderWdPads(lane){
+  PAD_CATALOG.forEach(function(pad){
+    var card = wdCardEl();
+    if (styleSel.pad === pad.id){ card.classList.add("selected"); wdTagEl(card); }
+    card.appendChild(padThumbEl(pad));
+    card.appendChild(wdNameEl(pad.name));
+    wdWire(card, function(){ equipPad(pad.id); });
+    lane.appendChild(card);
+  });
+  lane.appendChild(comingSoonCardEl());
+}
+/* one quiet placeholder where future unlockables will land —
+   not tappable, no teaser art */
+function comingSoonCardEl(){
+  var card = wdCardEl();
+  card.classList.add("coming-soon-card");
+  card.removeAttribute("role");
+  card.tabIndex = -1;
+  card.setAttribute("aria-label", "Coming Soon");
+  var pv = document.createElement("div");
+  pv.className = "wd-preview coming-soon-preview";
+  pv.textContent = "🔒";
+  pv.setAttribute("aria-hidden", "true");
+  card.appendChild(pv);
+  card.appendChild(wdNameEl("Coming Soon"));
+  return card;
+}
+function renderWdSet(body){
+  var hint = document.createElement("div");
+  hint.className = "wd-lane-hint";
+  hint.setAttribute("role", "status");
+  hint.textContent = wdSetHint;
+  body.appendChild(hint);
+  renderWdPieces(wdLane(body, "Pieces", "pieces"));
+  renderWdBackgrounds(wdLane(body, "Background", "bg"));
+  renderWdFrames(wdLane(body, "Frame", "frame"));
+  renderWdPads(wdLane(body, "Pad", "pad"));
+}
+/* ---------- Style > Profile ----------
+   Same swimlanes as Board, no preview window — the Me hero up top
+   shows photo, frame and banner instantly as they change.
+   Photo: Upload (straight to the file picker), Your photo when
+   one is uploaded, Initial. Profile frame: None + won crowns,
+   frame alone. Banner: Upload (straight to the picker, crop
+   editor after), Theme colour gradient, then preset scenes. */
+function laneCardEl(name, selected, preview, onPick){
+  var card = wdCardEl();
+  if (selected){ card.classList.add("selected"); wdTagEl(card); }
+  card.appendChild(preview);
+  card.appendChild(wdNameEl(name));
+  if (onPick) wdWire(card, onPick);
+  return card;
+}
 function renderWdProfile(body){
-  /* your own photo — replaces the animal everywhere once saved */
   var ph = currentMyPhoto();
-  var prow = document.createElement("div");
-  prow.className = "wd-photo-row";
-  var pprev = document.createElement("div");
-  pprev.className = "wd-photo-preview";
-  if (ph){
-    var pimg = document.createElement("img");
-    pimg.src = ph;
-    pimg.alt = "";
-    pprev.appendChild(pimg);
-  } else {
-    pprev.textContent = styleSel.animal || "👤";
-  }
-  prow.appendChild(pprev);
-  var pbtns = document.createElement("div");
-  pbtns.className = "wd-photo-btns";
-  var upBtn = document.createElement("button");
-  upBtn.type = "button";
-  upBtn.className = "wd-photo-btn";
-  upBtn.textContent = ph ? "Change photo" : "Upload a photo";
-  upBtn.addEventListener("click", function(){
+  /* Photo lane */
+  var photoLane = wdLane(body, "Photo", "photo");
+  var upPrev = document.createElement("div");
+  upPrev.className = "wd-preview lane-upload";
+  upPrev.textContent = "⬆";
+  photoLane.appendChild(laneCardEl("Upload photo", false, upPrev, function(){
+    /* straight to the file picker — no Upload button or prompt
+       in between; picking a photo replaces the current one */
     var f = $("photoFile");
     if (f){ f.value = ""; f.click(); }
-  });
-  pbtns.appendChild(upBtn);
+  }));
   if (ph){
-    var rmBtn = document.createElement("button");
-    rmBtn.type = "button";
-    rmBtn.className = "wd-photo-btn ghost";
-    rmBtn.textContent = "Remove photo";
-    rmBtn.addEventListener("click", removeMyPhoto);
-    pbtns.appendChild(rmBtn);
+    var phPrev = document.createElement("div");
+    phPrev.className = "wd-preview";
+    var av = document.createElement("div");
+    av.className = "lane-avatar";
+    var img = document.createElement("img");
+    img.src = ph; img.alt = "";
+    av.appendChild(img);
+    phPrev.appendChild(av);
+    var phCard = laneCardEl("Your photo", true, phPrev, function(){
+      var f = $("photoFile");
+      if (f){ f.value = ""; f.click(); }
+    });
+    var rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "prof-photo-remove lane-remove";
+    rm.setAttribute("aria-label", "Remove photo");
+    rm.textContent = "×";
+    rm.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      removeMyPhoto();
+    });
+    phCard.appendChild(rm);
+    photoLane.appendChild(phCard);
   }
-  prow.appendChild(pbtns);
-  body.appendChild(prow);
+  var initPrev = document.createElement("div");
+  initPrev.className = "wd-preview";
+  var iav = document.createElement("div");
+  iav.className = "lane-avatar";
+  iav.appendChild(initialAvatarEl(myName));
+  initPrev.appendChild(iav);
+  photoLane.appendChild(laneCardEl("Initial", !ph, initPrev, function(){
+    if (ph) removeMyPhoto();
+  }));
+  /* Profile frame lane */
+  renderWdProfileFrames(wdLane(body, "Profile frame", "pframe"));
+  /* Banner lane */
+  var bannerLane = wdLane(body, "Banner", "banner");
+  var bUpPrev = document.createElement("div");
+  bUpPrev.className = "wd-preview lane-banner" + (bannerLocalImage ? "" : " lane-upload");
+  if (bannerLocalImage) bUpPrev.style.backgroundImage = 'url("' + bannerLocalImage + '")';
+  else bUpPrev.textContent = "⬆";
+  bannerLane.appendChild(laneCardEl(
+    bannerSel.kind === "custom" ? "Your photo" : "Upload photo",
+    bannerSel.kind === "custom", bUpPrev, function(){
+      /* straight to the file picker — no page in between; the
+         crop editor opens only once a photo is picked */
+      var f = $("bannerFile");
+      if (f){ f.value = ""; f.click(); }
+    }));
+  var themePrev = document.createElement("div");
+  themePrev.className = "wd-preview lane-banner";
+  themePrev.style.backgroundImage = themeBannerCss(styleSel.theme);
+  bannerLane.appendChild(laneCardEl("Theme colour",
+    bannerSel.kind === "theme" || bannerSel.kind === "none", themePrev, function(){
+      pickBannerPreset("theme", cleanTheme(styleSel.theme) || "mono-pink");
+    }));
+  BANNER_PRESETS.forEach(function(preset){
+    var pv = document.createElement("div");
+    pv.className = "wd-preview lane-banner banner-preset-" + preset.id;
+    bannerLane.appendChild(laneCardEl(preset.name,
+      bannerSel.kind === "preset" && bannerSel.preset === preset.id, pv, function(){
+        pickBannerPreset("preset", preset.id);
+      }));
+  });
+  var privacy = document.createElement("p");
+  privacy.className = "banner-privacy";
+  privacy.textContent = "Your banner is visible to anyone who taps your profile.";
+  body.appendChild(privacy);
   if (photoStatusMsg){
     var pst = document.createElement("p");
     pst.className = "wd-photo-status";
     pst.textContent = photoStatusMsg;
     body.appendChild(pst);
   }
-  var grid = wdGrid(body, true);
-  var none = wdCardEl();
-  none.classList.add("wd-card-empty");
-  none.setAttribute("aria-label", "None");
-  if (!styleSel.animal){ none.classList.add("selected"); wdTagEl(none); }
-  var ne = document.createElement("div"); ne.className = "wd-animal wd-animal-none"; ne.textContent = "None";
-  none.appendChild(ne);
-  wdWire(none, function(){ equipAnimal(""); });
-  grid.appendChild(none);
-  ANIMALS.forEach(function(pair){
-    var card = wdCardEl();
-    card.setAttribute("aria-label", pair[1]);
-    if (styleSel.animal === pair[0]){ card.classList.add("selected"); wdTagEl(card); }
-    var em = document.createElement("div"); em.className = "wd-animal"; em.textContent = pair[0];
-    card.appendChild(em);
-    wdWire(card, function(){ equipAnimal(pair[0]); });
-    grid.appendChild(card);
+  if (typeof bannerStatusMsg !== "undefined" && bannerStatusMsg){
+    var bst = document.createElement("p");
+    bst.className = "wd-photo-status";
+    bst.textContent = bannerStatusMsg;
+    body.appendChild(bst);
+  }
+}
+/* the Theme sub-tab: small split-circle swatches, no colour
+   names, grouped monotone / duotone, then Unique (Coming Soon).
+   Tapping one
+   recolours the UI accents and the default board frame at once;
+   unlockables and level themes keep their colours. Personal
+   only — other players never see your theme. */
+function renderWdTheme(body){
+  var current = styleSel.theme || "mono-pink";
+  THEME_GROUPS.forEach(function(group){
+    var head = document.createElement("div");
+    head.className = "theme-group-head";
+    head.textContent = group.label;
+    body.appendChild(head);
+    var row = document.createElement("div");
+    row.className = "theme-row";
+    group.themes.forEach(function(t){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "theme-swatch" + (current === t.id ? " selected" : "");
+      b.style.background = t.b
+        ? "linear-gradient(135deg, " + t.a + " 50%, " + t.b + " 50%)"
+        : t.a;
+      b.setAttribute("aria-label", t.name + " theme");
+      b.addEventListener("click", function(){ equipTheme(t.id); });
+      row.appendChild(b);
+    });
+    body.appendChild(row);
   });
+  var uHead = document.createElement("div");
+  uHead.className = "theme-group-head";
+  uHead.textContent = "Unique";
+  body.appendChild(uHead);
+  var soon = document.createElement("div");
+  soon.className = "coming-soon";
+  soon.textContent = "Coming Soon";
+  body.appendChild(soon);
 }
 /* the Titles section: None, the standard ten, the harder tier,
    then the flex titles. Earned titles equip on tap; locked ones
@@ -12430,7 +13153,7 @@ function useCroppedPhoto(){
   sharedPhotos = normalizePhotos(sharedPhotos.concat([entry]));
   myLocalPhoto = entry;
   saveMyLocalPhoto();
-  applyPhotoReplacesAnimal(); /* the photo replaces the animal entirely — the pick reverts to None before anything is written */
+  stripLegacyAnimals();
   saveGlobalCache();
   refreshPhotoDisplays();
   pushBoard(globalBoard, allTimeTop).then(function(ok){
@@ -12582,6 +13305,8 @@ function loadBanner(){
     bannerLocalKnown = true;
     if (s.kind === "preset" && findBannerPreset(s.preset)){
       bannerSel = { kind:"preset", preset:s.preset, confirmed:!!s.confirmed, updatedAt:+s.updatedAt || 0 };
+    } else if (s.kind === "theme"){
+      bannerSel = { kind:"theme", preset:cleanTheme(s.preset), confirmed:!!s.confirmed, updatedAt:+s.updatedAt || 0 };
     } else if (s.kind === "custom"){
       bannerSel = { kind:"custom", preset:"", confirmed:!!s.confirmed, updatedAt:+s.updatedAt || 0 };
     } else {
@@ -12608,6 +13333,7 @@ function saveBanner(){
 /* what own shared entries say about the banner: a preset id, or
    "custom" only once the backend holds the photo */
 function bannerSyncId(){
+  if (bannerSel.kind === "theme") return currentThemeBannerId();
   if (bannerSel.kind === "preset") return bannerSel.preset;
   if (bannerSel.kind === "custom" && bannerSel.confirmed) return "custom";
   return "";
@@ -12621,6 +13347,11 @@ function paintBannerLayer(layer, bn, image){
     return true;
   }
   layer.style.backgroundImage = "";
+  if (typeof bn === "string" && bn.indexOf("theme:") === 0 && cleanTheme(bn.slice(6))){
+    layer.style.backgroundImage = themeBannerCss(bn.slice(6));
+    layer.hidden = false;
+    return true;
+  }
   var preset = findBannerPreset(bn);
   if (preset){
     layer.classList.add("banner-preset-" + preset.id);
@@ -12645,6 +13376,7 @@ function renderWdHeroBanner(){
   if (!layer) return;
   var has = false;
   if (bannerSel.kind === "custom" && bannerLocalImage) has = paintBannerLayer(layer, "custom", bannerLocalImage);
+  else if (bannerSel.kind === "theme") has = paintBannerLayer(layer, currentThemeBannerId(), "");
   else if (bannerSel.kind === "preset") has = paintBannerLayer(layer, bannerSel.preset, "");
   else if (bannerSel.kind === "custom" && bannerSel.confirmed){
     /* a confirmed photo is expected: paint the cached copy at once,
@@ -12652,7 +13384,7 @@ function renderWdHeroBanner(){
     var cachedOwn = myName ? bannerCachedImage(myName) : "";
     has = cachedOwn ? paintBannerLayer(layer, "custom", cachedOwn) : paintBannerLoading(layer);
   }
-  else has = paintBannerLayer(layer, "", "");
+  else has = paintBannerLayer(layer, currentThemeBannerId(), ""); /* default = thematic gradient */
   if (shade) shade.hidden = !has;
   /* a confirmed photo whose local copy is gone (new phone): fetch
      it back, lazily, when Me home is showing. A fresh device with
@@ -12845,47 +13577,11 @@ function closeBannerEditor(){
   bannerCropState = null;
   if (wdOpen) renderWardrobe();
 }
-function bannerSwatchEl(label, presetId, image, selected, onPick){
-  var b = document.createElement(onPick ? "button" : "label");
-  if (onPick) b.type = "button"; else b.htmlFor = "bannerFile";
-  b.className = "banner-swatch" + (selected ? " selected" : "");
-  b.setAttribute("aria-label", label);
-  var img = document.createElement("div");
-  img.className = "banner-swatch-img" + (presetId ? " banner-preset-" + presetId : "");
-  if (image) img.style.backgroundImage = 'url("' + image + '")';
-  else if (!presetId){ img.classList.add("banner-preset-midnight"); img.textContent = "Upload"; }
-  b.appendChild(img);
-  var nm = document.createElement("div");
-  nm.className = "banner-swatch-name";
-  nm.textContent = label;
-  b.appendChild(nm);
-  if (onPick) b.addEventListener("click", onPick);
-  return b;
-}
 function renderBannerEditor(){
-  var grid = $("bannerGrid");
-  if (!grid) return;
-  grid.innerHTML = "";
-  grid.appendChild(bannerSwatchEl("Pink", "pink", "", bannerSel.kind === "none" && !bannerCropState, function(){
-    bannerSel.kind = "none"; bannerSel.preset = "";
-    saveBanner(); syncOwnProfile(); renderWdHeroBanner();
-    bannerStatusMsg = "";
-    renderBannerEditor();
-    if (soundOn) sfx.ui();
-  }));
-  BANNER_PRESETS.forEach(function(preset){
-    grid.appendChild(bannerSwatchEl(preset.name, preset.id, "",
-      bannerSel.kind === "preset" && bannerSel.preset === preset.id && !bannerCropState, function(){
-        bannerSel.kind = "preset"; bannerSel.preset = preset.id;
-        saveBanner(); syncOwnProfile(); renderWdHeroBanner();
-        bannerStatusMsg = "";
-        renderBannerEditor();
-        if (soundOn) sfx.ui();
-      }));
-  });
-  grid.appendChild(bannerSwatchEl("Your photo", "", bannerLocalImage,
-    bannerSel.kind === "custom" || !!bannerCropState, null));
+  /* crop only: theme colour / presets / upload are chosen in the
+     Profile Banner swimlane; this panel just frames the photo */
   var stage = $("bannerStage"), zoomRow = $("bannerZoomRow");
+  bannerStageFit();
   if (stage) stage.hidden = !bannerCropState;
   if (zoomRow) zoomRow.hidden = !bannerCropState;
   var useBtn = $("bannerUse");
@@ -12899,10 +13595,26 @@ function renderBannerEditor(){
   if (st) st.textContent = bannerStatusMsg;
   if (bannerCropState) bannerCropRender();
 }
+/* the Me hero's own aspect ratio on this device, measured live:
+   the hero is taller relative to its width on a narrow phone
+   (~2.0 at 402px) than on a wide Fold (~2.6), so a fixed crop
+   ratio framed a different slice than the hero showed. The crop
+   stage and the exported JPEG both use this ratio — WYSIWYG. */
+function bannerHeroRatio(){
+  var hero = $("wdHero");
+  if (hero && hero.clientWidth > 40 && hero.clientHeight > 40){
+    return hero.clientWidth / hero.clientHeight;
+  }
+  return 1.86; /* narrow-phone hero, when Me is not on screen */
+}
 function bannerStageSize(){
   var stage = $("bannerStage");
   var w = stage && stage.clientWidth ? stage.clientWidth : 320;
-  return { w:w, h:Math.round(w / 2.6) };
+  return { w:w, h:Math.round(w / bannerHeroRatio()) };
+}
+function bannerStageFit(){
+  var stage = $("bannerStage");
+  if (stage) stage.style.aspectRatio = bannerHeroRatio() + " / 1";
 }
 function bannerCropBaseScale(){
   var sz = bannerStageSize();
@@ -12919,6 +13631,7 @@ function bannerCropClamp(){
 }
 function bannerCropRender(){
   if (!bannerCropState) return;
+  bannerStageFit(); /* rotation / Fold unfold re-frames to the hero */
   bannerCropClamp();
   var s = bannerCropBaseScale() * bannerCropState.zoom;
   var img = $("bannerImg");
@@ -12946,6 +13659,7 @@ function bannerCropSetZoom(z, cx, cy){
 }
 function startBannerPick(file){
   if (!file) return;
+  openBannerEditor(); /* crop editor, only after a photo is picked */
   var ftype = file.type || "";
   if (!/^image\//.test(ftype) && !/\.(?:png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(file.name || "")){
     bannerStatusMsg = "That file is not an image — pick a photo instead.";
@@ -13074,20 +13788,21 @@ function removeBannerPhoto(){
   if (wasConfirmed && !isPrivate() && transferCodeForSave()){
     bannerStatusMsg = "Removing your banner…";
     renderBannerEditor();
+    if (wdOpen) renderWardrobe();
     postBanner({ delete:true }).then(function(res){
       bannerStatusMsg = res.ok ? "Banner photo removed." :
         "Removed on this device — the shared copy could not be deleted just now.";
       if (bannerOpen) renderBannerEditor();
+      if (wdOpen) renderWardrobe();
     });
   } else {
     bannerStatusMsg = "Banner photo removed.";
     renderBannerEditor();
+    if (wdOpen) renderWardrobe();
   }
   if (soundOn) sfx.ui();
 }
 (function(){
-  var btn = $("wdTabBanner");
-  if (btn) btn.addEventListener("click", openBannerEditor);
   var close = $("bannerClose");
   if (close) close.addEventListener("click", closeBannerEditor);
   var backdrop = $("bannerBackdrop");
@@ -13174,7 +13889,6 @@ function aggregateProfile(entry){
   collect(duelEntries, false);
   pool.forEach(function(item){
     var e = item.e;
-    if (!prof.a && e.a) prof.a = e.a;
     if (!prof.tt && e.tt) prof.tt = e.tt;
     if (!prof.pf && e.pf) prof.pf = e.pf;
     if (!prof.bn && e.bn) prof.bn = e.bn;
@@ -13212,7 +13926,6 @@ function aggregateProfile(entry){
        before the next save stamps it onto the shared rows */
     var f = ownProfileFields();
     prof.tt = styleSel.title || "";
-    prof.a = currentMyPhoto() ? "" : (styleSel.animal || "");
     if (f.pf) prof.pf = f.pf;
     prof.bn = bannerSyncId();
     if (f.wn) prof.wn = f.wn;
@@ -13246,8 +13959,9 @@ function profileStyleName(kind, id){
 }
 function profileBannerName(prof){
   if (prof.bn === "custom") return "Photo";
+  if (typeof prof.bn === "string" && prof.bn.indexOf("theme:") === 0) return "Theme colour";
   var preset = findBannerPreset(prof.bn);
-  return preset ? preset.name : "Pink";
+  return preset ? preset.name : "Theme colour";
 }
 function profileSwatchEl(label, valueName, previewEl){
   var card = document.createElement("div");
@@ -13304,7 +14018,7 @@ function renderPlayerProfile(prof){
     pim.alt = "";
     av.appendChild(pim);
   } else {
-    av.textContent = prof.a || "👤";
+    av.appendChild(initialAvatarEl(prof.name));
   }
   var main = document.createElement("div");
   main.className = "wd-id-main";
@@ -13399,7 +14113,8 @@ function renderPlayerProfile(prof){
   if (prof.bannerImg){ has = paintBannerLayer(layer, "custom", prof.bannerImg);
     if (prof.bannerFade) layer.className += " banner-fade-in"; }
   else if (prof.own && bannerSel.kind === "custom" && bannerLocalImage) has = paintBannerLayer(layer, "custom", bannerLocalImage);
-  else if (findBannerPreset(prof.bn)) has = paintBannerLayer(layer, prof.bn, "");
+  else if (findBannerPreset(prof.bn) || (typeof prof.bn === "string" && prof.bn.indexOf("theme:") === 0)) has = paintBannerLayer(layer, prof.bn, "");
+  else if (!prof.bannerLoading) has = paintBannerLayer(layer, "theme:mono-pink", ""); /* legacy pink/none */
   else if (prof.bannerLoading) has = paintBannerLoading(layer);
   shade.hidden = !has;
   /* section bar, exactly like Me */
@@ -13482,7 +14197,10 @@ function renderProfileStyle(prof, view){
   grid.appendChild(profileSwatchEl("Pieces", profileStyleName("material", style.material), matPrev));
   var bgPrev = document.createElement("div");
   bgPrev.className = "wd-preview wd-bgprev";
-  if (style.bg && (BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg])) bgPrev.innerHTML = BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg];
+  if (style.bg && (BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg])){
+    bgPrev.innerHTML = BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg];
+    paintBgPreview(bgPrev, style.bg);
+  }
   else {
     var noneTxt = document.createElement("span");
     noneTxt.className = "wd-none";
@@ -13496,7 +14214,7 @@ function renderProfileStyle(prof, view){
   grid.appendChild(profileSwatchEl("Frame", profileStyleName("frame", style.frame), framePrev));
   var animalPrev = document.createElement("div");
   animalPrev.className = "wd-preview";
-  var animalName = "None";
+  var animalName = "Initial";
   if (ph){
     var aimg = document.createElement("img");
     aimg.className = "avatar-photo";
@@ -13506,25 +14224,21 @@ function renderProfileStyle(prof, view){
     aimg.style.height = "44px";
     animalPrev.appendChild(aimg);
     animalName = "Photo";
-  } else if (prof.a){
+  } else {
     var aem = document.createElement("span");
     aem.className = "profile-animal";
-    aem.textContent = prof.a;
+    aem.appendChild(initialAvatarEl(prof.name));
     animalPrev.appendChild(aem);
-    ANIMALS.forEach(function(pair){ if (pair[0] === prof.a) animalName = pair[1]; });
-  } else {
-    var anone = document.createElement("span");
-    anone.className = "wd-none";
-    anone.textContent = "None";
-    animalPrev.appendChild(anone);
   }
-  grid.appendChild(profileSwatchEl("Animal", animalName, animalPrev));
+  grid.appendChild(profileSwatchEl("Profile", animalName, animalPrev));
   var bannerPrev = document.createElement("div");
   bannerPrev.className = "banner-swatch-img profile-banner-prev";
   bannerPrev.style.height = "56px";
   var bannerImg = prof.bannerImg || (prof.own && bannerSel.kind === "custom" ? bannerLocalImage : "");
   if (bannerImg) bannerPrev.style.backgroundImage = 'url("' + bannerImg + '")';
+  else if (typeof prof.bn === "string" && prof.bn.indexOf("theme:") === 0) bannerPrev.style.backgroundImage = themeBannerCss(prof.bn.slice(6));
   else if (findBannerPreset(prof.bn)) bannerPrev.classList.add("banner-preset-" + prof.bn);
+  else bannerPrev.style.backgroundImage = themeBannerCss("mono-pink");
   grid.appendChild(profileSwatchEl("Banner", profileBannerName(prof), bannerPrev));
   view.appendChild(grid);
   drawMaterialPreview(matCv, style.material);
@@ -13871,60 +14585,8 @@ function renderWdStats(body){
   body.appendChild(activityHeatmapEl());
   body.appendChild(grid);
 }
-/* the score line graph — a soft area fill under an accent line,
-   a dot per game, the peak labelled. Sized to its box at draw
-   time (the Stats section is on screen when this runs). */
-function drawScoreGraph(cv){
-  var data = historyGraphData(gameHistory);
-  var pts = data.points;
-  if (pts.length < 2 || !data.max) return;
-  var w = cv.clientWidth || 300, h = 120;
-  var dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.round(w * dpr);
-  cv.height = Math.round(h * dpr);
-  cv.style.height = h + "px";
-  var ctx = cv.getContext("2d");
-  if (!ctx) return;
-  ctx.scale(dpr, dpr);
-  var padL = 6, padR = 6, padT = 16, padB = 8;
-  var iw = w - padL - padR, ih = h - padT - padB;
-  function px(i){ return padL + iw * (pts.length === 1 ? 0.5 : i / (pts.length - 1)); }
-  function py(s){ return padT + ih * (1 - s / data.max); }
-  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  var line = dark ? "#ff8fab" : "#c2185b";
-  /* area fill */
-  ctx.beginPath();
-  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
-  ctx.lineTo(px(pts.length - 1), padT + ih);
-  ctx.lineTo(px(0), padT + ih);
-  ctx.closePath();
-  ctx.fillStyle = dark ? "rgba(255,143,171,.18)" : "rgba(255,125,156,.20)";
-  ctx.fill();
-  /* the line */
-  ctx.beginPath();
-  pts.forEach(function(s, i){ if (i === 0) ctx.moveTo(px(i), py(s)); else ctx.lineTo(px(i), py(s)); });
-  ctx.strokeStyle = line;
-  ctx.lineWidth = 2;
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  ctx.stroke();
-  /* a dot per game; the peak and the latest get bigger dots */
-  var peakIdx = pts.indexOf(data.max);
-  pts.forEach(function(s, i){
-    var big = i === peakIdx || i === pts.length - 1;
-    ctx.beginPath();
-    ctx.arc(px(i), py(s), big ? 3.4 : 1.8, 0, 7);
-    ctx.fillStyle = line;
-    ctx.fill();
-  });
-  /* peak label, kept inside the box */
-  ctx.font = "800 11px 'Baloo 2', sans-serif";
-  ctx.fillStyle = dark ? "#c4a49d" : "#6d4c41";
-  var label = data.max.toLocaleString("en-US");
-  var lx = Math.min(Math.max(px(peakIdx), padL + ctx.measureText(label).width / 2), w - padR - ctx.measureText(label).width / 2);
-  ctx.textAlign = "center";
-  ctx.fillText(label, lx, Math.max(11, py(data.max) - 6));
-}
+/* the full Stats score graph — mockup F annotations */
+function drawScoreGraph(cv){ drawScoreGraphCanvas(cv, false); }
 /* the days-played heatmap element: 15 Monday-first weeks, one
    square per day, played days filled. Month initials run along
    the top where a new month starts. */
@@ -14067,7 +14729,7 @@ function unwrappedCardEl(kind, key){
   if (myName){
     var who = document.createElement("div");
     who.className = "uw-card-who";
-    who.textContent = (styleSel.animal ? styleSel.animal + " " : "") + myName;
+    who.textContent = myName;
     card.appendChild(who);
   }
   if (!a.games){
@@ -14198,7 +14860,7 @@ function drawUnwrappedCanvas(kind, key){
   if (myName){
     ctx.font = "700 52px 'Baloo 2', sans-serif";
     ctx.fillStyle = "rgba(255,255,255,.92)";
-    ctx.fillText((styleSel.animal ? styleSel.animal + " " : "") + myName, 540, 250);
+    ctx.fillText(myName, 540, 250);
   }
   var stats = unwrappedStats(a);
   var colX = [290, 790], rowY = 430, rowH = 185;
@@ -14307,11 +14969,12 @@ if (wdBackEl) wdBackEl.addEventListener("click", function(){
   renderWardrobe();
   if (soundOn) sfx.ui();
 });
-[["wdTabPieces", "pieces"], ["wdTabBg", "bg"], ["wdTabFrame", "frame"], ["wdTabProfile", "profile"], ["wdTabPFrame", "pframe"]].forEach(function(pair){
+[["wdTabSet", "set"], ["wdTabProfile", "profile"], ["wdTabTheme", "theme"]].forEach(function(pair){
   var btn = $(pair[0]);
   if (btn) btn.addEventListener("click", function(){
     if (wdSub === pair[1]) return;
     wdSub = pair[1];
+    wdSetHint = "";
     renderWardrobe();
     if (soundOn) sfx.ui();
   });
@@ -14334,7 +14997,9 @@ if (wdIdAvatarEl) wdIdAvatarEl.addEventListener("click", function(){
    hats, no driving bass. Tempo is ~110 BPM (273ms per eighth note),
    clearly slower than the old chiptune take. No audio files, no licence
    needed. */
+var LS_MUSIC = "tetoris_music";
 var bgmOn = true, bgmPlaying = false, bgmTimer = null, bgmStepIdx = 0;
+try{ if (localStorage.getItem(LS_MUSIC) === "0") bgmOn = false; }catch(e){}
 var STEP_MS = 273; /* eighth-note step at ~110 BPM */
 var BGM_SONG = [
   [659,2],[494,1],[523,1],[587,2],[523,1],[494,1],
@@ -16927,7 +17592,6 @@ function gameOver(){
     var dName = duelRunName || myName || "Anonymous";
     var dTs = Date.now(); /* the moment this run was recorded — shown back on the duel panel */
     var dEntry = { w:dw, name:dName, score:score, team:duelRunTeam === "B" ? "B" : "A", ts:dTs, d:getDeviceId() };
-    if (styleSel.animal && !currentMyPhoto()) dEntry.a = styleSel.animal; /* never alongside a photo — a photo replaces the animal entirely */
     if (styleSel.title) dEntry.tt = styleSel.title;
     stampProfileOnEntry(dEntry);
     duelMy = { w:dw, team:dEntry.team, score:score, name:dName, ts:dTs, d:dEntry.d };
@@ -17189,7 +17853,6 @@ function claimGlobal(){
     return;
   }
   var entry = { name:name, score:pendingBoardScore, d:getDeviceId() }; /* this device's id rides the entry — the per-device cap (W49+) counts it, whatever name was claimed */
-  if (styleSel.animal && !currentMyPhoto()) entry.a = styleSel.animal; /* the chosen profile animal rides along to the shared board — never alongside a photo, which replaces it entirely */
   entry.lvl = playerLevel(); /* the level rides along too, so the board can show it */
   if (styleSel.title) entry.tt = styleSel.title; /* and the worn title, as a quiet line under the name */
   stampProfileOnEntry(entry); /* plus the public profile card: style, banner, wins, titles, best */
@@ -17769,6 +18432,8 @@ bindFastTap($("pauseBtn"), function(){
 var bgmBtnEl = $("bgmBtn");
 if (bgmBtnEl) bindFastTap(bgmBtnEl, function(){
   bgmOn = !bgmOn;
+  try{ localStorage.setItem(LS_MUSIC, bgmOn ? "1" : "0"); }catch(e){}
+  if (typeof scheduleCloudBackup === "function") scheduleCloudBackup();
   updateAudioPills();
   if (bgmOn && state === "playing") startBGM();
   else stopBGM();
@@ -17779,6 +18444,8 @@ if (bgmBtnEl) bindFastTap(bgmBtnEl, function(){
 var sideSoundBtnEl = $("sideSoundBtn");
 if (sideSoundBtnEl) bindFastTap(sideSoundBtnEl, function(){
   soundOn = !soundOn;
+  try{ localStorage.setItem(LS_SOUND, soundOn ? "1" : "0"); }catch(e){}
+  if (typeof scheduleCloudBackup === "function") scheduleCloudBackup();
   updateAudioPills();
   if (soundOn) sfx.ui(); /* hear the effects you just switched back on */
 });
@@ -17835,6 +18502,7 @@ if (hapticsBtnEl) bindFastTap(hapticsBtnEl, function(){
   hapticsOn = !hapticsOn;
   try{ localStorage.setItem(LS_HAPTICS, hapticsOn ? "1" : "0"); }catch(e){}
   updateHapticsBtn();
+updateAudioPills(); /* Music/Sound pills + Settings words show the remembered choice */
   if (hapticsOn) buzz(18); /* feel the setting you just switched on */
   else if (soundOn) sfx.ui();
 });
@@ -18350,19 +19018,16 @@ function lbWhoEl(e, mine, withLevel){
   var nm = document.createElement("span");
   nm.className = "lb-name";
   var ph = photoFor(e.name);
-  if (mine && currentProfileFrameSeason() && (ph || e.a)){
-    who.appendChild(framedAvatarEl(ph, e.a));
+  if (mine && currentProfileFrameSeason()){
+    who.appendChild(framedAvatarEl(ph, e.name));
   } else if (ph){
     var pim = document.createElement("img");
     pim.className = "lb-photo";
     pim.src = ph;
     pim.alt = "";
     who.appendChild(pim);
-  } else if (e.a){
-    var an = document.createElement("span");
-    an.className = "lb-animal";
-    an.textContent = e.a;
-    who.appendChild(an);
+  } else {
+    who.appendChild(initialAvatarEl(e.name));
   }
   var col = document.createElement("span");
   col.className = "lb-who-col";
@@ -18506,7 +19171,6 @@ function normalizePublicPlayers(raw){
     if (!name || seen[name.toLowerCase()]) return;
     seen[name.toLowerCase()] = 1;
     var e = { name:name, score:Math.max(0, Math.floor(+pl.best) || 0) };
-    if (typeof pl.a === "string" && pl.a) e.a = pl.a.slice(0, 8);
     if (typeof pl.tt === "string" && pl.tt) e.tt = pl.tt.slice(0, 40);
     if (typeof pl.photo === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(pl.photo)) e.photo = pl.photo;
     out.push(e);
@@ -18557,11 +19221,8 @@ function buildPlayerRow(e){
     pim.src = ph;
     pim.alt = "";
     who.appendChild(pim);
-  } else if (e.a){
-    var an = document.createElement("span");
-    an.className = "lb-animal";
-    an.textContent = e.a;
-    who.appendChild(an);
+  } else {
+    who.appendChild(initialAvatarEl(e.name));
   }
   var col = document.createElement("span");
   col.className = "lb-who-col";
@@ -18845,14 +19506,8 @@ function coopEl(tag, cls, text){
   if (text != null) el.textContent = text;
   return el;
 }
-function coopMyAnimal(){
-  return (styleSel.animal && !currentMyPhoto()) ? styleSel.animal : "";
-}
 function coopNewPlayer(name){
-  var p = { d:getDeviceId(), name:name };
-  var a = coopMyAnimal();
-  if (a) p.a = a;
-  return p;
+  return { d:getDeviceId(), name:name };
 }
 /* the name a create / join plays under: the saved name, or the
    lobby's name field (validated + saved like the photo editor's) */
@@ -18911,7 +19566,7 @@ function coopGameCard(g, mine){
   g.players.forEach(function(p, i){
     var isTurn = g.state === "playing" && g.turn === i;
     var span = coopEl("span", isTurn ? "turn" : "",
-      p.name + (p.a ? " " + p.a : "") + (p.d === getDeviceId() ? " (you)" : "") + (isTurn ? " ▶" : ""));
+      p.name + (p.d === getDeviceId() ? " (you)" : "") + (isTurn ? " ▶" : ""));
     pl.appendChild(span);
     if (i < g.players.length - 1) pl.appendChild(document.createTextNode(" · "));
   });
@@ -20272,13 +20927,22 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.4.2";
+var APP_VERSION = "1.5.0";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.5.0", notes:[
+    "Theme colours in Style — pick a pair, the game and banner recolour.",
+    "Style is now Board, Profile and Theme — pieces, background, frame and pad together.",
+    "Profile animals retired: initial circles until you upload a photo.",
+    "Backgrounds each have their own colours now.",
+    "Stats graph now shows peak, average and latest.",
+    "Music and Sound settings are remembered now.",
+    "Bug fixes."
+  ] },
   { version:"1.4.2", notes:[
     "Personal best now counts Normal games only."
   ] },
@@ -20719,7 +21383,13 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
-  { date: "14 Dec 2026", versions: ["1.4.2","1.4.1","1.4.0","1.3.2","1.3.1","1.3.0","1.2.2"], notes: [
+  { date: "14 Dec 2026", versions: ["1.5.0","1.4.2","1.4.1","1.4.0","1.3.2","1.3.1","1.3.0","1.2.2"], notes: [
+    "Theme colours added in Style.",
+    "Style reorganised into Board, Profile and Theme, with pad decks.",
+    "Profile animals retired — initial circles instead.",
+    "Backgrounds each have their own colours now.",
+    "Stats graph now shows peak, average and latest.",
+    "Music and Sound settings are remembered now.",
     "Personal best now counts Normal games only.",
     "Players tab added to the leaderboard.",
     "Inbox bell shows a red dot for something new.",
@@ -21631,15 +22301,6 @@ function vsWhenLine(createdAt, nowMs){
   return d.toLocaleDateString("en-SG", { day:"numeric", month:"short" });
 }
 function vsFmt(n){ return (+n || 0).toLocaleString("en-US"); }
-function vsAnimalFor(name){
-  var key = String(name || "").toLowerCase(), found = "";
-  [globalBoard, allTimeTop, duelEntries].forEach(function(list){
-    (list || []).forEach(function(e){
-      if (!found && e && String(e.name || "").toLowerCase() === key && e.a) found = e.a;
-    });
-  });
-  return found;
-}
 /* one inbox row as data — renderInbox paints it, tests read it */
 function vsInboxItemModel(m, nowMs){
   var p = (m && m.payload) || {};
@@ -21648,7 +22309,7 @@ function vsInboxItemModel(m, nowMs){
                 tone:"", challengeId:p.challenge_id || "", opponent:"", wrapTitle:false };
   if (model.type === "challenge_invite"){
     model.opponent = cleanChampionName(p.from || "");
-    model.icon = vsAnimalFor(model.opponent) || "⚔️";
+    model.icon = "⚔️";
     model.title = model.opponent + " challenged you";
     model.when = vsExpiresLine(p.expires_at, nowMs);
     if (model.when === "Expired"){
