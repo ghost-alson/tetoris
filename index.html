@@ -5349,7 +5349,8 @@ function cloudDeviceLabel(){
 }
 function cloudLocalSummary(){
   var best = 0, games = 0, level = 1;
-  try{ best = Math.max(stats.bestScore || 0, localBest || 0); games = stats.games || 0; }catch(e){}
+  try{ best = ownNormalBest(); }catch(e){ try{ best = localBest || 0; }catch(e2){} }
+  try{ games = stats.games || 0; }catch(e){}
   try{ level = playerLevel(); }catch(e){}
   return { best:best, level:level, games:games };
 }
@@ -8341,6 +8342,7 @@ function fetchGlobalInner(){
     boardWeek = curWeek;
     weeklyWinners = winners;
     allTimeTop = normalizeTopList(pool, 3, true);
+    if (sanitizePersonalBests(globalBoard, allTimeTop, weeklyWinners, duelEntries)) dirty = true; /* 1.4.2: heal inflated bs in both stores */
     /* privacy enforcement on the merged record: entries belonging
        to a blocked identity (by device id or by name) never show
        or survive, and a private device's own entries are stripped
@@ -8531,6 +8533,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
          photos — so the panels and the cache converge with the
          stores on every save instead of staying stale until the
          next fetch */
+      sanitizePersonalBests(mergedBoard, mergedAllTime, winnersMerged, mergedDuel); /* 1.4.2: never write an inflated bs back */
       globalBoard = mergedBoard;
       allTimeTop = mergedAllTime;
       boardWeek = wk;
@@ -9375,6 +9378,63 @@ function copyProfileFields(o, e, onlyMissing){
   if (xp !== null && !(onlyMissing && o.xp !== undefined)) o.xp = xp;
   return o;
 }
+/* personal best (1.4.2): Normal mode ONLY. stats.bestScore
+   folds in duel/boss/Vs/co-op runs (duel modifiers inflate it),
+   so it stays the titles/unlocks stat and never feeds bs.
+   bs seeds from the device Normal hi (localBest, Normal-only
+   since 1.5.3) and the best score actually submitted to the
+   shared boards — whichever is higher. */
+function submittedBestFor(name){
+  var best = 0;
+  if (!name) return 0;
+  var key = String(name).toLowerCase();
+  function eat(list){
+    (list || []).forEach(function(e){
+      if (e && String(e.name || "").toLowerCase() === key && e.score > best) best = e.score;
+    });
+  }
+  try{
+    eat(typeof globalBoard !== "undefined" ? globalBoard : []);
+    eat(typeof allTimeTop !== "undefined" ? allTimeTop : []);
+    (typeof weeklyWinners !== "undefined" ? weeklyWinners : []).forEach(function(w){ eat(w.top); eat(w.extra); });
+  }catch(e){}
+  return best;
+}
+function ownNormalBest(){
+  var local = 0;
+  try{ local = (typeof localBest !== "undefined" && localBest) || 0; }catch(e){}
+  return Math.max(local, submittedBestFor(typeof myName !== "undefined" ? myName : ""));
+}
+/* clamp every entry's bs to that person's submitted best
+   (board/all-time/podiums): a bs above it can only be a
+   modifier-mode run or a stale pre-1.4.2 stamp. Returns true
+   when anything changed, so callers can converge-push. */
+function sanitizePersonalBests(board, alltime, winners, duel){
+  var caps = {};
+  function cap(list){
+    (list || []).forEach(function(e){
+      if (!e || !e.name) return;
+      var k = String(e.name).toLowerCase();
+      if (e.score > (caps[k] || 0)) caps[k] = e.score;
+    });
+  }
+  cap(board); cap(alltime);
+  (winners || []).forEach(function(w){ cap(w.top); cap(w.extra); });
+  var changed = false;
+  function clamp(list){
+    (list || []).forEach(function(e){
+      if (!e || !e.bs) return;
+      var c = caps[String(e.name || "").toLowerCase()] || 0;
+      if (e.bs > c){
+        if (c > 0) e.bs = c; else delete e.bs;
+        changed = true;
+      }
+    });
+  }
+  clamp(board); clamp(alltime); clamp(duel);
+  (winners || []).forEach(function(w){ clamp(w.top); clamp(w.extra); });
+  return changed;
+}
 /* this player's current public card, read from local state; every
    source is guarded so the stamping below can never break a save */
 function ownProfileFields(){
@@ -9396,7 +9456,7 @@ function ownProfileFields(){
     if (typeof vsWins === "function") f.vw = cleanVsWins(vsWins());
   }catch(e){}
   try{ if (typeof titlesEarnedCount === "function") f.tc = cleanTitlesCount(titlesEarnedCount()); }catch(e){}
-  try{ if (typeof stats !== "undefined" && stats && stats.bestScore) f.bs = cleanScore(stats.bestScore); }catch(e){}
+  try{ var nb = ownNormalBest(); if (nb) f.bs = cleanScore(nb); }catch(e){}
   try{ if (typeof playerLevel === "function") f.lvl = cleanLevel(playerLevel()); }catch(e){}
   try{ f.te = encodeEarnedTitles(); }catch(e){}
   try{ f.bc = encodeBossCrowns(); }catch(e){}
@@ -9426,7 +9486,7 @@ function stampProfileOnEntry(e){
   ["pf", "wn"].forEach(function(k){ if (f[k]) e[k] = f[k]; });
   if (f.vw !== null && f.vw !== undefined) e.vw = f.vw;
   if (f.tc !== null && f.tc !== undefined) e.tc = f.tc;
-  if (f.bs) e.bs = f.bs;
+  if (f.bs) e.bs = f.bs; else delete e.bs; /* a reset personal best must not leave a stale stamp */
   if (f.lvl) e.lvl = f.lvl;
   if (f.xp !== null && f.xp !== undefined) e.xp = f.xp;
   return e;
@@ -11568,7 +11628,7 @@ function renderWdId(){
   if (trioBoss) trioBoss.textContent = String(Object.keys(bossBeaten).length);
   if (trioVs) trioVs.textContent = String(typeof vsWins === "function" ? vsWins() : 0);
   var best = $("wdIdBest");
-  if (best) best.textContent = stats.bestScore ? stats.bestScore.toLocaleString("en-US") : "—";
+  if (best) best.textContent = ownNormalBest() ? ownNormalBest().toLocaleString("en-US") : "—";
   var lv = levelFromXp(totalXp);
   var lvlEl = $("wdIdLevelLabel");
   if (lvlEl) lvlEl.textContent = "Level " + lv.level;
@@ -13146,7 +13206,7 @@ function aggregateProfile(entry){
       }
     });
   }
-  prof.best = Math.max(prof.best, prof.bs);
+  prof.bs = Math.min(prof.bs, prof.best); /* 1.4.2: bs above the submitted best is modifier-tainted */
   if (own){
     /* your own card reads local state — always current, even
        before the next save stamps it onto the shared rows */
@@ -13163,7 +13223,7 @@ function aggregateProfile(entry){
     if (f.bc !== undefined) prof.bc = f.bc;
     if (f.dt) prof.dt = f.dt;
     if (f.xp !== null && f.xp !== undefined) prof.xp = f.xp;
-    prof.best = Math.max(prof.best, stats.bestScore || 0);
+    prof.best = Math.max(prof.best, ownNormalBest()); prof.bs = prof.best;
   }
   return prof;
 }
@@ -13763,7 +13823,7 @@ function renderWdStats(body){
     ["Games played", stats.games.toLocaleString("en-US")],
     ["Total lines cleared", stats.totalLines.toLocaleString("en-US")],
     ["Total time played", fmtTotalTime(stats.totalMs)],
-    ["Best score", stats.bestScore ? stats.bestScore.toLocaleString("en-US") : "—"],
+    ["Best score", ownNormalBest() ? ownNormalBest().toLocaleString("en-US") : "—"],
     ["Best combo", stats.bestCombo >= 1 ? "x" + stats.bestCombo : "—"],
     ["Tetrises", stats.tetrises ? stats.tetrises.toLocaleString("en-US") : "—"],
     ["Highest level reached", stats.bestLevel ? String(stats.bestLevel) : "—"],
@@ -20212,13 +20272,16 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.4.1";
+var APP_VERSION = "1.4.2";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.4.2", notes:[
+    "Personal best now counts Normal games only."
+  ] },
   { version:"1.4.1", notes:[
     "Bug fixes."
   ] },
@@ -20656,7 +20719,8 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
-  { date: "14 Dec 2026", versions: ["1.4.1","1.4.0","1.3.2","1.3.1","1.3.0","1.2.2"], notes: [
+  { date: "14 Dec 2026", versions: ["1.4.2","1.4.1","1.4.0","1.3.2","1.3.1","1.3.0","1.2.2"], notes: [
+    "Personal best now counts Normal games only.",
     "Players tab added to the leaderboard.",
     "Inbox bell shows a red dot for something new.",
     "Tutorial updated.",
