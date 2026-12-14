@@ -5013,6 +5013,33 @@ var LS_TRANSFER_CODE = "tetoris_transfer_code", LS_TRANSFER_NAME = "tetoris_tran
 var transferCode = "", transferName = "", transferStatusMsg = "";
 var transferInFlight = false, transferLastTry = 0, transferClaimBlockedKey = "", transferBackendRejected = false;
 var transferOpen = false;
+/* 1.4.1: a save that reached the mirror but not the backend is
+   NOT saved — the stores have diverged and the next coded write
+   built on either copy could be refused or clobber the other.
+   The pending flag persists across sessions so the union is
+   re-pushed on the next fetch/load and on a 60s timer until the
+   backend accepts it; only a backend success clears it. */
+var LS_PENDING_BACKEND_SYNC = "tetoris_pending_backend_sync";
+var backendSyncTimer = null;
+function backendSyncPending(){
+  try{ return localStorage.getItem(LS_PENDING_BACKEND_SYNC) === "1"; }catch(e){ return false; }
+}
+function setBackendSyncPending(pending){
+  try{
+    if (pending) localStorage.setItem(LS_PENDING_BACKEND_SYNC, "1");
+    else localStorage.removeItem(LS_PENDING_BACKEND_SYNC);
+  }catch(e){ /* session-only — the timer below still retries */ }
+  if (pending) ensureBackendSyncTimer();
+}
+function ensureBackendSyncTimer(){
+  if (backendSyncTimer || typeof setInterval !== "function") return;
+  backendSyncTimer = setInterval(function(){
+    if (!GLOBAL_BACKEND_URL || !backendSyncPending()) return;
+    if (typeof isPrivate === "function" && isPrivate()) return; /* private mode: no writes */
+    pushBoard(globalBoard, allTimeTop); /* retry the union until the backend takes it */
+  }, 60000);
+  if (backendSyncTimer && backendSyncTimer.unref) backendSyncTimer.unref();
+}
 function cleanTransferCodeInput(v){
   return String(v == null ? "" : v).toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
 }
@@ -5161,18 +5188,25 @@ function applyTransferCode(rawName, rawCode){
     return false;
   });
 }
-/* a coded save the backend refused: stop sending the code this
-   session and say why, kindly — the mirror still holds the
-   score, so nothing is lost while the player sorts it out */
+/* a backend write result (1.4.1): success clears the pending
+   sync flag; any failure sets it so the union keeps retrying.
+   Only a 401 (the code itself is invalid) stops the code being
+   sent this session. A 403 is a diff-guard refusal of this one
+   write — the code is still good, and poisoning it (the old
+   behaviour) silently stopped every backend write for the rest
+   of the session while the mirror kept accepting saves, so the
+   stores diverged with nobody told. */
 function noteBackendWriteResult(res){
-  if (!res || res.ok || transferBackendRejected) return;
+  if (!res) return;
+  if (res.ok){ setBackendSyncPending(false); return; }
+  setBackendSyncPending(true);
+  if (transferBackendRejected) return;
   if (res.status === 401){
     transferBackendRejected = true;
     transferStatusMsg = "Your saved code is no longer valid — a fresh one may have been issued. Scores still save; enter the newest code here to reconnect.";
     refreshTransferUI();
   } else if (res.status === 403){
-    transferBackendRejected = true;
-    transferStatusMsg = "That save was not accepted as this player. Your score still saved to the mirror — reopening the game usually fixes it.";
+    transferStatusMsg = "That save hasn't reached the shared board yet — it will keep retrying. Your score is safe on this device and the mirror.";
     refreshTransferUI();
   }
 }
@@ -8195,6 +8229,31 @@ function runStoreOp(fn){
   return storeChain;
 }
 function fetchGlobal(){ return runStoreOp(fetchGlobalInner); }
+/* 1.4.1 divergence check: a signature over the parts of the
+   record a save can lose — board, all-time, winners, duel —
+   including profile fields, so a fresher level/wins/XP copy on
+   one store counts as divergence too. Order-insensitive. */
+function recordEntrySignature(e){
+  if (!e) return "";
+  return JSON.stringify([
+    e.w || "", String(e.name != null ? e.name : (e.n || "")).toLowerCase(),
+    e.score != null ? e.score : (e.s || 0), e.team || e.t || "", e.ts || 0,
+    e.d || "", e.a || "", e.tt || "", e.lvl || 0, e.pf || "", e.bn || "",
+    e.wn || "", e.vw == null ? "" : e.vw, e.bs || 0, e.te || "", e.bc || "",
+    e.dt || "", e.xp || 0, e.tc == null ? "" : e.tc
+  ]);
+}
+function recordStoreSignature(rec){
+  if (!rec) return "";
+  function listSig(list){ return (list || []).map(recordEntrySignature).sort().join(";"); }
+  var winnersSig = (rec.winners || []).map(function(w){
+    return (w.week || w.w || "") + ":" + listSig(w.top) + "/" + listSig(w.extra);
+  }).sort().join(";");
+  return [rec.week || "", listSig(rec.board), listSig(rec.alltime), winnersSig, listSig(rec.duel)].join("|");
+}
+function storesDiverged(backend, mirror){
+  return !!(backend && mirror && recordStoreSignature(backend) !== recordStoreSignature(mirror));
+}
 function fetchGlobalInner(){
   return Promise.all([readGlobalBackend(), readGlobalMirror()]).then(function(records){
     var reached = false;
@@ -8344,8 +8403,16 @@ function fetchGlobalInner(){
         saveDuelMy();
       }
     }
+    /* 1.4.1: backend and mirror disagreeing (or a pending sync
+       from an earlier failed backend write) converge-pushes the
+       merged union now, on this fetch/load, instead of waiting
+       for somebody's next save to trip over the divergence.
+       Private mode never writes for this. */
+    if (backendSyncPending()) ensureBackendSyncTimer();
+    var storesHeal = !isPrivate() && !!GLOBAL_BACKEND_URL
+      && (storesDiverged(records[0], records[1]) || backendSyncPending());
     var convergePush = null;
-    if (dirty || duelResync || stripped) convergePush = pushBoardInner(globalBoard, allTimeTop); /* converge the stores — best effort */
+    if (dirty || duelResync || stripped || storesHeal) convergePush = pushBoardInner(globalBoard, allTimeTop); /* converge the stores — best effort */
     else if (!isPrivate() && myLocalPhoto && !storePhotoIds[myLocalPhoto.id]) convergePush = pushBoardInner(globalBoard, allTimeTop); /* the stores haven't seen this device's photo yet — write it up (never while private: the photo stays on this device only) */
     if (duelResync && convergePush) convergePush.then(function(ok){
       if (ok && duelMy){ duelMy.shared = true; saveDuelMy(); if (duelOpen) renderDuel(); }
@@ -8357,8 +8424,8 @@ function fetchGlobalInner(){
 }
 /* write the whole record — this week's board, past winners and the
    all-time top 3 (champion fields included, so older builds still read
-   the crown) — to the backend and the mirror; resolves true if either
-   accepted it. The dead primary store (restful-api.dev) is no longer
+   the crown) — to the backend and the mirror; resolves true only if
+   the backend accepted it (mirror-only is divergence, not success). The dead primary store (restful-api.dev) is no longer
    written: it answered the game's full payload with HTTP 500, so its
    slim shapes are gone with it.
    MERGE-BEFORE-WRITE + RETRY (the lost-duel-run fix): this used to PUT
@@ -8520,8 +8587,12 @@ function pushBoardInner(boardToPush, allTimeToPush){
       });
       /* the backend write carries this player's transfer code
          (1.12); without one it still saves during the rollout
-         grace, and a rejected code stops being sent (see
-         noteBackendWriteResult) while the mirror carries on */
+         grace. A 401-rejected code stops being sent (see
+         noteBackendWriteResult) but the backend write itself is
+         still attempted uncoded — grace may take it, and after
+         cutover the pending-sync retry lands once a fresh code
+         is entered. Skipping the backend entirely is what let
+         the mirror diverge silently (1.4.1). */
       var backendHeaders = { "Content-Type":"application/json" };
       var saveCode = transferCodeForSave();
       if (saveCode){
@@ -8542,7 +8613,7 @@ function pushBoardInner(boardToPush, allTimeToPush){
         });
         backendHeaders["X-Tetoris-Block-Ops"] = JSON.stringify(opsPayload);
       }
-      var backend = (GLOBAL_BACKEND_URL && !transferBackendRejected) ? fetch(GLOBAL_BACKEND_URL, {
+      var backend = GLOBAL_BACKEND_URL ? fetch(GLOBAL_BACKEND_URL, {
         method:"PUT", headers:backendHeaders, body:recordBody
       }).then(function(r){
         return r.text().then(function(t){
@@ -8552,7 +8623,11 @@ function pushBoardInner(boardToPush, allTimeToPush){
           noteBackendWriteResult(out);
           return out;
         });
-      }).catch(function(){ return { ok:false, status:0, data:null }; }) : Promise.resolve({ ok:false, status:0, data:null });
+      }).catch(function(){
+        var out = { ok:false, status:0, data:null };
+        noteBackendWriteResult(out);
+        return out;
+      }) : Promise.resolve({ ok:false, status:0, data:null });
       var mirror = MIRROR_WRITE_ENABLED ? fetch(GLOBAL_MIRROR_URL, {
         method:"PUT", headers:{ "Content-Type":"application/json" }, body:recordBody
       }).then(function(r){ return !!r.ok; }).catch(function(){ return false; }) : Promise.resolve(false);
@@ -8560,24 +8635,32 @@ function pushBoardInner(boardToPush, allTimeToPush){
     });
   }
   return attempt().then(function(res){
-    /* the mirror accepted it and the backend either accepted it or
-       isn't deployed yet — done, no retry. The old fast path needed
-       BOTH stores to say yes, and the backend promise is always
-       false while the URL is empty, so every mirror-only save ran
-       the whole read-merge-write twice. */
+    /* 1.4.1: success requires the BACKEND to accept the write
+       whenever a backend URL is set — a mirror-only save is
+       divergence, not success, and must not read as saved (it
+       sets the pending-sync flag and keeps retrying instead).
+       With no backend URL the mirror carries the save alone. */
     if (res[0].ok && (pendingBlockOps.add.length || pendingBlockOps.remove.length)){
       pendingBlockOps = { add:[], remove:[] }; saveBlockOps(); /* backend recorded the tombstone ops */
     }
     if (res[0].ok && (res[1] || !MIRROR_WRITE_ENABLED) && ownerBlockRemovals.length){
       ownerBlockRemovals = []; saveBlockRemovals(); /* both stores carry the owner's list now */
     }
-    if ((res[0].ok && (res[1] || !MIRROR_WRITE_ENABLED)) || (res[1] && (!GLOBAL_BACKEND_URL || transferBackendRejected))) return true;
+    if ((GLOBAL_BACKEND_URL ? res[0].ok : true) && (res[1] || !MIRROR_WRITE_ENABLED)){
+      if (GLOBAL_BACKEND_URL) setBackendSyncPending(false);
+      return true;
+    }
     /* a store refused (or timed out) — one full retry on a fresh
        read + merge; the merge is union-based, so a retry can never
        duplicate or drop an entry, even if the first attempt's write
        actually landed behind a timeout */
     return attempt().then(function(res2){
-      return !!(res[0].ok || res[1] || res2[0].ok || res2[1]);
+      var backendOk = !!(res[0].ok || res2[0].ok);
+      if (GLOBAL_BACKEND_URL){
+        setBackendSyncPending(!backendOk);
+        return backendOk;
+      }
+      return !!(res[1] || res2[1]);
     });
   });
 }
@@ -20129,13 +20212,16 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.4.0";
+var APP_VERSION = "1.4.1";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.4.1", notes:[
+    "Bug fixes."
+  ] },
   { version:"1.4.0", notes:[
     "Players tab added to the leaderboard — find anyone, any week.",
     "The inbox bell now shows a simple red dot when something new lands.",
@@ -20570,7 +20656,7 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
-  { date: "14 Dec 2026", versions: ["1.4.0","1.3.2","1.3.1","1.3.0","1.2.2"], notes: [
+  { date: "14 Dec 2026", versions: ["1.4.1","1.4.0","1.3.2","1.3.1","1.3.0","1.2.2"], notes: [
     "Players tab added to the leaderboard.",
     "Inbox bell shows a red dot for something new.",
     "Tutorial updated.",
