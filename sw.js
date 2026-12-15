@@ -7,7 +7,7 @@
    fall back to system fonts offline. The cache name carries the
    app version, so a new release replaces the shell on the next
    visit instead of serving a stale one. */
-var CACHE = "tetoris-1.5.1";
+var CACHE = "tetoris-1.5.2";
 var SHELL = [
   "./",
   "index.html",

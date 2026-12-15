@@ -4879,7 +4879,8 @@ var board, queue, holdType, current;
 var holdMarble = false; /* the held piece is a Lucky Llama marble I */
 var holdUsed = false; /* standard rule: Hold once per falling piece */
 var score = 0, lines = 0, level = 1, combo = -1, b2b = false; /* initialised, not just declared: Private Mode stripping calls updateHUD() during init, before resetGame() */
-var localBest = 0;            /* this device's own hi score */
+var localBest = 0;            /* this device's own all-time hi score */
+var weeklyBest = { week:"", score:0 }; /* own best Normal score this ISO week — the weekly board's "Your best", never the all-time hi */
 var globalBest = 0;           /* the global hi score… */
 var globalName = "";          /* …and who set it */
 var pendingBoardScore = 0;    /* a game-over score waiting on a leaderboard name */
@@ -5106,11 +5107,12 @@ function restorePausedSnapshot(){
    keep working; a record with no "week" predates weekly boards and is
    adopted into the current week, its scores seeding the all-time top 3. */
 var LS_LOCAL = "tetoris_local_hi", LS_GCACHE = "tetoris_global_cache", LS_MYNAME = "tetoris_my_name";
+var LS_WEEKLY_BEST = "tetoris_weekly_best";
 var BOARD_SIZE = 15; /* the shared weekly leaderboard keeps the top 15 scores */
 var WINNERS_KEEP = 13; /* past weekly podiums kept in the record — about three months */
 var GLOBAL_BACKEND_URL = "https://tetoris-backend.11gh0st-dev.workers.dev/record"; /* The Cloudflare Worker record URL (live since 1.9) — empty means the backend is not deployed yet and the game uses the mirror only */
 var GLOBAL_MIRROR_URL = "https://extendsclass.com/api/json-storage/bin/fbbabad"; /* fallback until the backend is proven, then removed */
-var MIRROR_WRITE_ENABLED = true; /* 1.12: clean switch for the mirror dual-write. The mirror cannot check transfer codes, so at cutover Alson decides: keep it as a recovery copy, or flip this to false and write to the backend only (see phase2-runbook.md). Reads merge both stores either way. */
+var MIRROR_WRITE_ENABLED = false; /* 1.5.2 cutover (2026-12-15, Alson's go): mirror dual-write stopped, backend is the only write target. Reads still merge the frozen mirror. */
 var claimSaving = false, championChecked = false;
 /* The shared stores are public and world-writable by design (no accounts,
    no keys), so anything read back from them — or from the on-device cache
@@ -5567,7 +5569,7 @@ var CLOUD_SAVE_KEYS = [
   "tetoris_stats", "tetoris_history", "tetoris_style", "tetoris_xp",
   "tetoris_monthly", "tetoris_cny", "tetoris_xmas",
   "tetoris_boss_beaten", "tetoris_boss_hard_beaten", "tetoris_duel_my", "tetoris_vs",
-  "tetoris_local_hi", "tetoris_my_photo", "tetoris_banner",
+  "tetoris_local_hi", "tetoris_weekly_best", "tetoris_my_photo", "tetoris_banner",
   "tetoris_btncfg", "tetoris_control_choice", "tetoris_haptics",
   "tetoris_season", "tetoris_hard_mode", "tetoris_wheel_mod",
   "tetoris_music", "tetoris_sound",
@@ -8238,6 +8240,10 @@ function settleWeekLocal(){
 function loadScores(){
   try{
     localBest = parseInt(localStorage.getItem(LS_LOCAL), 10) || 0;
+    try{
+      var wb = JSON.parse(localStorage.getItem(LS_WEEKLY_BEST) || "null");
+      if (wb && typeof wb === "object") weeklyBest = { week:cleanWeekId(wb.week), score:cleanScore(wb.score) };
+    }catch(e2){}
     var cache = null;
     try{ cache = JSON.parse(localStorage.getItem(LS_GCACHE) || "null"); }catch(e2){ cache = null; }
     if (cache){
@@ -8273,6 +8279,32 @@ function loadScores(){
 }
 function saveLocalScore(){
   try{ localStorage.setItem(LS_LOCAL, String(localBest)); }catch(e){}
+}
+function saveWeeklyBest(){
+  try{ localStorage.setItem(LS_WEEKLY_BEST, JSON.stringify(weeklyBest)); }catch(e){}
+  if (typeof scheduleCloudBackup === "function") scheduleCloudBackup();
+}
+function recordWeeklyBest(sc){
+  var wk = currentWeekId();
+  if (weeklyBest.week !== wk) weeklyBest = { week:wk, score:0 };
+  if (cleanScore(sc) > weeklyBest.score){ weeklyBest.score = cleanScore(sc); saveWeeklyBest(); }
+}
+/* own best this week: the persisted value, seeded on first sight from
+   this week's History and own board entry (pre-1.5.2 devices have no
+   stored value yet, and a score set on another device only shows via
+   the board) */
+function ownWeeklyBest(){
+  var wk = currentWeekId(), best = weeklyBest.week === wk ? weeklyBest.score : 0;
+  if (typeof gameHistory !== "undefined") gameHistory.forEach(function(e){
+    if (e && e.ts && weekIdForDate(new Date(e.ts)) === wk && e.score > best) best = e.score;
+  });
+  if (myName && boardWeek === wk) globalBoard.forEach(function(e){
+    if (e.name === myName && e.score > best) best = e.score;
+  });
+  if (best > 0 && (weeklyBest.week !== wk || weeklyBest.score < best)){
+    weeklyBest = { week:wk, score:best }; saveWeeklyBest();
+  }
+  return best;
 }
 function saveGlobalCache(){
   try{ localStorage.setItem(LS_GCACHE, JSON.stringify({ score:globalBest, name:globalName, board:globalBoard, week:boardWeek, winners:weeklyWinners, alltime:allTimeTop, duel:duelEntries, coop:coopGames, photos:sharedPhotos, blocked:sharedBlocked, blockTombstones:sharedBlockTombstones })); }catch(e){}
@@ -18027,6 +18059,7 @@ function gameOver(){
      games only: a duel or boss score never earned a place on the
      Normal board, so it must not rank against it */
   if (!wasDuel && !wasBoss && !wasVs && score > localBest){ localBest = score; saveLocalScore(); }
+  if (!wasDuel && !wasBoss && !wasVs) recordWeeklyBest(score);
   /* personal history: finished Normal games only — boss and duel
      runs never land in it (co-op returned at the top) */
   if (!wasDuel && !wasBoss && !wasVs) recordHistoryGame();
@@ -19699,17 +19732,18 @@ function renderBoard(){
          the rank it would hold against the stored top 15 — beyond a full
          board that can only be stated as "#16+", since lower scores are
          not kept */
-      var onBoard = !!myName && globalBoard.some(function(e){ return e.name === myName && e.score === localBest; });
-      if (localBest > 0 && !onBoard){
+      var onBoard = !!myName && globalBoard.some(function(e){ return e.name === myName; });
+      var myWeeklyBest = ownWeeklyBest();
+      if (myWeeklyBest > 0 && !onBoard){
         var rank = 1;
-        globalBoard.forEach(function(e){ if (e.score > localBest) rank++; });
+        globalBoard.forEach(function(e){ if (e.score > myWeeklyBest) rank++; });
         var rankTxt = rank > BOARD_SIZE ? "#" + (BOARD_SIZE + 1) + "+" : "#" + rank;
         var yl = document.createElement("span"); yl.textContent = "Your best";
         var yr = document.createElement("span");
-        yr.textContent = localBest.toLocaleString("en-US") + " · Rank " + rankTxt;
+        yr.textContent = myWeeklyBest.toLocaleString("en-US") + " · Rank " + rankTxt;
         you.appendChild(yl); you.appendChild(yr);
         you.hidden = false;
-      } else if (localBest <= 0){
+      } else if (!onBoard && myWeeklyBest <= 0){
         var ym = document.createElement("span");
         ym.textContent = "Play a game to earn your place on the board!";
         you.appendChild(ym);
@@ -21301,13 +21335,16 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.5.1";
+var APP_VERSION = "1.5.2";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.5.2", notes:[
+    "Weekly board fixed: Your best now shows this week's best."
+  ] },
   { version:"1.5.1", notes:[
     "New unlockables: Vs rewards, pad decks, Unique themes, Void/Ember/Spin frames.",
     "New piece materials: Stained Glass, Jelly, Origami, Patchwork, 8-bit, Watercolour, Denim.",
@@ -21763,7 +21800,8 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
-  { date: "15 Dec 2026", versions: ["1.5.1"], notes: [
+  { date: "15 Dec 2026", versions: ["1.5.2","1.5.1"], notes: [
+    "Weekly board Your best fixed.",
     "New unlockables: Vs rewards, pad decks, Unique themes, new frames.",
     "New piece materials added.",
     "Frames redesigned and told apart.",
