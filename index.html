@@ -5125,6 +5125,25 @@ var PIECES = {
   F: { color:"#ff7a1a", dark:"#c22e12", shape:[[1]] },
   E: { color:"#4a3a30", dark:"#241a12", shape:[[1]] },
   A: { color:"#7ee787", dark:"#1f7a3d", shape:[[1]] },
+  Q: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid note */
+  L0: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L1: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L2: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L3: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L4: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L5: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L6: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L7: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L8: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L9: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L10: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L11: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L12: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L13: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L14: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  L15: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
+  D: { color:"#d90452", dark:"#5c0a2e", shape:[[1]] }, /* Teto raid drill */
+  G: { color:"#2a2430", dark:"#0d0a12", shape:[[1]] }, /* Teto raid garbage rubble */
   /* duel spin wheel pieces — never dealt to the player through the
      7-bag (they are not in TYPES); the Explosive Expert's 2x2 bomb
      and Mini Me's 1x1 block are summoned as the next piece instead */
@@ -8265,7 +8284,8 @@ var BOSSES = {
   scientist: { maxHp:60, hardHp:80 },
   mammoth:   { maxHp:120, hardHp:130 },
   nian:      { maxHp:80, hardHp:90, cny:true },
-  dragon:    { maxHp:120, hardHp:120, cny:true }
+  dragon:    { maxHp:120, hardHp:120, cny:true },
+  teto:      { maxHp:100, hardHp:100 } /* Teto raid: shared HP lives on the server (pool 3800); this 100 is only the local boss bar, pinned full — damage is tallied by the raid module */
 };
 var BOSS_MAX_HP = 90;         /* the spaceship's total — the default */
 /* ---- Boss Hard Mode (v1.5) ----
@@ -8345,10 +8365,10 @@ var KRAKEN_BOLT_MS = 20000;
 var KRAKEN_INK_MS = 25000;
 var KRAKEN_INK_HIDE_MS = 10000;
 var krakenShots = [];
-function krakenInked(){ return bossEffectLeft("inkHide") > 0; }
+function krakenInked(){ return bossEffectLeft("inkHide") > 0 || !!(typeof window !== "undefined" && window.__raidHide); } /* Teto raid hide attack */
 function krakenBoltMs(){ return bossHardMode ? 18000 : KRAKEN_BOLT_MS; }
 function krakenInkMs(){ return bossHardMode ? 20000 : KRAKEN_INK_MS; }
-function inkCoversHold(){ return !!(bossMode && bossKind === "kraken" && krakenInked() && bossHardMode); }
+function inkCoversHold(){ return !!(bossMode && ((bossKind === "kraken" && krakenInked() && bossHardMode) || (typeof window !== "undefined" && window.__raidHide))); } /* Teto raid */
 /* the sakura spirit's attacks: the petal shower — a 1x1 petal
    every 3 s, falling slowly at normal piece speed (the level-1
    gravity, gravityMs(1)) instead of the other bosses' fast shots.
@@ -8453,10 +8473,10 @@ function acidMelt(r, c){
   }
   return eaten;
 }
-function madLRActive(){ return !!(bossMode && bossKind === "scientist" && madSwapLR); }
+function madLRActive(){ return !!(bossMode && (bossKind === "scientist" || bossKind === "teto") && madSwapLR); } /* Teto raid */
 function madABActive(){ return !!(bossMode && bossKind === "scientist" && madSwapAB); }
 function madEffDir(d){ return madLRActive() ? -d : d; }
-function madSurging(){ return !!(bossMode && bossKind === "scientist" && bossEffectLeft("madSurge") > 0); }
+function madSurging(){ return !!(bossMode && (bossKind === "scientist" || bossKind === "teto") && bossEffectLeft("madSurge") > 0); } /* Teto raid */
 function resetMadScientist(){
   madSwapLR = false; madSwapAB = false; bossClocks.madSwap = 0; bossClocks.madSurge = 0; bossEffects.madSurge = 0;
   bossClocks.madAcid = 0; madAcidShots = [];
@@ -11632,7 +11652,11 @@ var TITLES = [
   { id:"tetris-factory",  emoji:"🏭", name:"Tetris Factory",    desc:"Clear 30 Tetrises in a single game",        stat:"bestTetrisesGame", need:30,      flex:true },
   { id:"lucky-7",         emoji:"🍀", name:"Lucky 7",           desc:"Finish a game on exactly 77,777 or 777,777", stat:"lucky7",         need:1,       flex:true },
   /* appended last so the earned-titles bitmask order never shifts */
-  { id:"rival-slayer",    emoji:"🥊", name:"Rival Slayer",      desc:"Win 25 Vs challenges",                       stat:"vsWins",        need:25,      flex:true }
+  { id:"rival-slayer",    emoji:"🥊", name:"Rival Slayer",      desc:"Win 25 Vs challenges",                       stat:"vsWins",        need:25,      flex:true },
+  /* Teto raid reward — appended last so the earned-titles bitmask
+     order never shifts; earned only via the server reward grant
+     (statVal "raidReward" reads the granted bundle in unlockedSet) */
+  { id:"tetorizz",        emoji:"🎀", name:"Tetorizz",          desc:"Defeat Teto in the January raid",            stat:"raidReward",    need:1,       flex:true }
 ];
 var TITLE_BY_ID = {};
 TITLES.forEach(function(t){ TITLE_BY_ID[t.id] = t; });
@@ -12031,7 +12055,10 @@ var BG_CATALOG = [
   { id:"volcano",   name:"Volcano",         level:9 },
   { id:"galaxy",    name:"Galaxy",          level:15 },
   { id:"rainforest", name:"Rainforest",     level:30 },
-  { id:"northern",  name:"Northern Lights", level:45 }
+  { id:"northern",  name:"Northern Lights", level:45 },
+  /* Teto raid reward — locked until the server grants the bundle
+     (kill + participated); checkUnlocks never grants raid items */
+  { id:"bg-teto",   name:"Background A", raid:true, label:"Defeat Teto in the January raid", unlock:unlockCond("raidReward", 1, "Defeat Teto in the January raid") }
 ];
 /* the boss whose atmosphere a wardrobe background id belongs to —
    the bg id is "bg-<kind>", so the kind is the id minus the prefix */
@@ -12102,7 +12129,17 @@ var PAD_CATALOG = [
     deck:"linear-gradient(115deg,#14141c 55%,#3a2c08 55.2%,#6e5410)", deckLight:"linear-gradient(115deg,#2a2a33 55%,#8a6d1c 55.2%,#c9a227)",
     pattern:"repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,210,63,.22) 26px 28px)",
     border:"#d9a812", borderLight:"#b8860b", shadow:"0 0 18px rgba(217,168,18,.45)", shadowLight:"0 0 14px rgba(184,134,11,.4)",
-    dpad:"#1c1c26", dpadEdge:"#d9a812" }
+    dpad:"#1c1c26", dpadEdge:"#d9a812" },
+  /* Teto raid reward deck — the raid module paints the lyric/drill
+     deco + T/E/T/O glyphs over this skin when it is worn; locked
+     until the server grants the bundle */
+  { id:"pad-teto", name:"Teto", raid:true, label:"Defeat Teto in the January raid",
+    unlock:unlockCond("raidReward", 1, "Defeat Teto in the January raid"),
+    deck:"linear-gradient(160deg,#2b0f1e,#4a1230)", deckLight:"linear-gradient(160deg,#ffe3ec,#ffc2d4)",
+    pattern:"radial-gradient(circle at 8px 8px,rgba(255,92,138,.55) 3px,transparent 3.8px),radial-gradient(circle at 21px 21px,rgba(255,224,130,.5) 2.6px,transparent 3.4px)",
+    patternSize:"26px 26px",
+    border:"#ff2e7e", borderLight:"#d81b60", shadow:"0 0 18px rgba(255,46,126,.5)", shadowLight:"0 0 14px rgba(216,27,96,.45)",
+    dpad:"#3d0a24", dpadEdge:"#ff8fab" }
 ];
 function findPad(id){
   for (var i = 0; i < PAD_CATALOG.length; i++) if (PAD_CATALOG[i].id === id) return PAD_CATALOG[i];
@@ -12442,6 +12479,7 @@ function statVal(key){
   }
   if (key === "vsWins") return (typeof vsWins === "function") ? vsWins() : 0;
   if (key === "items") return (typeof unlockedSet !== "undefined" && unlockedSet) ? Object.keys(unlockedSet).length : 0;
+  if (key === "raidReward") return (typeof unlockedSet !== "undefined" && unlockedSet && unlockedSet["tetorizz"]) ? 1 : 0;
   return stats[key] || 0;
 }
 /* ---------- CNY unlockables — seasonal progress ----------
@@ -12777,7 +12815,7 @@ var wdSetHint = ""; /* locked-item hint line above the Board lanes */
    (crown-sN) — so a corrupt or hand-edited record can't smuggle in
    junk that later unlock checks would treat as real */
 function isKnownUnlockId(id){
-  return typeof id === "string" && !!(findItem(MATERIAL_CATALOG, id) || findItem(BG_CATALOG, id) || findItem(FRAME_CATALOG, id) || ((typeof PAD_CATALOG !== "undefined") && findItem(PAD_CATALOG, id)) || ((typeof findUniqueTheme === "function") && findUniqueTheme(id)) || isSeasonFrameId(id) || isProfileFrameId(id));
+  return typeof id === "string" && !!(findItem(MATERIAL_CATALOG, id) || findItem(BG_CATALOG, id) || findItem(FRAME_CATALOG, id) || ((typeof PAD_CATALOG !== "undefined") && findItem(PAD_CATALOG, id)) || ((typeof findUniqueTheme === "function") && findUniqueTheme(id)) || isSeasonFrameId(id) || isProfileFrameId(id) || id === "tetorizz");
 }
 function loadStyle(){
   try{
@@ -12803,6 +12841,7 @@ function loadStyle(){
   if (typeof applyTheme === "function") applyTheme();
   if (typeof applyPadSkin === "function") applyPadSkin();
   updateProfileAvatar();
+  if (typeof window !== "undefined" && window.__raidApplyRewards) window.__raidApplyRewards();
 }
 /* keep the big circle at the top of the rail in step with the
    animal picked in the wardrobe's Profile tab — the animal itself,
@@ -12852,7 +12891,7 @@ function seasonNumberForWeekend(w){
 }
 function seasonLabel(n){ return "S" + n; }
 function isSeasonFrameId(id){ return typeof id === "string" && /^gold-s\d+$/.test(id); }
-function isProfileFrameId(id){ return typeof id === "string" && /^crown-s\d+$/.test(id); }
+function isProfileFrameId(id){ return typeof id === "string" && (/^crown-s\d+$/.test(id) || id === "twin-drills"); }
 /* every season this device has won, oldest first — the lifetime
    record in the stats, unioned with the season items in the
    unlocked set, so either record alone can rebuild the list */
@@ -12982,12 +13021,27 @@ function makePFrameOverlay(n){
 }
 /* (re)paint this device's own worn profile frame on one of its
    own avatar circles (the rail button, the Me header) */
+var TWIN_DRILLS_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="44" fill="none" stroke="#ff2e7e" stroke-width="5"/><circle cx="50" cy="50" r="38" fill="none" stroke="#ff8fab" stroke-width="2"/><path d="M14 22 A44 44 0 0 1 30 12 L24 30 Z" fill="#e91e63" stroke="#7a0c3a" stroke-width="2"/><path d="M86 22 A44 44 0 0 0 70 12 L76 30 Z" fill="#e91e63" stroke="#7a0c3a" stroke-width="2"/><path d="M50 2 C42 -3 34 1 36 7 C38 12 46 11 50 7 C54 11 62 12 64 7 C66 1 58 -3 50 2Z" fill="#ff2e7e" stroke="#7a0c3a" stroke-width="2"/><circle cx="50" cy="6" r="3" fill="#ffe082"/></svg>';
+function twinDrillsWorn(){
+  return typeof styleSel !== "undefined" && styleSel.profileFrame === "twin-drills" && isUnlocked("twin-drills");
+}
+function makeTwinDrillsOverlay(){
+  var ov = document.createElement("span");
+  ov.className = "pframe-overlay raid-pframe-overlay";
+  ov.setAttribute("aria-hidden", "true");
+  ov.innerHTML = TWIN_DRILLS_SVG;
+  return ov;
+}
 function applyOwnPFrame(el){
   if (!el) return;
   var old = el.querySelector(".pframe-overlay");
   if (old) old.remove();
   var n = currentProfileFrameSeason();
   if (n) el.appendChild(makePFrameOverlay(n));
+  /* Twin Drills on the rail button; the Me hero avatar (wdIdAvatar)
+     gets the full drill wrap from the raid module instead, so it
+     must not also carry this overlay (double frame) */
+  else if (twinDrillsWorn() && el.id !== "wdIdAvatar") el.appendChild(makeTwinDrillsOverlay());
 }
 /* a leaderboard / duel row avatar (photo or animal) wrapped in
    this device's worn crown profile frame — only ever built for
@@ -13006,6 +13060,7 @@ function framedAvatarEl(photoUrl, name){
   }
   var n = currentProfileFrameSeason();
   if (n) wrap.appendChild(makePFrameOverlay(n));
+  else if (twinDrillsWorn()) wrap.appendChild(makeTwinDrillsOverlay());
   return wrap;
 }
 /* grant anything the lifetime stats have earned; returns the newly
@@ -13028,6 +13083,7 @@ function checkUnlocks(silent){
     cat.forEach(function(it){
       if (it.plain) return; /* the Default pad is everyone's */
       if (it.boss) return; /* boss backgrounds unlock from the boss win, below */
+      if (it.raid) return; /* Teto raid rewards unlock only from the server grant */
       if (it.cny && !cnyContentOpen()) return; /* CNY items wait for 1 Feb 2027 */
       if (it.xmas && !xmasSeasonOpen()) return; /* Christmas items are earned in December */
       var cond = condOf(it);
@@ -13066,6 +13122,7 @@ function applyStyle(){
   curMaterial = styleSel.material;
   renderBg();
   renderFrame();
+  if (typeof window !== "undefined" && window.__raidApplyRewards) window.__raidApplyRewards();
 }
 
 /* ---------- unlock toast ---------- */
@@ -13159,7 +13216,8 @@ var BG_PALETTES = {
   volcano:     ["#f2d8c8","#d89a80","#6e2e1f", "#241008","#120604","#8a3a24"],
   galaxy:      ["#2a2447","#120e28","#c8b8ff", "#0d0a1f","#05030f","#8a76e8"],
   rainforest:  ["#d8f0d8","#9ed0a0","#1f5d33", "#0a2412","#041208","#1f5d33"],
-  northern:    ["#16283d","#081420","#5fe8c0", "#060f18","#02070c","#3fd6a8"]
+  northern:    ["#16283d","#081420","#5fe8c0", "#060f18","#02070c","#3fd6a8"],
+  "bg-teto":   ["#3d0a24","#1c0a16","#ff8fab", "#2b0f1e","#12040d","#ff5c8a"]
 };
 function bgPalette(id, dark){
   if (typeof BG_PALETTES === "undefined") return null; /* early init, before the table loads */
@@ -13219,7 +13277,8 @@ var BOSS_BG_PREVIEWS = {
   "bg-scientist": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="68" cy="18" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="82" cy="34" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="58" cy="32" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M44 100 L44 58 L38 58 L30 76 C26 86 32 92 42 92 L58 92 C68 92 74 86 70 76 L62 58 L56 58 L56 100 Z"/><path d="M34 78 L66 78" stroke="currentColor" stroke-width="2"/><rect x="42" y="50" width="16" height="5" rx="2"/></svg>',
   "bg-mammoth": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="78" cy="18" r="9"/><circle cx="78" cy="18" r="5.5" opacity=".5"/><path d="M0 100 L0 78 L24 52 L40 70 L58 44 L76 68 L92 56 L100 64 L100 100 Z"/><path d="M24 52 L30 60 L24 62 L18 60 Z" opacity=".5"/><path d="M58 44 L64 52 L58 54 L52 52 Z" opacity=".5"/><circle cx="16" cy="30" r="1"/><circle cx="44" cy="22" r="1.1"/><circle cx="92" cy="40" r="1"/></svg>',
   "bg-nian": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="78" cy="18" r="9"/><circle cx="78" cy="18" r="5" opacity=".5"/><path d="M0 100 L0 76 L20 52 L36 68 L54 44 L72 66 L86 54 L100 68 L100 100 Z"/><g><path d="M42 84 L58 84 L58 88 L42 88 Z"/><path d="M38 80 L62 80 L52 72 L48 72 Z"/><rect x="45" y="88" width="10" height="8"/><path d="M40 72 L60 72 L54 67 L46 67 Z"/></g></svg>',
-  "bg-dragon": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="22" cy="20" r="8"/><circle cx="22" cy="20" r="4.5" opacity=".5"/><g><ellipse cx="34" cy="52" rx="22" ry="10"/><ellipse cx="50" cy="46" rx="18" ry="9"/><ellipse cx="26" cy="46" rx="12" ry="7"/></g><g opacity=".7"><ellipse cx="72" cy="72" rx="20" ry="9"/><ellipse cx="86" cy="66" rx="15" ry="8"/><ellipse cx="64" cy="66" rx="11" ry="6"/></g><g opacity=".45"><ellipse cx="58" cy="88" rx="24" ry="9"/><ellipse cx="74" cy="82" rx="16" ry="8"/></g></svg>'
+  "bg-dragon": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="22" cy="20" r="8"/><circle cx="22" cy="20" r="4.5" opacity=".5"/><g><ellipse cx="34" cy="52" rx="22" ry="10"/><ellipse cx="50" cy="46" rx="18" ry="9"/><ellipse cx="26" cy="46" rx="12" ry="7"/></g><g opacity=".7"><ellipse cx="72" cy="72" rx="20" ry="9"/><ellipse cx="86" cy="66" rx="15" ry="8"/><ellipse cx="64" cy="66" rx="11" ry="6"/></g><g opacity=".45"><ellipse cx="58" cy="88" rx="24" ry="9"/><ellipse cx="74" cy="82" rx="16" ry="8"/></g></svg>',
+  "bg-teto": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><path d="M6 0 L18 0 L14 62 L4 62 Z M94 0 L82 0 L86 62 L96 62 Z" opacity=".75"/><circle cx="50" cy="26" r="9" opacity=".9"/><path d="M38 14 L30 4 L44 10 Z M62 14 L70 4 L56 10 Z" opacity=".9"/><rect x="0" y="74" width="100" height="26"/><circle cx="14" cy="74" r="7"/><circle cx="32" cy="76" r="8"/><circle cx="50" cy="74" r="7"/><circle cx="68" cy="76" r="8"/><circle cx="86" cy="74" r="7"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M22 70 L18 52"/><path d="M44 70 L46 50"/><path d="M62 70 L58 52"/><path d="M80 70 L84 54"/></g></svg>'
 };
 function renderBg(){
   var el = $("bgOverlay");
@@ -13408,6 +13467,52 @@ function drawBossCell(ctx, px, py, s, type){
     ctx.beginPath(); ctx.arc(x + w * 0.68, y + h * (0.85 - 0.6 * bp2), Math.max(1, s * 0.055), 0, 7); ctx.stroke();
     ctx.fillStyle = "rgba(220,255,200,.55)";
     ctx.beginPath(); ctx.ellipse(x + w * 0.5, y + h * 0.12, w * 0.14, h * 0.08, 0, 0, 7); ctx.fill();
+  } else if (type === "Q" || /^L\d+$/.test(type)){
+    /* Teto raid note/lyric — hot pink-to-red, white note or kana fragment */
+    var gQ = ctx.createLinearGradient(x, y, x + w, y + h);
+    gQ.addColorStop(0, "#ff7eb0"); gQ.addColorStop(0.5, "#ff2e7e"); gQ.addColorStop(1, "#c9184a");
+    ctx.fillStyle = gQ; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.96)";
+    var raidLyrics = ["テト","リス","どう","して","こん","な目","私は","終わ","って","る","ごめ","んね","助け","て","テテ","テト"];
+    var raidTxt = type === "Q" ? "\u266A" : raidLyrics[parseInt(type.slice(1), 10) % raidLyrics.length];
+    ctx.font = "900 " + Math.max(8, s * (raidTxt.length > 1 ? 0.44 : 0.6)) + "px system-ui,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(90,0,40,.85)"; ctx.shadowBlur = Math.max(2, s * 0.08);
+    ctx.fillText(raidTxt, x + w / 2, y + h / 2 + s * 0.03);
+    ctx.shadowBlur = 0;
+  } else if (type === "D"){
+    /* Teto raid drill — deep red-pink with white drill chevrons */
+    var gD = ctx.createLinearGradient(x, y, x, y + h);
+    gD.addColorStop(0, "#ff4d8d"); gD.addColorStop(0.5, "#d90452"); gD.addColorStop(1, "#7a0c3a");
+    ctx.fillStyle = gD; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(255,255,255,.95)";
+    ctx.lineWidth = Math.max(1.6, s * 0.09); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (var di = 0; di < 3; di++){
+      var dy = y + h * (0.22 + di * 0.26);
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.22, dy); ctx.lineTo(x + w * 0.5, dy + h * 0.18); ctx.lineTo(x + w * 0.78, dy);
+      ctx.stroke();
+    }
+  } else if (type === "G"){
+    /* Teto raid garbage — cracked dark rubble, pink edge glow fading after impact */
+    var gAge = (typeof window !== "undefined" && window.__raidGarbageAt) ? Math.min(1, (performance.now() - window.__raidGarbageAt) / 2600) : 1;
+    var gGlow = 1 - gAge * 0.72;
+    var gG = ctx.createLinearGradient(x, y, x, y + h);
+    gG.addColorStop(0, "#453a4d"); gG.addColorStop(0.45, "#2a2430"); gG.addColorStop(1, "#120e18");
+    ctx.fillStyle = gG; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(0,0,0,.85)"; ctx.lineWidth = Math.max(1.2, s * 0.05); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.18, y + h * 0.08); ctx.lineTo(x + w * 0.42, y + h * 0.38); ctx.lineTo(x + w * 0.30, y + h * 0.72); ctx.lineTo(x + w * 0.48, y + h * 0.95);
+    ctx.moveTo(x + w * 0.42, y + h * 0.38); ctx.lineTo(x + w * 0.72, y + h * 0.30);
+    ctx.moveTo(x + w * 0.78, y + h * 0.12); ctx.lineTo(x + w * 0.62, y + h * 0.55); ctx.lineTo(x + w * 0.84, y + h * 0.88);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,120,175," + (0.35 + 0.4 * gGlow) + ")"; ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.20, y + h * 0.10); ctx.lineTo(x + w * 0.43, y + h * 0.39);
+    ctx.moveTo(x + w * 0.79, y + h * 0.14); ctx.lineTo(x + w * 0.63, y + h * 0.54);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,46,126," + (0.28 + 0.62 * gGlow) + ")";
+    ctx.fillRect(x, y, w, Math.max(2, s * 0.09));
   } else {
     var gP = ctx.createLinearGradient(x, y, x + w, y + h);
     gP.addColorStop(0, "#ffd7e8"); gP.addColorStop(0.55, "#ff9ec4"); gP.addColorStop(1, "#f27ba7");
@@ -13433,6 +13538,18 @@ function drawBossCell(ctx, px, py, s, type){
   else if (type === "A"){
     ctx.strokeStyle = "#0d5c22"; ctx.lineWidth = 1.6;
     ctx.shadowColor = "rgba(80,255,120,.55)"; ctx.shadowBlur = s * 0.16;
+    ctx.stroke();
+  }
+  else if (type === "G"){
+    var gAge2 = (typeof window !== "undefined" && window.__raidGarbageAt) ? Math.min(1, (performance.now() - window.__raidGarbageAt) / 2600) : 1;
+    ctx.strokeStyle = "rgba(255,46,126," + (0.45 + 0.55 * (1 - gAge2)) + ")";
+    ctx.lineWidth = Math.max(1.8, s * 0.07);
+    ctx.shadowColor = "rgba(255,46,126," + (0.9 * (1 - gAge2 * 0.7)) + ")"; ctx.shadowBlur = s * (0.1 + 0.25 * (1 - gAge2));
+    ctx.stroke();
+  }
+  else if (type === "Q" || type === "D" || /^L\d+$/.test(type)){
+    ctx.strokeStyle = "#fff0f6"; ctx.lineWidth = Math.max(1.8, s * 0.07);
+    ctx.shadowColor = "rgba(255,46,126,.8)"; ctx.shadowBlur = s * 0.2;
     ctx.stroke();
   }
   else { ctx.strokeStyle = "#e56b9c"; ctx.lineWidth = 1.6; ctx.stroke(); }
@@ -14403,6 +14520,7 @@ function wdLockHint(item){
   if (item.cny && !cnyContentOpen()) return "🔒 " + item.name + " — available 1 Feb 2027";
   if (item.xmas && !xmasSeasonOpen()) return "🔒 " + item.name + " — available in December";
   if (item.boss) return "🔒 " + item.name + " — " + item.label;
+  if (item.raid) return "🔒 " + item.name + " — " + (item.label || "Defeat Teto in the January raid");
   var cond = condOf(item);
   var have = Math.min(statVal(cond.stat), cond.need);
   return "🔒 " + item.name + " — " + cond.label + " (" +
@@ -14460,6 +14578,7 @@ function equipBg(id){
   saveStyle();
   syncOwnProfile();
   renderBg();
+  if (window.__raidApplyRewards) window.__raidApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -14478,6 +14597,7 @@ function equipPad(id){
   styleSel.pad = id;
   saveStyle(); /* rides the cloud save with the rest of Style */
   applyPadSkin(); /* the real game deck recolours at once */
+  if (window.__raidApplyRewards) window.__raidApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -14507,6 +14627,7 @@ function equipTitle(id){
   styleSel.title = id;
   saveStyle();
   syncOwnProfile();
+  if (window.__raidApplyRewards) window.__raidApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -15050,6 +15171,7 @@ function equipProfileFrame(id){
   saveStyle();
   syncOwnProfile();
   updateProfileAvatar();
+  if (window.__raidApplyRewards) window.__raidApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -15076,6 +15198,20 @@ function renderWdProfileFrames(lane){
     wdWire(card, function(){ equipProfileFrame(id); });
     lane.appendChild(card);
   });
+  /* Twin Drills (Teto raid reward): permanent home in this lane,
+     locked until the server grants the bundle */
+  var td = wdCardEl();
+  td.setAttribute("aria-label", "Twin Drills" + (isUnlocked("twin-drills") ? "" : " — locked"));
+  if (styleSel.profileFrame === "twin-drills"){ td.classList.add("selected"); wdTagEl(td); }
+  var tdPv = document.createElement("div"); tdPv.className = "wd-preview";
+  var tdCirc = document.createElement("div"); tdCirc.className = "wd-pframe-preview";
+  tdCirc.appendChild(makeTwinDrillsOverlay());
+  tdPv.appendChild(tdCirc);
+  td.appendChild(tdPv);
+  td.appendChild(wdNameEl("Twin Drills"));
+  if (isUnlocked("twin-drills")) wdWire(td, function(){ equipProfileFrame("twin-drills"); });
+  else wdLockedLane(td, { name:"Twin Drills", raid:true, label:"Defeat Teto in the January raid" });
+  lane.appendChild(td);
 }
 function pickBannerPreset(kind, presetId){
   wdSetHint = "";
@@ -18289,6 +18425,7 @@ function updateBossUI(){
   }
 }
 function damageBoss(dmg){
+  if (bossKind === "teto" && bossMode && dmg > 0 && typeof window !== "undefined" && window.__raidDamage){ window.__raidDamage(dmg); buzz(45); return; } /* Teto raid: shared HP is server-side */
   if (!bossMode || dmg <= 0 || bossHp <= 0) return;
   bossHp = Math.max(0, bossHp - dmg);
   updateBossUI();
@@ -19015,6 +19152,7 @@ function updateMammothBoss(dt){
   if (bossClockDue("mammoth", MAMMOTH_QUAKE_MS, now)) mammothQuake();
 }
 function updateBoss(dt){
+  if (bossKind === "teto" && typeof updateTetoRaid === "function"){ updateTetoRaid(dt); return; } /* Teto raid drives its own attacks */
   var now = Date.now();
   if (bossKind === "scientist"){ updateMadScientistBoss(dt); return; }
   if (bossKind === "snowman"){ updateSnowmanBoss(dt); return; }
@@ -19353,7 +19491,7 @@ function drawCellPaint(ctx, px, py, s, type, opts){
   }
   /* boss attack pieces keep their thrower's colours under every
      material — you can tell at a glance who threw what */
-  if (type === "B" || type === "W" || type === "K" || type === "P" || type === "M" || type === "N" || type === "R" || type === "F" || type === "E" || type === "A"){
+  if (type === "B" || type === "W" || type === "K" || type === "P" || type === "M" || type === "N" || type === "R" || type === "F" || type === "E" || type === "A" || type === "Q" || type === "D" || type === "G" || /^L\d+$/.test(type)){ /* + Teto raid Q/D/G/lyric */
     drawBossCell(ctx, px, py, s, type);
     ctx.restore();
     return;
@@ -19817,7 +19955,7 @@ function drawSide(){
      splat — and in hard mode the ink covers Hold too, so the Hold
      box gets the same splat (inkCoversHold) instead of a plain
      dark square */
-  var inked = !!(bossMode && bossKind === "kraken" && krakenInked());
+  var inked = !!(bossMode && (bossKind === "kraken" || bossKind === "teto") && krakenInked()); /* Teto raid */
   var holdHidden = inkCoversHold();
   drawMini(hctx, holdCv, holdHidden ? null : holdType, 52, holdMarble ? { marble:true } : undefined);
   if (holdHidden) drawInkSplat(hctx);
@@ -21477,9 +21615,34 @@ if (typeof window !== "undefined" && window.addEventListener){
   window.addEventListener("resize", function(){ if (tacoMode) applyTacoVisibleFraction(); });
   window.addEventListener("orientationchange", function(){ if (tacoMode) applyTacoVisibleFraction(); });
 }
+/* Switching Control Type re-lays-out Settings on pointerdown
+   (Physical caps the panel to the visible band and compacts its
+   rows), so the tap's trailing click can land on whatever slid
+   under the finger — Button Configuration on iPhone, the backdrop
+   on Fold — and open/close panels the player never tapped. Arm a
+   one-shot guard on the switching press and swallow that trailing
+   click in capture, wherever it lands. A fresh pointerdown clears
+   the guard first, so a deliberate next tap is never eaten. */
+var controlSwitchPress = null;
+document.addEventListener("pointerdown", function(){
+  controlSwitchPress = null;
+}, true);
+document.addEventListener("click", function(e){
+  if (!controlSwitchPress) return;
+  var press = controlSwitchPress;
+  controlSwitchPress = null; /* one-shot: only the switching tap's own trailing click is ignored */
+  /* no time window: a long press still trails the same click, and
+     any intervening pointerdown has already cleared the guard */
+  if (Math.abs(e.clientX - press.x) <= 24 && Math.abs(e.clientY - press.y) <= 24){
+    e.stopPropagation();
+    e.preventDefault();
+  }
+}, true);
 var controlTypeBtns = document.querySelectorAll("[data-control-type]");
 Array.prototype.forEach.call(controlTypeBtns, function(btn, idx){
-  bindFastTap(btn, function(){
+  bindFastTap(btn, function(e){
+    if (e && e.type === "pointerdown" && typeof e.clientX === "number")
+      controlSwitchPress = { x:e.clientX, y:e.clientY };
     setControlType(btn.getAttribute("data-control-type"));
     if (soundOn) sfx.ui();
   });
@@ -22046,7 +22209,7 @@ function lbWhoEl(e, mine, withLevel){
   var nm = document.createElement("span");
   nm.className = "lb-name";
   var ph = photoFor(e.name);
-  if (mine && currentProfileFrameSeason()){
+  if (mine && (currentProfileFrameSeason() || twinDrillsWorn())){
     who.appendChild(framedAvatarEl(ph, e.name));
   } else if (ph){
     var pim = document.createElement("img");
@@ -23979,13 +24142,17 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.6.0";
+var APP_VERSION = "1.7.0";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.7.0", notes:[
+    "Something major is coming.",
+    "Bug fixes."
+  ] },
   { version:"1.6.0", notes:[
     "Link a second phone to your name — same progress, both devices.",
     "Control Type in Settings: Physical, On-Screen or Tap.",
@@ -24452,7 +24619,8 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
-  { date: "17 Dec 2026", versions: ["1.6.0"], notes: [
+  { date: "17 Dec 2026", versions: ["1.7.0","1.6.0"], notes: [
+    "Something major is coming.",
     "Link a second phone to your name — same progress, both devices.",
     "Control Type in Settings: Physical, On-Screen or Tap.",
     "Private games now count nowhere.",
@@ -27060,6 +27228,2388 @@ $("unwrappedSave").addEventListener("click", function(){
   saveUnwrappedPicture(unwrappedPopupKind, unwrappedPopupKey);
   if (soundOn) sfx.ui();
 });
+/* ================= Teto raid (1-31 Jan 2027) =================
+   Everyone vs Teto: one shared server HP pool (3800), 3 tries a day,
+   best damage counts, survive the song for +10. Date gates are
+   Asia/Singapore (UTC+8, no DST) on the real clock — no overrides:
+     20 Dec  mini teaser popup, once ("It has been watching...")
+     25 Dec  announcement popup, once (WARNING ...)
+     29-31 Dec  Co-op row becomes Teto Raid -> trailer popup
+                (poster + play, MP4 lazy-loaded on tap, auto once)
+     1-31 Jan   Teto Raid row -> raid panel / fight; trailer gone;
+                WARNING flash on first launch of the invasion
+     1 Feb   Co-op row returns (CNY gate opens the same day)
+   Server: the production backend (GLOBAL_BACKEND_URL host) —
+   GET /raid, POST /raid/run (offline queue, run_id dedupe),
+   owner-only GET/POST /admin/raid (pool slider + pace checks).
+   Assets are same-origin under assets/raid/ and load lazily:
+   nothing raid is fetched before its date gate opens. Rewards
+   (Twin Drills frame / Teto pad / Tetorizz / Background A) stay
+   locked until the server grants them (kill + participated). */
+(function(){
+"use strict";
+var END=140, BEAT=60/170, audio=null, running=false, startStamp=0, pausedAccum=0, pauseStamp=0, silent=false;
+var damage=0, linesAtStart=0, phaseIdx=-1, fired={}, summaryShown=false, finalKilled=false, finalePieces=0, finaleFilledAt=0, finaleExploded=false, finaleExplodeFn=null, finaleDied=false;
+var pending=[], lastBeat=-1, chorusGlow=0, noteFlip=false, lyricIdx=0, lastLyricCol=-1, quakesFired=0, lyricsFired=0;
+var shiftPending=null, shiftFx=[], shiftsFired=0, rowsShifted=0, drillEaten=0, drillDescents=0, drillFx=[], drillLandedAt=-99, drillsFired=0, melodyFired=0;
+var LYRICS=['テト','リス','どう','して','こん','な目','私は','終わ','って','る','ごめ','んね','助け','て','テテ','テト'];
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $id=function(id){return document.getElementById(id);};
+
+/* ---------- visual layer ---------- */
+var style=document.createElement('style');
+style.textContent=
+'#raidHud{position:fixed;right:8px;top:8px;z-index:99990;width:148px;background:rgba(20,8,18,.88);color:#fff;border:2px solid #f48bb4;border-radius:14px;padding:6px 8px;font:700 12px/1.25 system-ui,sans-serif;text-align:left}'+
+'#raidHud[hidden]{display:none!important}'+
+'#raidMeta{display:flex;flex-direction:column;gap:0;font-size:11px;color:#fbcfe8}'+
+'#raidBar{height:6px;background:#3b2433;border-radius:99px;overflow:hidden;margin-top:4px}'+
+'#raidBar i{display:block;height:100%;width:0}'+
+'#raidWarn{position:fixed;inset:0;z-index:99995;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(220,38,38,.28) 0 28px,rgba(0,0,0,.12) 28px 56px);color:#fff;font:900 13vw/1 system-ui,sans-serif;text-shadow:0 4px 24px #000;text-align:center}'+
+'#raidWarn[hidden]{display:none!important}'+
+'#raidWarn small{font-size:5vw;letter-spacing:.2em}'+
+'#raidWarn.go{animation:raidflash .28s steps(2) 5}'+
+'@keyframes raidflash{50%{opacity:.15}}'+
+'#raidPanel{position:fixed;inset:0;z-index:99996;display:flex;align-items:center;justify-content:center;background:rgba(10,4,12,.55);padding:18px}'+
+'#raidPanel[hidden]{display:none}'+
+'.raid-card{background:#211a24;color:#fff7fa;border:2px solid #f48bb4;border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
+'.raid-kicker{color:#fda4af;font-weight:800;font-size:12px;letter-spacing:.1em}'+
+'.raid-card h1{margin:8px 0;font-size:34px}'+
+'#raidStart{width:100%;border:0;border-radius:999px;padding:15px;background:#f48bb4;color:#2b1220;font-weight:900;font-size:18px;margin-top:14px;touch-action:manipulation}'+
+'#raidStart:disabled{background:#6b5a68;color:#d8c9d4;cursor:not-allowed;opacity:.75}'+
+'#raidStart small{display:block;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:none;margin-top:2px}'+
+'#raidSummary{margin-top:14px;color:#fbcfe8;line-height:1.5}'+
+'#raidTeaser{position:fixed;inset:0;z-index:99997;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,5,14,.45);backdrop-filter:blur(2px)}'+
+'#raidTeaser[hidden]{display:none!important}'+
+'.raid-teaser-card{position:relative;overflow:hidden;width:min(340px,100%);box-sizing:border-box;text-align:center;border-radius:22px;padding:24px 22px 20px;background:linear-gradient(180deg,#2b0f1e,#1c0a16);border:3px solid #ff2e7e;box-shadow:0 18px 44px rgba(216,27,96,.45),inset 0 0 0 2px rgba(255,224,130,.35);font-family:"Baloo 2","Nunito",sans-serif;color:#fff}'+
+'.raid-teaser-card.mini{min-height:196px}'+
+'.raid-teaser-shadow{position:absolute;left:50%;top:52%;width:240px;height:240px;object-fit:contain;transform:translate(-50%,-50%);opacity:.075;filter:brightness(0) saturate(0);pointer-events:none}'+
+'.raid-teaser-kicker{position:relative;font-size:.78rem;font-weight:800;letter-spacing:.38em;text-indent:.38em;color:#f2a9c4}'+
+'.raid-teaser-mini-line{position:relative;margin-top:30px;font-size:1.28rem;font-weight:800;line-height:1.35;white-space:nowrap}'+
+'.raid-teaser-warn{font-size:2rem;font-weight:900;letter-spacing:.06em;color:#ff2e7e;text-shadow:0 2px 0 rgba(255,224,130,.8)}'+
+'.raid-teaser-big{margin-top:14px;font-size:1.18rem;font-weight:800;line-height:1.35}'+
+'.raid-teaser-sub{margin-top:10px;font-size:1rem;font-weight:700;line-height:1.4;opacity:.92}'+
+'.raid-teaser-btn{position:relative;margin-top:28px;border:none;cursor:pointer;background:linear-gradient(180deg,#ff8fab,#ff2e7e);color:#fff;font-family:inherit;font-size:1rem;font-weight:900;padding:10px 42px;border-radius:999px;box-shadow:0 6px 16px rgba(216,27,96,.5)}'+
+'@media (prefers-color-scheme: light){.raid-teaser-card.announce{background:linear-gradient(180deg,#fff5f8,#ffe3ec);color:#3d0a24}}'+
+'#raidPulse{position:fixed;inset:0;z-index:99970;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,rgba(244,139,180,.55),rgba(244,139,180,0) 62%);opacity:0;transition:opacity .3s}'+
+'#raidFx{position:fixed;inset:0;z-index:99980;pointer-events:none}'+
+'.raid-dmg{position:fixed;z-index:99993;pointer-events:none;color:#fde68a;font:900 26px system-ui,sans-serif;text-shadow:0 2px 0 #92400e,0 4px 16px #000;animation:raidDmg 1s ease-out forwards}'+
+'@keyframes raidDmg{0%{opacity:0;transform:translateY(8px) scale(.7)}18%{opacity:1;transform:scale(1.18)}100%{opacity:0;transform:translateY(-56px) scale(1)}}'+
+'#raidHud{box-shadow:0 0 22px rgba(244,139,180,.45)}'+
+'#madIndicator .mad-word{display:none}'+ /* glyph-only status cue, no attack text */
+'#raidBar i{background:linear-gradient(90deg,#f48bb4,#fde68a)}'+
+'#raidSummary{text-align:left}'+
+'.raid-hpwrap{text-align:center;margin:4px 0 14px}'+
+'.raid-hpbar{height:22px;background:#3b2433;border:2px solid #f48bb4;border-radius:999px;overflow:hidden;margin:7px 0 5px;box-shadow:0 0 18px rgba(255,46,126,.45)}'+
+'.raid-hpbar i{display:block;height:100%;background:linear-gradient(90deg,#d90452,#ff2e7e,#f48bb4,#fde68a);border-radius:999px;transition:width .8s ease}'+
+'.raid-hppct{font:900 30px/1 system-ui;color:#fff;text-shadow:0 2px 14px rgba(255,46,126,.8)}'+
+'.raid-run{display:flex;gap:10px;margin:12px 0}'+
+'.raid-run>div{flex:1;background:rgba(255,46,126,.12);border:1px solid rgba(244,139,180,.55);border-radius:16px;padding:12px 8px;text-align:center}'+
+'.raid-run b{display:block;font:900 28px/1.05 system-ui;color:#fff}'+
+'.raid-run span{font:800 11px system-ui;letter-spacing:.1em;color:#fbcfe8}'+
+'.raid-contrib{margin-top:12px}'+
+'.raid-contrib h3{margin:0 0 8px;text-align:center;font:900 12px system-ui;letter-spacing:.14em;color:#fbcfe8}'+
+'.raid-row{display:grid;grid-template-columns:86px 1fr 52px;gap:8px;align-items:center;margin:7px 0;font:800 13px system-ui;color:#fff7fa}'+
+'.raid-row .bar{height:12px;background:#3b2433;border-radius:999px;overflow:hidden}'+
+'.raid-row .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f48bb4,#fde68a)}'+
+'.raid-row.me{color:#fde68a}.raid-row.me .bar i{background:linear-gradient(90deg,#ff2e7e,#fde68a)}'+
+'.raid-row .num{text-align:right;font-variant-numeric:tabular-nums}'+
+'.raid-mock{text-align:center;font:700 11px system-ui;color:#fda4af;margin-top:9px;letter-spacing:.06em}'+
+
+'#raidFlash{position:fixed;inset:0;z-index:99988;pointer-events:none;background:radial-gradient(ellipse at 50% 92%,rgba(255,46,126,.85),rgba(220,38,38,.45) 45%,rgba(0,0,0,0) 72%);opacity:0}'+
+'#raidFlash.go{animation:raidFlash .55s ease-out}'+
+'@keyframes raidFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}'+
+'.board-wrap.raid-slam{animation:raidSlam .5s cubic-bezier(.2,2.2,.4,1)}'+
+'@keyframes raidSlam{0%{transform:translateY(0) scaleY(1)}18%{transform:translate(-5px,7px) scaleY(.965)}36%{transform:translate(5px,-4px) scaleY(1.018)}54%{transform:translate(-3px,3px) scaleY(.99)}72%{transform:translate(2px,-1px)}100%{transform:none}}'+
+'body.raid-on{background:#2b0a1c!important}'+
+'body.raid-on .season-layer,body.raid-on #seasonLayer,body.raid-on #seasonGlow,body.raid-on #seasonSpread,body.raid-on .season-garland,body.raid-on .spread-lights-top,body.raid-on .spread-lanterns-top,body.raid-on .spread-snowman,body.raid-on .spread-wreath,body.raid-on .spread-acorn,body.raid-on .spread-plum,body.raid-on .spread-ingot,body.raid-on .spread-hongbao,body.raid-on .spread-angbao,body.raid-on .snowflake{display:none!important}'+
+'#raidStage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 18%,#ff5c8a 0%,#8e1247 42%,#2b0a1c 78%);transition:opacity .3s}'+
+'#raidStage[hidden]{display:none}'+
+'.raid-curtain{position:absolute;top:0;bottom:0;width:min(54px,12.5vw);z-index:2}'+
+'.raid-curtain-l{left:0;background:repeating-linear-gradient(90deg,#5c0a2e 0 12px,#a3134f 12px 24px);box-shadow:18px 0 32px rgba(0,0,0,.55)}'+
+'.raid-curtain-r{right:0;background:repeating-linear-gradient(90deg,#a3134f 0 12px,#5c0a2e 12px 24px);box-shadow:-18px 0 32px rgba(0,0,0,.55)}'+
+'.raid-stage-spot{position:absolute;top:-20px;width:min(190px,44vw);height:82dvh;z-index:1;background:linear-gradient(180deg,rgba(255,240,170,.55),rgba(255,240,170,0));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:.62;transition:opacity .18s ease}'+
+'.raid-stage-spot-l{left:38px;transform:rotate(17deg)}'+
+'.raid-stage-spot-r{right:38px;transform:rotate(-17deg)}'+
+'body.raid-beat-a .raid-stage-spot-l,body.raid-beat-b .raid-stage-spot-r{opacity:.88}'+
+'body.raid-beat-a .raid-stage-spot-r,body.raid-beat-b .raid-stage-spot-l{opacity:.42}'+
+'#raidBulbs{position:absolute;top:14px;left:70px;right:70px;display:flex;justify-content:space-between;z-index:3}'+
+'#raidBulbs i{width:11px;height:11px;border-radius:50%;transition:opacity .18s ease}'+
+'#raidBulbs i:nth-child(odd),.raid-pad-bulbs i:nth-child(odd){background:#ff5c8a;box-shadow:0 0 14px 5px rgba(255,92,138,.85)}'+
+'#raidBulbs i:nth-child(even),.raid-pad-bulbs i:nth-child(even){background:#ffe082;box-shadow:0 0 14px 5px rgba(255,224,130,.85)}'+
+'body.raid-beat-a #raidBulbs i:nth-child(odd),body.raid-beat-a .raid-pad-bulbs i:nth-child(odd){opacity:1}'+
+'body.raid-beat-a #raidBulbs i:nth-child(even),body.raid-beat-a .raid-pad-bulbs i:nth-child(even){opacity:.38}'+
+'body.raid-beat-b #raidBulbs i:nth-child(odd),body.raid-beat-b .raid-pad-bulbs i:nth-child(odd){opacity:.38}'+
+'body.raid-beat-b #raidBulbs i:nth-child(even),body.raid-beat-b .raid-pad-bulbs i:nth-child(even){opacity:1}'+
+'#raidStageGlow{position:absolute;inset:0;box-shadow:inset 0 0 120px 42px rgba(255,46,126,.45);opacity:.65;transition:opacity .18s}'+
+'body.raid-chorus #raidStageGlow{opacity:1}'+
+'#raidAudience{position:absolute;left:0;right:0;width:100%;z-index:3;transition:transform .18s ease}'+
+'body.raid-beat-a #raidAudience{transform:translateY(2px)}'+
+'.raid-boss-img{position:fixed;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));transition:transform .18s ease;transform-origin:50% 54%}'+
+'#raidBossBack{z-index:2;clip-path:inset(0 0 46.3% 0)}'+
+'#raidBossFront{z-index:6}'+
+'body.raid-on .board-wrap{background:linear-gradient(180deg,rgba(43,10,28,.88),rgba(22,6,16,.92))!important;box-shadow:0 0 0 3px rgba(255,143,171,.75),0 0 44px rgba(255,46,126,.65)!important}'+
+'@media (min-width:600px){body.raid-on .stage{padding-top:82px}}'+
+'.raid-card{max-height:92dvh;overflow-y:auto}'+
+'#raidRewards{margin-top:16px;text-align:left;background:rgba(255,46,126,.10);border:1px solid rgba(244,139,180,.55);border-radius:18px;padding:12px}'+
+'#raidRewards h2{margin:0;font-size:17px;text-align:center}'+
+'#raidRewards p{margin:4px 0 10px;text-align:center;color:#fbcfe8;font-size:12px;font-weight:700}'+
+'.raid-reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+'.raid-reward-btn,.raid-reward-wide{border:1px solid #f48bb4;border-radius:14px;background:rgba(20,8,18,.55);color:#fff;font-weight:800;padding:9px 7px;font-size:12px;line-height:1.3}'+
+'.raid-reward-btn[aria-pressed=true]{background:#ff2e7e;color:#fff;box-shadow:0 0 16px rgba(255,46,126,.55)}'+
+'.raid-reward-btn small{display:block;color:#fbcfe8;font-size:10px;letter-spacing:.06em}'+
+'.raid-reward-wide{width:100%;margin-top:8px}'+
+'body.raid-pad-on #controllerBar{border-color:#ff8fab;background:linear-gradient(180deg,#3d0a24 0%,#8e1247 45%,#d81b60 78%,#ff2e7e 100%)!important;box-shadow:0 12px 28px rgba(216,27,96,.5)}'+ /* RESKIN ONLY: no padding/radius/overflow change — Button Configuration geometry untouched */
+'.raid-pad-deco,.raid-pad-eq{display:none}'+
+'body.raid-pad-on .raid-pad-deco{display:block;position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}'+
+/* v19 subtle stage design inside the deck gradient — all absolute, pointer-events
+   none, opacity/transform only, so Button Configuration geometry is untouched */
+'.raid-pad-floor{position:absolute;left:0;right:0;bottom:0;height:64px;opacity:.16;background:repeating-conic-gradient(rgba(255,255,255,.55) 0% 25%,rgba(40,0,24,.55) 0% 50%);background-size:44px 22px;transform:perspective(180px) rotateX(52deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 55%);mask-image:linear-gradient(180deg,transparent,#000 55%)}'+
+'.raid-pad-spiral{position:absolute;top:22px;bottom:34px;width:34px;opacity:.20}'+
+'.raid-pad-spiral-l{left:2px}.raid-pad-spiral-r{right:2px;transform:scaleX(-1)}'+
+'.raid-pad-watermark{position:absolute;color:rgba(255,214,232,.13);font-weight:900;letter-spacing:.08em;white-space:nowrap}'+
+'.raid-pad-note{position:absolute;color:rgba(255,240,246,.20);font-weight:900;transition:transform .35s ease,opacity .35s ease}'+
+'body.raid-beat-a .raid-pad-note{transform:translateY(-3px) rotate(-4deg);opacity:.24}'+
+'body.raid-beat-b .raid-pad-note{transform:translateY(2px) rotate(4deg);opacity:.15}'+
+'body.raid-pad-on .raid-pad-eq{display:flex;position:absolute;left:0;right:0;bottom:0;height:30px;align-items:flex-end;gap:4px;opacity:.7;pointer-events:none;z-index:0;overflow:hidden;border-radius:0 0 20px 20px}'+
+'.raid-pad-eq i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#ffe082,#ff2e7e 60%,#7b1fa2);transform-origin:50% 100%;transition:transform .18s ease}'+
+'body.raid-beat-a .raid-pad-eq i:nth-child(odd){transform:scaleY(1)}'+
+'body.raid-beat-a .raid-pad-eq i:nth-child(even){transform:scaleY(.72)}'+
+'body.raid-beat-b .raid-pad-eq i:nth-child(odd){transform:scaleY(.72)}'+
+'body.raid-beat-b .raid-pad-eq i:nth-child(even){transform:scaleY(1)}'+
+'.raid-pad-bulbs{position:absolute;top:7px;left:14px;right:14px;display:flex;justify-content:space-between}'+
+'.raid-pad-bulbs i{width:9px;height:9px;border-radius:50%;transition:opacity .18s ease}'+
+'.raid-pad-lyric{position:absolute;color:rgba(255,255,255,.9);font-weight:900}'+
+'body.raid-pad-on #tcDrop,body.raid-pad-on #tcDown,body.raid-pad-on #tcLeft,body.raid-pad-on #tcRight{background:#7a0c3a!important;color:#fff!important;border-bottom-color:#4a0622;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(var(--dp-font) * var(--bc-sizef, 1));box-shadow:inset 0 0 0 2px #ffd6e2,inset 0 -5px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35)}'+ /* colour/glyph only: size+position from Button Configuration */
+'body.raid-pad-on #tcRotate,body.raid-pad-on #tcHold{border-color:#fff;border-bottom-color:#7a0c3a}'+ /* A/B stay position:absolute diagonal — never relative */
+'body.raid-pad-on #tcRotate{background:radial-gradient(circle at 35% 30%,#ff8fab,#ff2e7e 65%)!important}'+
+'body.raid-pad-on #tcHold{background:radial-gradient(circle at 35% 30%,#ff7d9c,#d81b60 65%)!important}'+
+'body.raid-pad-on #tcRotate .ab-letter,body.raid-pad-on #tcHold .ab-letter{color:#111;font-size:calc(var(--ab-font) * var(--bc-absizef, 1));line-height:1}'+
+/* v20 mode row (Alson final): face-right faint Teto banner, NO tries pill,
+   text aligned with Normal/Team Duel/Boss rows */
+'.mode-opt.raid{position:relative;overflow:hidden;isolation:isolate;border-color:#e91e63;background:linear-gradient(90deg,rgba(255,46,126,.16) 0%,var(--chip) 58%,rgba(255,46,126,.26) 100%);box-shadow:0 0 0 1px rgba(233,30,99,.25),0 6px 18px rgba(233,30,99,.16)}'+
+'.mode-opt.raid::before{content:"";position:absolute;z-index:-1;right:-14px;top:50%;width:150px;height:150px;transform:translateY(-46%);background:url("assets/raid/teto-boss-front.png") center/contain no-repeat;opacity:.26;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%);mask-image:linear-gradient(90deg,transparent 0%,#000 42%)}'+
+'@media (prefers-color-scheme: dark){.mode-opt.raid{background:linear-gradient(90deg,rgba(255,46,126,.30) 0%,var(--chip) 58%,rgba(255,46,126,.38) 100%)}.mode-opt.raid::before{opacity:.34}}'+
+'.mode-opt.raid::after{content:"テトリス ♪ テテテト ♪ どうして";position:absolute;z-index:-1;right:18px;bottom:3px;font-size:.62rem;font-weight:900;letter-spacing:.14em;color:#e91e63;opacity:.20;white-space:nowrap;transform:rotate(-3deg)}'+
+'@media (prefers-color-scheme: dark){.mode-opt.raid::after{color:#ff8fab;opacity:.24}}'+
+'.mode-opt.raid .mode-opt-text{position:relative;z-index:1}'+
+'.mode-opt.raid .mode-opt-name{color:#d81b60}'+
+'@media (prefers-color-scheme: dark){.mode-opt.raid .mode-opt-name{color:#ff8fab}}'+
+'.mode-opt.raid.done{opacity:.78;box-shadow:none}'+
+'.mode-box.raid .mode-v{color:#d81b60}'+
+'@media (prefers-color-scheme: dark){.mode-box.raid .mode-v{color:#ff8fab}}'+
+/* v20 raid panel: HP% top, Fight up top, rules one big box, cumulative */
+'.raid-card{position:relative;overflow:hidden;background:radial-gradient(circle at 88% 0%,rgba(255,46,126,.28),transparent 46%),#211a24}'+
+'.raid-card::before{content:"";position:absolute;z-index:0;right:-34px;top:-28px;width:280px;height:280px;background:url("assets/raid/teto-boss-front.png") center/contain no-repeat;opacity:.30;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 46%),linear-gradient(180deg,#000 52%,transparent 96%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 46%),linear-gradient(180deg,#000 52%,transparent 96%);mask-composite:intersect}'+
+'.raid-card::after{content:"テトリス ♪ テテテト ♪ どうして";position:absolute;z-index:1;right:16px;top:118px;font-size:12px;font-weight:900;letter-spacing:.14em;color:#ff8fab;opacity:.28;transform:rotate(-3deg);pointer-events:none}'+
+'.raid-card>*{position:relative;z-index:2}'+
+'#raidClose{position:absolute;z-index:3;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid #f48bb4;background:transparent;color:#fff;font-size:15px;font-weight:900}'+
+'.raid-rules{list-style:none;margin:14px 0 0;padding:12px 14px;text-align:left;background:rgba(255,46,126,.10);border:1.5px solid rgba(244,139,180,.55);border-radius:16px;display:grid;gap:5px}'+
+'.raid-rules li{font-size:14px;line-height:1.35;font-weight:800;color:#fff7fa}'+
+'.raid-rules li::before{content:"• ";color:#ff8fab;font-weight:900}'+
+'.raid-panel-cum{margin-top:14px;text-align:left}'+
+'.raid-panel-cum h3{margin:0 0 8px;text-align:center;font:900 12px system-ui;letter-spacing:.14em;color:#fbcfe8}'+
+'#raidMsg{margin-top:10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.45}'+
+'#raidMsg[hidden]{display:none}'+
+'#raidStart.loading{background:#f48bb4!important;color:#2b1220!important;opacity:.94;cursor:wait}'+
+'.raid-spinner{display:inline-block;width:17px;height:17px;margin-right:9px;vertical-align:-3px;border-radius:50%;border:3px solid rgba(43,18,32,.28);border-top-color:#2b1220;animation:raidSpin .75s linear infinite}'+
+'@keyframes raidSpin{to{transform:rotate(360deg)}}'+
+'@media (prefers-reduced-motion: reduce){.raid-spinner{animation-duration:1.8s}}'+
+'.raid-reward-btn:disabled{opacity:.45;cursor:not-allowed}'+
+'.raid-kill-banner{margin-top:14px;padding:14px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(255,46,126,.38),rgba(255,224,130,.22));border:1.5px solid #ffd166;box-shadow:0 0 24px rgba(255,209,102,.35);text-align:center}'+
+'.raid-kill-banner h3{margin:0;font-size:21px;color:#fff}'+
+'.raid-kill-banner p{margin:5px 0 10px;color:#ffe4ef;font-size:13px;font-weight:800}'+
+'.raid-unlock-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left}'+
+'.raid-unlock-grid span{background:rgba(20,8,18,.55);border:1px solid rgba(255,209,102,.65);border-radius:12px;padding:8px;font-size:12px;font-weight:900;color:#fff}'+
+'.raid-unlock-grid small{display:block;color:#ffd166;font-size:10px;letter-spacing:.07em;margin-top:2px}'+
+'#raidStart.defeated{background:#3a2a34!important;color:#fbcfe8!important;opacity:.85;cursor:not-allowed}'+
+'#raidTrailer{position:fixed;inset:0;z-index:99997;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(16,3,12,.72);backdrop-filter:blur(3px)}'+
+'#raidTrailer[hidden]{display:none!important}'+
+'.raid-trailer-card{position:relative;width:min(380px,100%);max-height:94dvh;overflow-y:auto;text-align:center;border-radius:22px;padding:20px 18px 16px;background:linear-gradient(180deg,#2b0f1e,#1c0a16);border:3px solid #ff2e7e;box-shadow:0 18px 44px rgba(216,27,96,.5),inset 0 0 0 2px rgba(255,224,130,.35);color:#fff;font-family:system-ui,sans-serif}'+
+'.raid-trailer-kicker{font-size:26px;font-weight:900;letter-spacing:.05em;color:#ff2e7e;text-shadow:0 2px 0 rgba(255,224,130,.8)}'+
+'.raid-trailer-card h2{margin:8px 0 12px;font-size:20px;line-height:1.3}'+
+'#raidTrailerClose{position:absolute;z-index:3;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid #f48bb4;background:rgba(20,8,18,.72);color:#fff;font-size:15px;font-weight:900;cursor:pointer}'+
+'.raid-trailer-stage{position:relative;margin:0 auto;width:min(270px,78vw);aspect-ratio:9/16;max-height:56dvh;border-radius:16px;overflow:hidden;background:#160510;border:1.5px solid rgba(244,139,180,.7);box-shadow:0 12px 30px rgba(0,0,0,.55)}'+
+'.raid-trailer-stage img,.raid-trailer-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#160510}'+
+'.raid-trailer-stage video[hidden],.raid-trailer-stage img[hidden]{display:none!important}'+
+'#raidTrailerPlay{position:absolute;inset:0;z-index:2;width:100%;border:0;background:linear-gradient(180deg,rgba(20,3,14,.06),rgba(20,3,14,.55));color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:system-ui,sans-serif}'+
+'#raidTrailerPlay[hidden]{display:none!important}'+
+'#raidTrailerPlay .raid-trailer-play-ico{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;padding-left:6px;background:linear-gradient(180deg,#ff8fab,#ff2e7e);box-shadow:0 8px 24px rgba(216,27,96,.65),0 0 0 3px rgba(255,255,255,.85)}'+
+'#raidTrailerPlay small{font-size:13px;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 8px #000}'+
+'#raidTrailerSpin{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(16,3,12,.35)}'+
+'#raidTrailerSpin[hidden]{display:none!important}'+
+'#raidTrailerSpin .raid-spinner{width:34px;height:34px;border-width:5px;border-color:rgba(255,255,255,.35);border-top-color:#ff8fab;margin:0}'+
+'.raid-trailer-dates{margin:13px 0 0;font-size:15px;font-weight:800;line-height:1.45;color:#ffe4ef}'+
+'#raidTrailerMsg{margin-top:8px;color:#fde68a;font-size:13px;font-weight:800;line-height:1.4}'+
+'#raidTrailerMsg[hidden]{display:none}'+
+'.raid-trailer-actions{display:flex;gap:10px;margin-top:14px}'+
+'.raid-trailer-actions button{flex:1;border-radius:999px;padding:12px;font-weight:900;font-size:15px;cursor:pointer;font-family:system-ui,sans-serif}'+
+'#raidTrailerSkip{border:1px solid #f48bb4;background:transparent;color:#fbcfe8}'+
+'#raidTrailerOk{border:0;background:linear-gradient(180deg,#ff8fab,#ff2e7e);color:#fff;box-shadow:0 6px 16px rgba(216,27,96,.5)}'+
+(reduced?'.raid-dmg{animation-duration:.01s}#raidFlash.go{animation:raidFlash .55s ease-out}.board-wrap.raid-slam{animation:none}':'');
+document.head.appendChild(style);
+var pulse=document.createElement('div'); pulse.id='raidPulse'; document.body.appendChild(pulse);
+var fx=document.createElement('canvas'); fx.id='raidFx'; document.body.appendChild(fx);
+var fctx=fx.getContext('2d'), particles=[];
+function sizeFx(){fx.width=innerWidth;fx.height=innerHeight;}
+sizeFx(); addEventListener('resize',sizeFx);
+/* Explosion runs its full course (Alson v22): shards/notes/dust fade and
+   fall until their own life reaches zero — no lifetime cap and no hard
+   clear on summary close or Fight again. drawFx only runs inside the boss
+   update, so an independent ticker keeps particles animating (and expiring
+   naturally) after game over / panel close; it clears the canvas only once
+   every particle has finished. clearRaidFx remains for explicit test/manual
+   resets only. */
+var fxTickerOn=false, fxLastTs=0;
+function clearRaidFx(){
+  particles.length=0; shiftFx.length=0; drillFx.length=0;
+  fctx.clearRect(0,0,fx.width,fx.height);
+  document.querySelectorAll('.raid-dmg').forEach(function(el){el.remove();});
+  pulse.style.opacity=0;
+  var fl=document.getElementById('raidFlash');
+  if(fl)fl.classList.remove('go');
+}
+function ensureFxTicker(){
+  if(fxTickerOn)return; fxTickerOn=true; fxLastTs=performance.now();
+  (function tick(ts){
+    if(!particles.length&&!shiftFx.length&&!drillFx.length){
+      fxTickerOn=false; fctx.clearRect(0,0,fx.width,fx.height); return;
+    }
+    var dt=Math.min(0.05,Math.max(0,(ts-fxLastTs)/1000)); fxLastTs=ts;
+    /* while a run is live, updateTetoRaid drives drawFx; after game over,
+       summary close, or pause, this ticker lets the explosion finish */
+    if(!running||state!=='playing')drawFx(dt);
+    requestAnimationFrame(tick);
+  })(fxLastTs);
+}
+/* Background A Concert Stage (audience raised between A/B) + bored Smiski Teto.
+   Boss is two layers at half mock size (~118 CSS px wide): back layer clipped
+   above the board top edge (most body BEHIND board), front layer carries only
+   head/arms/drills draped over the edge. Seasonal decor off in raid. */
+/* Seasonal decor is suppressed only while the raid scene is on (panel
+   open / run live / summary); outside the raid the season returns. */
+var raidSceneOn=false;
+var raidServerReward=false; /* server: reward granted (kill + participated) */
+/* Permanent reward home (phase 2): the bundle lives in the normal
+   Style surfaces forever — Twin Drills in Style > Profile >
+   Profile frame, Teto pad + Background A in Style > Board,
+   Tetorizz in Me > Titles. Equipped state is the ordinary
+   styleSel pick, so it persists locally and cloud-syncs with the
+   rest of Style; unlocked state is unlockedSet, written ONLY by
+   grantRaidRewards() below when the server confirms the grant
+   (or arriving via cloud sync from a device that was granted).
+   The raid panel is now just a status + shortcut into Me — no
+   separate toggle state to disagree with Style after 1 Feb. */
+var RAID_REWARD_IDS=['twin-drills','pad-teto','tetorizz','bg-teto'];
+function raidRewardsGranted(){
+  return typeof isUnlocked==='function'&&isUnlocked('bg-teto')&&isUnlocked('tetorizz');
+}
+function effReward(k){
+  if(typeof styleSel==='undefined'||typeof isUnlocked!=='function')return false;
+  if(k==='frame')return styleSel.profileFrame==='twin-drills'&&isUnlocked('twin-drills');
+  if(k==='pad')return styleSel.pad==='pad-teto'&&isUnlocked('pad-teto');
+  if(k==='title')return styleSel.title==='tetorizz'&&isUnlocked('tetorizz');
+  if(k==='bg')return styleSel.bg==='bg-teto'&&isUnlocked('bg-teto');
+  return false;
+}
+/* first server grant: unlock the bundle and equip it all (the old
+   panel default), honouring any legacy tetoris_raid_rewards_v1
+   toggles from a pre-permanent-home build. Later grants / cloud
+   arrivals never re-equip over the player's own Style picks. */
+function grantRaidRewards(){
+  if(typeof unlockedSet==='undefined')return false;
+  var first=!raidRewardsGranted();
+  RAID_REWARD_IDS.forEach(function(id){unlockedSet[id]=true;});
+  if(first){
+    var legacy=null;
+    try{legacy=JSON.parse(localStorage.getItem('tetoris_raid_rewards_v1')||'null');}catch(e){}
+    var on=function(k){return !legacy||legacy[k]!==false;};
+    if(on('frame'))styleSel.profileFrame='twin-drills';
+    if(on('pad'))styleSel.pad='pad-teto';
+    if(on('title'))styleSel.title='tetorizz';
+    if(on('bg'))styleSel.bg='bg-teto';
+    try{localStorage.removeItem('tetoris_raid_rewards_v1');}catch(e){}
+    if(typeof saveStyle==='function')saveStyle();
+    if(typeof syncOwnProfile==='function')syncOwnProfile();
+    if(typeof updateProfileAvatar==='function')updateProfileAvatar();
+    if(typeof applyPadSkin==='function')applyPadSkin();
+    if(typeof renderBg==='function')renderBg();
+    if(typeof queueUnlockToast==='function')
+      queueUnlockToast('unlock:raid-rewards','🎉 Teto defeated — Twin Drills, Teto pad, Tetorizz and Background A unlocked in Me, under Style!');
+    if(typeof pumpUnlockToast==='function')pumpUnlockToast();
+    if(typeof wdOpen!=='undefined'&&wdOpen&&typeof renderWardrobe==='function')renderWardrobe();
+  }
+  applyRewards();
+  return first;
+}
+var stage=document.createElement('div'); stage.id='raidStage'; stage.setAttribute('aria-hidden','true');
+(function(){
+  /* Audience (Alson v17): bodies start at the BASE of the playing field.
+     One row of head silhouettes sits on that base line; everything below is
+     a solid black silhouette mass with light sticks only — no detailed
+     bodies. Container top is anchored to board bottom in layoutStageBoss,
+     mass runs to the screen bottom behind the pad deck. */
+  var heads='',sticks='',i,x,y;
+  /* seeded RNG: organic crowd, same layout every load (no uniform rows) */
+  var seed=20270110;
+  function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
+  function stick(cx,baseY,h,w,ang,op){
+    var col=rnd()<0.62?'#ff5c8a':'#ffe082';
+    return '<g transform="rotate('+ang.toFixed(1)+' '+cx.toFixed(1)+' '+baseY.toFixed(1)+')" opacity="'+op.toFixed(2)+'">'
+      +'<rect x="'+(cx-w/2).toFixed(1)+'" y="'+(baseY-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+(w*0.34).toFixed(1)+'" fill="'+col+'"/></g>';
+  }
+  x=2;
+  while(x<428){ /* heads: varied spacing/radius/height along the base line */
+    var hr=13+rnd()*7;
+    heads+='<circle cx="'+(x+hr).toFixed(1)+'" cy="'+(88+rnd()*10).toFixed(1)+'" r="'+hr.toFixed(1)+'" fill="#07030a"/>';
+    x+=hr*1.55+rnd()*14;
+  }
+  /* raised sticks: varied heights/angles/spacing, some dimmer, tops
+     always inside the viewBox (base-h >= 8), pill shape flatter ends */
+  x=8+rnd()*10;
+  while(x<424){
+    var sh=30+rnd()*34, base=66+rnd()*22;
+    if(base-sh<8)sh=base-8;
+    sticks+=stick(x,base,sh,4.6+rnd()*2.2,(rnd()*2-1)*16,0.45+rnd()*0.55);
+    x+=13+rnd()*22;
+  }
+  /* sticks scattered through the black mass: random depth rows,
+     shorter/dimmer deeper down, no grid */
+  for(i=0;i<52;i++){
+    x=6+rnd()*418; y=118+Math.pow(rnd(),0.8)*196;
+    var depth=(y-118)/196;
+    sticks+=stick(x,y+30,20+rnd()*26,4+rnd()*2,(rnd()*2-1)*18,(0.95-depth*0.45)*(0.5+rnd()*0.5));
+  }
+  var bulbs=''; for(i=0;i<9;i++)bulbs+='<i></i>';
+  stage.innerHTML='<div class="raid-curtain raid-curtain-l"></div><div class="raid-curtain raid-curtain-r"></div>'
+   +'<div class="raid-stage-spot raid-stage-spot-l"></div><div class="raid-stage-spot raid-stage-spot-r"></div>'
+   +'<div id="raidBulbs">'+bulbs+'</div><div id="raidStageGlow"></div>'
+   +'<svg id="raidAudience" viewBox="0 0 430 340" preserveAspectRatio="none">'
+   +'<rect x="0" y="92" width="430" height="248" fill="#07030a"/>'+heads+sticks+'</svg>';
+})();
+document.body.prepend(stage);
+var bossBack=document.createElement('img'); bossBack.id='raidBossBack'; bossBack.className='raid-boss-img';
+bossBack.dataset.src='assets/raid/teto-boss-sprite.png'; bossBack.alt=''; bossBack.draggable=false; bossBack.hidden=true;
+var bossFront=document.createElement('img'); bossFront.id='raidBossFront'; bossFront.className='raid-boss-img';
+bossFront.dataset.src='assets/raid/teto-boss-front.png'; bossFront.alt='Bored Teto hugging the top of the board'; bossFront.draggable=false; bossFront.hidden=true;
+/* sprite files load only when the raid scene first opens (panel/run),
+   never on an ordinary pre-raid page load */
+function ensureBossImgs(){
+  [bossBack,bossFront].forEach(function(img){
+    if(!img.getAttribute('src'))img.src=img.dataset.src;
+  });
+}
+document.body.appendChild(bossBack); document.body.appendChild(bossFront);
+var bossLayout={w:118,h:113,left:0,top:0,boardTop:0,boardW:0,overlapRows:0};
+function layoutStageBoss(){
+  var r=boardRect();
+  var aud=$id('raidAudience');
+  if(aud){ /* Audience anchored to the BASE of the playing field (Alson v17):
+       head row sits on the board's bottom edge, black silhouette mass +
+       light sticks fill everything below to the screen bottom. Stage layer
+       stays behind the app, so the pad deck renders above the mass and
+       gameplay/board stay readable. */
+    var boardBottom=r.top+r.height;
+    var barEl=$id('controllerBar'), padTop=barEl?barEl.getBoundingClientRect().top:innerHeight;
+    /* raised higher (Alson v18): anchor so heads sit at/above board base and
+       the full top row of sticks clears the pad deck top */
+    var audTop=Math.max(0,Math.min(boardBottom,padTop)-132);
+    aud.style.top=audTop+'px';
+    aud.style.bottom='auto';
+    aud.style.height=Math.max(60,innerHeight-audTop)+'px';
+  }
+  var W=Math.min(118,r.width*0.44), H=W*884/924;
+  var left=r.left+r.width/2-W/2, top=r.top-(475/884)*H;
+  [bossBack,bossFront].forEach(function(img){
+    img.style.left=left+'px'; img.style.top=top+'px';
+    img.style.width=W+'px'; img.style.height=H+'px';
+  });
+  bossLayout={w:W,h:H,left:left,top:top,boardTop:r.top,boardW:r.width,
+    overlapPx:Math.max(0,(top+H*736/884)-r.top),
+    overlapRows:Math.max(0,((top+H*736/884)-r.top)/(r.height/ROWS))};
+  return bossLayout;
+}
+function setBeatVisual(beat){
+  if(reduced){document.body.classList.remove('raid-beat-a','raid-beat-b');
+    bossBack.style.transform=bossFront.style.transform='';return;}
+  document.body.classList.toggle('raid-beat-a',beat%2===0);
+  document.body.classList.toggle('raid-beat-b',beat%2!==0);
+  var tr='translateY('+(beat%2?-2:0)+'px) rotate('+(beat%2?-1:1)+'deg)';
+  bossBack.style.transform=tr; bossFront.style.transform=tr;
+}
+/* --- Teto pad deck reward (spotlights alternate subtly on the beat) --- */
+var padOriginals=null;
+function buildPadDeco(){
+  var bar=$id('controllerBar'); if(!bar||bar.querySelector('.raid-pad-deco'))return;
+  var deco=document.createElement('div'); deco.className='raid-pad-deco'; deco.setAttribute('aria-hidden','true');
+  var bulbs=''; for(var i=0;i<11;i++)bulbs+='<i></i>';
+  var spiral='<svg viewBox="0 0 34 240" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">'
+   +'<path d="M17 0 L31 18 L17 36 L3 54 L17 72 L31 90 L17 108 L3 126 L17 144 L31 162 L17 180 L3 198 L17 216 L27 240" fill="none" stroke="rgba(255,214,232,.85)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>'
+   +'<path d="M17 9 L26 18 L17 27 L8 36 L17 45 L26 54 L17 63 L8 72 L17 81 L26 90 L17 99 L8 108 L17 117 L26 126 L17 135 L8 144 L17 153 L26 162 L17 171 L8 180 L17 189 L26 198 L17 207" fill="none" stroke="rgba(255,224,130,.7)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  deco.innerHTML=''
+   +'<div class="raid-pad-floor"></div>'
+   +'<div class="raid-pad-spiral raid-pad-spiral-l">'+spiral+'</div>'
+   +'<div class="raid-pad-spiral raid-pad-spiral-r">'+spiral+'</div>'
+   +'<span class="raid-pad-watermark" style="left:36%;top:16%;transform:rotate(-7deg);font-size:1.35rem">どうして こんな目に</span>'
+   +'<span class="raid-pad-watermark" style="left:8%;top:58%;transform:rotate(4deg);font-size:1.05rem">私は終わってる</span>'
+   +'<span class="raid-pad-watermark" style="right:7%;top:66%;transform:rotate(-4deg);font-size:1.05rem">助けて ごめんね</span>'
+   +'<span class="raid-pad-note" style="left:38%;top:46%;font-size:1.3rem">♪</span>'
+   +'<span class="raid-pad-note" style="left:56%;top:30%;font-size:1rem">♫</span>'
+   +'<span class="raid-pad-note" style="left:64%;top:58%;font-size:1.45rem">♪</span>'
+   +'<span class="raid-pad-note" style="left:30%;top:74%;font-size:.95rem">♩</span>'
+   +'<div class="raid-pad-bulbs">'+bulbs+'</div>'
+   +'<span class="raid-pad-lyric" style="left:44%;top:34px;transform:rotate(-6deg)">テトリス</span>'
+   +'<span class="raid-pad-lyric" style="left:47%;top:60px;transform:rotate(5deg);font-size:.8rem">テテテト♪</span>';
+  bar.prepend(deco);
+  var eq=document.createElement('div'); eq.className='raid-pad-eq'; eq.setAttribute('aria-hidden','true');
+  eq.innerHTML=[38,62,45,78,55,92,64,84,48,70,40,58,88,52,74,44,66,36].map(function(h){return '<i style="height:'+h+'%"></i>';}).join('');
+  bar.appendChild(eq);
+}
+function applyPad(){
+  buildPadDeco();
+  var letters={tcDrop:'T',tcDown:'T',tcLeft:'E',tcRight:'O'};
+  if(!padOriginals){padOriginals={};
+    Object.keys(letters).forEach(function(id){var b=$id(id); if(b)padOriginals[id]=b.textContent;});
+    ['tcRotate','tcHold'].forEach(function(id){var b=$id(id),l=b&&b.querySelector('.ab-letter');
+      if(l)padOriginals[id]=l.textContent;});
+  }
+  document.body.classList.toggle('raid-pad-on',effReward('pad'));
+  Object.keys(letters).forEach(function(id){var b=$id(id);
+    if(b)b.textContent=effReward('pad')?letters[id]:(padOriginals[id]||b.textContent);});
+  var a=$id('tcRotate'),bb=$id('tcHold');
+  if(a&&a.querySelector('.ab-letter'))a.querySelector('.ab-letter').textContent=effReward('pad')?'♩':(padOriginals.tcRotate||'A');
+  if(bb&&bb.querySelector('.ab-letter'))bb.querySelector('.ab-letter').textContent=effReward('pad')?'♫':(padOriginals.tcHold||'B');
+}
+/* --- Twin Drills frame + Tetorizz title rewards (Me hero) --- */
+function frameSVG(){
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,at){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);return e;}
+  var svg=el('svg',{viewBox:'-6 -6 148 148','aria-hidden':'true'}); /* centre stays 68,68; headroom so bow/drill outer edge never clip */
+  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))';
+  var cx=68,cy=68,R=53;
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:R,fill:'none',stroke:'#ff8fab','stroke-width':5}));
+  svg.appendChild(el('circle',{cx:cx,cy:cy,r:R+4,fill:'none',stroke:'rgba(216,27,96,.65)','stroke-width':2}));
+  function drill(a0,a1,dir){
+    function P(a,r){return [cx+Math.cos(a*Math.PI/180)*r,cy+Math.sin(a*Math.PI/180)*r];}
+    var N=6;
+    for(var i=0;i<N;i++){
+      var t=i/N,t2=(i+1)/N,sA=a0+(a1-a0)*t+dir*1.1,eA=a0+(a1-a0)*t2-dir*1.1;
+      /* CONSTANT inner radius (47) all the way round: only the OUTER edge
+         tapers to the drill tip. The old band tapered both edges around a
+         fixed centre radius, so the opening was tight at the roots (top)
+         and wide at the tips (bottom) — avatar looked vertically off-centre. */
+      var w=12-10*t,w2=12-10*t2,inner=47,rc=inner+w,rc2=inner+w2;
+      var p1=P(sA,inner+2*w),p2=P(eA,inner+2*w2),p3=P(eA,inner),p4=P(sA,inner),sweep=dir>0?1:0;
+      svg.appendChild(el('path',{d:'M'+p1[0]+' '+p1[1]+' A'+(inner+2*w)+' '+(inner+2*w)+' 0 0 '+sweep+' '+p2[0]+' '+p2[1]+' L'+p3[0]+' '+p3[1]+' A'+inner+' '+inner+' 0 0 '+(1-sweep)+' '+p4[0]+' '+p4[1]+' Z',
+        fill:i%2?'#e91e63':'#ff6b9d',stroke:'#7a0c3a','stroke-width':2,'stroke-linejoin':'round'}));
+      if(i<N-1){var mA=(sA+eA)/2,q1=P(sA+dir*2,inner+4),q2=P(mA,(rc+rc2)/2),q3=P(eA-dir*2,inner+2*w2-5);
+        svg.appendChild(el('path',{d:'M'+q1[0]+' '+q1[1]+' Q'+q2[0]+' '+q2[1]+' '+q3[0]+' '+q3[1],fill:'none',stroke:'rgba(255,255,255,.9)','stroke-width':2.6,'stroke-linecap':'round'}));}
+    }
+    var rp=P(a0,59); /* root hub on the drill band centreline at the root */
+    svg.appendChild(el('circle',{cx:rp[0],cy:rp[1],r:9,fill:'#ff2e7e',stroke:'#7a0c3a','stroke-width':2}));
+    svg.appendChild(el('circle',{cx:rp[0],cy:rp[1],r:3.5,fill:'#ffe082'}));
+  }
+  drill(-62,80,1); drill(242,100,-1);
+  svg.appendChild(el('path',{d:'M68 6 C56 -2 44 4 46 13 C48 21 60 20 68 14 C76 20 88 21 90 13 C92 4 80 -2 68 6Z',fill:'#ff2e7e',stroke:'#7a0c3a','stroke-width':2}));
+  svg.appendChild(el('circle',{cx:68,cy:12,r:5,fill:'#ffe082',stroke:'#7a0c3a','stroke-width':2}));
+  return svg;
+}
+function applyProfileRewards(){
+  var av=document.querySelector('.wd-hero .wd-id-avatar')||document.querySelector('.wd-id-avatar');
+  if(av){
+    var wrap=av.parentNode&&av.parentNode.classList&&av.parentNode.classList.contains('raid-frame-wrap')?av.parentNode:null;
+    if(effReward('frame')&&!wrap){
+      wrap=document.createElement('div'); wrap.className='raid-frame-wrap';
+      wrap.style.cssText='position:relative;width:104px;height:104px;flex:none;margin:-7px 2px -7px -4px';
+      av.parentNode.insertBefore(wrap,av); wrap.appendChild(av);
+      if(!av.dataset.raidOrigStyle)av.dataset.raidOrigStyle=av.getAttribute('style')||'';
+      av.style.cssText+=';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;min-height:68px;z-index:2'; /* concentric with wrap/SVG centre by construction */
+      var svg=frameSVG(); wrap.appendChild(svg);
+      /* No measured transform: wrap, avatar and SVG all share the same
+         centre by construction (avatar left/top 50% + translate -50%),
+         so it stays centred whether Me is open, hidden or resized.
+         The old code measured once while Me was hidden (0x0) and the
+         tapered-both-edges drill band made it look off-centre anyway. */
+      wrap.dataset.centreDelta='0.00,0.00';
+    }else if(!effReward('frame')&&wrap){
+      wrap.parentNode.insertBefore(av,wrap); wrap.remove();
+      av.setAttribute('style',av.dataset.raidOrigStyle||'');
+    }
+  }
+  /* Tetorizz title: worn via Me > Titles, rendered by renderWdId
+     like every other title — no raid-side override (that used to
+     risk a second title line under the name). */
+}
+function syncHudVisibility(){
+  if(typeof hud==='undefined'||!hud)return;
+  var open=document.querySelector('.wd-panel:not([hidden]),.lb-panel:not([hidden])');
+  hud.hidden=!(raidSceneOn||running);
+  hud.style.visibility=open?'hidden':'visible';
+}
+function applyRewards(){
+  /* raid scene (seasonal decor off, boss floater) only in the raid;
+     equipped reward bg/pad/frame/title stay visible for inspection */
+  document.body.classList.toggle('raid-on',raidSceneOn);
+  stage.hidden=!effReward('bg');
+  bossBack.hidden=!raidSceneOn; bossFront.hidden=!raidSceneOn;
+  applyPad(); applyProfileRewards(); layoutStageBoss();
+  var unlocked=raidRewardUnlocked();
+  document.querySelectorAll('[data-reward]').forEach(function(b){
+    var on=effReward(b.dataset.reward);
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.disabled=!unlocked;
+    var sm=b.querySelector('small');
+    if(sm)sm.textContent=!unlocked?(raidFailed()?'LOCKED · NO REWARD':'LOCKED · DEFEAT TETO'):(on?'EQUIPPED':'UNLOCKED · IN ME ›');
+  });
+  var eq=$id('raidEquipAll'); if(eq)eq.disabled=!unlocked;
+  var note=$id('raidRewardNote');
+  if(note)note.textContent=raidServerReward
+    ? '🎉 Reward granted — equip them in Me, under Style (Tetorizz under Titles)'
+    : (raidFailed()
+        ? 'She survived past 31 Jan — no reward this time'
+        : 'Defeat Teto by 31 Jan to unlock — everyone who fought gets the bundle');
+  /* the raid HUD exists only inside the raid (panel / run / summary) */
+  if(typeof hud!=='undefined'&&hud)hud.hidden=!(raidSceneOn||running);
+}
+window.__raidApplyRewards=applyRewards; /* Style equip/load hooks */
+addEventListener('resize',layoutStageBoss);
+setInterval(function(){applyProfileRewards();syncHudVisibility();layoutStageBoss();},700); /* keep audience anchored to deck top + boss on board */
+var raidFlash=document.createElement('div'); raidFlash.id='raidFlash'; document.body.appendChild(raidFlash);
+function boardRect(){var w=document.querySelector('.board-wrap');return w?w.getBoundingClientRect():{left:innerWidth/2-100,top:140,width:200,height:400};}
+function trimParticles(){
+  while(particles.length>650){
+    var idx=particles.findIndex(function(q){return !q.shard;});
+    particles.splice(idx<0?0:idx,1);
+  }
+}
+function spawnNotes(n,strong){
+  if(reduced)return;
+  var r=boardRect();
+  for(var i=0;i<n;i++)particles.push({x:r.left+Math.random()*r.width,y:r.top+r.height*(0.25+Math.random()*0.6),
+    vx:(Math.random()-0.5)*36,vy:-(42+Math.random()*70),life:1,decay:0.45+Math.random()*0.4,
+    ch:Math.random()<0.5?'♪':'♫',size:(strong?22:16)+Math.random()*16,
+    col:['#f48bb4','#fbcfe8','#fde68a','#fff'][Math.floor(Math.random()*4)]});
+  trimParticles();
+  ensureFxTicker();
+}
+function spawnDust(n){
+  if(reduced)n=Math.min(n,8);
+  var r=boardRect();
+  for(var i=0;i<n;i++)particles.push({dust:true,x:r.left+Math.random()*r.width,y:r.top+r.height-4-Math.random()*r.height*0.05,
+    vx:(Math.random()-0.5)*150,vy:-(50+Math.random()*170),life:1,decay:0.9+Math.random()*0.9,
+    size:3+Math.random()*9,col:['rgba(214,190,205,','rgba(244,139,180,','rgba(120,105,125,'][Math.floor(Math.random()*3)]});
+  trimParticles();
+}
+function drawFx(dt){
+  fctx.clearRect(0,0,fx.width,fx.height);
+  var r=boardRect(),cw=r.width/COLS;
+  /* telegraph markers: glowing column + falling chevrons */
+  pending.forEach(function(p){
+    var w=(p.span||1)*cw,x=r.left+p.x*cw;
+    if(p.garbage){
+      /* floor hazard strip + rising glow + chevrons (visual cues only) */
+      var remain=Math.max(0,p.at-nowT()),frac=p.dur?Math.max(0,Math.min(1,1-remain/p.dur)):1;
+      var beatPh=1-((nowT()/BEAT)%1),pulseA=reduced?0.75:(0.45+0.55*beatPh);
+      var cellH=r.height/ROWS,floorY=r.top+r.height-cellH;
+      var glow=fctx.createLinearGradient(0,r.top+r.height*(1-0.12-0.3*frac),0,r.top+r.height);
+      glow.addColorStop(0,'rgba(255,46,126,0)');
+      glow.addColorStop(1,'rgba(255,46,126,'+(0.16+0.4*frac)*pulseA+')');
+      fctx.fillStyle=glow;fctx.fillRect(r.left,r.top,r.width,r.height);
+      /* hazard stripes, scrolling faster as impact nears */
+      fctx.save();fctx.beginPath();fctx.rect(r.left,floorY,r.width,cellH);fctx.clip();
+      fctx.fillStyle='rgba(24,10,20,'+(0.55+0.35*frac)+')';fctx.fillRect(r.left,floorY,r.width,cellH);
+      fctx.fillStyle='rgba(255,46,126,'+(0.5+0.5*pulseA)+')';
+      var sw=cw*0.55,off=reduced?0:((performance.now()*(0.02+0.09*frac))%(sw*2));
+      for(var sx=r.left-sw*2+off;sx<r.left+r.width+sw;sx+=sw*2){
+        fctx.beginPath();fctx.moveTo(sx,floorY+cellH);fctx.lineTo(sx+sw,floorY);fctx.lineTo(sx+sw*2,floorY);fctx.lineTo(sx+sw,floorY+cellH);fctx.closePath();fctx.fill();
+      }
+      fctx.restore();
+      fctx.strokeStyle='rgba(255,240,246,'+(0.55+0.45*pulseA)+')';fctx.lineWidth=2;
+      fctx.strokeRect(r.left+1,floorY+1,r.width-2,cellH-2);
+      /* rising chevrons on the beat */
+      fctx.fillStyle='#fff0f6';fctx.textAlign='center';
+      fctx.font='900 '+Math.max(13,cw*0.62)+'px system-ui';
+      var rise=reduced?0:((performance.now()/240)%1)*cellH*0.7;
+      for(var c=0;c<COLS;c+=2)fctx.fillText('▲',r.left+cw*(c+0.5),floorY-4-rise);
+      return;
+    }
+    var isDrill=p.type==='D';
+    var a=(isDrill?0.30:0.16)+0.13*Math.sin(performance.now()/90);
+    fctx.fillStyle=isDrill?'rgba(217,4,82,'+a+')':'rgba(244,139,180,'+a+')';
+    fctx.fillRect(x,r.top,w,r.height);
+    if(isDrill){fctx.strokeStyle='rgba(255,240,246,.85)';fctx.lineWidth=2;
+      fctx.strokeRect(x+1,r.top+1,w-2,r.height-2);}
+    fctx.fillStyle='#fbcfe8';
+    fctx.font='900 '+Math.max(14,cw*0.8)+'px system-ui';fctx.textAlign='center';
+    fctx.fillText(isDrill?'▼▼':'▼',x+w/2,r.top+Math.max(16,cw*0.9));
+  });
+  /* chorus row-shift telegraph: glowing row band + direction arrows */
+  if(shiftPending){
+    var cellH2=r.height/ROWS, remainS=Math.max(0,shiftPending.at-nowT());
+    var fracS=shiftPending.dur?Math.max(0,Math.min(1,1-remainS/shiftPending.dur)):1;
+    var beatPhS=reduced?0.8:(0.55+0.45*(1-((nowT()/BEAT)%1)));
+    shiftPending.rows.forEach(function(sr){
+      var y=r.top+(sr.r-BUFFER)*cellH2;
+      fctx.fillStyle='rgba(255,46,126,'+(0.10+0.22*fracS)*beatPhS+')';
+      fctx.fillRect(r.left,y,r.width,cellH2);
+      fctx.strokeStyle='rgba(255,240,246,'+(0.5+0.5*beatPhS)+')';fctx.lineWidth=2;
+      fctx.strokeRect(r.left+1,y+1,r.width-2,cellH2-2);
+      /* pink sweep travelling in shift direction */
+      if(!reduced){var sweepX=sr.dir>0?r.left+fracS*r.width:r.left+(1-fracS)*r.width;
+        var sg=fctx.createLinearGradient(sweepX-cw*1.4,0,sweepX+cw*1.4,0);
+        sg.addColorStop(0,'rgba(255,46,126,0)');sg.addColorStop(.5,'rgba(255,240,246,.55)');sg.addColorStop(1,'rgba(255,46,126,0)');
+        fctx.fillStyle=sg;fctx.fillRect(sweepX-cw*1.4,y,cw*2.8,cellH2);}
+      fctx.fillStyle='#fff0f6';fctx.textAlign='center';
+      fctx.font='900 '+Math.max(15,cw*0.85)+'px system-ui';
+      var arrow=sr.dir>0?'▶':'◀', slide=reduced?0:Math.sin(performance.now()/110)*cw*0.14*sr.dir;
+      fctx.fillText(arrow,r.left+cw*0.5+slide,y+cellH2*0.72);
+      fctx.fillText(arrow,r.left+r.width-cw*0.5+slide,y+cellH2*0.72);
+      fctx.font='900 '+Math.max(12,cw*0.6)+'px system-ui';
+      fctx.fillText(arrow,r.left+r.width/2+slide,y+cellH2*0.68);
+    });
+  }
+  /* shift slide ghosts: pink outlines gliding 1 cell in shift direction */
+  for(var si=shiftFx.length-1;si>=0;si--){var sf=shiftFx[si];
+    var age=(performance.now()-sf.at)/300;
+    if(age>=1){shiftFx.splice(si,1);continue;}
+    var cellH3=r.height/ROWS,y3=r.top+(sf.r-BUFFER)*cellH3;
+    var off=(reduced?1:age)*sf.dir*cw;
+    fctx.fillStyle='rgba(255,46,126,'+(0.28*(1-age))+')';
+    fctx.fillRect(r.left,y3,r.width,cellH3);
+    sf.cells.forEach(function(cell,c){if(!cell)return;
+      var gx=r.left+c*cw+off;
+      fctx.strokeStyle='rgba(255,240,246,'+(0.9*(1-age))+')';fctx.lineWidth=2.5;
+      fctx.strokeRect(gx+1.5,y3+1.5,cw-3,cellH3-3);});
+  }
+  /* falling drill spin: rotating cone + chevrons at the tip */
+  if(typeof snowShots!=='undefined')snowShots.forEach(function(sh){
+    if(sh.type!=='D')return;
+    var cellHd=r.height/ROWS,tipY=r.top+(sh.y+2-BUFFER+1)*cellHd,cx=r.left+(sh.x+0.5)*cw; /* 3-tall drill: bottom tip cell y+2 */
+    if(tipY<r.top-cellHd||tipY>r.top+r.height+cellHd)return;
+    var spin=reduced?0:(performance.now()/55)%(Math.PI*2);
+    fctx.save();fctx.translate(cx,tipY);
+    fctx.fillStyle='rgba(255,77,141,.92)';
+    fctx.beginPath();fctx.moveTo(-cw*0.42,-cellHd*0.15);fctx.lineTo(cw*0.42,-cellHd*0.15);fctx.lineTo(0,cellHd*0.75);fctx.closePath();fctx.fill();
+    fctx.strokeStyle='rgba(255,255,255,.95)';fctx.lineWidth=2.2;fctx.lineCap='round';
+    for(var di=0;di<3;di++){var yy=-cellHd*0.05+di*cellHd*0.22,ww=cw*(0.34-di*0.09),ph=Math.sin(spin+di*2.1)*cw*0.14;
+      fctx.beginPath();fctx.moveTo(-ww+ph,yy);fctx.lineTo(ph,yy+cellHd*0.16);fctx.lineTo(ww+ph,yy);fctx.stroke();}
+    fctx.restore();
+    if(!reduced&&Math.random()<0.55)particles.push({dust:true,x:cx+(Math.random()-0.5)*cw,y:tipY,
+      vx:(Math.random()-0.5)*190,vy:-(20+Math.random()*90),life:0.8,decay:1.4+Math.random(),
+      size:2.5+Math.random()*6,col:['rgba(255,77,141,','rgba(214,190,205,','rgba(120,105,125,'][Math.floor(Math.random()*3)]});
+  });
+  /* drill-eat flash: eaten cells burst pink then fade */
+  for(var dei=drillFx.length-1;dei>=0;dei--){var de=drillFx[dei];
+    var dage=(performance.now()-de.at)/420;
+    if(dage>=1){drillFx.splice(dei,1);continue;}
+    var cellHe=r.height/ROWS;
+    de.cells.forEach(function(cell){
+      var ex=r.left+cell[1]*cw,ey=r.top+(cell[0]-BUFFER)*cellHe;
+      fctx.fillStyle='rgba(255,46,126,'+(0.75*(1-dage))+')';fctx.fillRect(ex,ey,cw,cellHe);
+      fctx.strokeStyle='rgba(255,255,255,'+(1-dage)+')';fctx.lineWidth=2.5;
+      fctx.strokeRect(ex+1.5,ey+1.5,cw-3,cellHe-3);});
+  }
+  for(var i=particles.length-1;i>=0;i--){var q=particles[i];
+    q.age=(q.age||0)+dt;
+    q.life-=q.decay*dt;if(q.life<=0){particles.splice(i,1);continue;} /* fade/fall to zero, never capped */
+    q.x+=q.vx*dt+Math.sin((1-q.life)*7)*0.6;q.y+=q.vy*dt;
+    if(q.shard){q.vy+=520*dt;q.vx*=0.99;q.rot=(q.rot||0)+(q.vr||0)*dt;
+      /* toward player's face: shards scale up hard as they fly out */
+      q.z=(q.z||1)+(q.zv||2.4)*dt; var sz=q.size*q.z;
+      fctx.save();fctx.translate(q.x,q.y);fctx.rotate(q.rot);fctx.globalAlpha=Math.min(1,q.life*1.15);
+      fctx.shadowColor='rgba(255,46,126,.85)';fctx.shadowBlur=Math.min(34,sz*0.35);
+      fctx.fillStyle=q.col;fctx.fillRect(-sz/2,-sz/2,sz,sz);
+      fctx.strokeStyle='rgba(255,255,255,.95)';fctx.lineWidth=Math.max(1.5,sz*0.045);fctx.strokeRect(-sz/2,-sz/2,sz,sz);
+      fctx.restore();continue;}
+    if(q.dust){q.vy+=260*dt;q.vx*=0.94;
+      fctx.globalAlpha=1;fctx.fillStyle=q.col+(0.5*q.life)+')';
+      fctx.beginPath();fctx.arc(q.x,q.y,q.size*(1.6-q.life*0.6),0,7);fctx.fill();continue;}
+    fctx.globalAlpha=Math.min(1,q.life);fctx.fillStyle=q.col;
+    fctx.font='700 '+q.size+'px system-ui';fctx.textAlign='center';fctx.fillText(q.ch,q.x,q.y);
+  }
+  fctx.globalAlpha=1;
+}
+
+/* ---------- HUD / panels ---------- */
+var hud=document.createElement('div'); hud.id='raidHud';
+hud.innerHTML='<div id="raidMeta"><span id="raidTime">0:00 / 2:20</span><span id="raidDamage">Damage 0</span></div><div id="raidBar"><i></i></div>';
+hud.hidden=true;
+document.body.appendChild(hud);
+var warn=document.createElement('div'); warn.id='raidWarn'; warn.innerHTML='<div>⚠ WARNING ⚠</div><small>Teto is invading</small>'; warn.hidden=true; document.body.appendChild(warn);
+var panel=document.createElement('div'); panel.id='raidPanel'; panel.hidden=true;
+panel.innerHTML='<div class="raid-card"><button id="raidClose" type="button" aria-label="Close raid panel">✕</button>'
++'<div class="raid-kicker">EVERYONE VS TETO</div><h1>Teto Raid</h1>'
+/* panel main: HP% top, Fight up top, rules one big box, cumulative */
++'<div id="raidPanelMain">'
++'<div class="raid-hpwrap">'
++'<div class="raid-hpbar"><i id="raidPanelHpFill" style="width:100%"></i></div>'
++'<div class="raid-hppct" id="raidPanelHpPct">…% HP left</div></div>'
++'<button id="raidStart" type="button">▶ Fight<small id="raidStartSub">Checking…</small></button>'
++'<div id="raidMsg" hidden></div>'
++'<ul class="raid-rules">'
++'<li>3 tries a day — best damage counts</li>'
++'<li>Clear lines to damage Teto</li>'
++'<li>Survive the song: +10 bonus damage</li>'
++'<li>Everyone shares one HP bar</li>'
++'<li>Defeat her by 31 Jan or no reward</li>'
++'</ul>'
++'<div class="raid-panel-cum"><h3>CUMULATIVE DAMAGE</h3><div id="raidPanelCum"></div></div>'
++'<div id="raidRewards"><h2>🎁 Rewards</h2><p id="raidRewardNote"></p>'
++'<div class="raid-reward-grid">'
++'<button class="raid-reward-btn" type="button" data-reward="frame" aria-pressed="true">🌀 Twin Drills frame<small>EQUIPPED</small></button>'
++'<button class="raid-reward-btn" type="button" data-reward="pad" aria-pressed="true">Teto pad deck<small>EQUIPPED</small></button>'
++'<button class="raid-reward-btn" type="button" data-reward="title" aria-pressed="true">🎀 Tetorizz title<small>EQUIPPED</small></button>'
++'<button class="raid-reward-btn" type="button" data-reward="bg" aria-pressed="true">🎶 Background A<small>EQUIPPED</small></button>'
++'</div><button class="raid-reward-wide" id="raidEquipAll" type="button">Equip all</button>'
++'<button class="raid-reward-wide" id="raidViewBoard" type="button">View board / pad</button>'
++'<button class="raid-reward-wide" id="raidViewMe" type="button">View Me (frame + title)</button></div>'
++'</div>'
+/* summary: HP% top, damage/score middle, cumulative bottom, button last
+   (the Fight button node is moved below the summary in summary mode) */
++'<div id="raidSummary" hidden></div>'
++'</div>';
+document.body.appendChild(panel);
+/* ----- trailer popup (29-31 Dec) -----
+   Poster + play button; the MP4 is NOT fetched until Play is tapped
+   (video preload=none and no src attribute until then), so opening the
+   popup costs only the poster. Tap = user gesture, so it plays WITH
+   sound (EAS tone + music are in the file). Close (✕ / backdrop /
+   Skip / OK) pauses and unloads the video. After the first full
+   watch the MP4 is warmed into Cache Storage so a replay works
+   offline; a cached copy is prepared on open and played from blob. */
+var LS_RAID_TRAILER_SEEN='tetoris_raid_trailer_seen_v1';
+var trailer=document.createElement('div'); trailer.id='raidTrailer'; trailer.hidden=true;
+trailer.setAttribute('role','dialog'); trailer.setAttribute('aria-modal','true');
+trailer.setAttribute('aria-label','Tetoris trailer announcement');
+trailer.innerHTML='<div class="raid-trailer-card">'
++'<button id="raidTrailerClose" type="button" aria-label="Close trailer">✕</button>'
++'<div class="raid-trailer-kicker">⚠ WARNING ⚠</div>'
++'<h2>Something major is coming.</h2>'
++'<div class="raid-trailer-stage">'
++'<img id="raidTrailerPoster" alt="A shadow with twin drills looms over the Tetoris board" data-src="assets/raid/raid-trailer-poster.jpg">'
++'<video id="raidTrailerVideo" playsinline preload="none" data-src="assets/raid/raid-trailer.mp4" hidden></video>'
++'<button id="raidTrailerPlay" type="button" aria-label="Play trailer with sound"><span class="raid-trailer-play-ico">▶</span><small>Play trailer · sound on</small></button>'
++'<div id="raidTrailerSpin" hidden><span class="raid-spinner"></span></div>'
++'</div>'
++'<p class="raid-trailer-dates">Trailer 29 Dec · Invasion 1 Jan<br>Everyone will be needed.</p>'
++'<div id="raidTrailerMsg" hidden></div>'
++'<div class="raid-trailer-actions"><button id="raidTrailerSkip" type="button">Skip</button>'
++'<button id="raidTrailerOk" type="button">OK</button></div>'
++'</div>';
+document.body.appendChild(trailer);
+var trailerVideo=$id('raidTrailerVideo'), trailerPoster=$id('raidTrailerPoster'),
+    trailerPlayBtn=$id('raidTrailerPlay'), trailerSpin=$id('raidTrailerSpin'),
+    trailerMsg=$id('raidTrailerMsg'), trailerSkipBtn=$id('raidTrailerSkip');
+function trailerSetMsg(t){trailerMsg.textContent=t||'';trailerMsg.hidden=!t;}
+var RAID_TRAILER_CACHE='tetoris-raid-trailer-v1', trailerBlobUrl=null;
+function prepareTrailerCache(){ /* cache hit only — never a network fetch */
+  if(trailerBlobUrl||!('caches' in window))return;
+  caches.open(RAID_TRAILER_CACHE).then(function(cache){
+    return cache.match(trailerVideo.dataset.src);
+  }).then(function(hit){
+    if(!hit)return null;
+    return hit.blob();
+  }).then(function(blob){
+    if(blob&&blob.size&&!trailerBlobUrl)
+      trailerBlobUrl=URL.createObjectURL(new Blob([blob],{type:'video/mp4'}));
+  }).catch(function(){});
+}
+function warmTrailerCache(){ /* after first full watch: full fetch -> cache */
+  if(trailerBlobUrl||!('caches' in window))return;
+  caches.open(RAID_TRAILER_CACHE).then(function(cache){
+    return cache.match(trailerVideo.dataset.src).then(function(hit){
+      if(hit)return null;
+      return fetch(trailerVideo.dataset.src).then(function(res){
+        if(res&&res.ok)return cache.put(trailerVideo.dataset.src,res);
+        return null;
+      });
+    });
+  }).then(prepareTrailerCache).catch(function(){});
+}
+function openRaidTrailer(){
+  if(!trailerPoster.getAttribute('src'))trailerPoster.src=trailerPoster.dataset.src; /* poster only */
+  prepareTrailerCache();
+  trailerSetMsg('');
+  trailerSkipBtn.textContent='Skip';
+  trailerPlayBtn.hidden=false;
+  trailerPlayBtn.querySelector('.raid-trailer-play-ico').textContent='▶';
+  trailerPlayBtn.querySelector('small').textContent='Play trailer · sound on';
+  trailer.hidden=false;
+  try{trailerPlayBtn.focus({preventScroll:true});}catch(e){}
+}
+function closeRaidTrailer(){
+  try{localStorage.setItem(LS_RAID_TRAILER_SEEN,'1');}catch(e){}
+  try{trailerVideo.pause();}catch(e){}
+  trailerVideo.removeAttribute('src'); /* stop download/decode; replay re-fetches (SW cache) */
+  try{trailerVideo.load();}catch(e){}
+  trailerVideo.hidden=true; trailerPoster.hidden=false;
+  trailerSpin.hidden=true; trailerPlayBtn.hidden=false;
+  trailer.hidden=true;
+}
+function playRaidTrailer(){
+  trailerSetMsg('');
+  if(audio&&!audio.paused){try{audio.pause();}catch(e){}} /* never two soundtracks */
+  if(!trailerVideo.getAttribute('src')){
+    trailerVideo.src=trailerBlobUrl||trailerVideo.dataset.src; /* lazy load starts HERE, on tap */
+    trailerVideo.load();
+  }
+  if(trailerVideo.ended)trailerVideo.currentTime=0;
+  trailerVideo.muted=false; trailerVideo.volume=1;
+  trailerVideo.hidden=false; trailerPoster.hidden=true;
+  trailerPlayBtn.hidden=true; trailerSpin.hidden=false;
+  trailerSkipBtn.textContent='Skip trailer';
+  var pr=trailerVideo.play();
+  if(pr&&pr.catch)pr.catch(function(){
+    trailerSpin.hidden=true; trailerPlayBtn.hidden=false;
+    trailerSetMsg('Could not start the trailer — tap play to try again.');
+  });
+}
+trailerPlayBtn.addEventListener('click',playRaidTrailer);
+trailerVideo.addEventListener('waiting',function(){trailerSpin.hidden=false;});
+trailerVideo.addEventListener('playing',function(){trailerSpin.hidden=true;trailerPlayBtn.hidden=true;});
+trailerVideo.addEventListener('canplay',function(){if(!trailerVideo.paused)trailerSpin.hidden=true;});
+trailerVideo.addEventListener('pause',function(){
+  if(trailer.hidden||trailerVideo.ended)return;
+  trailerSpin.hidden=true; trailerPlayBtn.hidden=false;
+  trailerPlayBtn.querySelector('.raid-trailer-play-ico').textContent='▶';
+  trailerPlayBtn.querySelector('small').textContent='Resume · sound on';
+});
+trailerVideo.addEventListener('ended',function(){
+  trailerSpin.hidden=true; trailerPlayBtn.hidden=false;
+  trailerPlayBtn.querySelector('.raid-trailer-play-ico').textContent='↻';
+  trailerPlayBtn.querySelector('small').textContent='Watch again';
+  trailerSkipBtn.textContent='Close';
+  try{localStorage.setItem(LS_RAID_TRAILER_SEEN,'1');}catch(e){}
+  warmTrailerCache(); /* first full watch done — keep it for offline replay */
+});
+trailerVideo.addEventListener('error',function(){
+  if(!trailerVideo.getAttribute('src'))return; /* unload on close also errors */
+  trailerSpin.hidden=true; trailerPlayBtn.hidden=false;
+  trailerSetMsg('Trailer failed to load — check your connection and tap play again.');
+},true);
+trailerVideo.addEventListener('click',function(){
+  if(trailerVideo.paused)playRaidTrailer(); else trailerVideo.pause();
+});
+$id('raidTrailerClose').addEventListener('click',closeRaidTrailer);
+trailerSkipBtn.addEventListener('click',closeRaidTrailer);
+$id('raidTrailerOk').addEventListener('click',closeRaidTrailer);
+trailer.addEventListener('click',function(e){if(e.target===trailer)closeRaidTrailer();});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!trailer.hidden)closeRaidTrailer();
+});
+var panelMode='panel'; /* panel | summary | resume | running */
+function setRaidScene(on){raidSceneOn=!!on;if(raidSceneOn)ensureBossImgs();applyRewards();}
+function hideNormalGameOver(){
+  /* Raid summary IS the end screen: never the Normal Game Over overlay
+     (spaceship flavour included), not under the summary and not after
+     closing it. Play again = Fight again rules via fightFromPanel. */
+  var oo=$id('overOverlay'); if(oo)oo.hidden=true;
+  var cp=$id('championPrompt'); if(cp)cp.hidden=true;
+  var cb=$id('championBanner'); if(cb)cb.hidden=true;
+}
+function closeRaidPanel(){
+  hideNormalGameOver();
+  ensureFxTicker(); /* closing the summary never cuts the explosion short */
+  panel.hidden=true;
+  if(panelMode==='resume'){panelMode='running';if(state==='paused')togglePause(false);}
+  else{if(panelMode==='summary')panelMode='panel';if(!running)setRaidScene(false);}
+  layoutStageBoss();
+}
+function openRaidPanel(){
+  if(running&&state==='playing'){togglePause(true);panelMode='resume';}
+  else if(panelMode!=='summary')panelMode='panel';
+  setRaidScene(true);
+  if(panelMode==='summary')renderSummary(); else renderRaidPanel();
+  panel.hidden=false;
+  if(!running)preloadRaidAudio(); /* warm the song while they read the panel */
+  /* panel open: drain the offline queue first, then fresh server state
+     (in that order, so a GET can't overwrite a just-synced POST) */
+  syncRaidQueue().then(function(){refreshRaidState();});
+}
+function openRewardsPanel(){openRaidPanel();}
+document.querySelectorAll('[data-reward]').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(!raidRewardUnlocked())return;
+    /* permanent home is Me — the panel only links there */
+    panel.hidden=true;
+    if(!running)setRaidScene(false);
+    var tab={frame:'profile',pad:'set',bg:'set',title:'titles'}[b.dataset.reward]||'set';
+    if(typeof openWardrobe==='function')openWardrobe(tab);
+    setTimeout(applyProfileRewards,350);
+  });
+});
+$id('raidEquipAll').addEventListener('click',function(){
+  if(!raidRewardsGranted())return;
+  styleSel.profileFrame='twin-drills'; styleSel.pad='pad-teto';
+  styleSel.title='tetorizz'; styleSel.bg='bg-teto';
+  if(typeof saveStyle==='function')saveStyle();
+  if(typeof syncOwnProfile==='function')syncOwnProfile();
+  if(typeof updateProfileAvatar==='function')updateProfileAvatar();
+  if(typeof applyPadSkin==='function')applyPadSkin();
+  if(typeof renderBg==='function')renderBg();
+  applyRewards();
+});
+$id('raidClose').addEventListener('click',closeRaidPanel);
+panel.addEventListener('click',function(e){if(e.target===panel)closeRaidPanel();});
+$id('raidViewBoard').addEventListener('click',closeRaidPanel);
+$id('raidViewMe').addEventListener('click',function(){
+  panel.hidden=true;
+  if(!running)setRaidScene(false);
+  var b=$id('profileAvatarBtn'); if(b)b.click();
+  setTimeout(applyProfileRewards,350); setTimeout(applyProfileRewards,900);
+});
+applyRewards(); layoutStageBoss(); setTimeout(layoutStageBoss,350); setTimeout(layoutStageBoss,1200);
+function fmt(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
+function nowT(){
+  if(audio && !silent && audio.currentTime>0) return audio.currentTime;
+  if(!running) return 0;
+  var end=pauseStamp||performance.now();
+  return Math.max(0,(end-startStamp-pausedAccum)/1000);
+}
+function setPhase(txt){var el=$id('raidPhase');if(el)el.textContent=txt;}
+function showWarn(txt,ms){var sm=warn.querySelector('small');sm.textContent=(txt===undefined?'Teto is invading':txt);sm.hidden=!sm.textContent;warn.hidden=false;warn.classList.remove('go');void warn.offsetWidth;warn.classList.add('go');setTimeout(function(){warn.hidden=true;},ms||1400);}
+
+/* ---------- raid server client (production backend) ----------
+   Contract: base is the GLOBAL_BACKEND_URL host,
+   auth X-Tetoris-Code + X-Tetoris-Device from localStorage
+   tetoris_transfer_code / tetoris_device_id / tetoris_transfer_name.
+   GET /raid -> {ok,status,hp_pct,pool,damage_total,tries_left,
+     daily_best,cumulative:[{name,damage,me}],
+     me:{cumulative,participated,reward_granted},server_now}
+   POST /raid/run {run_id(UUID),damage,score,lines,survived,
+     played_at(ms epoch INTEGER)} -> {ok,duplicate,delta,tries_left,
+     daily_best,status,hp_pct,cumulative:[{name,cumulative}],me}
+   damage submitted is line-clear damage; survived=true asks the server
+   for the +10 survive bonus. played_at is stamped on the SERVER clock
+   (offset learned from server_now), so a skewed phone clock is
+   not rejected played_outside_raid. Finished runs are queued in localStorage
+   tetoris_raid_queue BEFORE any network attempt and synced on load /
+   online / panel open / run end; the server dedupes by run_id, so a
+   lost response or a closed browser never double-counts or loses a run. */
+var RAID_BASE=(typeof GLOBAL_BACKEND_URL==='string'&&GLOBAL_BACKEND_URL)
+  ?GLOBAL_BACKEND_URL.replace(/\/record\/?$/,'')
+  :'https://tetoris-backend.11gh0st-dev.workers.dev';
+var LS_RAID_QUEUE='tetoris_raid_queue', LS_RAID_STATE='tetoris_raid_state_v1',
+    LS_RAID_WARNED='tetoris_raid_warned_v1';
+var raidState=null;        /* last server state (or last-known cache) */
+var raidStateStale=false;  /* showing cached state, server unreachable */
+var raidStateAt=0;
+var raidSyncing=false, raidRefreshing=false, raidLastRefresh=0, raidRefreshPromise=null;
+var raidMsgText='';
+var raidFightLoading=false, raidFightLoadingLabel='Loading…';
+var raidAudioReady=false, raidAudioFailed=false, raidAudioLoadPromise=null;
+var raidClockOffsetMs=0; /* server_now - phone now, learned per fetch */
+var lastRun=null;          /* {run_id,damage,score,lines,survived,played_at} */
+var lastRunResult=null;    /* POST response for lastRun, once synced */
+try{
+  var cachedState=JSON.parse(localStorage.getItem(LS_RAID_STATE)||'null');
+  if(cachedState&&cachedState.state&&typeof cachedState.state==='object'){
+    raidState=cachedState.state; raidStateAt=cachedState.at||0; raidStateStale=true;
+    if(isFinite(+raidState.server_now)&&raidStateAt)
+      raidClockOffsetMs=+raidState.server_now-raidStateAt;
+    if(raidState.me&&raidState.me.reward_granted){raidServerReward=true;grantRaidRewards();}
+  }
+}catch(e){}
+function raidCred(){
+  var code='',name='',device='';
+  try{
+    code=localStorage.getItem('tetoris_transfer_code')||'';
+    name=localStorage.getItem('tetoris_transfer_name')||'';
+    device=localStorage.getItem('tetoris_device_id')||'';
+  }catch(e){}
+  if(typeof getDeviceId==='function'){try{device=getDeviceId()||device;}catch(e){}}
+  if(typeof transferCodeForSave==='function'){
+    try{var live=transferCodeForSave(); if(live)code=live;}catch(e){}
+  }
+  if(!name&&typeof myName!=='undefined')name=myName||'';
+  return {code:code,name:name,device:device,has:!!(code&&device)};
+}
+function raidHeaders(json){
+  var c=raidCred(),h={};
+  if(json)h['Content-Type']='application/json';
+  if(c.code)h['X-Tetoris-Code']=c.code;
+  if(c.device)h['X-Tetoris-Device']=c.device;
+  if(typeof tetorisVersionHeader==='function'){try{tetorisVersionHeader(h);}catch(e){}}
+  return h;
+}
+function raidFetch(path,opts){
+  opts=opts||{};
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):0;
+  var init={method:opts.method||'GET',headers:raidHeaders(!!opts.body),cache:'no-store'};
+  if(opts.body)init.body=JSON.stringify(opts.body);
+  if(ctrl)init.signal=ctrl.signal;
+  return fetch(RAID_BASE+path,init).then(function(r){
+    if(timer)clearTimeout(timer);
+    return r.text().then(function(t){
+      var d=null; try{d=JSON.parse(t);}catch(e){}
+      return {ok:!!(r.ok&&d&&d.ok!==false),http:r.status,data:d};
+    });
+  }).catch(function(err){
+    if(timer)clearTimeout(timer);
+    return {ok:false,http:0,data:null,error:String(err&&err.message||err)};
+  });
+}
+function raidQueue(){
+  try{
+    var q=JSON.parse(localStorage.getItem(LS_RAID_QUEUE)||'[]');
+    return Array.isArray(q)?q.filter(function(r){return r&&r.run_id;}):[];
+  }catch(e){return [];}
+}
+function saveRaidQueue(q){
+  try{localStorage.setItem(LS_RAID_QUEUE,JSON.stringify(q));}catch(e){}
+}
+function queueRaidRun(run){
+  normalizeRaidRun(run);
+  var q=raidQueue();
+  if(!q.some(function(r){return r.run_id===run.run_id;})){q.push(run);saveRaidQueue(q);}
+  return q.length;
+}
+function newRunId(){
+  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+  /* server requires UUID shape — never the old 'raid-...' fallback */
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){
+    var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});
+}
+function raidPlayedAtMs(){
+  var t=Date.now()+raidClockOffsetMs;
+  if(raidState&&raidState.test_mode){
+    /* sim clock is frozen server-side: keep the stamp inside the raid
+       window and within the server's future-skew allowance, however
+       long the run was paused */
+    if(isFinite(+raidState.start_ms))t=Math.max(t,+raidState.start_ms);
+    if(isFinite(+raidState.end_ms))t=Math.min(t,+raidState.end_ms);
+    if(isFinite(+raidState.server_now))t=Math.min(t,+raidState.server_now+240000);
+  }
+  return Math.floor(t);
+}
+/* Repair queued runs from older builds before sending: ISO played_at
+   -> ms epoch, phone-clock stamp outside the (sim) window -> shift by
+   the server offset, non-UUID run_id -> fresh UUID. A run the server
+   already accepted always had a valid shape, so repairing can never
+   double-count an accepted run. */
+function normalizeRaidRun(run){
+  if(!run||typeof run!=='object')return run;
+  var t=run.played_at;
+  if(typeof t==='string')t=Date.parse(t);
+  t=Math.floor(+t);
+  if(!isFinite(t)||t<=0)t=raidPlayedAtMs();
+  if(raidState&&isFinite(+raidState.start_ms)&&isFinite(+raidState.end_ms)
+     &&(t<+raidState.start_ms||t>+raidState.end_ms)){
+    var shifted=t+raidClockOffsetMs;
+    if(shifted>=+raidState.start_ms&&shifted<=+raidState.end_ms)t=shifted;
+    else if(raidState.test_mode)t=raidPlayedAtMs();
+  }
+  if(raidState&&raidState.test_mode&&isFinite(+raidState.server_now))
+    t=Math.min(t,+raidState.server_now+240000);
+  run.played_at=Math.floor(t);
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(run.run_id||'')))
+    run.run_id=newRunId();
+  run.damage=Math.max(0,Math.min(150,Math.floor(+run.damage)||0));
+  run.score=Math.max(0,Math.min(2000000,Math.floor(+run.score)||0));
+  run.lines=Math.max(0,Math.min(1000,Math.floor(+run.lines)||0));
+  run.survived=!!run.survived;
+  return run;
+}
+function raidStatus(){return raidState&&raidState.status?String(raidState.status).toLowerCase():'';}
+function raidKilled(){return ['killed','dead','defeated','won','complete','completed'].indexOf(raidStatus())>=0;}
+/* Projected kill: queued run already brings HP to 0 before sync lands
+   (Alson kill screenshot: 0.0% but Fight again + saved message). */
+function raidDefeated(){if(raidKilled())return true;var pct=raidHpPct();return pct!==null&&pct<=0&&!!raidState&&(+raidState.pool>0)&&((+raidState.damage_total||0)+queuedProjectionDelta()>=+raidState.pool);}
+function raidRewardUnlocked(){return raidServerReward||raidRewardsGranted()||(raidDefeated()&&!!(lastRun||(raidState&&raidState.me&&raidState.me.participated)));}
+function raidFailed(){return ['failed','expired','ended','lost','survived'].indexOf(raidStatus())>=0;}
+function raidUpcoming(){return ['upcoming','not_started','scheduled','pending'].indexOf(raidStatus())>=0;}
+function raidActive(){return !raidState||['','active','live','open','running'].indexOf(raidStatus())>=0;}
+/* Queued (unsynced) runs are projected into HP/cumulative so the
+   summary never shows 100% / empty after a real run: estimate each
+   queued run's delta over the known daily best, in queue order.
+   Once synced the queue entry is gone and server state carries it,
+   so this can never double-count. */
+function queuedProjectionDelta(){
+  if(!raidState)return 0;
+  var best=Math.max(0,Math.floor(+raidState.daily_best)||0),delta=0;
+  raidQueue().forEach(function(r){
+    var total=(Math.floor(+r.damage)||0)+(r.survived?10:0);
+    if(total>best){delta+=total-best;best=total;}
+  });
+  return delta;
+}
+function raidHpPct(){
+  if(!raidState)return null;
+  var pool=+raidState.pool;
+  if(pool>0){
+    var total=(+raidState.damage_total||0)+queuedProjectionDelta();
+    return Math.max(0,Math.min(100,(1-total/pool)*100));
+  }
+  var p=+raidState.hp_pct;
+  if(isFinite(p))return Math.max(0,Math.min(100,p));
+  return null;
+}
+function raidTriesLeft(){
+  if(!raidState||raidState.tries_left==null||!isFinite(+raidState.tries_left))return null;
+  /* queued (unsynced) runs already spent their try on this device */
+  return Math.max(0,Math.floor(+raidState.tries_left)-raidQueue().length);
+}
+function raidCanFight(){
+  if(!raidActive()||raidDefeated()||raidFailed()||raidUpcoming())return false;
+  var t=raidTriesLeft();
+  return t===null||t>0;
+}
+function applyRaidState(data,merge){
+  if(!data||typeof data!=='object')return;
+  raidState=merge&&raidState?Object.assign({},raidState,data):data;
+  raidStateStale=false; raidStateAt=Date.now();
+  if(isFinite(+raidState.server_now))
+    raidClockOffsetMs=+raidState.server_now-raidStateAt;
+  var me=raidState.me||{};
+  raidServerReward=!!(me.reward_granted||(raidKilled()&&me.participated));
+  try{localStorage.setItem(LS_RAID_STATE,JSON.stringify({state:raidState,at:raidStateAt}));}catch(e){}
+  if(raidServerReward)grantRaidRewards(); /* permanent Style unlock */
+  applyRewards(); renderRaidPanel(); updateRaidModeRow();
+}
+function refreshRaidState(force){
+  if(raidRefreshing&&raidRefreshPromise)return raidRefreshPromise;
+  if(!force&&Date.now()-raidLastRefresh<4000)return Promise.resolve(false);
+  raidRefreshing=true; raidLastRefresh=Date.now();
+  raidRefreshPromise=raidFetch('/raid').then(function(res){
+    raidRefreshing=false; raidRefreshPromise=null;
+    if(res.ok&&res.data){applyRaidState(res.data,false);return true;}
+    raidStateStale=true; renderRaidPanel(); updateRaidModeRow();
+    return false;
+  });
+  return raidRefreshPromise;
+}
+function syncRaidQueue(){
+  if(raidSyncing)return Promise.resolve(false);
+  var q=raidQueue().map(normalizeRaidRun);
+  if(q.length)saveRaidQueue(q);
+  if(!q.length)return Promise.resolve(true);
+  if(!raidCred().has){
+    raidMsgText='Run saved on this device — claim a name to sync it.';
+    renderRaidPanel(); if(panelMode==='summary')renderSummary();
+    return Promise.resolve(false);
+  }
+  raidSyncing=true;
+  var run=q[0];
+  return raidFetch('/raid/run',{method:'POST',body:run}).then(function(res){
+    raidSyncing=false;
+    if(res.ok&&res.data){
+      saveRaidQueue(raidQueue().filter(function(r){return r.run_id!==run.run_id;}));
+      if(lastRun&&lastRun.run_id===run.run_id)lastRunResult=res.data;
+      applyRaidState(res.data,true); /* before summary: else stale Saved/Fight again */
+      if(panelMode==='summary')renderSummary();
+      return syncRaidQueue(); /* drain the rest, oldest first */
+    }
+    if(res.http>=400&&res.http<500&&res.http!==401&&res.http!==429){
+      /* Definitive rejection: drop rather than retry forever, but
+         NEVER silently — Alson's Phase 1 run vanished this way
+         (ISO played_at) leaving 100% HP / 3 tries with no explanation.
+         Apply the server snapshot, show the reason in the summary,
+         and refresh state so tries/HP/cumulative are truthful. */
+      saveRaidQueue(raidQueue().filter(function(r){return r.run_id!==run.run_id;}));
+      var why=(res.data&&(res.data.error||res.data.code))||('HTTP '+res.http);
+      raidMsgText='That run was rejected by the server: '+why+'. It did not count.';
+      if(res.data&&typeof res.data==='object')applyRaidState(res.data,true);
+      renderRaidPanel();
+      if(panelMode==='summary')renderSummary();
+      return refreshRaidState(true).then(function(){
+        if(panelMode==='summary')renderSummary();
+        return syncRaidQueue();
+      });
+    }
+    /* offline / 5xx / auth hiccup: keep queued, retry on next trigger */
+    raidStateStale=true; renderRaidPanel(); updateRaidModeRow();
+    return false;
+  });
+}
+function escHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+}
+function cumulativeHTML(){
+  var rows=(raidState&&Array.isArray(raidState.cumulative))?raidState.cumulative.slice():[];
+  rows=rows.map(function(p){
+    return {name:String(p.name||'?'),dmg:Math.max(0,Math.floor(+(p.damage!=null?p.damage:p.cumulative)||0)),me:!!p.me||!!(raidState.me&&raidState.me.name&&String(p.name).toLowerCase()===String(raidState.me.name).toLowerCase())};
+  });
+  var proj=queuedProjectionDelta();
+  if(proj>0||raidQueue().length){
+    var meRow=null;
+    rows.forEach(function(r){if(r.me)meRow=r;});
+    if(!meRow){
+      meRow={name:(raidState&&raidState.me&&raidState.me.name)||raidCred().name||'You',dmg:0,me:true};
+      rows.push(meRow);
+    }
+    meRow.dmg+=proj;
+  }
+  rows.sort(function(a,b){return b.dmg-a.dmg;});
+  if(!rows.length)return '<div class="raid-mock">No damage yet — be the first!</div>';
+  var max=Math.max(1,rows[0].dmg),h='';
+  rows.forEach(function(p){
+    h+='<div class="raid-row'+(p.me?' me':'')+'"><span>'+escHtml(p.name)+'</span>'
+      +'<span class="bar"><i style="width:'+Math.max(3,p.dmg/max*100).toFixed(1)+'%"></i></span>'
+      +'<span class="num">'+p.dmg.toLocaleString('en-US')+'</span></div>';
+  });
+  return h;
+}
+function fightButtonState(){
+  if(raidFightLoading)return {label:raidFightLoadingLabel,sub:'Starting raid',disabled:true,loading:true};
+  var tries=raidTriesLeft(),cred=raidCred();
+  if(panelMode==='resume')return {label:'▶ Resume raid',sub:'',disabled:false};
+  if(raidDefeated())return {label:'🎉 Teto defeated!',sub:'Rewards unlocked for everyone who fought',disabled:true};
+  if(raidFailed())return {label:'She survived…',sub:'No reward this time',disabled:true};
+  if(raidUpcoming())return {label:'▶ Fight',sub:'Starts 1 Jan',disabled:true};
+  if(!cred.has)return {label:'▶ Fight',sub:'Claim a name first',disabled:false};
+  if(typeof isPrivate==='function'&&isPrivate())
+    return {label:'▶ Fight',sub:'Turn Private Mode off to fight',disabled:false};
+  if(tries!==null&&tries<=0)
+    return {label:'Done today',sub:'Come back tomorrow',disabled:true};
+  return {label:'▶ Fight',
+    sub:tries===null?'3 tries a day':(tries+(tries===1?' try':' tries')+' today'),
+    disabled:false};
+}
+function renderRaidPanel(){
+  var main=$id('raidPanelMain'),sum=$id('raidSummary'),btn=$id('raidStart');
+  if(!main||!btn)return;
+  var inSummary=panelMode==='summary';
+  main.hidden=inSummary; sum.hidden=!inSummary;
+  /* Fight up top in the panel; Fight again / Done below the summary */
+  if(inSummary){if(btn.parentNode!==panel.firstChild)panel.firstChild.appendChild(btn);}
+  else if(btn.parentNode!==main){main.insertBefore(btn,$id('raidMsg'));}
+  var pct=raidHpPct();
+  var fill=$id('raidPanelHpFill'),pctEl=$id('raidPanelHpPct');
+  if(fill)fill.style.width=(pct===null?100:pct).toFixed(1)+'%';
+  if(pctEl)pctEl.textContent=pct===null?'…% HP left':pct.toFixed(1)+'% HP left';
+  var cum=$id('raidPanelCum'); if(cum)cum.innerHTML=cumulativeHTML();
+  var msg=$id('raidMsg');
+  var notes=[];
+  if(raidMsgText)notes.push(raidMsgText);
+  var queued=raidQueue().length;
+  if(queued)notes.push(queued+(queued===1?' run':' runs')+' waiting to sync — kept safe on this device.');
+  if(raidStateStale&&raidState)notes.push('Offline — showing last known raid state.');
+  if(!raidState)notes.push('Couldn\'t reach the raid server yet — pull up the panel again to retry.');
+  if(raidState&&+raidState.daily_best>0&&raidActive())
+    notes.push('Your best today: '+Math.floor(+raidState.daily_best)+' damage.');
+  if(msg){msg.textContent=notes.join(' ');msg.hidden=!notes.length;}
+  if(!inSummary||raidFightLoading){
+    var st=fightButtonState();
+    btn.innerHTML=(st.loading?'<span class="raid-spinner" aria-hidden="true"></span>':'')
+      +escHtml(st.label)+(st.sub?'<small>'+escHtml(st.sub)+'</small>':'');
+    btn.disabled=st.disabled;
+    btn.classList.toggle('loading',!!st.loading);
+    btn.setAttribute('aria-busy',st.loading?'true':'false');
+  }
+  applyRewards();
+}
+/* ----- date gate (Asia/Singapore, UTC+8, no DST) -----
+   Alson 2026-12-17: mini teaser 20 Dec, announcement 25 Dec, trailer
+   release 29 Dec (Co-op row becomes Teto Raid, opens the trailer),
+   1 Jan fight begins (raid panel replaces trailer, trailer gone),
+   1 Feb Co-op returns. Real clock only — no overrides; the server
+   enforces the raid window regardless of what a client claims. */
+var RAID_MINI_START=Date.UTC(2026,11,20)-8*3600e3;    /* 20 Dec 2026 00:00 SGT */
+var RAID_ANNOUNCE_START=Date.UTC(2026,11,25)-8*3600e3;/* 25 Dec 2026 00:00 SGT */
+var RAID_TRAILER_START=Date.UTC(2026,11,29)-8*3600e3; /* 29 Dec 2026 00:00 SGT */
+var RAID_START=Date.UTC(2027,0,1)-8*3600e3;           /* 1 Jan 2027 00:00 SGT */
+var RAID_END=Date.UTC(2027,1,1)-8*3600e3;             /* 1 Feb 2027 00:00 SGT */
+function raidPhaseAt(ms){
+  if(ms>=RAID_START&&ms<RAID_END)return 'raid';
+  if(ms>=RAID_TRAILER_START&&ms<RAID_START)return 'trailer';
+  return 'coop';
+}
+function raidPhase(){return raidPhaseAt(Date.now());}
+/* ----- mode picker row: Co-op <-> Teto Raid by date gate ----- */
+var raidModeRow=null, raidModeDesc=null, raidCoopRow=null;
+function raidModeDescText(){
+  if(raidPhase()==='trailer')return 'Watch the trailer · Invasion 1 Jan';
+  var pct=raidHpPct(),tries=raidTriesLeft();
+  if(raidDefeated())return 'Defeated! 🎉 Rewards unlocked';
+  if(raidFailed())return 'She survived…';
+  if(raidUpcoming())return 'Starts 1 Jan';
+  if(pct===null)return 'Everyone vs Teto — tap to see';
+  var left=pct.toFixed(1)+'% HP left';
+  if(tries===null)return left+' · 3 tries a day';
+  if(tries<=0)return left+' · Done today';
+  return left+' · '+tries+(tries===1?' try':' tries')+' today';
+}
+function updateRaidModeRow(){
+  if(raidModeDesc)raidModeDesc.textContent=raidModeDescText();
+  if(raidModeRow)raidModeRow.classList.toggle('done',raidPhase()==='raid'&&(raidDefeated()||raidFailed()||raidTriesLeft()===0));
+}
+function syncRaidModeRow(){
+  var phase=raidPhase();
+  if(!raidCoopRow)raidCoopRow=$id('modeOptCoop');
+  if(phase==='coop'){
+    if(raidModeRow&&raidModeRow.parentNode&&raidCoopRow)raidModeRow.parentNode.replaceChild(raidCoopRow,raidModeRow);
+  }else if(raidModeRow&&raidCoopRow&&raidCoopRow.parentNode){
+    raidCoopRow.parentNode.replaceChild(raidModeRow,raidCoopRow);
+  }
+  updateRaidModeRow();
+  return phase;
+}
+function buildRaidModeRow(){
+  var coop=$id('modeOptCoop');
+  if(!coop||raidModeRow)return;
+  raidCoopRow=coop;
+  var row=document.createElement('button');
+  row.className='mode-opt raid'; row.id='modeOptRaid'; row.type='button';
+  row.innerHTML='<span class="mode-opt-text"><span class="mode-opt-name">Teto Raid</span>'
+    +'<span class="mode-opt-desc" id="modeRaidDesc"></span></span>';
+  raidModeRow=row; raidModeDesc=row.querySelector('#modeRaidDesc');
+  row.addEventListener('click',function(){
+    if(typeof closeModePicker==='function')closeModePicker();
+    if(raidPhase()==='trailer')openRaidTrailer(); /* 29-31 Dec: trailer page */
+    else openRaidPanel();                          /* 1-31 Jan: fight panel */
+  });
+  syncRaidModeRow(); /* Co-op before 29 Dec / from 1 Feb, Teto Raid between */
+  /* fresh HP/tries every time the picker opens */
+  if(typeof renderModePicker==='function'&&!renderModePicker.__raidWrapped){
+    var origRender=renderModePicker;
+    renderModePicker=function(){
+      origRender.apply(this,arguments);
+      syncRaidModeRow(); syncRaidQueue();
+      if(raidPhase()==='raid')refreshRaidState();
+    };
+    renderModePicker.__raidWrapped=true;
+  }
+  if(typeof updateModeUI==='function'&&!updateModeUI.__raidWrapped){
+    var origModeUI=updateModeUI;
+    updateModeUI=function(){
+      origModeUI.apply(this,arguments);
+      var inRaid=!!(typeof bossMode!=='undefined'&&bossMode&&bossKind==='teto');
+      var label=$id('modeLabel'); if(label&&inRaid)label.textContent='Teto Raid';
+      var box=$id('modeBox'); if(box)box.classList.toggle('raid',inRaid);
+    };
+    updateModeUI.__raidWrapped=true;
+  }
+}
+/* ----- claim-name gate: reuse the game's name prompt + transfer-code
+   claim; the panel explains instead of silently failing ----- */
+function ensureRaidCredential(){
+  if(typeof isPrivate==='function'&&isPrivate()){
+    raidMsgText='Private Mode is on — turn it off in Settings to fight. Private games deal no damage.';
+    renderRaidPanel(); return Promise.resolve(false);
+  }
+  if(raidCred().has)return Promise.resolve(true);
+  var name=(typeof myName!=='undefined'&&myName)||raidCred().name;
+  if(name&&name.toLowerCase()!=='anonymous'&&typeof ensureTransferCode==='function'){
+    raidMsgText='Getting your transfer code…'; renderRaidPanel();
+    return ensureTransferCode(true).then(function(){
+      if(raidCred().has){raidMsgText='';refreshRaidState(true);syncRaidQueue();return true;}
+      raidMsgText='That name already has a transfer code. Enter it in Settings › Device Management, then fight.';
+      renderRaidPanel(); return false;
+    });
+  }
+  /* no name yet: open the game's own claim prompt, then wait for the
+     save (which claims a transfer code) or the skip */
+  panel.hidden=false;
+  var backdrop=$id('namePromptBackdrop'),card=$id('namePromptCard');
+  if(!backdrop||!card){
+    raidMsgText='Claim a name first (Settings › Device Management), then fight.';
+    renderRaidPanel(); return Promise.resolve(false);
+  }
+  raidMsgText='Claim a name to fight — your damage goes on the shared bar.';
+  renderRaidPanel();
+  panel.hidden=true;
+  namePromptOpen=true; backdrop.hidden=false; card.hidden=false;
+  var input=$id('namePromptInput'); if(input){input.value='';setTimeout(function(){input.focus();},60);}
+  return new Promise(function(resolve){
+    var waited=0;
+    var iv=setInterval(function(){
+      waited+=300;
+      if(raidCred().has){
+        clearInterval(iv); raidMsgText='';
+        refreshRaidState(true); syncRaidQueue(); resolve(true); return;
+      }
+      if(!namePromptOpen){
+        /* prompt closed: give the code claim a few seconds to land */
+        if(waited>9000||!(typeof myName!=='undefined'&&myName)){
+          clearInterval(iv);
+          raidMsgText=(typeof myName!=='undefined'&&myName)
+            ?'That name already has a transfer code. Enter it in Settings › Device Management, then fight.'
+            :'Claim a name to fight — your damage goes on the shared bar.';
+          openRaidPanel(); resolve(false);
+        }
+        return;
+      }
+      if(waited>120000){clearInterval(iv);resolve(false);}
+    },300);
+  });
+}
+function setRaidFightLoading(on,label){
+  raidFightLoading=!!on;
+  if(label)raidFightLoadingLabel=label;
+  var btn=$id('raidStart'); if(!btn)return;
+  btn.classList.toggle('loading',raidFightLoading);
+  btn.setAttribute('aria-busy',raidFightLoading?'true':'false');
+  if(raidFightLoading){
+    btn.disabled=true;
+    btn.innerHTML='<span class="raid-spinner" aria-hidden="true"></span>'
+      +escHtml(raidFightLoadingLabel)+'<small>Starting raid</small>';
+  }else if(panelMode==='summary'){
+    setSummaryButton();
+  }else if(panelMode==='panel'){
+    renderRaidPanel();
+  }else{
+    btn.disabled=false;
+  }
+}
+/* Song load is part of Fight loading: keep the spinner up until the audio
+   can actually play (or a bounded timeout/error falls back to the silent
+   timer), so the run clock and song start together and the tap never feels
+   dead. Repeat fights reuse the loaded element and only rewind it. */
+var RAID_SONG_URL='assets/raid/tetoris-96k.m4a', RAID_SONG_CACHE='tetoris-raid-song-v1';
+var raidSongBlobUrl=null, raidSongCached=false, raidSongCachePromise=null;
+/* Offline song (Alson): first panel open fetches the song into Cache
+   Storage and plays from a blob URL thereafter, so an offline raid
+   (incl. after closing/reopening the browser) still has music.
+   Silent timer only when the song was never cached and can't load. */
+function cacheRaidSong(){
+  if(raidSongBlobUrl)return Promise.resolve(raidSongBlobUrl);
+  if(raidSongCachePromise)return raidSongCachePromise;
+  raidSongCachePromise=(async function(){
+    try{
+      if(!('caches' in window))return null;
+      var cache=await caches.open(RAID_SONG_CACHE);
+      var hit=await cache.match(RAID_SONG_URL);
+      if(!hit){
+        var res=await fetch(RAID_SONG_URL);
+        if(!res||!res.ok)return null;
+        await cache.put(RAID_SONG_URL,res.clone());
+        hit=res;
+      }
+      var blob=await hit.blob();
+      if(!blob||!blob.size)return null;
+      raidSongBlobUrl=URL.createObjectURL(new Blob([blob],{type:'audio/mp4'}));
+      raidSongCached=true;
+      return raidSongBlobUrl;
+    }catch(e){return null;}
+  })().then(function(u){raidSongCachePromise=null;return u;});
+  return raidSongCachePromise;
+}
+function preloadRaidAudio(){
+  if(raidAudioLoadPromise)return raidAudioLoadPromise;
+  raidAudioLoadPromise=cacheRaidSong().then(function(blobUrl){
+    return new Promise(function(resolve){
+      var src=blobUrl||RAID_SONG_URL;
+      if(!audio||audio._raidSrc!==src){
+        audio=new Audio(src);audio.preload='auto';audio._raidSrc=src;
+      }
+      var done=false;
+      function finish(ok){
+        if(done)return; done=true;
+        raidAudioReady=!!ok; raidAudioFailed=!ok;
+        audio.removeEventListener('loadeddata',onReady);
+        audio.removeEventListener('canplay',onReady);
+        audio.removeEventListener('canplaythrough',onReady);
+        audio.removeEventListener('error',onError);
+        resolve(ok);
+      }
+      function onReady(){finish(true);}
+      function onError(){finish(false);}
+      try{audio.pause();audio.currentTime=0;}catch(e){}
+      if(audio.readyState>=3){finish(true);return;}
+      audio.addEventListener('loadeddata',onReady);
+      audio.addEventListener('canplay',onReady);
+      audio.addEventListener('canplaythrough',onReady);
+      audio.addEventListener('error',onError);
+      try{audio.load();}catch(e){finish(false);return;}
+      setTimeout(function(){finish(audio.readyState>=1);},6000);
+    });
+  }).then(function(ok){raidAudioLoadPromise=null;return ok;});
+  return raidAudioLoadPromise;
+}
+function fightFromPanel(){
+  if(raidFightLoading)return; /* no double tap while starting */
+  if(panelMode==='resume'){
+    panel.hidden=true;panelMode='running';
+    if(state==='paused')togglePause(false);
+    return;
+  }
+  if(!raidCanFight()){renderRaidPanel();return;}
+  setRaidFightLoading(true,'Loading…');
+  var audioPromise=preloadRaidAudio(); /* song loads in parallel with checks */
+  ensureRaidCredential().then(function(ok){
+    if(!ok){setRaidFightLoading(false);return null;}
+    panel.hidden=false; /* spinner visible again after any claim prompt */
+    setRaidFightLoading(true,'Loading…');
+    /* re-check tries against fresh state before spending one */
+    return syncRaidQueue().then(function(){return refreshRaidState(true);}).then(function(){
+      if(!raidCanFight()){
+        setRaidFightLoading(false);
+        panelMode='panel';openRaidPanel();return null;
+      }
+      setRaidFightLoading(true,'Loading song…');
+      return audioPromise.then(function(){begin();});
+    });
+  }).catch(function(){
+    raidMsgText='Couldn\'t start the raid — please try again.';
+    setRaidFightLoading(false);
+    panelMode='panel';panel.hidden=false;renderRaidPanel();
+  });
+}
+
+/* ---------- attacks: telegraphed + slower early ---------- */
+function cols(n){var a=[],g=0;while(a.length<n&&g++<40){var c=Math.floor(Math.random()*COLS);if(a.indexOf(c)<0)a.push(c);}return a;}
+function schedule(cells,x,type,msPerCell,delay,span){
+  pending.push({cells:cells,x:x,type:type,ms:msPerCell,at:nowT()+(delay||1),span:span||1});
+}
+function note(ms){ /* 1x1 lyric block: kana fragment, never same column twice */
+  var c=cols(1)[0],g=0;while(c===lastLyricCol&&g++<12)c=cols(1)[0];
+  lastLyricCol=c;window.__raidLastLyricCol=c;lyricsFired++;
+  schedule([[0,0]],c,'L'+(lyricIdx++%LYRICS.length),ms||90,1.0,1);
+}
+/* Verse 1B: single note, every other time a second single 1.4s later — no 2x1 pairs */
+function verseNote(){note(85);noteFlip=!noteFlip;if(noteFlip)setTimeout(function(){if(running&&state==='playing')note(85);},1400);}
+function melody(ms,delay){ melodyFired++;
+  if(snowShots.length>=1&&ms>=70)return; /* Chorus 1: max 1 shape in the air */
+  var shapes=[[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[1,1],[2,1]],[[1,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[1,1],[2,1]]];
+  var s=shapes[Math.floor(Math.random()*shapes.length)];
+  schedule(s,Math.floor(Math.random()*(COLS-2)),'Q',ms||75,delay||1.2,3);
+  spawnNotes(5,true);
+}
+function drill(){drillsFired++;cols(2).forEach(function(c,i){schedule([[0,0],[0,1],[0,2]],c,'D',55,1.2+i*0.35,1);});} /* twin drills: 3 cells tall each (Alson) */
+function garbage(delay){var d=delay||1.4;pending.push({garbage:true,x:0,span:COLS,at:nowT()+d,dur:d});}
+/* Drill/shift interaction rule: drill column telegraphed (red, ▼▼) before falling;
+   shift never executes while a drill falls or within 0.8s after it lands, so drill
+   eats its 2 cells first, then the next shift may move the locked drill cells
+   (settled like any block) and the cavity/holes shift with their row. Wrap-around
+   preserves block/hole count. */
+/* Chorus row-shift (Alson): settled rows slide 1 column L/R, WRAP-AROUND edge rule
+   (cell leaving one edge re-enters opposite; block/hole count preserved, no deletions).
+   Falling piece never shifts; rows overlapping it are excluded, and a telegraphed row
+   the piece moves into is cancelled at execution — no instant unavoidable death. */
+function currentRows(){
+  var rows={};if(!current||!current.shape)return rows;
+  current.shape.forEach(function(row,dy){row.forEach(function(cell,dx){if(cell)rows[current.y+dy]=1;});});
+  return rows;
+}
+function eligibleShiftRows(){
+  var out=[],busy=currentRows();
+  for(var r=BUFFER+ROWS/2;r<TOTAL;r++){ /* lower half only: visible rows 10-19; top half never shifts */
+    if(busy[r])continue;
+    var n=0;for(var c=0;c<COLS;c++)if(board[r][c])n++;
+    if(n>=1&&n<COLS)out.push(r);
+  }
+  return out;
+}
+function queueRowShift(strength,forceRows){
+  if(shiftPending||!board||state!=='playing')return null;
+  var eligible=eligibleShiftRows();if(!eligible.length)return null;
+  var prob=strength>=2?0.35:0.25,cap=strength>=2?2:1,chosen=[]; /* C1 cap1, C2 cap2 (Alson: C2 chaos) */
+  if(forceRows){chosen=forceRows.filter(function(r){return eligible.indexOf(r)>=0;}).slice(0,cap);}
+  else{
+    eligible.forEach(function(r){if(Math.random()<prob)chosen.push(r);});
+    if(!chosen.length)chosen=[eligible[Math.floor(Math.random()*eligible.length)]]; /* guarantee >=1 so chorus reads */
+    /* cap: keep a spread, drop extras from the middle */
+    while(chosen.length>cap)chosen.splice(Math.floor(chosen.length/2),1);
+  }
+  if(!chosen.length)return null;
+  var dur=BEAT*4; /* telegraph 1 full bar both choruses (C2 was 3 beats) */
+  shiftPending={at:nowT()+dur,dur:dur,strength:strength,
+    rows:chosen.map(function(r){return{r:r,dir:Math.random()<0.5?-1:1};})};
+  shiftsFired++;
+  try{beep(strength>=2?880:660,.12,'sine',.05);beep(strength>=2?1175:880,.14,'sine',.045,BEAT);}catch(e){}
+  return shiftPending;
+}
+function executeRowShift(){
+  if(!shiftPending)return;
+  /* never simultaneous with drill landing: wait while a drill falls,
+     and until 0.8s after it lands (telegraph stays up meanwhile) */
+  var drillFalling=(typeof snowShots!=='undefined')&&snowShots.some(function(sh){return sh.type==='D';});
+  if(drillFalling||nowT()<drillLandedAt+0.8){shiftPending.at=Math.max(shiftPending.at,nowT()+0.25,drillLandedAt+0.8);return;}
+  var busy=currentRows(),moved=0;
+  shiftPending.rows.forEach(function(sr){
+    if(busy[sr.r]||sr.r<BUFFER+ROWS/2)return; /* top half never shifts; piece in row cancels, fair */
+    var n=0;for(var c=0;c<COLS;c++)if(board[sr.r][c])n++;
+    if(n<1||n>=COLS)return;
+    var old=board[sr.r].slice(),next=new Array(COLS);
+    for(var c2=0;c2<COLS;c2++)next[(c2+sr.dir+COLS)%COLS]=old[c2]; /* wrap-around */
+    board[sr.r]=next;rowsShifted++;moved++;
+    shiftFx.push({r:sr.r,dir:sr.dir,at:performance.now(),cells:old});
+    var br=boardRect();
+    if(!reduced)for(var k=0;k<5;k++)particles.push({x:br.left+Math.random()*br.width,
+      y:br.top+(sr.r-BUFFER+0.5)*(br.height/ROWS),vx:sr.dir*(60+Math.random()*80),vy:-(30+Math.random()*60),
+      life:1,decay:0.8+Math.random()*0.5,ch:Math.random()<0.5?'♪':'♫',size:15+Math.random()*12,
+      col:['#f48bb4','#fbcfe8','#fff'][Math.floor(Math.random()*3)]});
+  });
+  shiftPending=null;
+  if(moved){
+    try{beep(64,.3,'triangle',.16);beep(196,.18,'square',.06,.01);beep(1319,.12,'sine',.04,.02);}catch(e){}
+    try{buzz([25,20,45]);}catch(e){}
+    spawnNotes(4,true);
+  }
+}
+function garbageImpact(){
+  if(!board||state!=='playing')return;
+  var gap=Math.floor(Math.random()*COLS),buried=false,gTry=0;while(gap===window.__raidLastLyricCol&&gTry++<12)gap=Math.floor(Math.random()*COLS);
+  for(var c=0;c<COLS;c++)if(board[0][c]){buried=true;break;}
+  if(buried){gameOver();return;}
+  for(var r=0;r<TOTAL-1;r++)board[r]=board[r+1];
+  var row=[];for(var c2=0;c2<COLS;c2++)row.push(c2===gap?null:'G');
+  board[TOTAL-1]=row;
+  if(current){while(collides(current,0,0)&&current.y>0)current.y--;
+    if(collides(current,0,0)){gameOver();return;}}
+  window.__raidGarbageAt=performance.now();
+  /* impact moment: slam shake + compression bounce, flash, dust/notes, thud */
+  var wrap=document.querySelector('.board-wrap');
+  if(wrap&&!reduced){wrap.classList.remove('raid-slam');void wrap.offsetWidth;wrap.classList.add('raid-slam');
+    setTimeout(function(){wrap.classList.remove('raid-slam');},540);}
+  raidFlash.classList.remove('go');void raidFlash.offsetWidth;raidFlash.classList.add('go');
+  spawnDust(34);spawnNotes(7,true);
+  try{beep(52,.38,'triangle',.2);beep(38,.5,'sine',.22,.01);beep(96,.16,'square',.07,.005);beep(1568,.1,'sine',.035,.03);}catch(e){}
+  try{buzz([45,30,85]);}catch(e){}
+}
+function firePending(t){
+  for(var i=pending.length-1;i>=0;i--){var p=pending[i];if(t<p.at)continue;pending.splice(i,1);
+    if(p.garbage){garbageImpact();}
+    else snowShots.push({cells:p.cells,x:p.x,y:-2,acc:0,type:p.type,raidMs:p.ms});
+  }
+}
+window.__raidDamage=function(d){
+  damage+=d;$id('raidDamage').textContent='Damage '+damage;
+  var r=boardRect(),el=document.createElement('div');el.className='raid-dmg';el.textContent='-'+d;
+  el.style.left=(r.left+r.width*(0.3+Math.random()*0.4))+'px';el.style.top=(r.top+r.height*0.22)+'px';
+  document.body.appendChild(el);setTimeout(function(){el.remove();},1050);
+  spawnNotes(d>=10?14:d>=5?9:5,d>=5);
+};
+var phases=[
+ [0,'',function(){}],
+ [1,'',function(){}],
+ [11,'',function(){}],
+ [24,'',function(){}],
+ [38,'',function(){showWarn('',1300);}],
+ [40,'',function(){chorusGlow=1;spawnNotes(18,true);}],
+ [62,'',function(){chorusGlow=0;}],
+ [64,'',function(){window.__raidHide=true;drawSide();}],
+ [75,'',function(){window.__raidHide=false;drawSide();madSwapLR=true;updateMadIndicator();setTimeout(function(){madSwapLR=false;updateMadIndicator();},8000);}],
+ [89,'',function(){showWarn('',1300);}],
+ [90,'',function(){chorusGlow=1;spawnNotes(18,true);}],
+ [113,'',function(){bossEffectStart('madSurge',4500);updateMadIndicator();chorusGlow=0;}],
+ [124,'',function(){showWarn('',1200);chorusGlow=1;}],
+ [139,'',function(){finalKill();}] /* gush starts 2:19, explosion 2:20 */
+];
+/* recurring attacks — bars at 170 BPM: 1 bar = 1.412s.
+   v1 -> v2: verse 4s/4s pairs -> 5.65s singles / 4.24s singles;
+   pre-chorus garbage 5s -> 7.06s; Chorus 1 melody 2.83s -> 5.65s. */
+var recurring=[
+ {from:1,to:11,every:4.24,fn:function(){note(90);}}, /* lyric singles ~5.2s, 9.5s */
+ {from:11,to:24,every:4.24,fn:verseNote},
+ /* pre-chorus: 2 quakes (was 3, Alson), telegraphs 24.7/33.2 (impacts +1.4s);
+    lyric singles 26.9/31.1/35.4 — one after each impact + one mid, no overlap */
+ {from:16.24,to:36.5,every:8.48,fn:function(){quakesFired++;garbage(1.4);}},
+ {from:22.66,to:38,every:4.24,fn:function(){note(85);}},
+ {from:34.356,to:62,every:5.648,fn:function(){queueRowShift(1);}}, /* C1 shift every 4 bars cap1, first ~0:40, then 0:46/0:51/0:57 */
+ /* Chorus 1 random/melody drops REMOVED (Alson) — chorus = row-shift only (drills join Chorus 2) */
+ {from:64,to:75,every:5.65,fn:function(){note(80);}},
+ {from:75,to:89,every:8.47,fn:function(){garbage(1.4);}},
+ {from:87.178,to:113,every:2.824,fn:function(){queueRowShift(2);}}, /* C2 shift every 2 bars cap2, 1-bar telegraph, first ~1:30, 9 events */
+ /* C2 melody blocks REMOVED (Alson: too much chaos) — row-shift + drills are Chorus 2 identity */
+ {from:85.77,to:113,every:11.29,fn:drill}, /* C2 drills x2 (Alson v31): waves ~1:37 + ~1:48, 8 bars apart */
+ {from:113,to:124,every:5.65,fn:function(){note(80);}}, /* bridge: 1 lyric single ~1:59 after surge pulse */
+ {from:108.36,to:124,every:11.29,fn:drill}, /* bridge drills x1: wave ~2:00, after 1:53-1:58 surge, before outro warning */
+ /* Outro survivable (Alson balance target): melody drops REMOVED;
+    sparse shift (every 4 bars cap2) + 1 drill set + 1 quake, nothing new after ~2:18,
+    final kill only at 2:20. Drill total = 4 waves (C2 x2 + bridge + outro). */
+ {from:118.352,to:140,every:5.648,fn:function(){queueRowShift(2);}}, /* outro shifts queue 2:04/2:10/2:15 */
+ {from:121.21,to:138,every:11.29,fn:drill}, /* outro drills: 1 set ~2:13, 3 tall */
+ {from:115.53,to:138,every:11.29,fn:function(){quakesFired++;garbage(1.4);}} /* outro quake: 1, telegraph ~2:07, impact ~2:08, no overlap w/ shift/drill */
+];
+function finalKill(){
+  if(finalKilled||state!=='playing')return; finalKilled=true; finaleDied=false;
+  showWarn('',1500); spawnNotes(reduced?8:34,true);
+  /* Finale v12 (Alson): NOT one huge chunk. Pieces arrive bit by bit in
+     staggered waves across 2:19.0-2:19.9, filling the board progressively;
+     explosion is gated on the SONG clock at exactly 2:20.0 (140.0s), never
+     early — not on fill ratio, not on flood-death. Death during the flood
+     is held (summary suppressed) and still gets the 2:20 explosion. */
+  var shapes=[[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[1,1],[2,1]],[[1,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]]];
+  var types=['Q','L0','L14','D','Q','L6','L10','L3'];
+  var waves=reduced?6:10, perWave=reduced?2:5;
+  var startT=nowT()<=139.15?139:Math.min(nowT(),139.9); /* snap to 2:19.0 when triggered on time */
+  var span=Math.max(0.09,139.92-startT); /* last wave spawns by ~2:19.92 */
+  finalePieces=0;finaleFilledAt=0;finaleExploded=false;
+  window.__raidFinaleStartedSongT=startT;
+  window.__raidFinaleWaveTimes=[];window.__raidFinaleExplodedSongT=0;window.__raidFinaleFill=0;
+  var waveIdx=0, exploded=false;
+  function spawnWave(wave){
+    for(var i=0;i<perWave;i++){
+      var idx=wave*perWave+i;
+      snowShots.push({cells:shapes[idx%shapes.length],
+        x:(idx*2+wave)%(COLS-3), y:-1-((idx*2)%4), acc:0,
+        type:types[idx%types.length],
+        raidMs:reduced?30:13+(idx%5)*3, finale:true});
+      finalePieces++;
+    }
+    window.__raidFinaleWaveTimes.push(nowT());
+    spawnNotes(reduced?2:5,true);
+    try{beep(1050+wave*90,.14,'sawtooth',.028);}catch(e){}
+  }
+  function explode(){
+    if(exploded)return; exploded=true;finaleExploded=true;finaleFilledAt=performance.now();
+    window.__raidFinaleExplodedSongT=nowT();
+    var br=boardRect(),cw2=br.width/COLS,cellH=br.height/ROWS;
+    function shard(c,r){
+      if(reduced&&(r+c)%3!==0)return;
+      var sx=br.left+(c+0.5)*cw2, sy=br.top+(r-BUFFER+0.5)*cellH;
+      var dx=sx-(br.left+br.width/2), dy=sy-(br.top+br.height/2);
+      particles.push({shard:true,x:sx,y:sy,
+        vx:dx*(reduced?1.2:3.4)+(Math.random()-0.5)*(reduced?220:760),
+        vy:dy*(reduced?1.0:2.6)-(120+Math.random()*(reduced?180:620)),
+        life:1,decay:0.38+Math.random()*0.42,size:7+Math.random()*17,z:1,zv:reduced?0.7:(2.2+Math.random()*3.4),
+        rot:Math.random()*6.28,vr:(Math.random()-0.5)*24,
+        col:['#ff2e7e','#f48bb4','#fbcfe8','#fde68a','#d90452','#fff'][Math.floor(Math.random()*6)]});
+    }
+    /* foreground face shards: huge pieces flying at the player */
+    if(!reduced)for(var fi=0;fi<46;fi++)particles.push({shard:true,
+      x:br.left+Math.random()*br.width,y:br.top+Math.random()*br.height,
+      vx:(Math.random()-0.5)*980,vy:-(240+Math.random()*760),
+      life:1,decay:0.34+Math.random()*0.36,size:13+Math.random()*24,z:1,zv:3.6+Math.random()*4.2,
+      rot:Math.random()*6.28,vr:(Math.random()-0.5)*28,
+      col:['#ff2e7e','#f48bb4','#fde68a','#fff','#d90452'][Math.floor(Math.random()*5)]});
+    /* every filled cell bursts; still-falling finale pieces burst too */
+    for(var r=BUFFER;r<TOTAL;r++)for(var c=0;c<COLS;c++)if(board[r][c]){shard(c,r);board[r][c]=null;}
+    snowShots.forEach(function(sh){if(sh.finale)sh.cells.forEach(function(cell){
+      var rr=sh.y+cell[1];if(rr>=BUFFER&&rr<TOTAL)shard(sh.x+cell[0],rr);});});
+    snowShots=snowShots.filter(function(sh){return !sh.finale;});
+    spawnDust(reduced?12:110);spawnNotes(reduced?8:46,true);
+    var wrap=document.querySelector('.board-wrap');
+    if(wrap&&!reduced){wrap.classList.remove('raid-slam');void wrap.offsetWidth;wrap.classList.add('raid-slam');
+      setTimeout(function(){wrap.classList.remove('raid-slam');},560);}
+    raidFlash.classList.remove('go');void raidFlash.offsetWidth;raidFlash.classList.add('go');
+    try{beep(46,.7,'triangle',.24);beep(32,.85,'sine',.26,.02);beep(1800,.35,'sawtooth',.05,.01);beep(2400,.4,'square',.035,.09);}catch(e){}
+    try{buzz([70,35,120,35,180]);}catch(e){}
+    window.__raidFinaleExplodedAt=performance.now(); ensureFxTicker();
+    setTimeout(function(){if(state==='playing')gameOver();},reduced?850:1250);
+  }
+  /* death-in-flood: hold the explosion until the 2:20 beat, never early */
+  finaleExplodeFn=function(){finaleDied=true;if(nowT()>=END)explode();};
+  try{beep(1568,.5,'sawtooth',.06);beep(1046,.55,'sawtooth',.05,.08);beep(2093,.6,'square',.04,.16);}catch(e){}
+  (function tick(){
+    if(exploded)return;
+    var t=nowT();
+    while(waveIdx<waves&&t>=startT+span*(waves===1?0:waveIdx/(waves-1))&&state==='playing'){
+      spawnWave(waveIdx);waveIdx++;
+    }
+    var filled=0;for(var r=BUFFER;r<TOTAL;r++)for(var c=0;c<COLS;c++)if(board[r][c])filled++;
+    window.__raidFinaleFill=filled/(ROWS*COLS);
+    if(t>=END){explode();return;} /* exactly 2:20.0 on the song clock */
+    setTimeout(tick,10);
+  })();
+}
+/* Drill eat (Alson): on landing, drill chews through up to 2 SETTLED cells
+   directly below its bottom tip in its column (rows tip+1, tip+2), removing them.
+   Falling piece untouched; drill cells themselves stay locked. Cavity remains
+   (no gravity) — eating can help the player, so cadence stays sparse. */
+function drillEat(s){
+  var tip=s.y+2,eaten=[]; /* 3-tall drill bottom tip; eats tip+1 and tip+2 */
+  for(var k=1;k<=2;k++){var r=tip+k;
+    if(r>=0&&r<TOTAL&&board[r][s.x]){eaten.push([r,s.x]);board[r][s.x]=null;}}
+  if(eaten.length){
+    drillEaten+=eaten.length;
+    drillFx.push({at:performance.now(),cells:eaten});
+    var br=boardRect(),cw2=br.width/COLS,cellH=br.height/ROWS;
+    eaten.forEach(function(cell){
+      for(var i=0;i<16;i++)particles.push({dust:true,
+        x:br.left+(cell[1]+0.5)*cw2,y:br.top+(cell[0]-BUFFER+0.5)*cellH,
+        vx:(Math.random()-0.5)*260,vy:-(60+Math.random()*220),life:1,decay:0.9+Math.random()*0.8,
+        size:3+Math.random()*8,col:['rgba(255,77,141,','rgba(214,190,205,','rgba(90,70,95,'][Math.floor(Math.random()*3)]});});
+    spawnNotes(6,true);
+    try{beep(1400,.22,'sawtooth',.05);beep(900,.26,'sawtooth',.045,.07);beep(520,.3,'triangle',.08,.14);beep(72,.34,'triangle',.16,.05);}catch(e){}
+    try{buzz([35,25,60,25,90]);}catch(e){}
+  }
+  /* Drill descends into cavity it ate (Alson): slide down by eaten count,
+     no extra eat loop. Drill cells move from s.y..s.y+2 to +eaten.length. */
+  if(eaten.length){
+    var drop=eaten.length,canDescend=true;
+    for(var dy=0;dy<3;dy++){var rr=s.y+dy;if(rr>=0&&rr<TOTAL&&board[rr][s.x]==='D')board[rr][s.x]=null;}
+    for(var dy2=0;dy2<3;dy2++){var nr=s.y+drop+dy2;
+      if(nr<0||nr>=TOTAL||board[nr][s.x])canDescend=false;}
+    if(canDescend){
+      for(var dy3=0;dy3<3;dy3++)board[s.y+drop+dy3][s.x]='D';
+      drillDescents++;window.__raidDrillDescendedTo=s.y+drop;
+      drillFx.push({at:performance.now(),cells:[[s.y,s.x],[s.y+1,s.x],[s.y+2,s.x]]});
+      s.y+=drop;
+    }else{
+      for(var dy4=0;dy4<3;dy4++){var orr=s.y+dy4;if(orr>=0&&orr<TOTAL&&!board[orr][s.x])board[orr][s.x]='D';}
+    }
+  }
+  return eaten.length;
+}
+function processShots(arr,dt){
+  for(var i=arr.length-1;i>=0;i--){var s=arr[i];s.acc+=dt;var step=s.raidMs||70,g=0;
+    while(s.acc>=step&&g++<40){s.acc-=step;
+      if(snowShotCanFall(s))s.y++;
+      else{if(s.finale){s.cells.forEach(function(cell){var rr=s.y+cell[1],cc=s.x+cell[0];if(rr>=0&&rr<TOTAL&&cc>=0&&cc<COLS)board[rr][cc]=s.type;});}
+      else landSnowShot(s);arr.splice(i,1);if(s.type==='D'){drillLandedAt=nowT();if(state==='playing')drillEat(s);}spawnNotes(3,false);break;}}}
+}
+window.updateTetoRaid=function(dt){
+  bossClocks.snowman=Infinity;bossClocks.elf=Infinity;bossClocks.nian=Infinity;
+  processShots(snowShots,dt); processShots(bossBeamShots,dt);
+  drawFx(dt/1000);
+  if(!running||state!=='playing')return;
+  var t=nowT();
+  $id('raidTime').textContent=fmt(t)+' / 2:20';
+  document.querySelector('#raidBar i').style.width=Math.min(100,t/END*100)+'%';
+  /* beat pulse + Teto bob at 170 BPM */
+  var beat=Math.floor(t/BEAT);
+  if(beat!==lastBeat){lastBeat=beat;
+    if(!reduced){
+      pulse.style.opacity=chorusGlow?(beat%2?0.5:0.85):(beat%4===0?0.38:0.14);
+      setBeatVisual(beat); layoutStageBoss();
+      document.body.classList.toggle('raid-chorus',!!chorusGlow);
+      if(chorusGlow&&beat%2===0)spawnNotes(2,true);
+    }
+  }
+  phases.forEach(function(p,i){if(t>=p[0]&&phaseIdx<i){phaseIdx=i;setPhase(p[1]);try{p[2]();}catch(e){}}});
+  recurring.forEach(function(r,ri){
+    if(t<r.from||t>=r.to)return;
+    var slot=Math.floor((t-r.from)/r.every),key=ri+':'+slot;
+    if(slot>0&&!fired[key]){fired[key]=1;try{r.fn();}catch(e){}}
+  });
+  if(shiftPending&&t>=shiftPending.at)executeRowShift();
+  firePending(t);
+  if(t>=139)finalKill(); /* gush 2:19 -> fill -> explode 2:20 */
+};
+
+/* Summary (Alson): top Teto HP bar + % left only (no absolute HP, no
+   survive text), middle run damage/score, bottom cumulative damage per
+   player (no "(you)"), button Fight again · N tries left / Done.
+   All state from the server; a queued offline run says so instead. */
+function summaryButtonLabel(){
+  if(raidDefeated())return '🎉 Teto defeated!';
+  if(raidFailed())return 'Done';
+  var tries=raidTriesLeft();
+  if(tries!==null&&tries>0&&raidActive())
+    return 'Fight again · '+tries+(tries===1?' try':' tries')+' left';
+  return 'Done';
+}
+function setSummaryButton(){
+  var b=$id('raidStart');
+  if(raidFightLoading){
+    b.disabled=true; b.classList.add('loading'); b.setAttribute('aria-busy','true');
+    b.innerHTML='<span class="raid-spinner" aria-hidden="true"></span>'
+      +escHtml(raidFightLoadingLabel)+'<small>Starting raid</small>';
+    return;
+  }
+  b.textContent=summaryButtonLabel();
+  b.disabled=raidDefeated(); b.title=raidDefeated()?'Teto is defeated — rewards unlocked':''; b.classList.remove('loading'); b.classList.toggle('defeated',raidDefeated());
+  b.setAttribute('aria-busy','false');
+}
+function summaryHTML(){
+  var pct=raidHpPct();
+  var runDmg=lastRun?lastRun.damage+(lastRun.survived?10:0):damage;
+  var runScore=lastRun?lastRun.score:score;
+  var h='<div class="raid-hpwrap">'
+    +'<div class="raid-hpbar"><i style="width:'+(pct===null?100:pct).toFixed(1)+'%"></i></div>'
+    +'<div class="raid-hppct">'+(pct===null?'…':pct.toFixed(1))+'% HP left</div></div>'
+    +'<div class="raid-run"><div><b>'+runDmg+'</b><span>DAMAGE</span></div>'
+    +'<div><b>'+runScore.toLocaleString('en-US')+'</b><span>SCORE</span></div></div>'
+    +'<div class="raid-contrib"><h3>CUMULATIVE DAMAGE</h3>'+cumulativeHTML();
+  var queued=raidQueue().length>0; /* any queued run, incl. after reload */
+  if(raidDefeated()&&raidRewardUnlocked()){
+    h+='<div class="raid-kill-banner"><h3>🎉 Teto defeated!</h3>'
+      +'<p>Rewards unlocked — everyone who fought gets the bundle. Equip them in Me, under Style.</p>'
+      +'<div class="raid-unlock-grid">'
+      +'<span>🌀 Twin Drills frame<small>UNLOCKED</small></span>'
+      +'<span>Teto pad deck<small>UNLOCKED</small></span>'
+      +'<span>🎀 Tetorizz title<small>UNLOCKED</small></span>'
+      +'<span>🎶 Background A<small>UNLOCKED</small></span>'
+      +'</div></div>';
+  } else if(raidDefeated()){
+    h+='<div class="raid-kill-banner"><h3>🎉 Teto defeated!</h3><p>Rewards unlocked for everyone who fought.</p></div>';
+  }
+  if(raidMsgText)
+    h+='<div class="raid-mock">'+escHtml(raidMsgText)+'</div>';
+  else if(queued&&(raidSyncing||navigator.onLine))
+    h+='<div class="raid-mock">Syncing result…</div>';
+  else if(queued)
+    h+='<div class="raid-mock">Saved on this device — will sync when you\'re back online</div>';
+  else if(lastRunResult&&lastRunResult.delta!=null&&+lastRunResult.delta<runDmg)
+    h+='<div class="raid-mock">+'+Math.floor(+lastRunResult.delta)+' counted — only today\'s best damage counts</div>';
+  else if(raidStateStale)
+    h+='<div class="raid-mock">Offline — showing last known raid state</div>';
+  h+='</div>';
+  return h;
+}
+function renderSummary(){
+  panelMode='summary';
+  renderRaidPanel(); /* section visibility + button placement */
+  $id('raidSummary').innerHTML=summaryHTML();
+  setSummaryButton();
+}
+var origGameOver=gameOver;
+gameOver=function(){
+  /* finale-window death (board fills during 2:19 gush): explosion first, summary after */
+  if(running&&finalKilled&&!finaleExploded&&finaleExplodeFn&&!summaryShown){finaleExplodeFn();return;}
+  var wasRunning=running;
+  origGameOver.apply(this,arguments);
+  if(wasRunning){hideNormalGameOver();setTimeout(hideNormalGameOver,400);setTimeout(hideNormalGameOver,2000);}
+  if(wasRunning&&!summaryShown){
+    summaryShown=true;running=false;pending=[];shiftPending=null;pulse.style.opacity=0;
+    if(audio){try{audio.pause();}catch(e){}}
+    window.__raidHide=false;madSwapLR=false;
+    /* queue first (close-browser safe), then sync; summary updates
+       from the server response when it lands */
+    lastRun={run_id:newRunId(),damage:damage,score:Math.max(0,Math.floor(score)||0),
+      lines:Math.max(0,lines-linesAtStart),
+      survived:!!(finalKilled||finaleExploded),
+      played_at:raidPlayedAtMs()};
+    lastRunResult=null;
+    if(typeof isPrivate==='function'&&isPrivate()){
+      /* Private Mode deals no damage: the run is never queued */
+      raidMsgText='Private Mode — this run dealt no damage.';
+    }else queueRaidRun(lastRun);
+    setRaidScene(true);
+    renderSummary();
+    panel.hidden=false; ensureFxTicker();
+    syncRaidQueue().then(function(){if(panelMode==='summary')renderSummary();});
+  }
+};
+var origTogglePause=togglePause;
+togglePause=function(force){
+  var before=state; origTogglePause.apply(this,arguments);
+  if(!running)return;
+  if(before==='playing'&&state==='paused'){pauseStamp=performance.now();if(audio&&!silent)audio.pause();}
+  else if(before==='paused'&&state==='playing'){if(pauseStamp)pausedAccum+=performance.now()-pauseStamp;pauseStamp=0;if(audio&&!silent)audio.play().catch(function(){});}
+};
+function begin(){
+  /* only via fightFromPanel's credential/tries gate */
+  if(!raidCanFight()){openRaidPanel();return;}
+  damage=0;phaseIdx=-1;fired={};summaryShown=false;finalKilled=false;finalePieces=0;finaleFilledAt=0;finaleExploded=false;finaleExplodeFn=null;finaleDied=false;pausedAccum=0;pauseStamp=0;silent=false;
+  pending=[];shiftPending=null; /* particles keep falling/fading into the next run until they finish naturally */shiftFx=[];shiftsFired=0;rowsShifted=0;drillEaten=0;drillDescents=0;drillFx=[];drillLandedAt=-99;drillsFired=0;melodyFired=0;lastBeat=-1;chorusGlow=0;noteFlip=false;lyricIdx=0;lastLyricCol=-1;quakesFired=0;lyricsFired=0;window.__raidLastLyricCol=-1;
+  window.__raidHide=false;madSwapLR=false;window.__raidGarbageAt=0;window.__raidFinaleExplodedAt=0;window.__raidFinaleExplodedSongT=0;window.__raidFinaleWaveTimes=[];window.__raidDrillDescendedTo=null;
+  lastRun=null;lastRunResult=null;raidMsgText='';hideNormalGameOver();
+  $id('raidDamage').textContent='Damage 0';$id('raidSummary').innerHTML='';
+  ensureFxTicker(); /* Fight again never cuts the last explosion short */
+  panel.hidden=true;panelMode='running';
+  setRaidFightLoading(false);
+  setRaidScene(true); layoutStageBoss();
+  bgmOn=false; stopBGM(); /* the raid song replaces the BGM */
+  startBossRun('teto');
+  bossHp=100; linesAtStart=lines;
+  running=true; startStamp=performance.now();
+  if(typeof updateModeUI==='function')updateModeUI();
+  showWarn('Teto is invading',1600);
+  if(!audio){audio=new Audio(raidSongBlobUrl||RAID_SONG_URL);audio.preload='auto';}
+  if(raidAudioFailed&&!raidSongCached){
+    silent=true;setPhase('Audio unavailable — silent timer');
+  }else{
+    try{audio.currentTime=0;}catch(e){}
+    var p=audio.play();
+    if(p&&p.catch)p.catch(function(){silent=true;setPhase('Audio unavailable — silent timer');});
+    audio.onerror=function(){silent=true;};
+  }
+}
+$id('raidStart').addEventListener('click',function(){
+  if(raidFightLoading)return; /* disabled + guard: no double tap */
+  if(panelMode==='summary'&&summaryButtonLabel()==='Done'){
+    panelMode='panel'; closeRaidPanel(); return;
+  }
+  fightFromPanel();
+});
+var origStartGame=startGame;
+startGame=function(){
+  var r=origStartGame.apply(this,arguments);
+  if(running&&!(bossMode&&bossKind==='teto')){
+    running=false;pending=[];shiftPending=null;pulse.style.opacity=0;
+    if(audio){try{audio.pause();}catch(e){}}
+    window.__raidHide=false;
+    if(panel.hidden)setRaidScene(false);
+  }
+  return r;
+};
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&running&&state==='playing')togglePause(true);
+  if(!document.hidden){syncRaidQueue().then(function(){if(raidPhase()==='raid')refreshRaidState();});}
+});
+addEventListener('online',function(){
+  syncRaidQueue().then(function(){if(raidPhase()==='raid'||raidGrantFetchDue())refreshRaidState(true);});
+});
+/* A participant whose first open after the kill is 1 Feb (or who
+   was offline at the kill) must still collect the permanent Style
+   grant: one state fetch per load until granted, capped at 1 Mar
+   2027 so non-participants don't fetch forever. Cloud sync from a
+   granted device also unlocks, with no fetch needed. */
+function raidGrantFetchDue(){
+  var now=Date.now();
+  return now>=RAID_START&&now<Date.UTC(2027,2,1)-8*3600e3
+    &&!raidRewardsGranted()&&raidCred().has;
+}
+/* ----- init: mode row, queue drain, gated popups -----
+   The offline queue drains on every load (a 31 Jan run queued offline
+   still syncs on 1 Feb); raid state is fetched only in the raid
+   window, so an ordinary December load makes no raid requests. */
+buildRaidModeRow();
+renderRaidPanel();
+syncRaidQueue().then(function(){if(raidPhase()==='raid'||raidGrantFetchDue())refreshRaidState(true);});
+/* one popup at a time, after onboarding / What's new / name prompt */
+function raidPopupBusy(){
+  if(running||state==='playing'||!panel.hidden||!trailer.hidden)return true;
+  if(typeof namePromptOpen!=='undefined'&&namePromptOpen)return true;
+  if(typeof tutorialOpen!=='undefined'&&tutorialOpen)return true;
+  if(typeof controlChoiceOpen!=='undefined'&&controlChoiceOpen)return true;
+  if(typeof changelogOpen!=='undefined'&&changelogOpen)return true;
+  if(typeof unwrappedOpen!=='undefined'&&unwrappedOpen)return true;
+  if(typeof weeklySummaryOpen!=='undefined'&&weeklySummaryOpen)return true;
+  return false;
+}
+function raidPopupWhenFree(open){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    if(!raidPopupBusy()){clearInterval(iv);open();}
+    else if(tries>240)clearInterval(iv); /* ~2 min: retry next load */
+  },500);
+}
+/* 20 Dec mini teaser + 25 Dec announcement, each once. Only the
+   current window's popup shows: a first open on 27 Dec gets the
+   announcement (not the mini), a first open on 30 Dec the trailer,
+   a first open in January the WARNING flash. */
+var LS_RAID_MINI_SEEN='tetoris_raid_mini_seen_v1',
+    LS_RAID_ANNOUNCE_SEEN='tetoris_raid_announce_seen_v1';
+var teaser=document.createElement('div'); teaser.id='raidTeaser'; teaser.hidden=true;
+teaser.setAttribute('role','dialog'); teaser.setAttribute('aria-modal','true');
+document.body.appendChild(teaser);
+function closeRaidTeaser(){teaser.hidden=true;teaser.innerHTML='';}
+function openRaidTeaser(kind){
+  teaser.setAttribute('aria-label',kind==='mini'?'Tetoris teaser':'Tetoris announcement');
+  teaser.innerHTML=kind==='mini'
+    ? '<div class="raid-teaser-card mini">'
+      +'<img class="raid-teaser-shadow" alt="" src="assets/raid/teto-boss-sprite.png">'
+      +'<div class="raid-teaser-kicker">TETORIS</div>'
+      +'<div class="raid-teaser-mini-line">It has been watching...</div>'
+      +'<button class="raid-teaser-btn" id="raidTeaserBtn" type="button">...?</button></div>'
+    : '<div class="raid-teaser-card announce">'
+      +'<div class="raid-teaser-warn">⚠ WARNING ⚠</div>'
+      +'<div class="raid-teaser-big">Something major is coming.</div>'
+      +'<div class="raid-teaser-sub">Trailer 29 Dec · Invasion 1 Jan</div>'
+      +'<div class="raid-teaser-sub">Everyone will be needed.</div>'
+      +'<button class="raid-teaser-btn" id="raidTeaserBtn" type="button">OK</button></div>';
+  teaser.hidden=false;
+  var btn=$id('raidTeaserBtn');
+  if(btn){btn.addEventListener('click',closeRaidTeaser);
+    try{btn.focus({preventScroll:true});}catch(e){}}
+}
+teaser.addEventListener('click',function(e){if(e.target===teaser)closeRaidTeaser();});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!teaser.hidden)closeRaidTeaser();
+});
+(function raidTeasers(){
+  var now=Date.now(),kind=null,key=null;
+  if(now>=RAID_MINI_START&&now<RAID_ANNOUNCE_START){kind='mini';key=LS_RAID_MINI_SEEN;}
+  else if(now>=RAID_ANNOUNCE_START&&now<RAID_TRAILER_START){kind='announce';key=LS_RAID_ANNOUNCE_SEEN;}
+  if(!kind)return;
+  var seen=false;
+  try{seen=localStorage.getItem(key)==='1';}catch(e){}
+  if(seen)return;
+  raidPopupWhenFree(function(){
+    try{localStorage.setItem(key,'1');}catch(e){} /* once, even if killed mid-popup */
+    openRaidTeaser(kind);
+  });
+})();
+(function trailerAnnounce(){
+  var seen=false;
+  try{seen=localStorage.getItem(LS_RAID_TRAILER_SEEN)==='1';}catch(e){}
+  if(raidPhase()!=='trailer')return; /* auto-show only 29-31 Dec; gone from 1 Jan */
+  if(seen)return;
+  raidPopupWhenFree(openRaidTrailer);
+})();
+(function firstLaunchWarn(){
+  if(raidPhase()!=='raid')return; /* WARNING flash on first January launch */
+  var warned=false;
+  try{warned=localStorage.getItem(LS_RAID_WARNED)==='1';}catch(e){}
+  if(warned)return;
+  raidPopupWhenFree(function(){
+    try{localStorage.setItem(LS_RAID_WARNED,'1');}catch(e){}
+    showWarn('Teto is invading',1900);
+  });
+})();
+/* ---------- Admin: Raid Boss (owner-only) ----------
+   Lives inside the existing Admin panel, which only opens for the
+   owner device (openAdmin/isOwnerAdmin), and every call goes to
+   owner-only GET/POST /admin/raid (server requireOwner) — a
+   non-owner gets 403 and nothing changes. HP pool adjustment
+   only: damage history/cumulative are never rewritten, HP%
+   recalculates from damage dealt so far. A note is required and
+   stored in the server audit log. The pace chart sits collapsed
+   at the bottom; when a Monday pace check is due, one tap records
+   it ({record_pace_actual:true,pace_date}) and the chart re-rolls
+   from the response (pace_actuals rides every snapshot). */
+var raidAdminState=null, raidAdminAudit=[], raidAdminConfirm=false, raidAdminMsg='', raidAdminStep=0, raidAdminPaceOpen=false;
+function raidAdminFmtDate(ms){
+  if(!isFinite(+ms))return '—';
+  try{return new Date(+ms).toLocaleString('en-GB',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' SGT';}
+  catch(e){return new Date(+ms).toISOString();}
+}
+function raidAdminData(){
+  var r=(raidAdminState&&raidAdminState.raid)||raidState||{};
+  var cfg=(raidAdminState&&raidAdminState.config)||{};
+  return {
+    pool:+(r.pool!=null?r.pool:cfg.pool)||0,
+    damage:+r.damage_total||0,
+    hpPct:(r.hp_pct!=null?+r.hp_pct:null),
+    participants:+(r.participants!=null?r.participants:(Array.isArray(r.cumulative)?r.cumulative.length:0))||0,
+    status:String(r.status||'—'),
+    serverNow:+r.server_now||null
+  };
+}
+function raidAdminHomeStatus(){
+  var el=document.getElementById('adminHomeRaidStatus'); if(!el)return;
+  var d=raidAdminData();
+  el.textContent=d.pool?((d.hpPct!=null?d.hpPct.toFixed(1)+'% HP':'HP —')+' · '+d.status):'—';
+}
+function raidAdminNewPool(d){return Math.max(1,Math.round(d.pool*(1+raidAdminStep*0.05)));}
+/* Admin responses carry config/raid/audit but no pace_actuals (the
+   weekly pace checks feed those separately) — keep the actuals we
+   already have so applying a pool change re-rolls the chart instead
+   of wiping its history. */
+function raidAdminMergeState(data){
+  if(data&&data.pace_actuals==null&&!(data.raid&&data.raid.pace_actuals!=null)
+     &&raidAdminState&&raidAdminState.pace_actuals!=null)
+    data.pace_actuals=raidAdminState.pace_actuals;
+  return data;
+}
+
+/* Pace checks (Alson design): actuals white, estimates gold, 31 Jan
+   target pink. Actuals come from pace_actuals when the backend/cron
+   supplies them ([{at|date,damage}]); remaining columns are the
+   required trajectory from the latest actual (or current state) to
+   0% by 31 Jan 23:59 SGT, re-rolled after every actual. Past checks
+   with no recorded actual show — rather than invented numbers.
+   The chart lives in a collapsed expandable section at the BOTTOM
+   of Raid Boss so the glance page stays glanceable. */
+function raidAdminPaceHTML(d){
+  var DAY=86400000, target=Date.UTC(2027,0,31,15,59,59); /* 31 Jan 23:59 SGT */
+  var checks=[4,11,18,25].map(function(day){return{label:day+' Jan',at:Date.UTC(2027,0,day,1,0,0)};}); /* 09:00 SGT */
+  var raw=(raidAdminState&&raidAdminState.pace_actuals)||((raidAdminState&&raidAdminState.raid&&raidAdminState.raid.pace_actuals))||[];
+  var actuals={};
+  (Array.isArray(raw)?raw:[]).forEach(function(a){
+    var at=a.at!=null?+a.at:(a.date?Date.parse(a.date+'T09:00:00+08:00'):NaN);
+    if(isFinite(at)&&a.damage!=null)actuals[at]={at:at,damage:+a.damage,perDay:a.per_day!=null?+a.per_day:null,vs:a.vs_estimate!=null?+a.vs_estimate:null,kill:a.projected_kill||null};
+  });
+  var now=d.serverNow||Date.now();
+  var pool=d.pool||3800;
+  function fmtDate(ms){return new Date(ms+8*3600000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});}
+  function hp(dmg){return pool?Math.max(0,(pool-dmg)/pool*100):0;}
+  var cols=[],prevActual=null,anchor=null;
+  checks.forEach(function(c){
+    var a=actuals[c.at];
+    if(a){
+      var since=prevActual?prevActual.at:Date.UTC(2026,11,31,16,0,0); /* 1 Jan 00:00 SGT */
+      var base=prevActual?prevActual.damage:0;
+      var per=a.perDay!=null?a.perDay:(a.damage-base)/Math.max(0.001,(c.at-since)/DAY);
+      var vs=a.vs;
+      if(vs==null&&prevActual){
+        var prevReq=(pool-prevActual.damage)/Math.max(0.001,(target-prevActual.at)/DAY);
+        vs=prevReq>0?(per/prevReq-1)*100:null;
+      }
+      /* projected kill always re-rolls from the CURRENT pool, so a
+         pool adjustment moves it immediately (a stored projection
+         would go stale); Vs est. above stays historical. */
+      var kill=per>0?fmtDate(c.at-9*3600000+Math.max(0,pool-a.damage)/per*DAY):'—'; /* date-level: from check-day midnight SGT */
+      cols.push({label:c.label,kind:'actual',hp:hp(a.damage),damage:a.damage,per:per,kill:kill,vs:vs});
+      prevActual={at:c.at,damage:a.damage};anchor=prevActual;
+    }else if(c.at<=now){
+      cols.push({label:c.label,kind:'none',hp:null,damage:null,per:null,kill:'—',vs:null});
+    }else{
+      cols.push({label:c.label,kind:'estimate',at:c.at});
+    }
+  });
+  if(!anchor||now>anchor.at)anchor={at:Math.min(now,target),damage:d.damage};
+  var reqDays=Math.max(0.001,(target-anchor.at)/DAY);
+  var required=Math.max(0,(pool-anchor.damage)/reqDays);
+  cols.forEach(function(c){
+    if(c.kind==='estimate'){
+      c.damage=Math.min(pool,anchor.damage+required*Math.max(0,(c.at-anchor.at)/DAY));
+      c.hp=hp(c.damage);c.per=required;c.kill='31 Jan';c.vs=null;
+    }
+  });
+  cols.push({label:'31 Jan',kind:'target',hp:0,damage:pool,per:required,kill:'31 Jan',vs:null});
+  function cell(c,v){return '<td class="ra-pace-'+c.kind+'">'+v+'</td>';}
+  function num(v,dec){return v==null||!isFinite(v)?'—':(dec?v.toFixed(dec):Math.round(v).toLocaleString());}
+  var head='<tr><th class="ra-pace-lab"></th>'+cols.map(function(c){
+    return '<th class="ra-pace-'+c.kind+'">'+c.label+'<small>'+(c.kind==='none'?'no data':c.kind)+'</small></th>';}).join('')+'</tr>';
+  function row(label,fn){return '<tr><td class="ra-pace-lab">'+label+'</td>'+cols.map(function(c){return cell(c,fn(c));}).join('')+'</tr>';}
+  var due=raidAdminPaceDue(d);
+  return '<details class="ra-pace" id="raidAdminPace"'+(raidAdminPaceOpen?' open':'')+'>'+
+    '<summary><span>Pace checks</span><span class="ra-pace-chev" aria-hidden="true">›</span></summary>'+
+    '<div class="ra-pace-body">'+
+    (due?'<button class="vs-btn admin-reissue-btn" id="raidAdminPaceRecord" type="button" style="margin:2px 0 8px">Record pace check · '+due.label+'</button>':'')+
+    '<div class="ra-pace-legend"><span><i style="background:#fff"></i>actual</span>'+
+    '<span><i style="background:#ffcf6e"></i>estimate</span><span><i style="background:#ff7eb0"></i>target</span></div>'+
+    '<table class="ra-pace-table">'+head+
+    row('HP left',function(c){return c.hp==null?'—':c.hp.toFixed(1)+'%';})+
+    row('Per day',function(c){return num(c.per,1);})+
+    row('Kill',function(c){return escHtml(c.kill||'—');})+
+    row('Vs est.',function(c){return c.vs==null?'—':((c.vs>0?'+':'')+c.vs.toFixed(1)+'%');})+
+    '</table></div></details>';
+}
+/* The pace check that is due now: the latest 4/11/18/25 Jan 09:00 SGT
+   check whose time has passed and which has no recorded actual yet.
+   Before 4 Jan, or once every due check is recorded, none is due and
+   the button does not render. */
+function raidAdminPaceDue(d){
+  var now=(d&&d.serverNow)||Date.now();
+  var raw=(raidAdminState&&raidAdminState.pace_actuals)||((raidAdminState&&raidAdminState.raid&&raidAdminState.raid.pace_actuals))||[];
+  var recorded={};
+  (Array.isArray(raw)?raw:[]).forEach(function(a){
+    if(a&&a.date)recorded[String(a.date)]=true;
+    else if(a&&a.at!=null){
+      var dt=new Date(+a.at+8*3600000);
+      recorded[dt.getUTCFullYear()+'-'+('0'+(dt.getUTCMonth()+1)).slice(-2)+'-'+('0'+dt.getUTCDate()).slice(-2)]=true;
+    }
+  });
+  var due=null;
+  [4,11,18,25].forEach(function(day){
+    var at=Date.UTC(2027,0,day,1,0,0); /* 09:00 SGT */
+    var date='2027-01-'+('0'+day).slice(-2);
+    if(now>=at&&!recorded[date])due={date:date,label:day+' Jan',at:at};
+  });
+  return due;
+}
+function renderRaidAdmin(){
+  var host=document.getElementById('adminSectionRaidboss'); if(!host)return;
+  if(!document.getElementById('raidAdminCss')){
+    var st=document.createElement('style');st.id='raidAdminCss';
+    st.textContent='.ra-hero{text-align:center;padding:6px 0 2px}.ra-hp{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:3rem;line-height:1;color:#ff2e7e}.ra-sub{font-weight:800;color:var(--muted);font-size:.85rem;margin-top:4px;text-transform:capitalize}.ra-bar{height:12px;border-radius:999px;background:var(--panel-edge);overflow:hidden;margin:12px 2px 6px}.ra-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#ff2e7e,#ff7eb0);transition:width .25s}.ra-line{text-align:center;font-weight:800;color:var(--muted);font-size:.85rem}.ra-card{border:1.5px solid var(--panel-edge);border-radius:16px;padding:14px;margin-top:14px}.ra-card h3{margin:0 0 2px;font-family:"Baloo 2",sans-serif;font-size:1.05rem}.ra-preview{text-align:center;font-weight:800;margin:8px 0 2px}.ra-preview b{color:#ff2e7e}.ra-scale{display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:var(--muted);padding:0 2px}.ra-last{font-size:.78rem;color:var(--muted);font-weight:700;text-align:center;margin-top:10px}.ra-pace{margin-top:14px;border:1.5px solid var(--panel-edge);border-radius:16px;overflow:hidden}.ra-pace summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:13px 14px;font-family:\"Baloo 2\",sans-serif;font-weight:800;font-size:1.05rem}.ra-pace summary::-webkit-details-marker{display:none}.ra-pace-chev{font-size:1.3rem;line-height:1;color:var(--muted);transition:transform .2s}.ra-pace[open ] .ra-pace-chev{transform:rotate(90deg)}.ra-pace-body{background:#241228;color:#fff;padding:10px 8px 8px}.ra-pace-legend{display:flex;justify-content:flex-end;gap:10px;font-size:.66rem;font-weight:800;margin:0 2px 6px}.ra-pace-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:3px}.ra-pace-table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}.ra-pace-table th,.ra-pace-table td{text-align:center;padding:5px 1px;border-radius:8px;font-size:.78rem;font-weight:800;white-space:nowrap}.ra-pace-table th{font-size:.76rem;line-height:1.15}.ra-pace-table th small{display:block;font-size:.58rem;font-weight:800}.ra-pace-table td.ra-pace-lab,.ra-pace-table th.ra-pace-lab{text-align:left;font-size:.68rem;color:#cdb8d8;background:#2e1a38;padding-left:7px;width:19%}.ra-pace-actual{background:#3a2a4a;color:#fff}.ra-pace-estimate{background:#3d2c1c;color:#ffcf6e}.ra-pace-target{background:#4a1e33;color:#ff9ec0}.ra-pace-none{background:#2e1a38;color:#8d7a9e}';
+    document.head.appendChild(st);
+  }
+  var d=raidAdminData();
+  var noteEl=document.getElementById('raidAdminNote');
+  var note=noteEl?noteEl.value:'';
+  var newPool=raidAdminNewPool(d);
+  var newPct=newPool?Math.max(0,(newPool-d.damage)/newPool*100):0;
+  var stepPct=raidAdminStep*5;
+  var last=raidAdminAudit.length?raidAdminAudit[raidAdminAudit.length-1]:null;
+  host.innerHTML=
+    '<div class="ra-hero"><div class="ra-hp">'+(d.hpPct!=null?d.hpPct.toFixed(1)+'%':'—')+'</div>'+
+    '<div class="ra-sub">HP left · '+escHtml(d.status)+'</div>'+
+    '<div class="ra-bar"><div class="ra-fill" style="width:'+(d.hpPct!=null?Math.max(0,Math.min(100,d.hpPct)):0)+'%"></div></div>'+
+    '<div class="ra-line">'+d.damage.toLocaleString()+' damage · '+d.participants+' fighters · pool '+d.pool.toLocaleString()+'</div></div>'+
+    '<div class="ra-card"><h3>Adjust HP pool</h3>'+
+    '<div class="bc-row"><span class="bc-label">Pool</span>'+
+    '<input type="range" class="bc-slider" id="raidAdminStep" min="-10" max="10" step="1" value="'+raidAdminStep+'" aria-label="HP pool adjustment, each tick 5 percent">'+
+    '<span class="bc-val" id="raidAdminStepVal">'+(stepPct>0?'+':'')+stepPct+'%</span></div>'+
+    '<div class="ra-scale"><span>−50%</span><span>0</span><span>+50%</span></div>'+
+    '<p class="ra-preview" id="raidAdminPreview"></p>'+
+    '<div class="admin-add-row" style="margin-top:10px"><input id="raidAdminNote" type="text" maxlength="200" placeholder="Why? e.g. pace too slow" value="'+escHtml(note)+'" aria-label="Audit note"></div>'+
+    (raidAdminConfirm
+      ? '<p class="admin-status" style="text-align:center"><b>Confirm:</b> pool '+d.pool.toLocaleString()+' → '+newPool.toLocaleString()+' · HP '+(d.hpPct!=null?d.hpPct.toFixed(1):'—')+'% → '+newPct.toFixed(1)+'%'+
+        (newPool<=d.damage?'<br><b>This kills Teto immediately.</b>':'')+'</p>'+
+        '<div class="admin-maint-acts"><button class="vs-btn" id="raidAdminConfirmBtn" type="button">Confirm</button>'+
+        '<button class="vs-btn" id="raidAdminCancelBtn" type="button">Cancel</button></div>'
+      : '<button class="vs-btn admin-reissue-btn" id="raidAdminApplyBtn" type="button"'+(raidAdminStep===0?' disabled':'')+'>Apply '+(stepPct>0?'+':'')+stepPct+'%…</button>')+
+    '<p class="admin-status" id="raidAdminMsg" role="status" style="text-align:center">'+escHtml(raidAdminMsg)+'</p></div>'+
+    (last?'<p class="ra-last">Last: '+escHtml(String(last.note||''))+' · pool '+Number(last.old_pool).toLocaleString()+' → '+Number(last.new_pool).toLocaleString()+'</p>':'')+
+    raidAdminPaceHTML(d);
+  function syncPreview(){
+    var v=raidAdminNewPool(d), pct=Math.max(0,(v-d.damage)/v*100);
+    var prev=document.getElementById('raidAdminPreview');
+    if(prev)prev.innerHTML=raidAdminStep===0?'No change':('Pool '+d.pool.toLocaleString()+' → <b>'+v.toLocaleString()+'</b> · HP '+(d.hpPct!=null?d.hpPct.toFixed(1):'—')+'% → <b>'+pct.toFixed(1)+'%</b>'+(v<=d.damage?' · <b>kills Teto</b>':''));
+    var val=document.getElementById('raidAdminStepVal');
+    if(val)val.textContent=(raidAdminStep*5>0?'+':'')+(raidAdminStep*5)+'%';
+  }
+  syncPreview();
+  var slider=document.getElementById('raidAdminStep');
+  if(slider)slider.addEventListener('input',function(){
+    raidAdminStep=Math.max(-10,Math.min(10,Math.round(+slider.value)||0));
+    raidAdminMsg='';
+    if(raidAdminConfirm){raidAdminConfirm=false;renderRaidAdmin();return;}
+    syncPreview();
+    var apply=document.getElementById('raidAdminApplyBtn');
+    if(apply){apply.disabled=raidAdminStep===0;apply.textContent='Apply '+(raidAdminStep*5>0?'+':'')+(raidAdminStep*5)+'%…';}
+  });
+  var apply=document.getElementById('raidAdminApplyBtn');
+  if(apply)apply.addEventListener('click',function(){
+    var n=document.getElementById('raidAdminNote').value.trim();
+    if(raidAdminStep===0){raidAdminMsg='Move the slider first.';renderRaidAdmin();return;}
+    if(!n){raidAdminMsg='An audit note is required.';renderRaidAdmin();
+      var ne=document.getElementById('raidAdminNote');if(ne)ne.focus();return;}
+    raidAdminMsg='';raidAdminConfirm=true;renderRaidAdmin();
+  });
+  var cancel=document.getElementById('raidAdminCancelBtn');
+  if(cancel)cancel.addEventListener('click',function(){raidAdminConfirm=false;renderRaidAdmin();});
+  var confirmBtn=document.getElementById('raidAdminConfirmBtn');
+  if(confirmBtn)confirmBtn.addEventListener('click',function(){
+    var v=raidAdminNewPool(d);
+    var n=document.getElementById('raidAdminNote').value.trim();
+    confirmBtn.disabled=true;confirmBtn.textContent='Applying…';
+    raidFetch('/admin/raid',{method:'POST',body:{pool:v,note:n}}).then(function(res){
+      raidAdminConfirm=false;
+      if(res.ok&&res.data){
+        raidAdminState=raidAdminMergeState(res.data);raidAdminAudit=res.data.audit||raidAdminAudit;raidAdminStep=0;
+        if(res.data.raid)applyRaidState(res.data.raid,false);
+        raidAdminMsg='Pool set to '+v.toLocaleString()+' HP.';
+      }else{
+        raidAdminMsg=(res.http===403?'Owner only — server refused.':
+          'Could not apply'+(res.data&&res.data.error?': '+res.data.error:'.'));
+      }
+      renderRaidAdmin();raidAdminHomeStatus();
+    });
+  });
+  var paceBtn=document.getElementById('raidAdminPaceRecord');
+  if(paceBtn)paceBtn.addEventListener('click',function(){
+    var due=raidAdminPaceDue(d);
+    if(!due){renderRaidAdmin();return;}
+    paceBtn.disabled=true;paceBtn.textContent='Recording…';
+    raidFetch('/admin/raid',{method:'POST',
+      body:{record_pace_actual:true,pace_date:due.date}}).then(function(res){
+      if(res.ok&&res.data){
+        raidAdminState=raidAdminMergeState(res.data);
+        raidAdminAudit=res.data.audit||raidAdminAudit;
+        if(res.data.raid)applyRaidState(res.data.raid,false);
+        raidAdminPaceOpen=true; /* chart updates in place, stays expanded */
+        raidAdminMsg='Pace check recorded · '+due.label+'.';
+      }else{
+        raidAdminMsg=(res.http===403?'Owner only — server refused.':
+          'Could not record pace check'+(res.data&&res.data.error?': '+res.data.error:'.'));
+      }
+      renderRaidAdmin();raidAdminHomeStatus();
+    });
+  });
+  var paceEl=document.getElementById('raidAdminPace');
+  if(paceEl)paceEl.addEventListener('toggle',function(){raidAdminPaceOpen=paceEl.open;});
+  raidAdminHomeStatus();
+}
+function loadRaidAdmin(){
+  renderRaidAdmin();
+  return raidFetch('/admin/raid',{}).then(function(res){
+    if(res.ok&&res.data){raidAdminState=raidAdminMergeState(res.data);raidAdminAudit=res.data.audit||[];
+      if(res.data.raid)applyRaidState(res.data.raid,false);raidAdminMsg='';}
+    else if(res.http===403)raidAdminMsg='Owner only — server refused this device.';
+    else if(!raidAdminState)raidAdminMsg='Showing last known raid state — server unreachable.';
+    renderRaidAdmin();
+    return res;
+  });
+}
+function showRaidAdminSection(){
+  var home=document.getElementById('adminHome');if(home)home.hidden=true;
+  document.querySelectorAll('.admin-section').forEach(function(el){el.hidden=el.id!=='adminSectionRaidboss';});
+  var back=document.getElementById('adminBack');if(back)back.hidden=false;
+  var title=document.getElementById('adminTitle');if(title)title.textContent='Raid Boss';
+  loadRaidAdmin();
+}
+(function initRaidAdmin(){
+  var home=document.getElementById('adminHome');
+  var panel=document.getElementById('adminPanel');
+  if(!home||!panel||document.getElementById('adminSectionRaidboss'))return;
+  var group=document.createElement('div');group.className='admin-home-group';
+  group.innerHTML='<button class="admin-home-row" type="button" id="adminHomeRaidRow">'+
+    '<span class="ahr-label">Raid Boss</span><span class="ahr-status" id="adminHomeRaidStatus">—</span>'+
+    '<span class="ahr-chev" aria-hidden="true">›</span></button>';
+  home.appendChild(group);
+  var sec=document.createElement('div');
+  sec.className='admin-section';sec.id='adminSectionRaidboss';sec.hidden=true;
+  panel.querySelector('.admin-body').appendChild(sec);
+  document.getElementById('adminHomeRaidRow').addEventListener('click',showRaidAdminSection);
+  /* base back/home navigation hides known sections; hide ours too */
+  var back=document.getElementById('adminBack');
+  if(back)back.addEventListener('click',function(){sec.hidden=true;});
+  home.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('[data-admin-section]'))sec.hidden=true;
+  });
+  raidAdminHomeStatus();
+})();
+})();
 </script>
   </body>
 </html>
