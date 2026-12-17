@@ -2200,6 +2200,8 @@
       .wd-card.locked{ cursor:default; }
       .wd-card.locked:active{ transform:none; }
       .wd-card.locked .wd-preview{ opacity:.5; filter:grayscale(.45); }
+      .wd-preview.raid-hidden{ background:linear-gradient(160deg,#17121c,#050407) !important; color:#6f6478; font-family:"Baloo 2",sans-serif; font-size:2rem; font-weight:900; letter-spacing:.08em; box-shadow:inset 0 0 24px rgba(0,0,0,.9); }
+      .wd-card.locked .wd-preview.raid-hidden{ opacity:1; filter:none; }
       .wd-preview{
         height:64px; display:flex; align-items:center; justify-content:center;
         border-radius:10px; overflow:hidden; background:var(--panel);
@@ -12135,9 +12137,9 @@ var PAD_CATALOG = [
      until the server grants the bundle */
   { id:"pad-teto", name:"Teto", raid:true, label:"Defeat Teto in the January raid",
     unlock:unlockCond("raidReward", 1, "Defeat Teto in the January raid"),
-    deck:"linear-gradient(160deg,#2b0f1e,#4a1230)", deckLight:"linear-gradient(160deg,#ffe3ec,#ffc2d4)",
-    pattern:"radial-gradient(circle at 8px 8px,rgba(255,92,138,.55) 3px,transparent 3.8px),radial-gradient(circle at 21px 21px,rgba(255,224,130,.5) 2.6px,transparent 3.4px)",
-    patternSize:"26px 26px",
+    deck:"linear-gradient(160deg,#12040d,#2b0f1e)", deckLight:"linear-gradient(160deg,#3d0a24,#5c1036)",
+    pattern:"repeating-linear-gradient(115deg,rgba(255,46,126,.5) 0 3px,transparent 3px 14px),repeating-linear-gradient(65deg,rgba(255,224,130,.28) 0 2px,transparent 2px 20px)",
+    patternSize:"auto",
     border:"#ff2e7e", borderLight:"#d81b60", shadow:"0 0 18px rgba(255,46,126,.5)", shadowLight:"0 0 14px rgba(216,27,96,.45)",
     dpad:"#3d0a24", dpadEdge:"#ff8fab" }
 ];
@@ -14516,11 +14518,29 @@ function wdLane(body, label, key){
 }
 /* what a locked lane card says when tapped — the same words the
    old grid lock note carried, as one hint line */
+/* Spoiler guard (1.7.1 emergency): raid rewards stay shadow/???
+   in every Style/Me surface until the raid begins 1 Jan 2027 SGT
+   (or the bundle is granted) — no name, preview or unlock hint. */
+function raidRewardHidden(item){
+  return !!(item && item.raid && !isUnlocked(item.id) &&
+    Date.now() < Date.UTC(2027, 0, 1) - 8 * 3600e3);
+}
+function raidHiddenPreview(pv){
+  pv.classList.add("raid-hidden");
+  pv.innerHTML = "";
+  pv.removeAttribute("style");
+  var q = document.createElement("span");
+  q.textContent = "???";
+  q.setAttribute("aria-hidden", "true");
+  pv.appendChild(q);
+  return pv;
+}
 function wdLockHint(item){
+  if (raidRewardHidden(item)) return "🔒 ???";
   if (item.cny && !cnyContentOpen()) return "🔒 " + item.name + " — available 1 Feb 2027";
   if (item.xmas && !xmasSeasonOpen()) return "🔒 " + item.name + " — available in December";
   if (item.boss) return "🔒 " + item.name + " — " + item.label;
-  if (item.raid) return "🔒 " + item.name + " — " + (item.label || "Defeat Teto in the January raid");
+  if (item.raid) return "🔒 ???"; /* never reveal how raid rewards unlock */
   var cond = condOf(item);
   var have = Math.min(statVal(cond.stat), cond.need);
   return "🔒 " + item.name + " — " + cond.label + " (" +
@@ -14535,7 +14555,7 @@ function wdLockedLane(card, item){
   badge.textContent = "🔒";
   badge.setAttribute("aria-hidden", "true");
   card.appendChild(badge);
-  card.setAttribute("aria-label", item.name + " — locked");
+  card.setAttribute("aria-label", (raidRewardHidden(item) ? "???" : item.name) + " — locked");
   wdWire(card, function(){
     wdSetHint = wdLockHint(item);
     renderWardrobe();
@@ -14788,6 +14808,7 @@ function meCardSub(card, text){
 function closestTitle(){
   var best = null, bestFrac = -1;
   TITLES.forEach(function(t){
+    if (t.id === "tetorizz" && typeof raidRewardHidden === "function" && raidRewardHidden({ id:"tetorizz", raid:true })) return;
     if (titleEarned(t)) return;
     var frac = t.need > 0 ? Math.min(statVal(t.stat), t.need) / t.need : 0;
     if (frac > bestFrac){ bestFrac = frac; best = t; }
@@ -15078,10 +15099,10 @@ function renderWdBackgrounds(lane){
     var unlocked = isUnlocked(it.id);
     if (styleSel.bg === it.id){ card.classList.add("selected"); wdTagEl(card); }
     var pv = document.createElement("div"); pv.className = "wd-preview wd-bgprev";
-    pv.innerHTML = BG_SVGS[it.id] || BOSS_BG_PREVIEWS[it.id] || "";
-    paintBgPreview(pv, it.id);
+    if (raidRewardHidden(it)) raidHiddenPreview(pv);
+    else { pv.innerHTML = BG_SVGS[it.id] || BOSS_BG_PREVIEWS[it.id] || ""; paintBgPreview(pv, it.id); }
     card.appendChild(pv);
-    card.appendChild(wdNameEl(it.name));
+    card.appendChild(wdNameEl(raidRewardHidden(it) ? "???" : it.name));
     if (unlocked) wdWire(card, function(){ equipBg(it.id); });
     else wdLockedLane(card, it);
     lane.appendChild(card);
@@ -15201,16 +15222,20 @@ function renderWdProfileFrames(lane){
   /* Twin Drills (Teto raid reward): permanent home in this lane,
      locked until the server grants the bundle */
   var td = wdCardEl();
-  td.setAttribute("aria-label", "Twin Drills" + (isUnlocked("twin-drills") ? "" : " — locked"));
-  if (styleSel.profileFrame === "twin-drills"){ td.classList.add("selected"); wdTagEl(td); }
+  var tdHidden = raidRewardHidden({ id:"twin-drills", raid:true });
+  td.setAttribute("aria-label", tdHidden ? "??? — locked" : "Twin Drills" + (isUnlocked("twin-drills") ? "" : " — locked"));
+  if (styleSel.profileFrame === "twin-drills" && !tdHidden){ td.classList.add("selected"); wdTagEl(td); }
   var tdPv = document.createElement("div"); tdPv.className = "wd-preview";
-  var tdCirc = document.createElement("div"); tdCirc.className = "wd-pframe-preview";
-  tdCirc.appendChild(makeTwinDrillsOverlay());
-  tdPv.appendChild(tdCirc);
+  if (tdHidden) raidHiddenPreview(tdPv);
+  else {
+    var tdCirc = document.createElement("div"); tdCirc.className = "wd-pframe-preview";
+    tdCirc.appendChild(makeTwinDrillsOverlay());
+    tdPv.appendChild(tdCirc);
+  }
   td.appendChild(tdPv);
-  td.appendChild(wdNameEl("Twin Drills"));
+  td.appendChild(wdNameEl(tdHidden ? "???" : "Twin Drills"));
   if (isUnlocked("twin-drills")) wdWire(td, function(){ equipProfileFrame("twin-drills"); });
-  else wdLockedLane(td, { name:"Twin Drills", raid:true, label:"Defeat Teto in the January raid" });
+  else wdLockedLane(td, { id:"twin-drills", name:"Twin Drills", raid:true });
   lane.appendChild(td);
 }
 function pickBannerPreset(kind, presetId){
@@ -15245,9 +15270,13 @@ function renderWdPads(lane){
   PAD_CATALOG.forEach(function(pad){
     var card = wdCardEl();
     var unlocked = pad.id === "default" || isUnlocked(pad.id);
-    if (styleSel.pad === pad.id){ card.classList.add("selected"); wdTagEl(card); }
-    card.appendChild(padThumbEl(pad));
-    card.appendChild(wdNameEl(pad.name));
+    var padHidden = raidRewardHidden(pad);
+    if (styleSel.pad === pad.id && !padHidden){ card.classList.add("selected"); wdTagEl(card); }
+    if (padHidden){
+      var hpv = document.createElement("div"); hpv.className = "wd-preview";
+      card.appendChild(raidHiddenPreview(hpv));
+    } else card.appendChild(padThumbEl(pad));
+    card.appendChild(wdNameEl(padHidden ? "???" : pad.name));
     if (unlocked) wdWire(card, function(){ equipPad(pad.id); });
     else wdLockedLane(card, pad);
     lane.appendChild(card);
@@ -15466,29 +15495,33 @@ function renderTitlePicker(body){
 function titleRowEl(t){
   var row = document.createElement("div");
   var id = t ? t.id : "";
+  var hidden = !!(t && t.id === "tetorizz" && raidRewardHidden({ id:"tetorizz", raid:true }));
   var earned = !t || titleEarned(t);
   var worn = styleSel.title === id;
   row.className = "title-row" + (worn ? " selected" : "") + (!earned ? " locked" : "");
   row.setAttribute("role", "button");
   row.tabIndex = 0;
-  row.setAttribute("aria-label", t ? t.name + (earned ? "" : " — locked: " + t.desc) : "No title");
+  row.setAttribute("aria-label", hidden ? "??? — locked" : t ? t.name + (earned ? "" : " — locked: " + t.desc) : "No title");
   var main = document.createElement("div");
   main.className = "title-main";
   var nm = document.createElement("div");
   nm.className = "title-name";
-  nm.textContent = t ? t.emoji + " " + t.name : "None";
+  nm.textContent = hidden ? "???" : t ? t.emoji + " " + t.name : "None";
   main.appendChild(nm);
   var ds = document.createElement("div");
   ds.className = "title-desc";
-  ds.textContent = t ? t.desc : "No line under your name";
+  ds.textContent = hidden ? "???" : t ? t.desc : "No line under your name";
   main.appendChild(ds);
   row.appendChild(main);
   var side = document.createElement("div");
   side.className = "title-side";
   if (worn) side.textContent = "✓ Wearing";
   else if (!earned){
-    var have = Math.min(statVal(t.stat), t.need);
-    side.textContent = "🔒 " + fmtStatVal(t.stat, have) + " / " + fmtStatVal(t.stat, t.need);
+    if (hidden) side.textContent = "🔒";
+    else {
+      var have = Math.min(statVal(t.stat), t.need);
+      side.textContent = "🔒 " + fmtStatVal(t.stat, have) + " / " + fmtStatVal(t.stat, t.need);
+    }
   }
   row.appendChild(side);
   if (earned) wdWire(row, function(){ equipTitle(id); });
@@ -24142,13 +24175,16 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.7.0";
+var APP_VERSION = "1.7.1";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.7.1", notes:[
+    "Bug fixes."
+  ] },
   { version:"1.7.0", notes:[
     "Something major is coming.",
     "Bug fixes."
@@ -24619,7 +24655,7 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
-  { date: "17 Dec 2026", versions: ["1.7.0","1.6.0"], notes: [
+  { date: "17 Dec 2026", versions: ["1.7.1","1.7.0","1.6.0"], notes: [
     "Something major is coming.",
     "Link a second phone to your name — same progress, both devices.",
     "Control Type in Settings: Physical, On-Screen or Tap.",

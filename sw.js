@@ -18,7 +18,7 @@
    seeking) are never cached as 206s: a cached full file is sliced
    into a proper 206, otherwise the Range goes straight to the
    network untouched. */
-var CACHE = "tetoris-1.7.0";
+var CACHE = "tetoris-1.7.1";
 var RAID_CACHE = "tetoris-raid-2027-01-v1";
 var RAID_EVICT_MS = Date.UTC(2027, 1, 7, 16, 0, 0); /* 8 Feb 2027 00:00 SGT */
 var RAID_ASSETS = /\/assets\/raid\/(tetoris-96k\.m4a|raid-trailer\.mp4|raid-trailer-poster\.jpg|teto-boss-sprite\.png|teto-boss-front\.png)$/;
