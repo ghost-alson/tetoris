@@ -18,10 +18,20 @@
    seeking) are never cached as 206s: a cached full file is sliced
    into a proper 206, otherwise the Range goes straight to the
    network untouched. */
-var CACHE = "tetoris-1.7.1";
+var CACHE = "tetoris-1.8.0";
 var RAID_CACHE = "tetoris-raid-2027-01-v1";
 var RAID_EVICT_MS = Date.UTC(2027, 1, 7, 16, 0, 0); /* 8 Feb 2027 00:00 SGT */
 var RAID_ASSETS = /\/assets\/raid\/(tetoris-96k\.m4a|raid-trailer\.mp4|raid-trailer-poster\.jpg|teto-boss-sprite\.png|teto-boss-front\.png)$/;
+var STRANGE_CACHE = "tetoris-strange-2027-03-v1";
+var STRANGE_EVICT_MS = Date.UTC(2027, 3, 7, 16, 0, 0); /* 8 Apr 2027 00:00 SGT */
+var STRANGE_ASSETS = /\/assets\/raid\/(strange-trailer\.mp4|strange-trailer-poster\.jpg|r2-theme-96k\.m4a|strange-banner\.png)$/;
+/* March raid reward background (light/dark, neutral filenames):
+   NEVER precached and never fetched before the bundle is granted
+   and worn — but permanent once earned, so its lazy cache is
+   never evicted (unlike the trailer/raid media above). */
+var REWARD_CACHE = "tetoris-rewards-v1";
+var REWARD_ASSETS = /\/assets\/raid\/(r2-bg-light\.jpg|r2-bg-dark\.jpg)$/;
+function strangeExpired(){ return Date.now() >= STRANGE_EVICT_MS; }
 var SHELL = [
   "./",
   "index.html",
@@ -40,6 +50,8 @@ self.addEventListener("activate", function(e){
     return Promise.all(keys.filter(function(k){
       if (k === CACHE) return false;
       if (k === RAID_CACHE && !raidExpired()) return false; /* raid media survives app updates through Jan */
+      if (k === STRANGE_CACHE && !strangeExpired()) return false;
+      if (k === REWARD_CACHE) return false; /* earned reward art is permanent */
       return true;
     }).map(function(k){ return caches.delete(k); }));
   }).then(function(){ return self.clients.claim(); }));
@@ -80,10 +92,12 @@ self.addEventListener("fetch", function(e){
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; /* stores + fonts stay network-only */
-  var isRaid = RAID_ASSETS.test(url.pathname);
-  if (isRaid && raidExpired()){
-    /* past the raid: drop the raid cache, serve from network */
-    e.waitUntil(caches.delete(RAID_CACHE));
+  var isReward = REWARD_ASSETS.test(url.pathname);
+  var isStrange = STRANGE_ASSETS.test(url.pathname);
+  var isRaid = RAID_ASSETS.test(url.pathname) || isStrange || isReward;
+  var raidCacheName = isReward ? REWARD_CACHE : isStrange ? STRANGE_CACHE : RAID_CACHE;
+  if ((isStrange && strangeExpired()) || (!isStrange && !isReward && isRaid && raidExpired())){
+    e.waitUntil(caches.delete(raidCacheName));
     return;
   }
   var range = e.request.headers.get("Range");
@@ -101,12 +115,12 @@ self.addEventListener("fetch", function(e){
   if (isRaid){
     /* lazy cache-first: nothing here is fetched until the game
        first asks for it (trailer tap / raid panel). */
-    e.respondWith(caches.open(RAID_CACHE).then(function(c){
+    e.respondWith(caches.open(raidCacheName).then(function(c){
       return c.match(e.request, { ignoreSearch: true }).then(function(hit){
         if (hit) return range ? rangeResponse(hit, range).then(function(r){ return r || hit; }) : hit;
         if (range) return fetch(e.request); /* stream/seek from network; never store a 206 */
         return fetch(e.request).then(function(res){
-          cacheFull(RAID_CACHE, e.request, res);
+          cacheFull(raidCacheName, e.request, res);
           return res;
         });
       });

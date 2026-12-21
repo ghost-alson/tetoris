@@ -33,8 +33,12 @@
          mid-game — a selection gesture steals the pointer stream, so a
          held direction's release is never seen and its auto-repeat runs
          on by itself. The champion-name input stays editable/selectable. */
-      .app{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
-      .app input{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+      /* shell-wide (2026-12-19, production feedback): panels, toasts
+         and popups live OUTSIDE .app, so the lock sits on html/body —
+         no text selection or long-press callout anywhere on iOS or
+         Android. Real text fields stay editable/selectable. */
+      html,body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+      input,textarea{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
       ::selection{ background:transparent; }
       :root{
         --bg:#fff6ec; --bg-soft:#ffeef3; --panel:#ffffff; --panel-edge:#f3ddd2;
@@ -58,12 +62,16 @@
         }
       }
       html,body{ margin:0; padding:0; overflow-x:clip; }
-      /* zoom lock (1.2.2): an accidental double-tap/pinch on panels,
-         rails or background used to zoom the page, and once zoomed the
-         touch-action:none game surface ate every pinch-out, so only a
-         refresh recovered. manipulation kills double-tap zoom shell-
-         wide; scroll areas keep pan-y so panels still scroll. */
-      body{ touch-action:manipulation; }
+      /* zoom lock (1.2.2, hardened 2026-12-19): an accidental
+         double-tap/pinch on panels, rails or background used to zoom
+         the page, and once zoomed the touch-action:none game surface
+         ate every pinch-out, so only a refresh recovered. pan-x pan-y
+         is manipulation WITHOUT pinch-zoom — manipulation itself
+         still allows Android pinch-zoom, this excludes it shell-wide
+         and kills double-tap zoom; scroll areas keep pan-y so panels
+         still scroll, and crop stages keep touch-action:none so
+         in-app pinch-to-crop (pointer events) is unaffected. */
+      body{ touch-action:pan-x pan-y; }
       .wd-body,.uw-body,.transfer-body,.bc-body,.cr-body,.cl-body,.admin-body,.lb-list,.banner-panel{ touch-action:pan-y; }
       /* stop mobile Chrome's font boosting: on large phones with a
          bigger system font size it silently inflates text inside
@@ -216,7 +224,7 @@
         border:3px solid var(--accent-deep); background:var(--panel); color:var(--ink);
         box-shadow:var(--shadow); padding:0; margin-bottom:2px;
         display:flex; align-items:center; justify-content:center;
-        font-size:1.95rem; line-height:1; touch-action:manipulation;
+        font-size:1.95rem; line-height:1; touch-action:pan-x pan-y;
       }
       .profile-avatar-btn:active{ transform:scale(.93); }
       .profile-avatar-btn.is-empty{ border-color:var(--panel-edge); border-style:dashed; }
@@ -592,7 +600,7 @@
         border:0; border-radius:999px; padding:9px 4px; cursor:pointer;
         background:transparent; color:var(--muted);
         font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.82rem;
-        line-height:1; white-space:nowrap; touch-action:manipulation;
+        line-height:1; white-space:nowrap; touch-action:pan-x pan-y;
       }
       .control-type-seg button.selected{
         background:var(--accent); color:var(--on-accent);
@@ -1162,6 +1170,15 @@
       /* Wearing tag top-right like every other item; z-index above
          the crown frame overlay (z-index:3) so it is never covered */
       .wd-lane-pframe .wd-tag{ top:6px; right:6px; z-index:5; }
+      /* Spell Ring profile frame: outer rune ring turns one way,
+         inner ring counter-turns — transform only, very slow */
+      .spell-ring-outer{ transform-origin:50px 50px; animation:spellRingSpin 70s linear infinite; }
+      .spell-ring-inner{ transform-origin:50px 50px; animation:spellRingSpinRev 50s linear infinite; }
+      @keyframes spellRingSpin{ to{ transform:rotate(360deg); } }
+      @keyframes spellRingSpinRev{ to{ transform:rotate(-360deg); } }
+      @media (prefers-reduced-motion: reduce){
+        .spell-ring-outer, .spell-ring-inner{ animation:none; }
+      }
 
       /* ---------- seasonal decorations ----------
          A festive layer that sits ON TOP of the player's own look —
@@ -5146,6 +5163,7 @@ var PIECES = {
   L15: { color:"#ff2e7e", dark:"#8f0f3d", shape:[[1]] }, /* Teto raid lyric */
   D: { color:"#d90452", dark:"#5c0a2e", shape:[[1]] }, /* Teto raid drill */
   G: { color:"#2a2430", dark:"#0d0a12", shape:[[1]] }, /* Teto raid garbage rubble */
+  TS: { color:"#22c55e", dark:"#052e16", shape:[[1]] }, /* Strange finale Time Stone jewel — faceted, never acid */
   /* duel spin wheel pieces — never dealt to the player through the
      7-bag (they are not in TYPES); the Explosive Expert's 2x2 bomb
      and Mini Me's 1x1 block are summoned as the next piece instead */
@@ -8287,7 +8305,8 @@ var BOSSES = {
   mammoth:   { maxHp:120, hardHp:130 },
   nian:      { maxHp:80, hardHp:90, cny:true },
   dragon:    { maxHp:120, hardHp:120, cny:true },
-  teto:      { maxHp:100, hardHp:100 } /* Teto raid: shared HP lives on the server (pool 3800); this 100 is only the local boss bar, pinned full — damage is tallied by the raid module */
+  teto:      { maxHp:100, hardHp:100 },
+  strange:   { maxHp:100, hardHp:100 } /* Strange raid: shared HP server-side, local bar pinned */ /* Teto raid: shared HP lives on the server (pool 3800); this 100 is only the local boss bar, pinned full — damage is tallied by the raid module */
 };
 var BOSS_MAX_HP = 90;         /* the spaceship's total — the default */
 /* ---- Boss Hard Mode (v1.5) ----
@@ -9482,7 +9501,7 @@ var WHEEL_MODIFIERS = [
     how:"Automatic — the first time you top out, the top rows are wiped and you keep playing. Once per run; the fatal lock's points don't count, and the wiped rows score nothing." },
   { id:"bomb", name:"Explosive Expert", icon:"\ud83d\udca3", kind:"button", values:[1,1,1,2,3],
     desc:"A little 2×2 bomb that clears a hole wherever it lands.",
-    how:"Tap the gold \u26a1 button — your next piece is a 2×2 bomb. When it locks it clears a 6×6 area — 4×4 for ranks 1–2. The blast scores nothing." },
+    how:"Tap the gold \u26a1 button — your next piece is a 2×2 bomb. When it locks it blasts a 6×6 square around it — 8×8 for ranks 3–5 — and the blocks above fall into the hole. The blast scores nothing." },
   { id:"llama", name:"Lucky Llama", icon:"\ud83e\udd99", kind:"button", values:[0,1,2,3,4],
     desc:"A friendly llama delivers a sparkling marble I piece straight into your Hold.",
     how:"Tap the gold \u26a1 button to put an I piece in your Hold (it replaces whatever is there). Swap it in with Hold as usual. Does nothing if Hold already has an I piece." },
@@ -9594,6 +9613,7 @@ function wheelShownFor(w){
 var duelMod = null;        /* {mod, idx, value} for this run */
 var modUsesLeft = 0;       /* remaining button uses this run */
 var modNextBomb = false;   /* the next piece to spawn is a 2x2 bomb */
+var blastFx = [];          /* {x, y, blast, ms} — the bomb detonation flash, drawn briefly */
 var modNextMini = false;   /* the next piece to spawn is a 1x1 block */
 var modTetrisScore = 0;    /* points this run earned from Tetris clears (Tetris Titan) */
 var lockScoreBefore = 0;   /* score just before the current lock (Emergency Escape voids it) */
@@ -9691,33 +9711,64 @@ function doUndo(){
   flash("\u23ea Undone!");
   return true;
 }
-/* ---------- Explosive Expert — the 6x6 blast ----------
-   The bomb is a 2x2 piece; on lock it clears the 6x6 square around
-   it (two cells of padding on every side), clamped to the board.
-   The blast scores nothing and never completes a line — it only
-   removes blocks — so no line-clear check follows it. */
-/* the bomb's blast scales with the player's rank too — the top
-   two ranks get a smaller 4×4 blast for their single bomb, ranks
-   3–5 keep the full 6×6 */
-function duelBombBlast(){
-  return (duelMod && duelMod.idx <= 1) ? 4 : 6;
+/* ---------- Explosive Expert — the all-direction blast ----------
+   The bomb is a 2x2 piece centred in a square blast footprint.
+   Alson confirmed the TOTAL footprint on 2026-12-20: ranks 1–2
+   blast 6x6 (2 cells beyond the bomb below, above and to both
+   sides), while ranks 3–5 blast 8x8 (3 cells beyond it in every
+   direction), clamped to the board. The blast scores nothing. */
+function duelBombSize(){
+  return (duelMod && duelMod.idx <= 1) ? 6 : 8;
 }
-function bombBlastCells(bx, by, blast){
-  blast = blast || 6;
-  var ext = blast / 2 - 1; /* 6x6 reaches 2 past the 2x2 piece, 4x4 reaches 1 past it */
+function bombBlastCells(bx, by, size){
+  if (size == null) size = 8;
+  var reach = (size - 2) / 2;
   var cells = [];
-  for (var y = Math.max(0, by - ext); y <= Math.min(TOTAL - 1, by + 1 + ext); y++)
-    for (var x = Math.max(0, bx - ext); x <= Math.min(COLS - 1, bx + 1 + ext); x++)
+  for (var y = Math.max(0, by - reach); y <= Math.min(TOTAL - 1, by + 1 + reach); y++)
+    for (var x = Math.max(0, bx - reach); x <= Math.min(COLS - 1, bx + 1 + reach); x++)
       cells.push([x, y]);
   return cells;
 }
 function fireBombBlast(){
-  var cells = bombBlastCells(current.x, current.y, duelBombBlast());
+  var size = duelBombSize();
+  var cells = bombBlastCells(current.x, current.y, size);
+  var colsHit = {};
   cells.forEach(function(pt){
     board[pt[1]][pt[0]] = null;
     goldBoard[pt[1]][pt[0]] = false;
     marbleBoard[pt[1]][pt[0]] = false;
+    colsHit[pt[0]] = true;
   });
+  /* the blast drops the stack: blocks above the crater fall into
+     it, column by column, keeping their order (and their golden /
+     marble flags). Without this the tower floated over the hole
+     and the bomb read as doing nothing — the family reported
+     exactly that on the first Explosive Expert weekend. Columns
+     outside the blast are untouched, and a line the fall happens
+     to complete is left for the next lock: the blast itself still
+     scores nothing. */
+  Object.keys(colsHit).forEach(function(cx){
+    var x = +cx, write = TOTAL - 1;
+    for (var y = TOTAL - 1; y >= 0; y--){
+      if (!board[y][x]) continue;
+      if (write !== y){
+        board[write][x] = board[y][x];
+        goldBoard[write][x] = goldBoard[y][x];
+        marbleBoard[write][x] = marbleBoard[y][x];
+        board[y][x] = null;
+        goldBoard[y][x] = false;
+        marbleBoard[y][x] = false;
+      }
+      write--;
+    }
+  });
+  /* the detonation itself, seen: an expanding flash + sparks over
+     the blast square for ~450 ms, centred on the 2x2 bomb and
+     sized to the full 6x6 / 8x8 footprint. Without it the blast
+     was a same-frame cell deletion plus a text flash, and Alson
+     and cey both read it as the bomb not detonating at all
+     (2026-12-20). */
+  blastFx.push({ x: current.x + 1, y: current.y + 1, blast: size, ms: 450 });
   flash("\ud83d\udca5 BOOM!");
   buzz([40, 60, 40]);
   if (soundOn) sfx.clear(2);
@@ -10882,15 +10933,11 @@ function pushBoardInner(boardToPush, allTimeToPush){
 }
 
 var DAS = 140, ARR = 10;
-/* Physical/Taco movement runs snappier than deck/keyboard:
-   Bluetooth + Safari gamepad sampling already adds tens of ms
-   before the first step is even seen, so a 140ms DAS on top
-   felt laggy to Alson (2026-12-17) while A/B felt fine.
-   DAS 100 compensates that transport delay; ARR 8 keeps the
-   slide brisk but frame-quantised (<=2 cells/frame at 60Hz),
-   not an instant wall-slam. Deck timers and keyboard keep
-   DAS 140 / ARR 10 exactly. */
-var TACO_DAS = 100, TACO_ARR = 8;
+/* Physical/Taco movement uses the exact deck/keyboard timing:
+   Alson found the former snappier 100/8 tuning overshot on
+   2026-12-19 and chose deck speed. Aliasing the constants keeps
+   Physical at DAS 140 / ARR 10 if deck timing ever changes. */
+var TACO_DAS = DAS, TACO_ARR = ARR;
 var dasDir = 0, dasHeld = 0, arrAcc = 0, dasActive = false, dasPhysical = false;
 /* pure for tests: which DAS/ARR a held direction runs at */
 function dasTiming(physical){
@@ -11658,7 +11705,13 @@ var TITLES = [
   /* Teto raid reward — appended last so the earned-titles bitmask
      order never shifts; earned only via the server reward grant
      (statVal "raidReward" reads the granted bundle in unlockedSet) */
-  { id:"tetorizz",        emoji:"🎀", name:"Tetorizz",          desc:"Defeat Teto in the January raid",            stat:"raidReward",    need:1,       flex:true }
+  { id:"tetorizz",        emoji:"🎀", name:"Tetorizz",          desc:"Defeat Teto in the January raid",            stat:"raidReward",    need:1,       flex:true, raid:true },
+  /* March raid reward — appended after Tetorizz so the earned-titles
+     bitmask order never shifts; earned only via the server reward
+     grant (statVal "strangeReward" reads the granted bundle).
+     reveal = 1 Mar 2027 SGT: shadowed as ??? until then (or grant),
+     even though the trailer row names the boss from 26 Feb. */
+  { id:"sorcerer-supreme", emoji:"🧿", name:"Sorcerer Supreme", desc:"Defeat Dr. Strange in the March raid",       stat:"strangeReward", need:1,       flex:true, raid:true, reveal:Date.UTC(2027,2,1)-8*3600e3 }
 ];
 var TITLE_BY_ID = {};
 TITLES.forEach(function(t){ TITLE_BY_ID[t.id] = t; });
@@ -11668,7 +11721,11 @@ function findTitle(id){ return TITLE_BY_ID[id] || null; }
 function cleanTitle(v){ return (typeof v === "string" && TITLE_BY_ID[v]) ? v : ""; }
 function titleText(id){
   var t = findTitle(id);
-  return t ? t.emoji + " " + t.name : "";
+  if (!t) return "";
+  /* a raid title stays ??? on every surface until its reveal date
+     (or this device's grant) — shared rows are untrusted */
+  if (t.raid && typeof raidRewardHidden === "function" && raidRewardHidden(t)) return "???";
+  return t.emoji + " " + t.name;
 }
 function titleEarned(t){ return !!t && statVal(t.stat) >= t.need; }
 /* ---------- player profile fields + banner presets (1.2.0) ----------
@@ -12060,7 +12117,12 @@ var BG_CATALOG = [
   { id:"northern",  name:"Northern Lights", level:45 },
   /* Teto raid reward — locked until the server grants the bundle
      (kill + participated); checkUnlocks never grants raid items */
-  { id:"bg-teto",   name:"Background A", raid:true, label:"Defeat Teto in the January raid", unlock:unlockCond("raidReward", 1, "Defeat Teto in the January raid") }
+  { id:"bg-teto",   name:"Background A", raid:true, label:"Defeat Teto in the January raid", unlock:unlockCond("raidReward", 1, "Defeat Teto in the January raid") },
+  /* March raid reward — locked until the server grants the bundle
+     (kill + participated at least once = full bundle, no tiers);
+     checkUnlocks never grants raid items. Light/dark artwork is a
+     lazy asset (renderBg), never fetched before reveal + equip. */
+  { id:"bg-dimension-cracks", name:"Dimension Cracks", raid:true, reveal:Date.UTC(2027,2,1)-8*3600e3, label:"Defeat Dr. Strange in the March raid", unlock:unlockCond("strangeReward", 1, "Defeat Dr. Strange in the March raid") }
 ];
 /* the boss whose atmosphere a wardrobe background id belongs to —
    the bg id is "bg-<kind>", so the kind is the id minus the prefix */
@@ -12141,7 +12203,21 @@ var PAD_CATALOG = [
     pattern:"repeating-linear-gradient(115deg,rgba(255,46,126,.5) 0 3px,transparent 3px 14px),repeating-linear-gradient(65deg,rgba(255,224,130,.28) 0 2px,transparent 2px 20px)",
     patternSize:"auto",
     border:"#ff2e7e", borderLight:"#d81b60", shadow:"0 0 18px rgba(255,46,126,.5)", shadowLight:"0 0 14px rgba(216,27,96,.45)",
-    dpad:"#3d0a24", dpadEdge:"#ff8fab" }
+    dpad:"#3d0a24", dpadEdge:"#ff8fab" },
+  /* March raid reward deck — minimalist Sanctum tower (darkened
+     yellow window, pulsing Time Stone) painted by the raid module
+     over this skin when worn; reskin only, the player's Button
+     Configuration positions/sizes are preserved exactly and A/B
+     stay clean labels (no glyphs). Locked until server grant. */
+  { id:"pad-sanctum", name:"Sanctum", raid:true, reveal:Date.UTC(2027,2,1)-8*3600e3, label:"Defeat Dr. Strange in the March raid",
+    unlock:unlockCond("strangeReward", 1, "Defeat Dr. Strange in the March raid"),
+    deck:"linear-gradient(160deg,#1a1840,#0a0a1c)", deckLight:"linear-gradient(160deg,#33306b,#171636)",
+    /* no static green light behind the tower — the only green glow
+       is the pulsating Time Stone halo painted by the raid module */
+    pattern:"radial-gradient(ellipse 90% 34% at 50% 82%,transparent 62%,rgba(255,140,52,.5) 63%,transparent 66%)",
+    patternSize:"auto",
+    border:"#ff8c1a", borderLight:"#d96a00", shadow:"0 0 18px rgba(255,140,26,.45)", shadowLight:"0 0 14px rgba(217,106,0,.4)",
+    dpad:"#283480", dpadEdge:"#ff8c1a" }
 ];
 function findPad(id){
   for (var i = 0; i < PAD_CATALOG.length; i++) if (PAD_CATALOG[i].id === id) return PAD_CATALOG[i];
@@ -12482,6 +12558,7 @@ function statVal(key){
   if (key === "vsWins") return (typeof vsWins === "function") ? vsWins() : 0;
   if (key === "items") return (typeof unlockedSet !== "undefined" && unlockedSet) ? Object.keys(unlockedSet).length : 0;
   if (key === "raidReward") return (typeof unlockedSet !== "undefined" && unlockedSet && unlockedSet["tetorizz"]) ? 1 : 0;
+  if (key === "strangeReward") return (typeof unlockedSet !== "undefined" && unlockedSet && unlockedSet["sorcerer-supreme"]) ? 1 : 0;
   return stats[key] || 0;
 }
 /* ---------- CNY unlockables — seasonal progress ----------
@@ -12817,7 +12894,7 @@ var wdSetHint = ""; /* locked-item hint line above the Board lanes */
    (crown-sN) — so a corrupt or hand-edited record can't smuggle in
    junk that later unlock checks would treat as real */
 function isKnownUnlockId(id){
-  return typeof id === "string" && !!(findItem(MATERIAL_CATALOG, id) || findItem(BG_CATALOG, id) || findItem(FRAME_CATALOG, id) || ((typeof PAD_CATALOG !== "undefined") && findItem(PAD_CATALOG, id)) || ((typeof findUniqueTheme === "function") && findUniqueTheme(id)) || isSeasonFrameId(id) || isProfileFrameId(id) || id === "tetorizz");
+  return typeof id === "string" && !!(findItem(MATERIAL_CATALOG, id) || findItem(BG_CATALOG, id) || findItem(FRAME_CATALOG, id) || ((typeof PAD_CATALOG !== "undefined") && findItem(PAD_CATALOG, id)) || ((typeof findUniqueTheme === "function") && findUniqueTheme(id)) || isSeasonFrameId(id) || isProfileFrameId(id) || id === "sorcerer-supreme" || id === "tetorizz");
 }
 function loadStyle(){
   try{
@@ -12844,6 +12921,7 @@ function loadStyle(){
   if (typeof applyPadSkin === "function") applyPadSkin();
   updateProfileAvatar();
   if (typeof window !== "undefined" && window.__raidApplyRewards) window.__raidApplyRewards();
+  if (typeof window !== "undefined" && window.__strangeApplyRewards) window.__strangeApplyRewards();
 }
 /* keep the big circle at the top of the rail in step with the
    animal picked in the wardrobe's Profile tab — the animal itself,
@@ -12893,7 +12971,7 @@ function seasonNumberForWeekend(w){
 }
 function seasonLabel(n){ return "S" + n; }
 function isSeasonFrameId(id){ return typeof id === "string" && /^gold-s\d+$/.test(id); }
-function isProfileFrameId(id){ return typeof id === "string" && (/^crown-s\d+$/.test(id) || id === "twin-drills"); }
+function isProfileFrameId(id){ return typeof id === "string" && (/^crown-s\d+$/.test(id) || id === "twin-drills" || id === "spell-ring"); }
 /* every season this device has won, oldest first — the lifetime
    record in the stats, unioned with the season items in the
    unlocked set, so either record alone can rebuild the list */
@@ -13034,6 +13112,48 @@ function makeTwinDrillsOverlay(){
   ov.innerHTML = TWIN_DRILLS_SVG;
   return ov;
 }
+/* Spell Ring (March raid reward, frame A): orange double rune ring
+   with a faint triangular seal — outer ring slow-rotates, inner
+   counter-rotates (CSS above, reduced-motion static). Built as a
+   string like Twin Drills; no image asset to fetch or spoil. */
+function spellRingSvg(){
+  var ticks = "", dots = "", i, a;
+  for (i = 0; i < 48; i++){
+    a = i * Math.PI / 24;
+    var r1 = i % 6 === 0 ? 42.6 : 43.8, r2 = 47.2;
+    ticks += '<line x1="' + (50 + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (50 + r1 * Math.sin(a)).toFixed(1) +
+      '" x2="' + (50 + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (50 + r2 * Math.sin(a)).toFixed(1) +
+      '" stroke="#ffe6b0" stroke-width="' + (i % 6 === 0 ? 1.1 : 0.7) + '"/>';
+  }
+  for (i = 0; i < 24; i++){
+    a = i * Math.PI / 12 + 0.13;
+    dots += '<circle cx="' + (50 + 40.6 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 40.6 * Math.sin(a)).toFixed(1) + '" r="0.9" fill="#ffdf9e"/>';
+  }
+  function tri(rot){
+    var pts = [];
+    for (var k = 0; k < 3; k++){
+      var t = rot + k * 2 * Math.PI / 3;
+      pts.push((50 + 49 * Math.cos(t)).toFixed(1) + "," + (50 + 49 * Math.sin(t)).toFixed(1));
+    }
+    return '<polygon points="' + pts.join(" ") + '" fill="none" stroke="rgba(255,145,20,.45)" stroke-width="1.2"/>';
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+    '<g class="spell-ring-outer">' + tri(-Math.PI / 2) + tri(Math.PI / 2) +
+    '<circle cx="50" cy="50" r="48.4" fill="none" stroke="#ffbe2d" stroke-width="1.8"/>' +
+    '<circle cx="50" cy="50" r="45.4" fill="none" stroke="#e85d04" stroke-width="4.6"/>' + ticks + '</g>' +
+    '<g class="spell-ring-inner"><circle cx="50" cy="50" r="42.2" fill="none" stroke="#ff8c1a" stroke-width="2.2"/>' +
+    '<circle cx="50" cy="50" r="39.2" fill="none" stroke="rgba(255,190,45,.75)" stroke-width="1"/>' + dots + '</g></svg>';
+}
+function spellRingWorn(){
+  return typeof styleSel !== "undefined" && styleSel.profileFrame === "spell-ring" && isUnlocked("spell-ring");
+}
+function makeSpellRingOverlay(){
+  var ov = document.createElement("span");
+  ov.className = "pframe-overlay raid-pframe-overlay";
+  ov.setAttribute("aria-hidden", "true");
+  ov.innerHTML = spellRingSvg();
+  return ov;
+}
 function applyOwnPFrame(el){
   if (!el) return;
   var old = el.querySelector(".pframe-overlay");
@@ -13044,6 +13164,7 @@ function applyOwnPFrame(el){
      gets the full drill wrap from the raid module instead, so it
      must not also carry this overlay (double frame) */
   else if (twinDrillsWorn() && el.id !== "wdIdAvatar") el.appendChild(makeTwinDrillsOverlay());
+  else if (spellRingWorn()) el.appendChild(makeSpellRingOverlay());
 }
 /* a leaderboard / duel row avatar (photo or animal) wrapped in
    this device's worn crown profile frame — only ever built for
@@ -13063,6 +13184,7 @@ function framedAvatarEl(photoUrl, name){
   var n = currentProfileFrameSeason();
   if (n) wrap.appendChild(makePFrameOverlay(n));
   else if (twinDrillsWorn()) wrap.appendChild(makeTwinDrillsOverlay());
+  else if (spellRingWorn()) wrap.appendChild(makeSpellRingOverlay());
   return wrap;
 }
 /* grant anything the lifetime stats have earned; returns the newly
@@ -13125,6 +13247,7 @@ function applyStyle(){
   renderBg();
   renderFrame();
   if (typeof window !== "undefined" && window.__raidApplyRewards) window.__raidApplyRewards();
+  if (typeof window !== "undefined" && window.__strangeApplyRewards) window.__strangeApplyRewards();
 }
 
 /* ---------- unlock toast ---------- */
@@ -13219,7 +13342,8 @@ var BG_PALETTES = {
   galaxy:      ["#2a2447","#120e28","#c8b8ff", "#0d0a1f","#05030f","#8a76e8"],
   rainforest:  ["#d8f0d8","#9ed0a0","#1f5d33", "#0a2412","#041208","#1f5d33"],
   northern:    ["#16283d","#081420","#5fe8c0", "#060f18","#02070c","#3fd6a8"],
-  "bg-teto":   ["#3d0a24","#1c0a16","#ff8fab", "#2b0f1e","#12040d","#ff5c8a"]
+  "bg-teto":   ["#3d0a24","#1c0a16","#ff8fab", "#2b0f1e","#12040d","#ff5c8a"],
+  "bg-dimension-cracks": ["#4a3f7d","#241c4d","#ffb02e", "#171233","#0a0724","#ff8c1a"]
 };
 function bgPalette(id, dark){
   if (typeof BG_PALETTES === "undefined") return null; /* early init, before the table loads */
@@ -13280,12 +13404,24 @@ var BOSS_BG_PREVIEWS = {
   "bg-mammoth": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="78" cy="18" r="9"/><circle cx="78" cy="18" r="5.5" opacity=".5"/><path d="M0 100 L0 78 L24 52 L40 70 L58 44 L76 68 L92 56 L100 64 L100 100 Z"/><path d="M24 52 L30 60 L24 62 L18 60 Z" opacity=".5"/><path d="M58 44 L64 52 L58 54 L52 52 Z" opacity=".5"/><circle cx="16" cy="30" r="1"/><circle cx="44" cy="22" r="1.1"/><circle cx="92" cy="40" r="1"/></svg>',
   "bg-nian": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="78" cy="18" r="9"/><circle cx="78" cy="18" r="5" opacity=".5"/><path d="M0 100 L0 76 L20 52 L36 68 L54 44 L72 66 L86 54 L100 68 L100 100 Z"/><g><path d="M42 84 L58 84 L58 88 L42 88 Z"/><path d="M38 80 L62 80 L52 72 L48 72 Z"/><rect x="45" y="88" width="10" height="8"/><path d="M40 72 L60 72 L54 67 L46 67 Z"/></g></svg>',
   "bg-dragon": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><circle cx="22" cy="20" r="8"/><circle cx="22" cy="20" r="4.5" opacity=".5"/><g><ellipse cx="34" cy="52" rx="22" ry="10"/><ellipse cx="50" cy="46" rx="18" ry="9"/><ellipse cx="26" cy="46" rx="12" ry="7"/></g><g opacity=".7"><ellipse cx="72" cy="72" rx="20" ry="9"/><ellipse cx="86" cy="66" rx="15" ry="8"/><ellipse cx="64" cy="66" rx="11" ry="6"/></g><g opacity=".45"><ellipse cx="58" cy="88" rx="24" ry="9"/><ellipse cx="74" cy="82" rx="16" ry="8"/></g></svg>',
-  "bg-teto": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><path d="M6 0 L18 0 L14 62 L4 62 Z M94 0 L82 0 L86 62 L96 62 Z" opacity=".75"/><circle cx="50" cy="26" r="9" opacity=".9"/><path d="M38 14 L30 4 L44 10 Z M62 14 L70 4 L56 10 Z" opacity=".9"/><rect x="0" y="74" width="100" height="26"/><circle cx="14" cy="74" r="7"/><circle cx="32" cy="76" r="8"/><circle cx="50" cy="74" r="7"/><circle cx="68" cy="76" r="8"/><circle cx="86" cy="74" r="7"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M22 70 L18 52"/><path d="M44 70 L46 50"/><path d="M62 70 L58 52"/><path d="M80 70 L84 54"/></g></svg>'
+  "bg-teto": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true"><path d="M6 0 L18 0 L14 62 L4 62 Z M94 0 L82 0 L86 62 L96 62 Z" opacity=".75"/><circle cx="50" cy="26" r="9" opacity=".9"/><path d="M38 14 L30 4 L44 10 Z M62 14 L70 4 L56 10 Z" opacity=".9"/><rect x="0" y="74" width="100" height="26"/><circle cx="14" cy="74" r="7"/><circle cx="32" cy="76" r="8"/><circle cx="50" cy="74" r="7"/><circle cx="68" cy="76" r="8"/><circle cx="86" cy="74" r="7"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M22 70 L18 52"/><path d="M44 70 L46 50"/><path d="M62 70 L58 52"/><path d="M80 70 L84 54"/></g></svg>',
+  "bg-dimension-cracks": '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M50 4 L44 30 L58 44 L46 68 L54 96"/><path d="M44 30 L22 22 L8 36"/><path d="M58 44 L82 34 L94 48"/><path d="M46 68 L24 78 L10 70"/><path d="M54 96 L72 82 L90 88"/></g><polygon points="14,8 30,14 20,28 6,22" opacity=".55"/><polygon points="72,6 90,12 84,28 68,20" opacity=".45"/><polygon points="8,82 24,76 30,92 14,96" opacity=".5"/><polygon points="76,62 92,68 86,82 70,76" opacity=".4"/><circle cx="50" cy="50" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="50" r="2.4"/></svg>'
 };
 function renderBg(){
   var el = $("bgOverlay");
   if (!el) return;
-  if (styleSel.bg && BG_SVGS[styleSel.bg]){
+  /* Dimension Cracks: approved light/dark artwork, lazy asset with
+     a neutral filename — the URL is only ever set once the bundle
+     is granted AND the background is worn, so nothing is fetched
+     (or named) before the reveal. Palette gradient sits under it
+     while it loads; theme flips re-run renderBg via applyTheme. */
+  if (styleSel.bg === "bg-dimension-cracks" && isUnlocked("bg-dimension-cracks")){
+    el.innerHTML = "";
+    el.style.background = 'url("assets/raid/r2-bg-' + (themeIsDark() ? "dark" : "light") + '.jpg") center/cover no-repeat, ' +
+      bgPaletteCss(styleSel.bg, themeIsDark());
+    el.style.color = "";
+    el.hidden = false;
+  } else if (styleSel.bg && BG_SVGS[styleSel.bg]){
     el.innerHTML = BG_SVGS[styleSel.bg];
     var pal = bgPalette(styleSel.bg, themeIsDark());
     el.style.background = pal ? bgPaletteCss(styleSel.bg, themeIsDark()) : "";
@@ -13469,6 +13605,55 @@ function drawBossCell(ctx, px, py, s, type){
     ctx.beginPath(); ctx.arc(x + w * 0.68, y + h * (0.85 - 0.6 * bp2), Math.max(1, s * 0.055), 0, 7); ctx.stroke();
     ctx.fillStyle = "rgba(220,255,200,.55)";
     ctx.beginPath(); ctx.ellipse(x + w * 0.5, y + h * 0.12, w * 0.14, h * 0.08, 0, 0, 7); ctx.fill();
+  } else if (type === "TS"){
+    /* Strange finale Time Stone jewel — angular cut gem, flat facets,
+       sharp chamfered edges, bright core facet, dark green rim.
+       No liquid gradient, no bubbles, no rounded highlight blob. */
+    var cut = s * 0.20;
+    function tsPoly(pts, fill){
+      ctx.beginPath();
+      pts.forEach(function(pt, i){
+        var X = x + w * pt[0], Y = y + h * pt[1];
+        if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+      });
+      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    }
+    /* outer chamfered silhouette, dark rim base */
+    tsPoly([[0.20,0],[0.80,0],[1,0.20],[1,0.80],[0.80,1],[0.20,1],[0,0.80],[0,0.20]], "#052e16");
+    /* flat side facets */
+    tsPoly([[0.20,0],[0.80,0],[0.68,0.24],[0.32,0.24]], "#86efac"); /* top */
+    tsPoly([[0,0.20],[0.32,0.24],[0.32,0.76],[0,0.80]], "#16a34a"); /* left */
+    tsPoly([[1,0.20],[0.68,0.24],[0.68,0.76],[1,0.80]], "#15803d"); /* right */
+    tsPoly([[0,0.80],[0.32,0.76],[0.68,0.76],[1,0.80],[0.80,1],[0.20,1]], "#14532d"); /* bottom */
+    tsPoly([[0.20,0],[0.32,0.24],[0,0.20]], "#bbf7d0");
+    tsPoly([[0.80,0],[1,0.20],[0.68,0.24]], "#4ade80");
+    /* bright core facet — elongated pointed hexagon, like the Stone */
+    tsPoly([[0.50,0.16],[0.68,0.30],[0.68,0.70],[0.50,0.86],[0.32,0.70],[0.32,0.30]], "#22c55e");
+    tsPoly([[0.50,0.16],[0.68,0.30],[0.50,0.50],[0.32,0.30]], "#a7f3c7");
+    tsPoly([[0.32,0.30],[0.50,0.50],[0.32,0.70]], "#4ade80");
+    tsPoly([[0.68,0.30],[0.68,0.70],[0.50,0.50]], "#16a34a");
+    tsPoly([[0.32,0.70],[0.50,0.50],[0.68,0.70],[0.50,0.86]], "#15803d");
+    /* facet cut lines */
+    ctx.strokeStyle = "rgba(236,253,245,.85)";
+    ctx.lineWidth = Math.max(1, s * 0.035); ctx.lineJoin = "miter";
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.50, y + h * 0.16); ctx.lineTo(x + w * 0.68, y + h * 0.30);
+    ctx.lineTo(x + w * 0.68, y + h * 0.70); ctx.lineTo(x + w * 0.50, y + h * 0.86);
+    ctx.lineTo(x + w * 0.32, y + h * 0.70); ctx.lineTo(x + w * 0.32, y + h * 0.30);
+    ctx.closePath(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.32, y + h * 0.30); ctx.lineTo(x + w * 0.50, y + h * 0.50);
+    ctx.lineTo(x + w * 0.68, y + h * 0.30);
+    ctx.moveTo(x + w * 0.32, y + h * 0.70); ctx.lineTo(x + w * 0.50, y + h * 0.50);
+    ctx.lineTo(x + w * 0.68, y + h * 0.70);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(5,46,22,.9)"; ctx.lineWidth = Math.max(1, s * 0.04);
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.32, y + h * 0.24); ctx.lineTo(x + w * 0.32, y + h * 0.76);
+    ctx.moveTo(x + w * 0.68, y + h * 0.24); ctx.lineTo(x + w * 0.68, y + h * 0.76);
+    ctx.stroke();
+    /* sharp sparkle, top-right facet */
+    if (s >= 20) drawSparkle(ctx, x + w * 0.80, y + h * 0.18, s * 0.09);
   } else if (type === "Q" || /^L\d+$/.test(type)){
     /* Teto raid note/lyric — hot pink-to-red, white note or kana fragment */
     var gQ = ctx.createLinearGradient(x, y, x + w, y + h);
@@ -13540,6 +13725,17 @@ function drawBossCell(ctx, px, py, s, type){
   else if (type === "A"){
     ctx.strokeStyle = "#0d5c22"; ctx.lineWidth = 1.6;
     ctx.shadowColor = "rgba(80,255,120,.55)"; ctx.shadowBlur = s * 0.16;
+    ctx.stroke();
+  }
+  else if (type === "TS"){
+    /* dark green rim on the chamfered silhouette + green glow */
+    var tc = s * 0.20;
+    ctx.beginPath();
+    ctx.moveTo(x + tc, y); ctx.lineTo(x + w - tc, y); ctx.lineTo(x + w, y + tc);
+    ctx.lineTo(x + w, y + h - tc); ctx.lineTo(x + w - tc, y + h); ctx.lineTo(x + tc, y + h);
+    ctx.lineTo(x, y + h - tc); ctx.lineTo(x, y + tc); ctx.closePath();
+    ctx.strokeStyle = "#052e16"; ctx.lineWidth = Math.max(1.8, s * 0.07); ctx.lineJoin = "miter";
+    ctx.shadowColor = "rgba(74,222,128,.85)"; ctx.shadowBlur = s * 0.18;
     ctx.stroke();
   }
   else if (type === "G"){
@@ -14519,11 +14715,14 @@ function wdLane(body, label, key){
 /* what a locked lane card says when tapped — the same words the
    old grid lock note carried, as one hint line */
 /* Spoiler guard (1.7.1 emergency): raid rewards stay shadow/???
-   in every Style/Me surface until the raid begins 1 Jan 2027 SGT
-   (or the bundle is granted) — no name, preview or unlock hint. */
+   in every Style/Me surface until their raid begins (Teto 1 Jan
+   2027 SGT; March bundle carries reveal = 1 Mar 2027 SGT) or the
+   bundle is granted — no name, preview or unlock hint. The March
+   trailer row names the boss from 26 Feb, but rewards stay ???
+   until 1 Mar / grant. */
 function raidRewardHidden(item){
   return !!(item && item.raid && !isUnlocked(item.id) &&
-    Date.now() < Date.UTC(2027, 0, 1) - 8 * 3600e3);
+    Date.now() < (item.reveal || Date.UTC(2027, 0, 1) - 8 * 3600e3));
 }
 function raidHiddenPreview(pv){
   pv.classList.add("raid-hidden");
@@ -14599,6 +14798,7 @@ function equipBg(id){
   syncOwnProfile();
   renderBg();
   if (window.__raidApplyRewards) window.__raidApplyRewards();
+  if (window.__strangeApplyRewards) window.__strangeApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -14618,6 +14818,7 @@ function equipPad(id){
   saveStyle(); /* rides the cloud save with the rest of Style */
   applyPadSkin(); /* the real game deck recolours at once */
   if (window.__raidApplyRewards) window.__raidApplyRewards();
+  if (window.__strangeApplyRewards) window.__strangeApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -14648,6 +14849,7 @@ function equipTitle(id){
   saveStyle();
   syncOwnProfile();
   if (window.__raidApplyRewards) window.__raidApplyRewards();
+  if (window.__strangeApplyRewards) window.__strangeApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -14808,7 +15010,7 @@ function meCardSub(card, text){
 function closestTitle(){
   var best = null, bestFrac = -1;
   TITLES.forEach(function(t){
-    if (t.id === "tetorizz" && typeof raidRewardHidden === "function" && raidRewardHidden({ id:"tetorizz", raid:true })) return;
+    if (t.raid && typeof raidRewardHidden === "function" && raidRewardHidden(t)) return; /* raid titles never the Next title pre-reveal */
     if (titleEarned(t)) return;
     var frac = t.need > 0 ? Math.min(statVal(t.stat), t.need) / t.need : 0;
     if (frac > bestFrac){ bestFrac = frac; best = t; }
@@ -14832,6 +15034,7 @@ function achSummary(){
 function stylePickSummary(){
   var mat = findItem(MATERIAL_CATALOG, styleSel.material);
   var bg = styleSel.bg ? findItem(BG_CATALOG, styleSel.bg) : null;
+  if (bg && typeof raidRewardHidden === "function" && raidRewardHidden(bg)) bg = null;
   var frame = null;
   if (styleSel.frame){
     var fi = findItem(FRAME_CATALOG, styleSel.frame);
@@ -15097,7 +15300,7 @@ function renderWdBackgrounds(lane){
   BG_CATALOG.forEach(function(it){
     var card = wdCardEl();
     var unlocked = isUnlocked(it.id);
-    if (styleSel.bg === it.id){ card.classList.add("selected"); wdTagEl(card); }
+    if (styleSel.bg === it.id && !raidRewardHidden(it)){ card.classList.add("selected"); wdTagEl(card); }
     var pv = document.createElement("div"); pv.className = "wd-preview wd-bgprev";
     if (raidRewardHidden(it)) raidHiddenPreview(pv);
     else { pv.innerHTML = BG_SVGS[it.id] || BOSS_BG_PREVIEWS[it.id] || ""; paintBgPreview(pv, it.id); }
@@ -15193,6 +15396,7 @@ function equipProfileFrame(id){
   syncOwnProfile();
   updateProfileAvatar();
   if (window.__raidApplyRewards) window.__raidApplyRewards();
+  if (window.__strangeApplyRewards) window.__strangeApplyRewards();
   renderWardrobe();
   if (soundOn) sfx.ui();
 }
@@ -15237,6 +15441,25 @@ function renderWdProfileFrames(lane){
   if (isUnlocked("twin-drills")) wdWire(td, function(){ equipProfileFrame("twin-drills"); });
   else wdLockedLane(td, { id:"twin-drills", name:"Twin Drills", raid:true });
   lane.appendChild(td);
+  /* Spell Ring (March raid reward): permanent home in this lane,
+     locked until the server grants the bundle, ??? until 1 Mar */
+  var sr = wdCardEl();
+  var srItem = { id:"spell-ring", name:"Spell Ring", raid:true, reveal:Date.UTC(2027,2,1)-8*3600e3 };
+  var srHidden = raidRewardHidden(srItem);
+  sr.setAttribute("aria-label", srHidden ? "??? — locked" : "Spell Ring" + (isUnlocked("spell-ring") ? "" : " — locked"));
+  if (styleSel.profileFrame === "spell-ring" && !srHidden){ sr.classList.add("selected"); wdTagEl(sr); }
+  var srPv = document.createElement("div"); srPv.className = "wd-preview";
+  if (srHidden) raidHiddenPreview(srPv);
+  else {
+    var srCirc = document.createElement("div"); srCirc.className = "wd-pframe-preview";
+    srCirc.appendChild(makeSpellRingOverlay());
+    srPv.appendChild(srCirc);
+  }
+  sr.appendChild(srPv);
+  sr.appendChild(wdNameEl(srHidden ? "???" : "Spell Ring"));
+  if (isUnlocked("spell-ring")) wdWire(sr, function(){ equipProfileFrame("spell-ring"); });
+  else wdLockedLane(sr, srItem);
+  lane.appendChild(sr);
 }
 function pickBannerPreset(kind, presetId){
   wdSetHint = "";
@@ -15252,6 +15475,15 @@ function pickBannerPreset(kind, presetId){
    item equips it; locked items are dimmed with a lock badge and
    show their hint on tap. Earned pad decks are in the lane.
    placeholder card at the end of the Pad lane. */
+/* Sanctum lane thumbnail deco: tower + window + Time Stone over
+   the deck skin — same silhouette the worn pad paints */
+var SANCTUM_THUMB_SVG = '<svg viewBox="0 0 100 56" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">' +
+  '<polygon points="42,56 42,26 46,20 46,14 50,10 54,14 54,20 58,26 58,56" fill="rgba(8,8,22,.92)"/>' +
+  '<polygon points="0,56 0,46 18,46 24,42 38,42 42,46 42,56" fill="rgba(8,8,22,.85)"/>' +
+  '<polygon points="100,56 100,45 84,45 78,41 64,41 60,45 60,56" fill="rgba(8,8,22,.85)"/>' +
+  '<circle cx="50" cy="21" r="6.5" fill="#7a5a28" stroke="#0c0a18" stroke-width="1.4"/>' +
+  '<path d="M44 21 H56 M47 15.5 L53 26.5 M53 15.5 L47 26.5" stroke="#0c0a18" stroke-width="1.1"/>' +
+  '<polygon points="50,17.5 52,20 51.2,23.4 48.8,23.4 48,20" fill="#3ce696"/></svg>';
 function padThumbEl(pad){
   var pv = document.createElement("div");
   pv.className = "wd-preview pad-thumb";
@@ -15275,7 +15507,11 @@ function renderWdPads(lane){
     if (padHidden){
       var hpv = document.createElement("div"); hpv.className = "wd-preview";
       card.appendChild(raidHiddenPreview(hpv));
-    } else card.appendChild(padThumbEl(pad));
+    } else {
+      var thumb = padThumbEl(pad);
+      if (pad.id === "pad-sanctum") thumb.insertAdjacentHTML("afterbegin", SANCTUM_THUMB_SVG);
+      card.appendChild(thumb);
+    }
     card.appendChild(wdNameEl(padHidden ? "???" : pad.name));
     if (unlocked) wdWire(card, function(){ equipPad(pad.id); });
     else wdLockedLane(card, pad);
@@ -15495,9 +15731,9 @@ function renderTitlePicker(body){
 function titleRowEl(t){
   var row = document.createElement("div");
   var id = t ? t.id : "";
-  var hidden = !!(t && t.id === "tetorizz" && raidRewardHidden({ id:"tetorizz", raid:true }));
+  var hidden = !!(t && t.raid && raidRewardHidden(t));
   var earned = !t || titleEarned(t);
-  var worn = styleSel.title === id;
+  var worn = styleSel.title === id && !hidden;
   row.className = "title-row" + (worn ? " selected" : "") + (!earned ? " locked" : "");
   row.setAttribute("role", "button");
   row.tabIndex = 0;
@@ -16579,6 +16815,7 @@ function profileStyleName(kind, id){
   if (kind === "bg"){
     if (!id) return "Plain";
     var b = findItem(BG_CATALOG, id);
+    if (b && typeof raidRewardHidden === "function" && raidRewardHidden(b)) return "???";
     return b ? b.name : "Plain";
   }
   if (!id) return "Plain";
@@ -16827,7 +17064,8 @@ function renderProfileStyle(prof, view){
   grid.appendChild(profileSwatchEl("Pieces", profileStyleName("material", style.material), matPrev));
   var bgPrev = document.createElement("div");
   bgPrev.className = "wd-preview wd-bgprev";
-  if (style.bg && (BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg])){
+  var bgItem = style.bg ? findItem(BG_CATALOG, style.bg) : null;
+  if (style.bg && !(bgItem && raidRewardHidden(bgItem)) && (BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg])){
     bgPrev.innerHTML = BG_SVGS[style.bg] || BOSS_BG_PREVIEWS[style.bg];
     paintBgPreview(bgPrev, style.bg);
   }
@@ -16910,22 +17148,24 @@ function renderProfileTitles(prof, view){
   group("Flex titles", function(t){ return t.flex; });
 }
 function profileTitleRowEl(t, earned, worn){
+  var hidden = !!(t && t.raid && typeof raidRewardHidden === "function" && raidRewardHidden(t));
+  if (hidden){ earned = false; worn = false; }
   var row = document.createElement("div");
   row.className = "title-row profile-title-row" + (worn ? " selected" : "") + (!earned ? " locked" : "");
   var main = document.createElement("div");
   main.className = "title-main";
   var nm = document.createElement("div");
   nm.className = "title-name";
-  nm.textContent = t ? t.emoji + " " + t.name : "";
+  nm.textContent = hidden ? "???" : t ? t.emoji + " " + t.name : "";
   main.appendChild(nm);
   var ds = document.createElement("div");
   ds.className = "title-desc";
-  ds.textContent = t ? t.desc : "";
+  ds.textContent = hidden ? "???" : t ? t.desc : "";
   main.appendChild(ds);
   row.appendChild(main);
   var side = document.createElement("div");
   side.className = "title-side";
-  side.textContent = worn ? "✓ Wearing" : earned ? "✓ Earned" : "🔒";
+  side.textContent = hidden ? "🔒" : worn ? "✓ Wearing" : earned ? "✓ Earned" : "🔒";
   row.appendChild(side);
   return row;
 }
@@ -17701,7 +17941,7 @@ function bgmStep(){
      with its own track is being fought, the music box stays silent —
      a synth chain that was somehow still alive when the fight began
      dies here instead of playing the Tetris song over the boss track */
-  if (bossMode && BOSS_BGM[bossKind || "spaceship"]){ bgmPlaying = false; bgmTimer = null; return; }
+  if ((bossMode && BOSS_BGM[bossKind || "spaceship"]) || (bossMode && (bossKind==="strange"||bossKind==="teto"))){ bgmPlaying = false; bgmTimer = null; return; }
   var idx = bgmStepIdx % BGM_STEPS.length;
   var step = BGM_STEPS[idx];
   var pos = idx % 8;
@@ -17920,8 +18160,10 @@ function haltBossNode(){
   try{ src.stop(0); }catch(e){}
   try{ src.disconnect(); }catch(e){}
 }
+function raidSongBoss(){ return bossMode && (bossKind==="strange"||bossKind==="teto"); }
 function startBossBGM(){
   if (!bgmOn) return;
+  if (raidSongBoss()){ bgmPlaying=false; if(bgmTimer){clearTimeout(bgmTimer);bgmTimer=null;} return; } /* raid theme replaces BGM */
   var kind = bossKind || "spaceship";
   if (!BOSS_BGM[kind]){ playSynthBGM(); return; } /* only a boss with NO track of its own keeps the default music */
   /* the music box falls silent while the boss track plays */
@@ -17973,10 +18215,11 @@ function startSynthBGM(){
      track instead — the Korobeiniki can never start over a fight,
      whichever door was used. */
   if (bossMode && BOSS_BGM[bossKind || "spaceship"]){ startBossBGM(); return; }
+  if (raidSongBoss()) return; /* Strange/Teto: theme only, no Korobeiniki */
   playSynthBGM();
 }
 function playSynthBGM(){
-  if (!bgmOn || bgmPlaying) return;
+  if (!bgmOn || bgmPlaying || raidSongBoss()) return;
   try{ ensureCtx(); }catch(e){ return; }
   bgmPlaying = true;
   bgmStep();
@@ -17990,6 +18233,7 @@ function playSynthBGM(){
    pausing and the fight ending all stop the boss track too. */
 function startBGM(){
   if (!bgmOn) return;
+  if (raidSongBoss()){ stopBGM(); return; } /* raid theme only; bgmOn untouched so BGM restores after */
   if (bossMode && BOSS_BGM[bossKind || "spaceship"]){ startBossBGM(); return; }
   startSynthBGM();
 }
@@ -18255,8 +18499,8 @@ function lockPiece(){
   });
   sfx.lock();
   buzz(12); /* a small thud as the piece settles */
-  /* Explosive Expert: the bomb never scores a line — it clears its
-     6x6 on the spot and the turn ends */
+  /* Explosive Expert: the bomb never scores a line — it blasts
+     below, above and both sides on the spot and the turn ends */
   if (current.type === "BOMB"){
     fireBombBlast();
     combo = -1;
@@ -18458,6 +18702,7 @@ function updateBossUI(){
   }
 }
 function damageBoss(dmg){
+  if (bossKind === "strange" && bossMode && dmg > 0 && typeof window !== "undefined" && window.__strangeDamage){ window.__strangeDamage(dmg); buzz(45); return; }
   if (bossKind === "teto" && bossMode && dmg > 0 && typeof window !== "undefined" && window.__raidDamage){ window.__raidDamage(dmg); buzz(45); return; } /* Teto raid: shared HP is server-side */
   if (!bossMode || dmg <= 0 || bossHp <= 0) return;
   bossHp = Math.max(0, bossHp - dmg);
@@ -19185,6 +19430,7 @@ function updateMammothBoss(dt){
   if (bossClockDue("mammoth", MAMMOTH_QUAKE_MS, now)) mammothQuake();
 }
 function updateBoss(dt){
+  if (bossKind === "strange" && typeof updateStrangeRaid === "function"){ updateStrangeRaid(dt); return; }
   if (bossKind === "teto" && typeof updateTetoRaid === "function"){ updateTetoRaid(dt); return; } /* Teto raid drives its own attacks */
   var now = Date.now();
   if (bossKind === "scientist"){ updateMadScientistBoss(dt); return; }
@@ -19449,7 +19695,7 @@ function cellSpriteKey(type, opts){
   if (opts.gold || opts.marble) return null; /* animated specials */
   if (opts.ghost) return "ghost|" + type;
   if (type === "B" || type === "W" || type === "K" || type === "P" ||
-      type === "M" || type === "N" || type === "R" || type === "E")
+      type === "M" || type === "N" || type === "R" || type === "E" || type === "TS")
     return "boss|" + type; /* F (flame) and A (acid) animate — direct */
   if (type === "F" || type === "A") return null; /* flame flickers, acid bubbles rise */
   if (type === "MINI" || type === "BOMB") return null;
@@ -19524,7 +19770,7 @@ function drawCellPaint(ctx, px, py, s, type, opts){
   }
   /* boss attack pieces keep their thrower's colours under every
      material — you can tell at a glance who threw what */
-  if (type === "B" || type === "W" || type === "K" || type === "P" || type === "M" || type === "N" || type === "R" || type === "F" || type === "E" || type === "A" || type === "Q" || type === "D" || type === "G" || /^L\d+$/.test(type)){ /* + Teto raid Q/D/G/lyric */
+  if (type === "B" || type === "W" || type === "K" || type === "P" || type === "M" || type === "N" || type === "R" || type === "F" || type === "E" || type === "A" || type === "Q" || type === "D" || type === "G" || type === "TS" || /^L\d+$/.test(type)){ /* + Teto raid Q/D/G/lyric */
     drawBossCell(ctx, px, py, s, type);
     ctx.restore();
     return;
@@ -19918,6 +20164,35 @@ function drawBoard(){
       }
     }
   }
+  /* the Explosive Expert detonation — an expanding flash and
+     sparks sized to the blast square, so the bomb is seen to go
+     off where it landed (same language as the firecracker burst) */
+  if (typeof blastFx !== "undefined" && blastFx.length){
+    for (var bx2 = 0; bx2 < blastFx.length; bx2++){
+      var bf2 = blastFx[bx2];
+      var bcx = bf2.x * CELL, bcy = (bf2.y - BUFFER) * CELL;
+      var bp = 1 - bf2.ms / 450; /* 0 at detonation, 1 as it fades */
+      var brad = (bf2.blast / 2) * CELL * (0.45 + bp * 0.75);
+      bctx.save();
+      bctx.globalAlpha = (1 - bp) * 0.8;
+      bctx.fillStyle = "#ff9a1f";
+      bctx.beginPath(); bctx.arc(bcx, bcy, brad, 0, Math.PI * 2); bctx.fill();
+      bctx.globalAlpha = (1 - bp) * 0.9;
+      bctx.fillStyle = "#ffe27a";
+      bctx.beginPath(); bctx.arc(bcx, bcy, brad * 0.62, 0, Math.PI * 2); bctx.fill();
+      bctx.globalAlpha = (1 - bp) * 0.95;
+      bctx.fillStyle = "#ffffff";
+      bctx.beginPath(); bctx.arc(bcx, bcy, brad * 0.3, 0, Math.PI * 2); bctx.fill();
+      for (var bsp = 0; bsp < 12; bsp++){
+        var bang = bsp * Math.PI / 6 + 0.26;
+        var bdist = bp * (bf2.blast / 2 + 0.8) * CELL;
+        bctx.globalAlpha = (1 - bp) * 0.95;
+        bctx.fillStyle = bsp % 2 ? "#f2b234" : "#d92b2b";
+        bctx.beginPath(); bctx.arc(bcx + Math.cos(bang) * bdist, bcy + Math.sin(bang) * bdist, Math.max(2, CELL * 0.1), 0, Math.PI * 2); bctx.fill();
+      }
+      bctx.restore();
+    }
+  }
   /* a heaved row — a gold wash over the new bottom row while it flashes */
   if (heaveFlashMs > 0){
     bctx.save();
@@ -20070,7 +20345,7 @@ function resetGame(){
   duelModsApplied = false;
   goldBoard = emptyGoldBoard();
   marbleBoard = emptyMarbleBoard();
-  modUsesLeft = 0; modNextBomb = false; modNextMini = false;
+  modUsesLeft = 0; modNextBomb = false; modNextMini = false; blastFx = [];
   modTetrisScore = 0; lockScoreBefore = 0; lastLockGain = 0;
   undoStack = [];
   gameOverWasDuel = false;
@@ -20817,7 +21092,7 @@ function boardFrameSig(){
       (sakuraPetals && sakuraPetals.length) || (mammothShots && mammothShots.length) ||
       (nianShots && nianShots.length) || (dragonShots && dragonShots.length) ||
       (madAcidShots && madAcidShots.length) || (burnFlash && burnFlash.length) ||
-      (nianBlasts && nianBlasts.length)) return null;
+      (nianBlasts && nianBlasts.length) || (typeof blastFx !== "undefined" && blastFx.length)) return null;
   if (typeof mammothWinding === "function" && mammothWinding()) return null;
   if (ANIMATED_MATERIALS[curMaterial]) return null;
   if (current && (current.golden || current.marble ||
@@ -20865,6 +21140,14 @@ function loop(ts){
   if (typeof tacoMode !== "undefined" && tacoMode &&
       typeof tacoPadPoll === "function") tacoPadPoll();
   if (state === "playing") playMs += dt; /* game-over "time played" — pauses don't count */
+  /* the bomb detonation flash fades on the main clock — a duel
+     run has no boss update to tick it */
+  if (state === "playing" && typeof blastFx !== "undefined" && blastFx.length){
+    for (var bfx = blastFx.length - 1; bfx >= 0; bfx--){
+      blastFx[bfx].ms -= dt;
+      if (blastFx[bfx].ms <= 0) blastFx.splice(bfx, 1);
+    }
+  }
   /* boss-music invariant, derived from the fight state itself
      rather than from the boss track's own bookkeeping: while a
      tracked boss fight is live and music is on, the music box must
@@ -21196,7 +21479,7 @@ bindHoldButton("tcHold",  function(){ if (madABActive()) tryRotate(1); else doHo
    pad mapping is fixed. D-pad Up hard-drops (like the deck's
    ▲), X and Y do nothing, Start pauses or starts. Axes are a
    fallback for a D-pad that reports as axes instead of
-   buttons. Left/right run the snappier Physical DAS/ARR
+   buttons. Left/right run the deck-speed Physical DAS/ARR
    (TACO_DAS/TACO_ARR); down is a held soft drop. The same panels that own the keyboard own
    the pad: while any is open, presses are swallowed (and
    tracked, so a held button cannot fire the moment the panel
@@ -22150,8 +22433,10 @@ document.addEventListener("selectstart", function(e){
   if (e.target && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") e.preventDefault();
 });
 document.addEventListener("contextmenu", function(e){
+  /* shell-wide, not just .app: panels/toasts/popups sit outside it,
+     and Android long-press must not raise the context menu there. */
   if (!e.target || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-  if (e.target.closest && e.target.closest(".app")) e.preventDefault();
+  e.preventDefault();
 });
 document.addEventListener("dragstart", function(e){
   if (e.target && e.target.tagName !== "INPUT") e.preventDefault();
@@ -24175,13 +24460,22 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.7.1";
+var APP_VERSION = "1.8.0";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
+document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, { passive:false });
+document.addEventListener("gestureend", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.8.0", notes:[
+    "Something major is coming.",
+    "Team Duel bomb fixed.",
+    "Physical controls feel smoother.",
+    "Fixed the screen zooming or selecting text while playing.",
+    "Bug fixes."
+  ] },
   { version:"1.7.1", notes:[
     "Bug fixes."
   ] },
@@ -24655,6 +24949,13 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
+  { date: "22 Dec 2026", versions: ["1.8.0"], notes: [
+    "Something major is coming.",
+    "Team Duel bomb fixed.",
+    "Physical controls feel smoother.",
+    "Fixed the screen zooming or selecting text while playing.",
+    "Bug fixes."
+  ] },
   { date: "17 Dec 2026", versions: ["1.7.1","1.7.0","1.6.0"], notes: [
     "Something major is coming.",
     "Link a second phone to your name — same progress, both devices.",
@@ -27310,7 +27611,7 @@ style.textContent=
 '.raid-card{background:#211a24;color:#fff7fa;border:2px solid #f48bb4;border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
 '.raid-kicker{color:#fda4af;font-weight:800;font-size:12px;letter-spacing:.1em}'+
 '.raid-card h1{margin:8px 0;font-size:34px}'+
-'#raidStart{width:100%;border:0;border-radius:999px;padding:15px;background:#f48bb4;color:#2b1220;font-weight:900;font-size:18px;margin-top:14px;touch-action:manipulation}'+
+'#raidStart{width:100%;border:0;border-radius:999px;padding:15px;background:#f48bb4;color:#2b1220;font-weight:900;font-size:18px;margin-top:14px;touch-action:pan-x pan-y}'+
 '#raidStart:disabled{background:#6b5a68;color:#d8c9d4;cursor:not-allowed;opacity:.75}'+
 '#raidStart small{display:block;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:none;margin-top:2px}'+
 '#raidSummary{margin-top:14px;color:#fbcfe8;line-height:1.5}'+
@@ -29646,6 +29947,2202 @@ function showRaidAdminSection(){
   raidAdminHomeStatus();
 })();
 })();
+/* ================= Next raid announcement gates (Feb-Mar 2027) =================
+   Mirrors the Teto pattern, Asia/Singapore gates, real clock only:
+     17-21 Feb  mini popup once ("We have created a new branch...")
+     22-25 Feb  WARNING popup once (trailer 26 Feb, invasion 1 Mar)
+     26-28 Feb  Co-op row becomes the raid row -> trailer popup
+                (poster + play, MP4 lazy-loaded on tap, auto once)
+     1-31 Mar   trailer gone; raid row opens the raid panel
+                (Fight disabled until the fight build lands)
+     1 Apr      Co-op row returns
+   Nothing is displayed and no asset is fetched before 17 Feb. */
+(function(){
+"use strict";
+var S_MINI=Date.UTC(2027,1,17)-8*3600e3;
+var S_WARN=Date.UTC(2027,1,22)-8*3600e3;
+var S_TRAILER=Date.UTC(2027,1,26)-8*3600e3;
+var S_START=Date.UTC(2027,2,1)-8*3600e3;
+var S_END=Date.UTC(2027,3,1)-8*3600e3;
+function strangePhaseAt(ms){
+  if(ms>=S_START&&ms<S_END)return 'raid';
+  if(ms>=S_TRAILER&&ms<S_START)return 'trailer';
+  if(ms>=S_WARN&&ms<S_TRAILER)return 'warn';
+  if(ms>=S_MINI&&ms<S_WARN)return 'mini';
+  return 'coop';
+}
+window.__strangePhaseAt=strangePhaseAt;
+function phase(){return strangePhaseAt(Date.now());}
+var $id=function(id){return document.getElementById(id);};
+var style=document.createElement('style');
+style.textContent=
+'#strangeTeaser{position:fixed;inset:0;z-index:99997;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,20,14,.5);backdrop-filter:blur(2px)}'+
+'#strangeTeaser[hidden]{display:none!important}'+
+'.strange-card{position:relative;overflow:hidden;width:min(340px,100%);box-sizing:border-box;text-align:center;border-radius:22px;padding:24px 22px 20px;background:linear-gradient(180deg,#0b241a,#07150f);border:3px solid #22c55e;box-shadow:0 18px 44px rgba(34,197,94,.4),inset 0 0 0 2px rgba(187,247,208,.3);font-family:"Baloo 2","Nunito",sans-serif;color:#fff}'+
+'.strange-card.mini{min-height:196px}'+
+'.strange-circle{position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;border:10px solid rgba(74,222,128,.16);box-shadow:inset 0 0 0 6px rgba(74,222,128,.10),0 0 40px rgba(74,222,128,.18);pointer-events:none}'+
+'.strange-kicker{position:relative;font-size:.78rem;font-weight:800;letter-spacing:.38em;text-indent:.38em;color:#86efac}'+
+'.strange-mini-line{position:relative;margin-top:34px;font-size:1.28rem;font-weight:800;line-height:1.35}'+
+'.strange-warn{position:relative;font-size:2rem;font-weight:900;letter-spacing:.06em;color:#4ade80;text-shadow:0 2px 0 rgba(187,247,208,.7)}'+
+'.strange-big{position:relative;margin-top:14px;font-size:1.18rem;font-weight:800;line-height:1.35}'+
+'.strange-sub{position:relative;margin-top:10px;font-size:1rem;font-weight:700;line-height:1.4;opacity:.92}'+
+'.strange-btn{position:relative;margin-top:28px;border:none;cursor:pointer;background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff;font-family:inherit;font-size:1rem;font-weight:900;padding:10px 42px;border-radius:999px;box-shadow:0 6px 16px rgba(22,163,74,.5)}'+
+'#strangeTrailer{position:fixed;inset:0;z-index:99997;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,16,10,.74);backdrop-filter:blur(3px)}'+
+'#strangeTrailer[hidden]{display:none!important}'+
+'.strange-trailer-card{border-color:#22c55e!important;background:linear-gradient(180deg,#0b241a,#07150f)!important;box-shadow:0 18px 44px rgba(34,197,94,.45),inset 0 0 0 2px rgba(187,247,208,.3)!important}'+
+'.strange-trailer-card .raid-trailer-kicker{color:#4ade80;text-shadow:0 2px 0 rgba(187,247,208,.7)}'+
+'.mode-opt.strange{position:relative;overflow:hidden;isolation:isolate;border-color:#e66e14;background:linear-gradient(90deg,rgba(255,140,40,.18) 0%,var(--chip) 58%,rgba(255,140,40,.30) 100%);box-shadow:0 0 0 1px rgba(230,110,20,.25),0 6px 18px rgba(230,110,20,.16)}'+
+'.mode-opt.strange::before{content:"";position:absolute;z-index:-1;right:-14px;top:50%;width:150px;height:150px;transform:translateY(-46%);background:url("assets/raid/strange-banner.png") center/contain no-repeat;opacity:.26;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%);mask-image:linear-gradient(90deg,transparent 0%,#000 42%)}'+
+'@media (prefers-color-scheme: dark){.mode-opt.strange{background:linear-gradient(90deg,rgba(255,140,40,.30) 0%,var(--chip) 58%,rgba(255,140,40,.38) 100%)}.mode-opt.strange::before{opacity:.34}}'+
+'.mode-opt.strange .mode-opt-text{position:relative;z-index:1}'+
+'.mode-opt.strange .mode-opt-name{color:#c2540a}'+
+'@media (prefers-color-scheme: dark){.mode-opt.strange .mode-opt-name{color:#ffaa5f}}'+
+'.mode-opt.strange.done{opacity:.78;box-shadow:none}'+
+/* raid panel/summary: Teto .raid-card geometry, orange Strange theme.
+   Banner box right:-34 top:-28 280x280 opacity .30, masks 46% / 52-96%. */
+'#strangePanel{position:fixed;inset:0;z-index:99996;display:flex;align-items:center;justify-content:center;background:rgba(10,6,4,.55);padding:18px}'+
+'#strangePanel[hidden]{display:none}'+
+'.strange-raid-card{position:relative;overflow:hidden;background:radial-gradient(circle at 88% 0%,rgba(255,140,40,.28),transparent 46%),#1d1826;color:#fff7fa;border:2px solid #ffaa5f;border-radius:22px;padding:24px;max-width:420px;width:100%;max-height:92dvh;overflow-y:auto;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}'+
+'.strange-raid-card::before{content:"";position:absolute;z-index:0;right:-34px;top:-28px;width:280px;height:280px;background:url("assets/raid/strange-banner.png") center/contain no-repeat;opacity:.30;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 46%),linear-gradient(180deg,#000 52%,transparent 96%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 46%),linear-gradient(180deg,#000 52%,transparent 96%);mask-composite:intersect}'+
+'.strange-raid-card>*{position:relative;z-index:2}'+
+'.strange-raid-kicker{color:#ffbe82;font-weight:800;font-size:12px;letter-spacing:.1em}'+
+'.strange-raid-card h1{margin:8px 0;font-size:34px}'+
+'#strangePanelClose{position:absolute;z-index:3;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid #ffaa5f;background:transparent;color:#fff;font-size:15px;font-weight:900}'+
+'.strange-hpwrap{text-align:center;margin:4px 0 14px}'+
+'.strange-hpbar{height:22px;background:#3e3246;border:2px solid #ffaa5f;border-radius:999px;overflow:hidden;margin:7px 0 5px;box-shadow:0 0 18px rgba(255,140,40,.45)}'+
+'.strange-hpbar i{display:block;height:100%;background:linear-gradient(90deg,#d95314,#ff8c28,#ffaa5f,#ffe082);border-radius:999px;transition:width .8s ease}'+
+'.strange-hppct{font:900 30px/1 system-ui;color:#fff;text-shadow:0 2px 14px rgba(255,140,40,.8)}'+
+'#strangeFight,#strangeFightAgain{width:100%;border:0;border-radius:999px;padding:15px;background:#ffaa5f;color:#2b1204;font-weight:900;font-size:18px;margin-top:14px;touch-action:pan-x pan-y}'+
+'#strangeFight:disabled,#strangeFightAgain:disabled{background:#6b5a4a;color:#e8d8c9;cursor:not-allowed;opacity:.8}'+
+'#strangeFight small,#strangeFightAgain small{display:block;font-size:12px;font-weight:800;margin-top:2px}'+
+'#strangeDone{width:100%;border:1px solid #ffaa5f;border-radius:999px;padding:13px;background:transparent;color:#ffdcbe;font-weight:900;font-size:16px;margin-top:10px}'+
+'.strange-rules{list-style:none;margin:14px 0 0;padding:12px 14px;text-align:left;background:rgba(255,140,40,.10);border:1.5px solid rgba(255,190,130,.55);border-radius:16px;display:grid;gap:5px}'+
+'.strange-rules li{font-size:14px;line-height:1.35;font-weight:800;color:#fff7fa}'+
+'.strange-rules li::before{content:"• ";color:#ffaa5f;font-weight:900}'+
+'.strange-panel-cum{margin-top:14px;text-align:left}'+
+'.strange-panel-cum h3,.strange-contrib h3{margin:0 0 8px;text-align:center;font:900 12px system-ui;letter-spacing:.14em;color:#ffdcbe}'+
+'#strangePanelMsg{margin-top:10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.45}'+
+'#strangePanelMsg[hidden]{display:none}'+
+'.strange-row{display:grid;grid-template-columns:86px 1fr 52px;gap:8px;align-items:center;margin:7px 0;font:800 13px system-ui;color:#fff7fa}'+
+'.strange-row .bar{height:12px;background:#3e3246;border-radius:999px;overflow:hidden}'+
+'.strange-row .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffaa5f,#ffe082)}'+
+'.strange-row.me{color:#ffbe5a}.strange-row.me .bar i{background:linear-gradient(90deg,#ff8c28,#ffe082)}'+
+'.strange-row .num{text-align:right;font-variant-numeric:tabular-nums}'+
+'.strange-mock{text-align:center;font:700 11px system-ui;color:#ffbe82;margin-top:9px;letter-spacing:.06em}'+
+'.strange-run{display:flex;gap:10px;margin:12px 0}'+
+'.strange-run>div{flex:1;background:rgba(255,140,40,.12);border:1px solid rgba(255,190,130,.55);border-radius:16px;padding:12px 8px;text-align:center}'+
+'.strange-run b{display:block;font:900 28px/1.05 system-ui;color:#fff}'+
+'.strange-run span{font:800 11px system-ui;letter-spacing:.1em;color:#ffdcbe}'+
+'.strange-contrib{margin-top:12px;text-align:left}'+
+/* Sanctum pad reward: reskin only — deco layer is absolute +
+   pointer-events none, no padding/radius/geometry change, so the
+   player's Button Configuration positions/sizes are untouched and
+   A/B keep their clean labels (no glyphs are ever written). */
+'.strange-pad-deco{display:none}'+
+'body.strange-pad-on .strange-pad-deco{display:block;position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}'+
+'body.strange-pad-on #controllerBar{border-color:#ff8c1a;box-shadow:0 12px 28px rgba(255,140,26,.35)}'+
+'.strange-pad-deco svg{width:100%;height:100%;display:block}'+
+'.strange-stone-glow{animation:strangeStoneGlow 2.8s ease-in-out infinite}'+
+'@keyframes strangeStoneGlow{0%,100%{opacity:.45}50%{opacity:1}}'+
+'@media (prefers-reduced-motion: reduce){.strange-stone-glow{animation:none;opacity:.75}}'+
+'body.strange-pad-on #tcDrop,body.strange-pad-on #tcDown,body.strange-pad-on #tcLeft,body.strange-pad-on #tcRight{background:#283480!important;color:#fff!important;border-bottom-color:#141a45;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35)}'+
+'body.strange-pad-on #tcRotate{background:radial-gradient(circle at 35% 30%,#ffa040,#d96808 65%)!important;border-color:#0c0a18}'+
+'body.strange-pad-on #tcHold{background:radial-gradient(circle at 35% 30%,#1d9e7d,#0e6650 65%)!important;border-color:#0c0a18}'+
+'body.strange-pad-on #tcRotate .ab-letter,body.strange-pad-on #tcHold .ab-letter{color:#fff}';
+document.head.appendChild(style);
+/* ----- popups (mini / WARNING / March placeholder) ----- */
+var teaser=document.createElement('div');teaser.id='strangeTeaser';teaser.hidden=true;
+teaser.setAttribute('role','dialog');teaser.setAttribute('aria-modal','true');
+document.body.appendChild(teaser);
+function closeTeaser(){teaser.hidden=true;teaser.innerHTML='';}
+function openTeaser(kind){
+  teaser.setAttribute('aria-label','Tetoris announcement');
+  if(kind==='mini'){
+    teaser.innerHTML='<div class="strange-card mini"><div class="strange-circle"></div>'
+      +'<div class="strange-kicker">TETORIS</div>'
+      +'<div class="strange-mini-line">We have created a new branch...</div>'
+      +'<button class="strange-btn" id="strangeTeaserBtn" type="button">What?</button></div>';
+  }else if(kind==='warn'){
+    teaser.innerHTML='<div class="strange-card"><div class="strange-circle"></div>'
+      +'<div class="strange-warn">⚠ WARNING ⚠</div>'
+      +'<div class="strange-big">Something major is coming.</div>'
+      +'<div class="strange-sub">Trailer 26 Feb · Invasion 1 Mar</div>'
+      +'<div class="strange-sub">Everyone will be needed.</div>'
+      +'<button class="strange-btn" id="strangeTeaserBtn" type="button">OK</button></div>';
+  }else{
+    teaser.innerHTML='<div class="strange-card"><div class="strange-circle"></div>'
+      +'<div class="strange-warn">⚠ WARNING ⚠</div>'
+      +'<div class="strange-big">The invasion has begun.</div>'
+      +'<div class="strange-sub">Everyone will be needed.</div>'
+      +'<button class="strange-btn" id="strangeTeaserBtn" type="button">OK</button></div>';
+  }
+  teaser.hidden=false;
+  var btn=$id('strangeTeaserBtn');
+  if(btn){btn.addEventListener('click',closeTeaser);try{btn.focus({preventScroll:true});}catch(e){}}
+}
+teaser.addEventListener('click',function(e){if(e.target===teaser)closeTeaser();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!teaser.hidden)closeTeaser();});
+function popupBusy(){
+  var open=document.querySelectorAll('[role="dialog"]:not([hidden])');
+  for(var i=0;i<open.length;i++){
+    var el=open[i];
+    if(el===teaser||el.id==='strangeTrailer'||el.id==='strangePanel')continue;
+    /* a dialog inside a hidden backdrop (e.g. vs-confirm) is not
+       open — only a visibly rendered dialog blocks the popup */
+    if(el.closest&&el.closest('[hidden]'))continue;
+    var r=el.getBoundingClientRect();
+    if(r.width>0&&r.height>0&&getComputedStyle(el).display!=='none')return true;
+  }
+  return false;
+}
+function whenFree(open){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    if(!popupBusy()){clearInterval(iv);open();}
+    else if(tries>240)clearInterval(iv);
+  },500);
+}
+/* ----- trailer popup (26-28 Feb) ----- */
+var LS_TRAILER_SEEN='tetoris_strange_trailer_seen_v1';
+var trailer=document.createElement('div');trailer.id='strangeTrailer';trailer.hidden=true;
+trailer.setAttribute('role','dialog');trailer.setAttribute('aria-modal','true');
+trailer.setAttribute('aria-label','Tetoris trailer announcement');
+document.body.appendChild(trailer);
+var trailerBuilt=false,video=null,poster=null,playBtn=null,spin=null,msg=null,skipBtn=null;
+function buildTrailer(){
+  if(trailerBuilt)return;trailerBuilt=true;
+  trailer.innerHTML='<div class="raid-trailer-card strange-trailer-card">'
+  +'<button id="strangeTrailerClose" type="button" aria-label="Close trailer">✕</button>'
+  +'<div class="raid-trailer-kicker">⚠ WARNING ⚠</div>'
+  +'<h2>Something major is coming.</h2>'
+  +'<div class="raid-trailer-stage">'
+  +'<img id="strangeTrailerPoster" alt="A sorcerer tears open a green rift" data-src="assets/raid/strange-trailer-poster.jpg">'
+  +'<video id="strangeTrailerVideo" playsinline preload="none" data-src="assets/raid/strange-trailer.mp4" hidden></video>'
+  +'<button id="raidTrailerPlay" type="button" aria-label="Play trailer with sound"><span class="raid-trailer-play-ico">▶</span><small>Play trailer · sound on</small></button>'
+  +'<div id="raidTrailerSpin" hidden><span class="raid-spinner"></span></div>'
+  +'</div>'
+  +'<p class="raid-trailer-dates">Invasion 1 Mar<br>Everyone will be needed.</p>'
+  +'<div id="raidTrailerMsg" hidden></div>'
+  +'<div class="raid-trailer-actions"><button id="strangeTrailerSkip" type="button">Skip</button>'
+  +'<button id="strangeTrailerOk" type="button">OK</button></div></div>';
+  video=$id('strangeTrailerVideo');poster=$id('strangeTrailerPoster');
+  playBtn=trailer.querySelector('#raidTrailerPlay');spin=trailer.querySelector('#raidTrailerSpin');
+  msg=trailer.querySelector('#raidTrailerMsg');skipBtn=$id('strangeTrailerSkip');
+  playBtn.addEventListener('click',playTrailer);
+  video.addEventListener('waiting',function(){spin.hidden=false;});
+  video.addEventListener('playing',function(){spin.hidden=true;playBtn.hidden=true;});
+  video.addEventListener('pause',function(){
+    if(trailer.hidden||video.ended)return;
+    spin.hidden=true;playBtn.hidden=false;
+    playBtn.querySelector('.raid-trailer-play-ico').textContent='▶';
+    playBtn.querySelector('small').textContent='Resume · sound on';
+  });
+  video.addEventListener('ended',function(){
+    spin.hidden=true;playBtn.hidden=false;
+    playBtn.querySelector('.raid-trailer-play-ico').textContent='↻';
+    playBtn.querySelector('small').textContent='Watch again';
+    skipBtn.textContent='Close';
+    try{localStorage.setItem(LS_TRAILER_SEEN,'1');}catch(e){}
+    warmCache();
+  });
+  video.addEventListener('error',function(){
+    if(!video.getAttribute('src'))return;
+    spin.hidden=true;playBtn.hidden=false;
+    msg.textContent='Trailer failed to load — check your connection and tap play again.';msg.hidden=false;
+  },true);
+  video.addEventListener('click',function(){if(video.paused)playTrailer();else video.pause();});
+  $id('strangeTrailerClose').addEventListener('click',closeTrailer);
+  skipBtn.addEventListener('click',closeTrailer);
+  $id('strangeTrailerOk').addEventListener('click',closeTrailer);
+}
+var CACHE='tetoris-strange-2027-03-v1',blobUrl=null;
+function prepareCache(){
+  if(blobUrl||!('caches' in window))return;
+  caches.open(CACHE).then(function(c){return c.match(video.dataset.src);})
+  .then(function(hit){return hit?hit.blob():null;})
+  .then(function(b){if(b&&b.size&&!blobUrl)blobUrl=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));})
+  .catch(function(){});
+}
+function warmCache(){
+  if(blobUrl||!('caches' in window))return;
+  caches.open(CACHE).then(function(c){
+    return c.match(video.dataset.src).then(function(hit){
+      if(hit)return null;
+      return fetch(video.dataset.src).then(function(r){if(r&&r.ok)return c.put(video.dataset.src,r);return null;});
+    });
+  }).then(prepareCache).catch(function(){});
+}
+function openTrailer(){
+  buildTrailer();
+  if(!poster.getAttribute('src'))poster.src=poster.dataset.src;
+  prepareCache();
+  msg.hidden=true;skipBtn.textContent='Skip';
+  playBtn.hidden=false;
+  playBtn.querySelector('.raid-trailer-play-ico').textContent='▶';
+  playBtn.querySelector('small').textContent='Play trailer · sound on';
+  trailer.hidden=false;
+  try{playBtn.focus({preventScroll:true});}catch(e){}
+}
+function closeTrailer(){
+  try{localStorage.setItem(LS_TRAILER_SEEN,'1');}catch(e){}
+  if(video){try{video.pause();}catch(e){}
+    video.removeAttribute('src');try{video.load();}catch(e){}
+    video.hidden=true;poster.hidden=false;spin.hidden=true;playBtn.hidden=false;}
+  trailer.hidden=true;
+}
+function playTrailer(){
+  msg.hidden=true;
+  if(!video.getAttribute('src')){video.src=blobUrl||video.dataset.src;video.load();}
+  if(video.ended)video.currentTime=0;
+  video.muted=false;video.volume=1;
+  video.hidden=false;poster.hidden=true;playBtn.hidden=true;spin.hidden=false;
+  skipBtn.textContent='Skip trailer';
+  var pr=video.play();
+  if(pr&&pr.catch)pr.catch(function(){
+    spin.hidden=true;playBtn.hidden=false;
+    msg.textContent='Could not start the trailer — tap play to try again.';msg.hidden=false;
+  });
+}
+trailer.addEventListener('click',function(e){if(e.target===trailer)closeTrailer();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!trailer.hidden)closeTrailer();});
+/* ----- mode row: Co-op <-> raid row by date gate ----- */
+var row=null,coopRow=null;
+function buildRow(){
+  var coop=$id('modeOptCoop');
+  if(!coop||row)return;
+  coopRow=coop;
+  row=document.createElement('button');
+  row.className='mode-opt strange';row.id='modeOptStrange';row.type='button';
+  row.innerHTML='<span class="mode-opt-text"><span class="mode-opt-name">Dr. Strange Raid</span>'
+    +'<span class="mode-opt-desc" id="modeStrangeDesc"></span></span>';
+  row.addEventListener('click',function(){
+    if(typeof closeModePicker==='function')closeModePicker();
+    if(phase()==='trailer')openTrailer();
+    else openStrangePanel(); /* 1-31 Mar: raid panel */
+  });
+}
+function syncRow(){
+  buildRow();
+  if(!row||!coopRow)return;
+  var p=phase(),active=(p==='trailer'||p==='raid');
+  var desc=row.querySelector('#modeStrangeDesc');
+  if(desc)desc.textContent=p==='trailer'?'Watch the trailer · Invasion 1 Mar':strangeDescText();
+  row.classList.toggle('done',p==='raid'&&(strangeDefeated()||strangeFailed()||strangeTriesLeft()===0));
+  if(active&&coopRow.parentNode)coopRow.parentNode.replaceChild(row,coopRow);
+  else if(!active&&row.parentNode)row.parentNode.replaceChild(coopRow,row);
+}
+syncRow();
+if(typeof renderModePicker==='function'&&!renderModePicker.__strangeWrapped){
+  var orig=renderModePicker;
+  renderModePicker=function(){orig.apply(this,arguments);syncRow();if(phase()==='raid')refreshStrangeState();};
+  renderModePicker.__strangeWrapped=true;
+}
+
+/* ----- raid panel / summary / mode-row state (1-31 Mar) -----
+   Mirrors Teto geometry/copy shape. State shape is the Teto
+   contract: GET /raid/strange ->
+   {ok,status,hp_pct,pool,damage_total,tries_left,daily_best,
+    cumulative:[{name,damage,me}],
+    me:{name,cumulative,participated,reward_granted},server_now}.
+   Defensive until the backend config lands: unreachable /
+   unconfigured shows placeholder HP/tries and says so in-panel.
+   Fight stays disabled until the fight build lands (flagged);
+   the fight build calls window.__strangeShowSummary(run) with
+   {damage,score,survived} and enables Fight. Panel DOM is built
+   only on open, so nothing Strange renders before the gates. */
+var strangeState=null,strangeStateStale=false,strangeRefreshing=false,strangeLastRefresh=0;
+var strangePanel=null,strangePanelBuilt=false,strangeLastRun=null;
+function strangeStatus(){return strangeState&&strangeState.status?String(strangeState.status).toLowerCase():'';}
+function strangeDefeated(){
+  if(['killed','dead','defeated','won','complete','completed'].indexOf(strangeStatus())>=0)return true;
+  var pct=strangeHpPct();
+  return pct!==null&&pct<=0&&!!strangeState&&(+strangeState.pool>0)&&(+strangeState.damage_total||0)>=+strangeState.pool;
+}
+function strangeFailed(){return ['failed','expired','ended','lost','survived'].indexOf(strangeStatus())>=0;}
+function strangeHpPct(){
+  if(!strangeState)return null;
+  var pool=+strangeState.pool;
+  if(pool>0)return Math.max(0,Math.min(100,(1-(+strangeState.damage_total||0)/pool)*100));
+  var p=+strangeState.hp_pct;
+  return isFinite(p)?Math.max(0,Math.min(100,p)):null;
+}
+function strangeTriesLeft(){
+  if(!strangeState||strangeState.tries_left==null||!isFinite(+strangeState.tries_left))return null;
+  return Math.max(0,Math.floor(+strangeState.tries_left));
+}
+function strangeDescText(){
+  var pct=strangeHpPct(),tries=strangeTriesLeft();
+  if(strangeDefeated())return 'Defeated! 🎉 Rewards unlocked';
+  if(strangeFailed())return 'He survived…';
+  if(pct===null)return '100.0% HP left · 3 tries today';
+  var left=pct.toFixed(1)+'% HP left';
+  if(tries===null)return left+' · 3 tries today';
+  if(tries<=0)return left+' · Done today';
+  return left+' · '+tries+(tries===1?' try':' tries')+' today';
+}
+function strangeEsc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+}
+function strangeCumulativeHTML(){
+  var rows=(strangeState&&Array.isArray(strangeState.cumulative))?strangeState.cumulative.slice():[];
+  rows=rows.map(function(p){
+    return {name:String(p.name||'?'),
+      dmg:Math.max(0,Math.floor(+(p.damage!=null?p.damage:p.cumulative)||0)),
+      me:!!p.me||!!(strangeState.me&&strangeState.me.name&&
+        String(p.name).toLowerCase()===String(strangeState.me.name).toLowerCase())};
+  }).sort(function(a,b){return b.dmg-a.dmg;});
+  if(!rows.length)return '<div class="strange-mock">No damage yet — be the first!</div>';
+  var max=Math.max(1,rows[0].dmg),h='';
+  rows.forEach(function(p){
+    h+='<div class="strange-row'+(p.me?' me':'')+'"><span>'+strangeEsc(p.name)+'</span>'
+      +'<span class="bar"><i style="width:'+Math.max(3,p.dmg/max*100).toFixed(1)+'%"></i></span>'
+      +'<span class="num">'+p.dmg.toLocaleString('en-US')+'</span></div>';
+  });
+  return h;
+}
+function strangeBase(){
+  return (typeof GLOBAL_BACKEND_URL==='string'&&GLOBAL_BACKEND_URL)
+    ?GLOBAL_BACKEND_URL.replace(/\/record\/?$/,'')
+    :'https://tetoris-backend.11gh0st-dev.workers.dev';
+}
+function refreshStrangeState(force){
+  if(strangeRefreshing)return Promise.resolve(false);
+  if(!force&&Date.now()-strangeLastRefresh<4000)return Promise.resolve(false);
+  strangeRefreshing=true;strangeLastRefresh=Date.now();
+  var h={};
+  try{
+    var code=localStorage.getItem('tetoris_transfer_code')||'';
+    var device=localStorage.getItem('tetoris_device_id')||'';
+    if(code)h['X-Tetoris-Code']=code;
+    if(device)h['X-Tetoris-Device']=device;
+  }catch(e){}
+  if(typeof tetorisVersionHeader==='function'){try{tetorisVersionHeader(h);}catch(e){}}
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},9000):0;
+  return fetch(strangeBase()+'/raid/strange',
+    {method:'GET',headers:h,cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){return r.text().then(function(t){
+    var d=null;try{d=JSON.parse(t);}catch(e){}
+    return {ok:!!(r.ok&&d&&d.ok!==false),data:d};
+  });})
+  .then(function(res){
+    if(timer)clearTimeout(timer);
+    strangeRefreshing=false;
+    if(res.ok&&res.data&&typeof res.data==='object'){
+      strangeState=res.data;strangeStateStale=false;
+      if(strangeState.me&&strangeState.me.reward_granted&&window.__strangeGrantRewards)
+        window.__strangeGrantRewards();
+    }else strangeStateStale=true;
+    renderStrangePanel();syncRow();
+    return res.ok;
+  })
+  .catch(function(){
+    if(timer)clearTimeout(timer);
+    strangeRefreshing=false;strangeStateStale=true;
+    renderStrangePanel();syncRow();
+    return false;
+  });
+}
+function buildStrangePanel(){
+  if(strangePanelBuilt)return;strangePanelBuilt=true;
+  strangePanel=document.createElement('div');
+  strangePanel.id='strangePanel';strangePanel.hidden=true;
+  strangePanel.setAttribute('role','dialog');
+  strangePanel.setAttribute('aria-modal','true');
+  strangePanel.setAttribute('aria-label','Dr. Strange Raid');
+  strangePanel.innerHTML='<div class="strange-raid-card">'
+  +'<button id="strangePanelClose" type="button" aria-label="Close raid panel">✕</button>'
+  +'<div class="strange-raid-kicker">EVERYONE VS STRANGE</div><h1>Dr. Strange</h1>'
+  +'<div id="strangePanelMain">'
+  +'<div class="strange-hpwrap">'
+  +'<div class="strange-hpbar"><i id="strangePanelHpFill" style="width:100%"></i></div>'
+  +'<div class="strange-hppct" id="strangePanelHpPct">100.0% HP left</div></div>'
+  +'<button id="strangeFight" type="button" disabled>▶ Fight<small id="strangeFightSub">3 tries today</small></button>'
+  +'<div id="strangePanelMsg" hidden></div>'
+  +'<ul class="strange-rules">'
+  +'<li>3 tries a day — best damage counts</li>'
+  +'<li>Clear lines to damage Strange</li>'
+  +'<li>Survive the song: +10 bonus damage</li>'
+  +'<li>Everyone shares one HP bar</li>'
+  +'<li>Defeat him by 31 Mar or no reward</li>'
+  +'</ul>'
+  +'<div class="strange-panel-cum"><h3>CUMULATIVE DAMAGE</h3><div id="strangePanelCum"></div></div>'
+  +'</div>'
+  +'<div id="strangeSummary" hidden></div>'
+  +'</div>';
+  document.body.appendChild(strangePanel);
+  $id('strangePanelClose').addEventListener('click',closeStrangePanel);
+  strangePanel.addEventListener('click',function(e){
+    if(e.target===strangePanel)closeStrangePanel();});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&strangePanel&&!strangePanel.hidden)closeStrangePanel();});
+}
+function closeStrangePanel(){if(strangePanel)strangePanel.hidden=true;}
+function openStrangePanel(){
+  buildStrangePanel();
+  strangeLastRun=null;
+  renderStrangePanel();
+  strangePanel.hidden=false;
+  refreshStrangeState(true);
+  preloadStrangeAudio(); /* March panel open: lazy-fetch + cache theme */
+}
+/* March raid theme (neutral filename, spoiler-safe): fetched only
+   on first panel open in March, never before the 17 Feb reveal.
+   Mirrors Teto song: full-fetch into Cache Storage, blob URL
+   playback thereafter (offline after first open), bounded silent
+   fallback when never cached and load fails. Fight starts from a
+   tap, so play() is autoplay-safe. */
+var STRANGE_SONG_URL='assets/raid/r2-theme-96k.m4a',STRANGE_SONG_CACHE='tetoris-strange-2027-03-v1';
+var STRANGE_SONG_DURATION=157.0;
+/* Finale timing PROPOSED, unapproved (Alson to confirm in fight
+   tuning): jewel flood 2:33, explosion 2:35, tail ends 2:37. */
+var STRANGE_FINALE_FLOOD_AT=153.0,STRANGE_FINALE_EXPLOSION_AT=155.0;
+var strangeSongBlobUrl=null,strangeSongCached=false,strangeSongCachePromise=null;
+var strangeAudio=null,strangeAudioReady=false,strangeAudioFailed=false,strangeAudioLoadPromise=null;
+function cacheStrangeSong(){
+  if(strangeSongBlobUrl)return Promise.resolve(strangeSongBlobUrl);
+  if(strangeSongCachePromise)return strangeSongCachePromise;
+  strangeSongCachePromise=(async function(){
+    try{
+      if(!('caches' in window))return null;
+      var cache=await caches.open(STRANGE_SONG_CACHE);
+      var hit=await cache.match(STRANGE_SONG_URL);
+      if(!hit){
+        var res=await fetch(STRANGE_SONG_URL);
+        if(!res||!res.ok)return null;
+        await cache.put(STRANGE_SONG_URL,res.clone());
+        hit=res;
+      }
+      var blob=await hit.blob();
+      if(!blob||!blob.size)return null;
+      strangeSongBlobUrl=URL.createObjectURL(new Blob([blob],{type:'audio/mp4'}));
+      strangeSongCached=true;
+      return strangeSongBlobUrl;
+    }catch(e){return null;}
+  })().then(function(u){strangeSongCachePromise=null;return u;});
+  return strangeSongCachePromise;
+}
+function preloadStrangeAudio(){
+  if(strangeAudioLoadPromise)return strangeAudioLoadPromise;
+  strangeAudioLoadPromise=cacheStrangeSong().then(function(blobUrl){
+    return new Promise(function(resolve){
+      var src=blobUrl||STRANGE_SONG_URL;
+      if(!strangeAudio||strangeAudio._src!==src){
+        strangeAudio=new Audio(src);strangeAudio.preload='auto';strangeAudio._src=src;
+      }
+      var done=false;
+      function finish(ok){
+        if(done)return;done=true;
+        strangeAudioReady=!!ok;strangeAudioFailed=!ok;
+        strangeAudio.removeEventListener('loadeddata',onReady);
+        strangeAudio.removeEventListener('canplay',onReady);
+        strangeAudio.removeEventListener('error',onError);
+        resolve(ok);
+      }
+      function onReady(){finish(true);}
+      function onError(){finish(false);}
+      if(strangeAudio.readyState>=3){finish(true);return;}
+      strangeAudio.addEventListener('loadeddata',onReady);
+      strangeAudio.addEventListener('canplay',onReady);
+      strangeAudio.addEventListener('error',onError);
+      try{strangeAudio.load();}catch(e){finish(false);return;}
+      setTimeout(function(){finish(strangeAudio.readyState>=1);},6000);
+    });
+  }).then(function(ok){strangeAudioLoadPromise=null;return ok;});
+  return strangeAudioLoadPromise;
+}
+/* Attack clock for the fight build: seconds into the theme from
+   the audio element itself (never a separate timer), so attacks
+   stay locked to the music. Silent fallback: fight build passes
+   its own elapsed seconds when audio failed. */
+function strangeSongTime(fallbackElapsed){
+  if(strangeAudio&&!strangeAudioFailed&&strangeAudioReady)
+    return strangeAudio.currentTime||0;
+  return Math.max(0,+fallbackElapsed||0);
+}
+window.__strangeSong={
+  preload:preloadStrangeAudio,
+  time:strangeSongTime,
+  audio:function(){return strangeAudio;},
+  ready:function(){return strangeAudioReady;},
+  failed:function(){return strangeAudioFailed&&!strangeSongCached;},
+  duration:STRANGE_SONG_DURATION,
+  finaleFloodAt:STRANGE_FINALE_FLOOD_AT,
+  finaleExplosionAt:STRANGE_FINALE_EXPLOSION_AT
+};
+function renderStrangePanel(){
+  if(!strangePanelBuilt)return;
+  var main=$id('strangePanelMain'),sum=$id('strangeSummary');
+  var inSummary=!!strangeLastRun;
+  main.hidden=inSummary;sum.hidden=!inSummary;
+  var pct=strangeHpPct(),tries=strangeTriesLeft();
+  var fill=$id('strangePanelHpFill'),pctEl=$id('strangePanelHpPct');
+  if(fill)fill.style.width=(pct===null?100:pct).toFixed(1)+'%';
+  if(pctEl)pctEl.textContent=(pct===null?'100.0':pct.toFixed(1))+'% HP left';
+  var cum=$id('strangePanelCum');if(cum)cum.innerHTML=strangeCumulativeHTML();
+  var btn=$id('strangeFight'),sub=$id('strangeFightSub');
+  if(btn&&sub){
+    btn.disabled=!(phase()==='raid'&&!strangeDefeated()&&!strangeFailed()&&
+      (tries===null||tries>0||(typeof sfPreview==='function'&&sfPreview()))&&
+      !(typeof SF!=='undefined'&&SF.loading));
+    btn.onclick=function(){if(window.__strangeFight)window.__strangeFight();};
+    if(strangeDefeated()){btn.firstChild.textContent='🎉 Dr. Strange defeated!';sub.textContent='Rewards unlocked for everyone who fought';}
+    else if(strangeFailed()){btn.firstChild.textContent='He survived…';sub.textContent='No reward this time';}
+    else if(tries!==null&&tries<=0){btn.firstChild.textContent='Done today';sub.textContent='Come back tomorrow';}
+    else{btn.firstChild.textContent='▶ Fight';
+      sub.textContent=(tries===null?3:tries)+((tries===1)?' try':' tries')+' today';}
+  }
+  var msg=$id('strangePanelMsg'),notes=[];
+  if(typeof SF!=='undefined'&&SF.msg)notes.push(SF.msg);
+  if(!strangeState)notes.push('Raid server not configured yet — showing placeholder HP and tries.');
+  else if(strangeStateStale)notes.push('Offline — showing last known raid state.');
+  if(strangeState&&+strangeState.daily_best>0&&!strangeDefeated()&&!strangeFailed())
+    notes.push('Your best today: '+Math.floor(+strangeState.daily_best)+' damage.');
+  if(msg){msg.textContent=notes.join(' ');msg.hidden=!notes.length;}
+  if(inSummary)renderStrangeSummary();
+}
+function renderStrangeSummary(){
+  var sum=$id('strangeSummary');if(!sum||!strangeLastRun)return;
+  var pct=strangeHpPct(),tries=strangeTriesLeft();
+  var runDmg=Math.max(0,Math.floor(+strangeLastRun.damage)||0)+(strangeLastRun.survived?10:0);
+  var runScore=Math.max(0,Math.floor(+strangeLastRun.score)||0);
+  var h='<div class="strange-hpwrap">'
+    +'<div class="strange-hpbar"><i style="width:'+(pct===null?100:pct).toFixed(1)+'%"></i></div>'
+    +'<div class="strange-hppct">'+(pct===null?'100.0':pct.toFixed(1))+'% HP left</div></div>'
+    +'<div class="strange-run"><div><b>'+runDmg+'</b><span>DAMAGE</span></div>'
+    +'<div><b>'+runScore.toLocaleString('en-US')+'</b><span>SCORE</span></div></div>'
+    +'<div class="strange-contrib"><h3>CUMULATIVE DAMAGE</h3>'+strangeCumulativeHTML()+'</div>';
+  if(strangeDefeated())
+    h+='<div class="strange-mock">🎉 Dr. Strange defeated! Rewards unlocked for everyone who fought.</div>';
+  else if(strangeStateStale)
+    h+='<div class="strange-mock">Offline — showing last known raid state</div>';
+  if(typeof SF!=='undefined'&&SF.msg)h+='<div class="strange-mock">'+strangeEsc(SF.msg)+'</div>';
+  else if(typeof sfQueue==='function'&&sfQueue().length)
+    h+='<div class="strange-mock">'+(navigator.onLine?'Syncing result…':'Saved on this device — will sync when you\'re back online')+'</div>';
+  var again=(tries!==null&&tries>0&&!strangeDefeated()&&!strangeFailed())
+    ?'Fight again · '+tries+(tries===1?' try':' tries')+' left':'Done today';
+  if(strangeDefeated())again='🎉 Dr. Strange defeated!';
+  else if(strangeFailed())again='He survived…';
+  var againOff=strangeDefeated()||strangeFailed()||!((tries!==null&&tries>0)||(typeof sfPreview==='function'&&sfPreview()));
+  h+='<button id="strangeFightAgain" type="button"'+(againOff?' disabled':'')+'>'+strangeEsc(again)+'</button>'
+    +'<button id="strangeDone" type="button">Done</button>';
+  sum.innerHTML=h;
+  $id('strangeDone').addEventListener('click',closeStrangePanel);
+  var fa=$id('strangeFightAgain');
+  if(fa)fa.addEventListener('click',function(){
+    if(fa.disabled){closeStrangePanel();return;}
+    strangeLastRun=null;renderStrangePanel();
+    if(window.__strangeFight)window.__strangeFight();
+  });
+}
+window.__strangeOpenPanel=openStrangePanel;
+window.__strangeShowSummary=function(run){
+  buildStrangePanel();
+  strangeLastRun=run||{damage:0,score:0,survived:false};
+  renderStrangePanel();
+  strangePanel.hidden=false;
+};
+window.__strangeSetState=function(state){ /* UAT/screenshot hook */
+  strangeState=state;strangeStateStale=false;
+  renderStrangePanel();syncRow();
+};
+window.__strangeDescText=strangeDescText;
+/* ----- March raid rewards (permanent Style home) -----
+   Spell Ring in Style > Profile > Profile frame, Sanctum pad +
+   Dimension Cracks in Style > Board, Sorcerer Supreme in Me >
+   Titles. Equipped state is the ordinary styleSel pick (persists
+   locally + cloud-syncs); unlocked state is unlockedSet, written
+   ONLY by grantStrangeRewards() when the server confirms the
+   grant (or arriving via cloud sync from a granted device).
+   Participants get the full bundle, no tiers: everyone who fought
+   at least once is granted all four on the kill; if he survives
+   past 31 Mar the hook is simply never called. The fight/backend
+   build calls window.__strangeGrantRewards() on reward_granted,
+   mirroring the Teto raidServerReward path. First grant equips
+   all four; later grants / cloud arrivals never re-equip over
+   the player's own Style picks. */
+var strangeServerReward=false; /* server: reward granted (kill + participated) */
+var STRANGE_REWARD_IDS=['spell-ring','pad-sanctum','sorcerer-supreme','bg-dimension-cracks'];
+function strangeRewardsGranted(){
+  return typeof isUnlocked==='function'&&isUnlocked('bg-dimension-cracks')&&isUnlocked('sorcerer-supreme');
+}
+function strangePadWorn(){
+  return typeof styleSel!=='undefined'&&styleSel.pad==='pad-sanctum'&&
+    typeof isUnlocked==='function'&&isUnlocked('pad-sanctum');
+}
+function buildStrangePadDeco(){
+  var bar=$id('controllerBar'); if(!bar||bar.querySelector('.strange-pad-deco'))return;
+  var deco=document.createElement('div'); deco.className='strange-pad-deco'; deco.setAttribute('aria-hidden','true');
+  /* minimalist Sanctum (pad8): rooftops + central tower between
+     D-pad and A/B, darkened-yellow Seal window, glowing Time
+     Stone, one thin spell-ring horizon. Silhouette only — the
+     buttons themselves are never moved, resized or relabelled. */
+  deco.innerHTML='<svg viewBox="0 0 430 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+   +'<defs><radialGradient id="strangeStoneHalo" cx="50%" cy="50%" r="50%">'
+   +'<stop offset="0%" stop-color="rgba(120,255,190,.85)"/><stop offset="35%" stop-color="rgba(60,230,150,.38)"/>'
+   +'<stop offset="70%" stop-color="rgba(60,230,150,.12)"/><stop offset="100%" stop-color="rgba(60,230,150,0)"/></radialGradient>'
+   +'<radialGradient id="strangeWindowHalo" cx="50%" cy="50%" r="50%">'
+   +'<stop offset="0%" stop-color="rgba(255,190,90,.5)"/><stop offset="55%" stop-color="rgba(255,160,60,.16)"/>'
+   +'<stop offset="100%" stop-color="rgba(255,160,60,0)"/></radialGradient></defs>'
+   /* scattered faint rune glyphs across the deck sky/rooftops —
+      hand-drawn strokes (no font dependence), low opacity, behind
+      the buttons so they never clutter the controls */
+   +'<g class="strange-pad-glyphs" fill="none" stroke="rgba(255,170,90,.30)" stroke-width="1.5" stroke-linecap="round">'
+   +'<path transform="translate(28 34) rotate(-8)" d="M0-7V7M0-4L5-7M0 0L5-3"/>'
+   +'<path transform="translate(66 22) rotate(6)" d="M0-7V7M0-7L5-2M0-2L5 3" stroke="rgba(120,255,190,.26)"/>'
+   +'<path transform="translate(104 48) rotate(-12)" d="M0-7V7M-4-3L4 1M-4 2L4-2"/>'
+   +'<path transform="translate(142 28) rotate(10)" d="M0-7V7M0-6L5-1L0 4"/>'
+   +'<path transform="translate(176 54) rotate(-5)" d="M-4-6L4 0L-4 6M4-6L-4 0L4 6" stroke="rgba(120,255,190,.24)"/>'
+   +'<path transform="translate(258 36) rotate(8)" d="M0-7V7M0-5L5-7M0-1L5-3"/>'
+   +'<path transform="translate(292 58) rotate(-10)" d="M0-7V7M0-7L4-3L0 1M0 1L5 7"/>'
+   +'<path transform="translate(330 26) rotate(4)" d="M-4-5L0-8L4-5V6M-4 6H4" stroke="rgba(120,255,190,.26)"/>'
+   +'<path transform="translate(368 48) rotate(-7)" d="M0-7V7M-5-4L0 0L5-4M-5 4L0 0L5 4"/>'
+   +'<path transform="translate(404 30) rotate(12)" d="M0-7V7M0-4L-5-7M0 0L-5-3"/>'
+   +'<path transform="translate(44 96) rotate(9)" d="M0-6V6M-4-2H4M-4 3H4" stroke="rgba(120,255,190,.22)"/>'
+   +'<path transform="translate(92 118) rotate(-6)" d="M0-7V7M0-7L5-4V1H0"/>'
+   +'<path transform="translate(150 104) rotate(7)" d="M-4-6L4 6M4-6L-4 6"/>'
+   +'<path transform="translate(282 112) rotate(-9)" d="M0-7V7M0-3L5-6M0 2L5-1" stroke="rgba(120,255,190,.24)"/>'
+   +'<path transform="translate(338 96) rotate(5)" d="M0-7V7M-4-5L4-1M-4 0L4 4"/>'
+   +'<path transform="translate(396 122) rotate(-11)" d="M0-6V6M0-6L5-2M0-1L5 3"/>'
+   +'<path transform="translate(120 144) rotate(6)" d="M-5 0L0-6L5 0L0 6Z" stroke="rgba(120,255,190,.22)"/>'
+   +'<path transform="translate(312 142) rotate(-4)" d="M0-6V6M-4-3L0 1L4-3"/>'
+   +'</g>'
+   +'<ellipse cx="215" cy="150" rx="250" ry="34" fill="none" stroke="rgba(255,140,52,.28)" stroke-width="1.6"/>'
+   +'<path d="M-35 150 A250 34 0 0 0 465 150" fill="none" stroke="rgba(255,150,60,.85)" stroke-width="2.2"/>'
+   +'<path d="M15 158 A215 28 0 0 0 415 158" fill="none" stroke="rgba(255,170,90,.45)" stroke-width="1.4"/>'
+   +'<polygon points="0,190 0,164 52,164 72,150 128,150 146,166 182,166 182,190" fill="#080816"/>'
+   +'<polygon points="430,190 430,162 382,162 362,148 306,148 290,164 252,164 252,190" fill="#080816"/>'
+   +'<polygon points="196,190 196,86 206,72 206,44 217,32 228,44 228,72 238,86 238,190" fill="#080816"/>'
+   +'<g fill="rgba(150,104,58,.35)"><rect x="34" y="172" width="6" height="9"/><rect x="58" y="172" width="6" height="9"/><rect x="96" y="164" width="6" height="9"/><rect x="340" y="162" width="6" height="9"/><rect x="374" y="170" width="6" height="9"/><rect x="398" y="170" width="6" height="9"/></g>'
+   /* soft radial glow breathing around window + Time Stone — gradient
+      falloff to transparent, no hard-edged circle, no ring pulse;
+      wide pulsating radius (Alson), no static green light behind */
+   +'<ellipse class="strange-stone-glow" cx="217" cy="60" rx="88" ry="76" fill="url(#strangeWindowHalo)"/>'
+   +'<ellipse class="strange-stone-glow" cx="217" cy="60" rx="68" ry="60" fill="url(#strangeStoneHalo)"/>'
+   +'<circle cx="217" cy="60" r="21" fill="#6e4f22" stroke="#0c0a18" stroke-width="2.4"/>'
+   +'<circle cx="217" cy="60" r="16.5" fill="none" stroke="rgba(40,26,12,.8)" stroke-width="1.4"/>'
+   +'<path d="M197 60 H237 M207 43 L227 77 M227 43 L207 77" stroke="#0c0a18" stroke-width="2"/>'
+   +'<polygon points="217,51 223,57 220.5,66 213.5,66 211,57" fill="#3ce696" stroke="#0c0a18" stroke-width="1.4"/>'
+   +'<path d="M211 57 H223" stroke="#e1ffec" stroke-width="1"/>'
+   +'</svg>';
+  bar.prepend(deco);
+}
+function applyStrangeRewards(){
+  if(strangePadWorn())buildStrangePadDeco(); /* deco DOM exists only once worn */
+  document.body.classList.toggle('strange-pad-on',strangePadWorn());
+}
+function grantStrangeRewards(){
+  if(typeof unlockedSet==='undefined')return false;
+  var first=!strangeRewardsGranted();
+  STRANGE_REWARD_IDS.forEach(function(id){unlockedSet[id]=true;});
+  if(first){
+    styleSel.profileFrame='spell-ring';
+    styleSel.pad='pad-sanctum';
+    styleSel.title='sorcerer-supreme';
+    styleSel.bg='bg-dimension-cracks';
+    if(typeof saveStyle==='function')saveStyle();
+    if(typeof syncOwnProfile==='function')syncOwnProfile();
+    if(typeof updateProfileAvatar==='function')updateProfileAvatar();
+    if(typeof applyPadSkin==='function')applyPadSkin();
+    if(typeof renderBg==='function')renderBg();
+    if(typeof queueUnlockToast==='function')
+      queueUnlockToast('unlock:strange-rewards','🎉 Dr. Strange defeated — Spell Ring, Sanctum pad, Sorcerer Supreme and Dimension Cracks unlocked in Me, under Style!');
+    if(typeof pumpUnlockToast==='function')pumpUnlockToast();
+    if(typeof wdOpen!=='undefined'&&wdOpen&&typeof renderWardrobe==='function')renderWardrobe();
+  }
+  applyStrangeRewards();
+  return first;
+}
+window.__strangeApplyRewards=applyStrangeRewards; /* Style equip/load hooks */
+window.__strangeGrantRewards=function(){strangeServerReward=true;return grantStrangeRewards();};
+window.__strangeRewardsGranted=strangeRewardsGranted;
+applyStrangeRewards(); /* a cloud-worn Sanctum pad paints on load */
+/* ----- Dr Strange fight (March) -----
+   Mirrors Teto: song-clock attacks, visual telegraphs only (no
+   attack text), line damage 1/3/5/10, survival +10 added by the
+   summary + server (run.damage stays BASE damage), 3 tries/day
+   server-side, offline queue idempotent by run_id, Private Mode
+   cannot fight or submit, linked devices share the account.
+   Finale timing 2:33/2:35 PROPOSED, unapproved — tune by feel. */
+var SF={running:false,damage:0,startStamp:0,pausedAccum:0,pauseStamp:0,silent:false,
+  linesAtStart:0,summaryShown:false,lastLockedType:null,fired:{},finale:false,exploded:false,
+  dilationUntil:0,eclipseUntil:0,gravityUntil:0,gravityNext:0,fractureUntil:0,fractureNext:0,
+  frozen:null,frozenLocks:0,frozenUntil:0,thawQueued:false,freezeArmed:false,frozenNew:[],thawPiece:null,thawColours:null,tele:null,teleFired:{},warnUntil:0,warnFired:{},fractureTargets:null,fractureFx:null,gravityPulse:0,eclipseStart:0,loading:false,msg:'',warned:false,
+  heistFx:null,dilationFx:null,parallelFx:null,clockFx:null,beamFx:null,frozenAt:0,nextCrackle:0,voidOn:false,parallelLeft:0,parallelType:null,parallelFxId:0,parallelAnimAt:-9,lastLockedCells:null,finaleDied:false,explodeFxActive:false,runId:0,explodedAtSongT:0,finaleWaveTimes:[]};
+var SF_END=155.0,SF_FLOOD=153.0,SF_TELE=1.8; /* precursor telegraph lead ~1.8s; NO telegraph for Dilation / Parallel Loop / combo1 (Alson) */
+var SF_WARNS=[[91.2,'combo1'],[110.2,'combo2'],[131.2,'eclipseHeist'],[138.2,'freeze'],[150.8,'finale']]; /* WARNING before major escalations only */
+var sfReduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var SF_EVENTS=[
+ [2,'heist'],[11,'dilation'],[24,'parallel'],[40,'gravity'],[50,'eclipse'],
+ [64,'heist'],[71,'freeze'],[80,'fracture'],[93,'combo1'],[112,'combo2'],
+ [133,'eclipseHeist'],[140,'freeze'],[153,'finale']];
+function sfPreview(){try{return localStorage.getItem('tetoris_strange_preview')==='1';}catch(e){return false;}}
+function sfNow(){
+  var el=SF.startStamp?(performance.now()-SF.startStamp-SF.pausedAccum)/1000:0;
+  if(SF.pauseStamp)el-=(performance.now()-SF.pauseStamp)/1000;
+  return window.__strangeSong.time(Math.max(0,el));
+}
+function sfFmt(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
+/* HUD + floater + overlays, built once on first fight */
+var sfHud=null,sfFloater=null,sfEclipse=null,sfIce=null,sfFx=null,sfWarn=null,sfAnim=null,sfFlash=null,sfFrozenBg=null,sfTape=null;
+function sfBuildScene(){
+  if(sfHud)return;
+  var st=document.createElement('style');
+  st.textContent=
+  '#strangeHud{position:fixed;z-index:99990;left:50%;transform:translateX(-50%);width:min(430px,94vw);pointer-events:none;font-family:system-ui,sans-serif}'
+  +'#strangeHudMeta{display:flex;justify-content:space-between;font:900 13px system-ui;color:#fff;text-shadow:0 1px 6px #000;padding:0 4px 3px}'
+  +'#strangeHudBar{height:8px;border-radius:999px;background:rgba(20,30,20,.65);border:1.5px solid #4ade80;overflow:hidden}'
+  +'#strangeHudBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#4ade80,#bbf7d0)}'
+  +'#strangeFloater{position:fixed;z-index:99998;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}' /* sprite always top layer: above eclipse smoke, dilation sweep, fx/anim/warn/flash/hud */
+  +'#strangeEclipse{position:fixed;z-index:99988;pointer-events:none;background:rgba(0,2,5,.72);border-radius:14px}'
+  +'#strangeIce{position:fixed;z-index:99991;pointer-events:none}'
+  +'#strangeFx{position:fixed;z-index:99992;pointer-events:none}'
+  +'#strangeAnim{position:fixed;inset:0;z-index:99993;pointer-events:none}'
+  +'#strangeWarn{position:fixed;inset:0;z-index:99994;display:flex;align-items:center;justify-content:center;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(22,163,74,.26) 0 28px,rgba(0,0,0,.10) 28px 56px)}'
+  +'#strangeWarn[hidden]{display:none!important}'
+  +'#strangeWarn div{border:3px solid #4ade80;border-radius:18px;background:rgba(4,32,18,.58);color:#fff;font:900 8.2vw/1.15 system-ui;white-space:nowrap;max-width:94vw;box-sizing:border-box,sans-serif;letter-spacing:.04em;text-align:center;padding:14px 22px;text-shadow:0 3px 18px #000;box-shadow:0 0 34px rgba(74,222,128,.65)}'
+  +'#strangeWarn.go{animation:strangeWarnFlash .28s steps(2) 6}'
+  +'@keyframes strangeWarnFlash{50%{opacity:.18}}'
+  +'@media (prefers-reduced-motion: reduce){#strangeWarn.go{animation:none;opacity:.92}}'
+  +'body.strange-fight-on .board-wrap{background-image:url("assets/raid/r2-bg-dark.jpg");background-size:cover;background-position:center}'
+  +'@media (prefers-color-scheme: light){body.strange-fight-on .board-wrap{background-image:url("assets/raid/r2-bg-light.jpg")}}'
+  +'body.strange-fight-on .seasonal-decor,body.strange-fight-on #seasonalDecor{display:none!important}'
+  +'body.strange-bg-on #bgOverlay{display:block!important}' /* worn Dimension Cracks shows full-page in fight (boss-mode normally hides overlay) */
+  +'.strange-dmg{position:fixed;z-index:99992;font:900 22px system-ui;color:#4ade80;text-shadow:0 2px 8px #000;pointer-events:none;animation:strangeDmg 1.05s ease-out forwards}'
+  +'@keyframes strangeDmg{to{transform:translateY(-46px);opacity:0}}'
+  +'#strangeFlash{position:fixed;inset:0;z-index:99995;pointer-events:none;background:radial-gradient(ellipse at 50% 92%,rgba(74,222,128,.85),rgba(22,163,74,.45) 45%,rgba(0,0,0,0) 72%);opacity:0}'
+  +'#strangeFlash.go{animation:strangeFlash .55s ease-out}'
+  +'.board-wrap.strange-impact{animation:strangeImpact .38s ease-out}' /* meaningful impacts only: freeze hit, fracture vanish (finale uses raid-slam) */
+  +'@keyframes strangeImpact{0%{transform:translate(0,0)}18%{transform:translate(-6px,4px) rotate(-.5deg)}38%{transform:translate(6px,-3px) rotate(.5deg)}58%{transform:translate(-4px,-2px)}78%{transform:translate(2px,1px)}100%{transform:none}}'
+  +'@media (prefers-reduced-motion: reduce){.board-wrap.strange-impact{animation:none}}'
+  +'#strangeFrozenBg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;overflow:hidden;clip-path:inset(0 0 100% 0);background:radial-gradient(ellipse 55% 34% at 0 0,rgba(224,242,254,.5),rgba(224,242,254,0) 70%),radial-gradient(ellipse 55% 34% at 100% 0,rgba(224,242,254,.45),rgba(224,242,254,0) 70%),radial-gradient(ellipse 60% 36% at 0 100%,rgba(186,230,253,.42),rgba(186,230,253,0) 72%),radial-gradient(ellipse 60% 36% at 100% 100%,rgba(186,230,253,.42),rgba(186,230,253,0) 72%),linear-gradient(180deg,rgba(165,243,252,.34) 0%,rgba(103,232,249,.20) 42%,rgba(56,189,248,.26) 78%,rgba(224,242,254,.30) 100%);box-shadow:inset 0 0 90px rgba(224,242,254,.55),inset 0 0 22px rgba(255,255,255,.5);backdrop-filter:brightness(1.28) saturate(.55) hue-rotate(-14deg) contrast(1.04);-webkit-backdrop-filter:brightness(1.28) saturate(.55) hue-rotate(-14deg) contrast(1.04)}' /* icy shade OVER the fractured-mirror background: translucent tint + backdrop filter, cracks/shards stay visible — never a solid cyan wash */
+  +'body.strange-frozen #bgOverlay{filter:brightness(1.32) saturate(.5) hue-rotate(-16deg) contrast(1.05)}' /* Dimension Cracks artwork itself turns icy */
+  +'body.strange-frozen.strange-fight-on .board-wrap{background-image:linear-gradient(180deg,rgba(165,243,252,.38),rgba(56,189,248,.28)),url("assets/raid/r2-bg-dark.jpg")}'
+  +'@media (prefers-color-scheme: light){body.strange-frozen.strange-fight-on .board-wrap{background-image:linear-gradient(180deg,rgba(165,243,252,.38),rgba(56,189,248,.28)),url("assets/raid/r2-bg-light.jpg")}}'
+  +'body.strange-frozen #strangeFrozenBg{opacity:1;animation:strangeFrozenBgSweep .9s cubic-bezier(.22,.8,.3,1) forwards}'
+  +'#strangeFrozenBg::before,#strangeFrozenBg::after{content:"";position:absolute;left:-12%;right:-12%;top:0;height:100%;background-repeat:repeat;pointer-events:none}'
+  +'#strangeFrozenBg::before{background-image:radial-gradient(circle,rgba(255,255,255,.95) 1.6px,rgba(255,255,255,0) 2.4px),radial-gradient(circle,rgba(224,242,254,.9) 1.1px,rgba(224,242,254,0) 1.9px),radial-gradient(circle,rgba(255,255,255,.8) 2.2px,rgba(255,255,255,0) 3.2px);background-size:110px 120px,74px 80px,168px 160px;background-position:0 0,34px 52px,78px 20px;animation:strangeSnowFall 1.15s linear infinite}'
+  +'#strangeFrozenBg::after{background-image:radial-gradient(circle,rgba(255,255,255,.75) 1px,rgba(255,255,255,0) 1.7px),radial-gradient(circle,rgba(186,230,253,.85) 1.4px,rgba(186,230,253,0) 2.2px);background-size:58px 80px,92px 120px;background-position:18px 10px,52px 66px;animation:strangeSnowFall2 .8s linear infinite}'
+  +'@keyframes strangeSnowFall{0%{transform:translateX(-14px);background-position:0 0,34px 52px,78px 20px}50%{transform:translateX(16px)}100%{transform:translateX(-14px);background-position:0 480px,34px 532px,78px 500px}}' /* snow swaying side to side while falling rapidly */
+  +'@keyframes strangeSnowFall2{0%{transform:translateX(12px);background-position:18px 10px,52px 66px}50%{transform:translateX(-18px)}100%{transform:translateX(12px);background-position:18px 250px,52px 306px}}'
+  +'@keyframes strangeFrozenBgSweep{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}'
+  +'@media (prefers-reduced-motion: reduce){body.strange-frozen #strangeFrozenBg{animation:none;clip-path:inset(0 0 0 0)}#strangeFrozenBg::before,#strangeFrozenBg::after{display:none}}' /* reduced motion: static icy shade, no snow */
+  +'@keyframes strangeFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}'
+  /* Time Dilation tape effect: VHS rewind/fast-forward tracking —
+     whole screen shifts rapidly left/right in small steps, scanline
+     noise + a rolling tracking bar over everything (sprite stays
+     top layer, jittering with the screen). Playable amplitude. */
+  +'#strangeTape{position:fixed;inset:0;z-index:99989;pointer-events:none;display:none;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,rgba(0,0,0,0) 1px 3px);mix-blend-mode:overlay}'
+  +'body.strange-tape #strangeTape{display:block}'
+  +'#strangeTape::before{content:"";position:absolute;left:0;right:0;height:16vh;top:-18vh;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.20) 38%,rgba(0,0,0,.34) 55%,rgba(255,255,255,.13) 72%,rgba(255,255,255,0));animation:strangeTapeBand 2.7s linear infinite}'
+  +'#strangeTape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.07) 2px 4px,rgba(0,0,0,0) 4px 7px);animation:strangeTapeNoise .32s steps(3) infinite}'
+  +'@keyframes strangeTapeBand{from{transform:translateY(0)}to{transform:translateY(136vh)}}'
+  +'@keyframes strangeTapeNoise{0%{transform:translateY(0)}50%{transform:translateY(-3px)}100%{transform:translateY(2px)}}'
+  +'body.strange-tape .app,body.strange-tape #bgOverlay,body.strange-tape #strangeFloater{animation:strangeTapeShift .46s steps(1,end) infinite}'
+  +'@keyframes strangeTapeShift{0%{transform:translateX(-2px)}14%{transform:translateX(3px)}28%{transform:translateX(-4px) skewX(-.25deg)}42%{transform:translateX(2px)}57%{transform:translateX(-3px)}71%{transform:translateX(4px) skewX(.25deg)}85%{transform:translateX(-2px)}100%{transform:translateX(1px)}}'
+  +'@media (prefers-reduced-motion: reduce){body.strange-tape .app,body.strange-tape #bgOverlay,body.strange-tape #strangeFloater{animation:none}#strangeTape{display:none!important}}'; /* reduced motion: static grey only */
+  document.head.appendChild(st);
+  sfHud=document.createElement('div');sfHud.id='strangeHud';sfHud.hidden=true;
+  sfHud.innerHTML='<div id="strangeHudMeta"><span id="strangeHudTime">0:00 / 2:35</span><span id="strangeHudDamage">Damage 0</span></div><div id="strangeHudBar"><i></i></div>';
+  document.body.appendChild(sfHud);
+  sfFloater=document.createElement('img');sfFloater.id='strangeFloater';sfFloater.alt='';
+  sfFloater.dataset.src='assets/raid/strange-floater.png';sfFloater.hidden=true;sfFloater.draggable=false;
+  document.body.appendChild(sfFloater);
+  sfEclipse=document.createElement('div');sfEclipse.id='strangeEclipse';sfEclipse.hidden=true;
+  document.body.appendChild(sfEclipse);
+  sfIce=document.createElement('canvas');sfIce.id='strangeIce';sfIce.hidden=true;
+  document.body.appendChild(sfIce);
+  sfFx=document.createElement('canvas');sfFx.id='strangeFx';sfFx.hidden=true;
+  document.body.appendChild(sfFx);
+  sfAnim=document.createElement('canvas');sfAnim.id='strangeAnim';sfAnim.hidden=true;
+  document.body.appendChild(sfAnim);
+  sfWarn=document.createElement('div');sfWarn.id='strangeWarn';sfWarn.hidden=true;
+  sfWarn.innerHTML='<div>⚠ WARNING ⚠</div>';document.body.appendChild(sfWarn);
+  sfFlash=document.createElement('div');sfFlash.id='strangeFlash';document.body.appendChild(sfFlash);
+  sfFrozenBg=document.createElement('div');sfFrozenBg.id='strangeFrozenBg';sfFrozenBg.setAttribute('aria-hidden','true');
+  document.body.appendChild(sfFrozenBg); /* appended last at z 0: above #bgOverlay, below .app */
+  sfTape=document.createElement('div');sfTape.id='strangeTape';sfTape.setAttribute('aria-hidden','true');
+  document.body.appendChild(sfTape); /* scanlines + tracking bar, below sprite */
+}
+function sfLayout(){
+  if(!sfHud)return;
+  var wrap=document.querySelector('.board-wrap');if(!wrap)return;
+  var r=wrap.getBoundingClientRect();
+  sfHud.style.top=Math.max(2,r.top-58)+'px';
+  /* floater 65% of field width, field-centred, pushed down over top */
+  var w=r.width*0.65,h=w*354/874;
+  sfFloater.style.width=w+'px';sfFloater.style.height=h+'px';
+  sfFloater.style.left=(r.left+r.width/2-w/2)+'px';
+  sfFloater.style.top=(r.top-h*0.55)+'px';
+  sfEclipse.style.left=r.left+'px';sfEclipse.style.top=r.top+'px';
+  sfEclipse.style.width=r.width+'px';sfEclipse.style.height=r.height+'px';
+  sfIce.style.left=r.left+'px';sfIce.style.top=r.top+'px';
+  sfIce.style.width=r.width+'px';sfIce.style.height=r.height+'px';
+  if(Math.abs(sfIce.width-Math.round(r.width*2))>6) /* tolerance: tape jitter skew must not clear canvas */{sfIce.width=Math.round(r.width*2);sfIce.height=Math.round(r.height*2);}
+  sfFx.style.left=r.left+'px';sfFx.style.top=r.top+'px';
+  sfFx.style.width=r.width+'px';sfFx.style.height=r.height+'px';
+  if(Math.abs(sfFx.width-Math.round(r.width*2))>6){sfFx.width=Math.round(r.width*2);sfFx.height=Math.round(r.height*2);}
+  if(sfAnim){sfAnim.style.width=innerWidth+'px';sfAnim.style.height=innerHeight+'px';
+    if(sfAnim.width!==Math.round(innerWidth*2)){sfAnim.width=Math.round(innerWidth*2);sfAnim.height=Math.round(innerHeight*2);}}
+}
+function sfScene(on){
+  sfBuildScene();
+  document.body.classList.toggle('strange-fight-on',!!on);
+  document.body.classList.toggle('strange-bg-on',!!on&&typeof styleSel!=='undefined'&&styleSel.bg==='bg-dimension-cracks'&&typeof isUnlocked==='function'&&isUnlocked('bg-dimension-cracks'));
+  sfHud.hidden=!on;sfFloater.hidden=!on;
+  if(on&&!sfFloater.getAttribute('src'))sfFloater.src=sfFloater.dataset.src;
+  if(!on){document.body.classList.remove('strange-frozen');sfSetTape(false);sfEclipse.hidden=true;sfIce.hidden=true;sfFx.hidden=true;if(sfAnim)sfAnim.hidden=true;sfWarn.hidden=true;sfSetGrey(false);sfSlotFlash(null,0);sfSlotShake(0);}
+  sfLayout();
+}
+addEventListener('resize',function(){if(SF.running)sfLayout();});
+function sfSetGrey(on,amt){
+  ['board','nextCanvas','holdCanvas'].forEach(function(id){
+    var el=$id(id);if(el)el.style.filter=on?'grayscale('+(amt==null?1:amt)+') contrast(.92)':'';
+  });
+}
+function sfSetTape(on){ /* Dilation tape tracking; reduced motion = static grey only */
+  document.body.classList.toggle('strange-tape',!!on&&!sfReduced);
+}
+function sfSetSideGrey(on){ /* Dilation sweep greys the field; slots grey with it */
+  ['nextCanvas','holdCanvas'].forEach(function(id){
+    var el=$id(id);if(el)el.style.filter=on?'grayscale(1) contrast(.92)':'';
+  });
+}
+function sfSlotShake(px){
+  var el=$id('holdCanvas');if(el)el.style.transform=px?('translateX('+px+'px)'):'';
+}
+function sfSlotFlash(kinds,frac){
+  var pulse=sfReduced?0.85:(0.45+0.55*Math.abs(Math.sin(performance.now()/110)));
+  [['holdCanvas','heist']].forEach(function(pair){ /* no Parallel telegraph slot flash */
+    var el=$id(pair[0]);if(!el)return;
+    if(kinds&&kinds.indexOf(pair[1])>=0){
+      el.style.outline='4px solid rgba(74,222,128,'+pulse+')';
+      el.style.boxShadow='0 0 '+(18+28*frac)+'px rgba(74,222,128,'+pulse+'), inset 0 0 18px rgba(74,222,128,'+(.35+.45*frac)+')';
+    }else{el.style.outline='';el.style.boxShadow='';}
+  });
+}
+function sfTeleKinds(kind){
+  if(kind==='combo1'||kind==='dilation'||kind==='parallel')return []; /* no telegraph: Dilation / Parallel Loop land unannounced, effects unchanged */
+  if(kind==='combo2')return ['gravity','fracture'];
+  if(kind==='eclipseHeist')return ['eclipse','heist'];
+  return [kind];
+}
+/* ----- offline queue (idempotent run_id) ----- */
+var SF_QUEUE='tetoris_strange_queue_v1';
+function sfQueue(){try{var q=JSON.parse(localStorage.getItem(SF_QUEUE)||'[]');return Array.isArray(q)?q:[];}catch(e){return[];}}
+function sfSaveQueue(q){try{localStorage.setItem(SF_QUEUE,JSON.stringify(q));}catch(e){}}
+function sfQueueRun(run){
+  var q=sfQueue();
+  if(!q.some(function(r){return r.run_id===run.run_id;})){q.push(run);sfSaveQueue(q);}
+}
+function sfHeaders(json){
+  var h={};
+  try{
+    var code=localStorage.getItem('tetoris_transfer_code')||'';
+    var device=localStorage.getItem('tetoris_device_id')||'';
+    if(code)h['X-Tetoris-Code']=code;
+    if(device)h['X-Tetoris-Device']=device;
+  }catch(e){}
+  if(json)h['Content-Type']='application/json';
+  if(typeof tetorisVersionHeader==='function'){try{tetorisVersionHeader(h);}catch(e){}}
+  return h;
+}
+var sfSyncing=false;
+function sfSyncQueue(){
+  if(sfSyncing||sfPreview())return Promise.resolve(false);
+  var q=sfQueue();if(!q.length)return Promise.resolve(true);
+  sfSyncing=true;
+  var run=q[0];
+  return fetch(strangeBase()+'/raid/strange/run',{method:'POST',headers:sfHeaders(true),
+    body:JSON.stringify(run),cache:'no-store'})
+  .then(function(r){return r.text().then(function(t){
+    var d=null;try{d=JSON.parse(t);}catch(e){}
+    return {status:r.status,ok:r.ok,data:d};});})
+  .then(function(res){
+    sfSyncing=false;
+    if(res.ok||res.status===400||res.status===409){
+      /* accepted, duplicate, or permanently rejected: drop + next */
+      sfSaveQueue(sfQueue().filter(function(r){return r.run_id!==run.run_id;}));
+      if(res.data&&res.data.state)strangeState=res.data.state;
+      else if(res.data&&res.data.ok)strangeState=res.data;
+      if(strangeState&&strangeState.me&&strangeState.me.reward_granted&&window.__strangeGrantRewards)
+        window.__strangeGrantRewards();
+      renderStrangePanel();syncRow();
+      return sfSyncQueue();
+    }
+    return false; /* 401/5xx/offline: keep queued */
+  })
+  .catch(function(){sfSyncing=false;return false;});
+}
+addEventListener('online',function(){sfSyncQueue().then(function(){if(phase()==='raid')refreshStrangeState(true);});});
+/* ----- impact shake: meaningful hits only (Alson: no shake for
+   no reason) — freeze hit + fracture vanish here, finale explosion
+   uses raid-slam. Never gravity ticks / heist / parallel / dilation. */
+function sfImpact(){
+  if(sfReduced)return;
+  var wrap=document.querySelector('.board-wrap');if(!wrap)return;
+  wrap.classList.remove('strange-impact');void wrap.offsetWidth;
+  wrap.classList.add('strange-impact');
+  setTimeout(function(){wrap.classList.remove('strange-impact');},400);
+}
+/* crackling ice SFX — Sound setting respected, shared audioCtx */
+function sfIceCrackle(soft){
+  if(typeof soundOn!=='undefined'&&!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    var ctx=audioCtx,t0=ctx.currentTime;
+    var dur=soft?.35:.85,len=Math.floor(ctx.sampleRate*dur);
+    var buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<len;i++){ /* sparse crackle pops over hiss */
+      var env=Math.pow(1-i/len,1.6);
+      d[i]=(Math.random()*2-1)*env*(Math.random()<.012?1:.12);
+    }
+    var src=ctx.createBufferSource();src.buffer=buf;
+    var hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;
+    var g=ctx.createGain();g.gain.setValueAtTime(soft?.10:.30,t0);
+    g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    src.connect(hp);hp.connect(g);g.connect(ctx.destination);src.start(t0);
+    if(!soft){ /* deep ice thump under the crackle */
+      var o=ctx.createOscillator(),og=ctx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(140,t0);
+      o.frequency.exponentialRampToValueAtTime(52,t0+.32);
+      og.gain.setValueAtTime(.22,t0);og.gain.exponentialRampToValueAtTime(.001,t0+.36);
+      o.connect(og);og.connect(ctx.destination);o.start(t0);o.stop(t0+.4);
+    }
+  }catch(e){/* no audio — fine */}
+}
+/* Dilation void music: muffled lowpass + generated-impulse reverb
+   on the theme while grey, reverting as colours fade back in.
+   Graph is built only from the Fight tap with a running context;
+   any failure leaves the plain <audio> element untouched (fallback),
+   so iOS/Android can never be silenced by a suspended graph. */
+var sfVoidGraph=null;
+function sfInitVoidAudio(){
+  try{
+    var audio=window.__strangeSong.audio();if(!audio)return false;
+    if(sfVoidGraph&&sfVoidGraph.audio===audio){
+      if(sfVoidGraph.ctx.state==='suspended')sfVoidGraph.ctx.resume();
+      return true;
+    }
+    if(sfVoidGraph)return false; /* element replaced: never re-route, plain fallback */
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    if(!audioCtx)audioCtx=new AC();
+    var ctx=audioCtx;
+    if(ctx.state==='suspended')ctx.resume();
+    if(ctx.state!=='running')return false; /* not in a gesture: plain fallback */
+    var src=ctx.createMediaElementSource(audio);
+    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;lp.Q.value=.4;
+    var master=ctx.createGain();master.gain.value=1;
+    var conv=ctx.createConvolver();
+    var rate=ctx.sampleRate,imp=ctx.createBuffer(2,rate*2.4,rate);
+    for(var ch=0;ch<2;ch++){var dd=imp.getChannelData(ch);
+      for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,2.6);}
+    conv.buffer=imp;
+    var wet=ctx.createGain();wet.gain.value=0;
+    src.connect(lp);lp.connect(master);master.connect(ctx.destination);
+    lp.connect(conv);conv.connect(wet);wet.connect(ctx.destination);
+    sfVoidGraph={audio:audio,ctx:ctx,lp:lp,master:master,wet:wet};
+    return true;
+  }catch(e){sfVoidGraph=null;return false;}
+}
+function sfVoidAudio(on){
+  SF.voidOn=!!on;
+  if(!sfVoidGraph)return; /* plain fallback */
+  try{
+    var ctx=sfVoidGraph.ctx,t=ctx.currentTime;
+    if(ctx.state==='suspended')ctx.resume();
+    var lp=sfVoidGraph.lp.frequency,wet=sfVoidGraph.wet.gain,m=sfVoidGraph.master.gain;
+    [lp,wet,m].forEach(function(param){param.cancelScheduledValues(t);});
+    lp.setValueAtTime(Math.max(40,lp.value),t);
+    wet.setValueAtTime(wet.value,t);m.setValueAtTime(m.value,t);
+    if(on){ /* into the void with the grey sweep */
+      lp.exponentialRampToValueAtTime(360,t+.9);
+      wet.linearRampToValueAtTime(.62,t+.9);
+      m.linearRampToValueAtTime(.88,t+.9);
+    }else{ /* back as colours fade in, no reverse sweep */
+      lp.exponentialRampToValueAtTime(18000,t+.9);
+      wet.linearRampToValueAtTime(0,t+.9);
+      m.linearRampToValueAtTime(1,t+.9);
+    }
+  }catch(e){}
+}
+window.__strangeVoidAudio=function(){return {ready:!!sfVoidGraph,on:SF.voidOn,
+  freq:sfVoidGraph?sfVoidGraph.lp.frequency.value:null,
+  wet:sfVoidGraph?sfVoidGraph.wet.gain.value:null};};
+/* ----- attacks ----- */
+function sfFlashGlyph(g){if(typeof flash==='function')flash(g);}
+function sfHeist(t){
+  var oldType=holdType;
+  var types=['I','J','L','O','S','T','Z'].filter(function(x){return x!==holdType;});
+  holdType=types[Math.floor(Math.random()*types.length)];
+  /* green portal snatches the held piece out, new piece drops in */
+  SF.heistFx={oldType:oldType,newType:holdType,from:t||sfNow(),until:(t||sfNow())+1.15};
+  if(typeof drawSide==='function')drawSide();
+  sfFlashGlyph('🌀');if(typeof buzz==='function')buzz(35);
+}
+function sfStartParallelFx(t,repeat){
+  var now=t||sfNow();
+  /* dedupe: one soul animation per repeat spawn — a fast lock can
+     spawn the second repeat while the first soul is still flying;
+     never restart/double-play the same flight */
+  if(SF.parallelFx&&now<SF.parallelFx.until)return false;
+  if(now-SF.parallelAnimAt<0.35)return false;
+  SF.parallelAnimAt=now;
+  SF.parallelFx={id:++SF.parallelFxId,repeat:repeat||1,type:SF.parallelType||SF.lastLockedType,
+    cells:(SF.lastLockedCells||[]).slice(),from:now,until:now+1.1};
+  return true;
+}
+function sfParallel(t){
+  if(!SF.lastLockedType)return;
+  /* locked piece repeats for the next TWO pieces (Alson) */
+  queue.unshift(SF.lastLockedType,SF.lastLockedType);
+  SF.parallelLeft=2;SF.parallelType=SF.lastLockedType;
+  /* soul of the locked piece flies back up to Next (first repeat;
+     second repeat gets its own soul flight when it spawns) */
+  sfStartParallelFx(t,1);
+  if(typeof drawSide==='function')drawSide();
+  sfFlashGlyph('↻');if(typeof buzz==='function')buzz(35);
+}
+function sfPickFractureTargets(){
+  if(SF.fractureTargets)return SF.fractureTargets;
+  var cells=[];
+  for(var r=0;r<TOTAL;r++)for(var c=0;c<COLS;c++)if(board[r][c])cells.push([r,c]);
+  var out=[];
+  for(var i=0;i<3&&cells.length;i++)
+    out.push(cells.splice(Math.floor(Math.random()*cells.length),1)[0]);
+  SF.fractureTargets=out;return out;
+}
+function sfFractureOnce(t){
+  var targets=sfPickFractureTargets();SF.fractureTargets=null;
+  SF.fractureFx={cells:targets.slice(),from:t||0,until:(t||0)+0.5}; /* vanish burst, then gone */
+  targets.forEach(function(cell){if(board[cell[0]])board[cell[0]][cell[1]]=null;});
+  if(typeof drawBoard==='function')drawBoard();
+  sfFlashGlyph('✦');sfImpact();if(typeof buzz==='function')buzz([20,30,20]);
+}
+function sfPieceTopVisible(){
+  if(!current)return 99;var top=99;
+  current.shape.forEach(function(row,dy){row.forEach(function(v){if(v)top=Math.min(top,current.y+dy-BUFFER);});});
+  return top;
+}
+function sfFreezeDepthReady(){
+  if(!current||state!=='playing')return false;
+  var top=sfPieceTopVisible();
+  if(top>=Math.floor(ROWS/3))return true; /* ~1/3 down the field */
+  /* stack high: earliest safe depth once resting, never spawn-top instant */
+  return top>=1&&collides(current,0,1);
+}
+function sfFreeze(){
+  if(SF.frozen||!current||state!=='playing')return;
+  SF.frozen={type:current.type,shape:current.shape.map(function(r){return r.slice();}),
+    x:current.x,y:current.y,rot:current.rot};
+  SF.frozenLocks=0;SF.frozenNew=[]; /* only pieces locked while frozen can fuse */
+  SF.frozenAt=sfNow();SF.frozenUntil=SF.frozenAt+4;SF.thawQueued=false; /* fixed 4s freeze, regardless pieces locked (fast players cannot erase it) */
+  SF.nextCrackle=sfNow()+1.15;
+  document.body.classList.add('strange-frozen'); /* icy shade over fractured-mirror background + snow while frozen */
+  SF.clockFx={from:sfNow(),until:sfNow()+0.9}; /* clock outline flash, hands stopping */
+  sfImpact();sfIceCrackle(false);
+  SF.beamFx={from:sfNow(),until:sfNow()+0.9}; /* ice beam impact flash */
+  sfFlashGlyph('❄');if(typeof buzz==='function')buzz(60);
+  spawn(null); /* play next pieces around it */
+}
+function sfThaw(){
+  document.body.classList.remove('strange-frozen');
+  SF.clockFx=null; /* clock outline only when piece freezes, not on unlock/thaw */
+  if(!SF.frozen)return;
+  var f=SF.frozen;SF.frozen=null;SF.frozenUntil=0;SF.thawQueued=false;
+  var group=[]; /* [r,c,type] — colours preserved per cell */
+  f.shape.forEach(function(row,dy){row.forEach(function(v,dx){if(v)group.push([f.y+dy,f.x+dx,f.type]);});});
+  /* fused grouping: ONLY cells locked while frozen (any piece in the 4s + queue)
+     that touch the frozen piece — never the pre-existing stack
+     below, which stays settled in its own colours */
+  var cand={};
+  (SF.frozenNew||[]).forEach(function(cell){
+    if(board[cell[0]]&&board[cell[0]][cell[1]])cand[cell[0]+','+cell[1]]=cell;});
+  SF.frozenNew=[];
+  var seen={},frontier=group.slice();
+  group.forEach(function(c){seen[c[0]+','+c[1]]=1;});
+  while(frontier.length){
+    var cur=frontier.pop();
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+      var r=cur[0]+d[0],c=cur[1]+d[1],k=r+','+c;
+      if(seen[k]||!cand[k])return;
+      seen[k]=1;group.push(cand[k]);frontier.push(cand[k]);
+    });
+  }
+  group.forEach(function(c){if(board[c[0]]&&board[c[0]][c[1]])board[c[0]][c[1]]=null;});
+  var minR=Math.min.apply(null,group.map(function(c){return c[0];}));
+  var maxR=Math.max.apply(null,group.map(function(c){return c[0];}));
+  var minC=Math.min.apply(null,group.map(function(c){return c[1];}));
+  var maxC=Math.max.apply(null,group.map(function(c){return c[1];}));
+  var n=Math.max(maxR-minR+1,maxC-minC+1),shape=[],colours=[];
+  for(var r=0;r<n;r++){shape.push([]);colours.push([]);
+    for(var c=0;c<n;c++){shape[r].push(0);colours[r].push(null);}}
+  group.forEach(function(cell){shape[cell[0]-minR][cell[1]-minC]=1;
+    colours[cell[0]-minR][cell[1]-minC]=cell[2];});
+  current={type:f.type,shape:shape,rot:0,x:minC,y:minR};
+  SF.thawPiece=current;SF.thawColours=colours;
+  holdUsed=true;dropCounter=0;lockCounter=0;lockResets=0;
+  if(typeof drawSide==='function')drawSide();
+  sfFlashGlyph('❄');if(typeof buzz==='function')buzz(45);
+}
+function sfDrawIce(){
+  if(!sfIce)return;
+  var show=SF.running&&!!SF.frozen;
+  sfIce.hidden=!show;if(!show)return;
+  var ctx=sfIce.getContext('2d'),W=sfIce.width,H=sfIce.height;
+  ctx.clearRect(0,0,W,H);
+  var cw=W/COLS,ch=H/ROWS;
+  SF.frozen.shape.forEach(function(row,dy){row.forEach(function(v,dx){
+    if(!v)return;
+    var x=(SF.frozen.x+dx)*cw,y=(SF.frozen.y+dy-BUFFER)*ch;
+    if(y+ch<0)return;
+    ctx.fillStyle='rgba(165,243,252,.82)';
+    ctx.strokeStyle='#ecfeff';ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(x+2,y+2,cw-4,ch-4,8);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#155e75';ctx.font='900 '+Math.round(ch*.55)+'px system-ui';
+    ctx.textAlign='center';ctx.fillText('❄',x+cw/2,y+ch*.72);
+  });});
+}
+
+/* ----- slot animations: Heist portal + Parallel soul (full-screen
+   overlay, Hold/Next live outside the board wrap) ----- */
+function sfDrawPieceAt(ctx,type,cx,cy,cell,alpha,rot,flip,soul){
+  if(!type||!PIECES[type])return;
+  var tr=trimmedCells(type),def=PIECES[type];
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot||0);ctx.scale(1,flip==null?1:flip);
+  ctx.globalAlpha=alpha==null?1:alpha;
+  if(soul){ctx.shadowColor='#a7f3d0';ctx.shadowBlur=26;}
+  tr.cells.forEach(function(pt){
+    var x=(pt[0]-tr.w/2)*cell,y=(pt[1]-tr.h/2)*cell;
+    ctx.fillStyle=soul?'rgba(209,250,229,.92)':def.color;
+    ctx.strokeStyle=soul?'#ecfdf5':'rgba(255,255,255,.9)';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.roundRect(x+2,y+2,cell-4,cell-4,7);ctx.fill();ctx.stroke();
+  });
+  ctx.restore();
+}
+function sfDrawPortal(ctx,cx,cy,r,alpha){
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(cx,cy);
+  var spin=sfReduced?0:performance.now()/180;
+  ctx.shadowColor='#22c55e';ctx.shadowBlur=30;
+  for(var i=0;i<3;i++){
+    ctx.save();ctx.rotate(spin*(i%2?-1:1)+i*2.1);
+    ctx.strokeStyle=['#4ade80','#bbf7d0','#16a34a'][i];ctx.lineWidth=6-i;
+    ctx.setLineDash([r*.85,r*.55]);
+    ctx.beginPath();ctx.ellipse(0,0,r*(1-i*.2),r*.62*(1-i*.2),0,0,7);ctx.stroke();
+    ctx.restore();
+  }
+  ctx.setLineDash([]);
+  var g=ctx.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,'rgba(4,32,18,.92)');g.addColorStop(.75,'rgba(22,163,74,.38)');
+  g.addColorStop(1,'rgba(74,222,128,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,r,r*.62,0,0,7);ctx.fill();
+  ctx.restore();
+}
+function sfAnimScale(){return sfAnim&&innerWidth?sfAnim.width/innerWidth:2;}
+function sfSlotCentre(id){
+  var el=$id(id);if(!el)return null;
+  var r=el.getBoundingClientRect();
+  if(!r.width||!r.height)return null; /* hidden/zero rect: never fall back to top-left */
+  var k=sfAnimScale();
+  return {x:(r.left+r.width/2)*k,y:(r.top+r.height/2)*k,w:r.width*k,h:r.height*k,
+    left:r.left*k,top:r.top*k};
+}
+function sfDrawRift(ctx,cx,cy,r,alpha,prog){
+  /* small rift tearing open on Next when Parallel Loop happens */
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(cx,cy);
+  ctx.rotate(sfReduced?0:performance.now()/700);
+  ctx.shadowColor='#22c55e';ctx.shadowBlur=26;
+  var open=.35+.65*Math.min(1,prog*1.6);
+  for(var i=0;i<3;i++){
+    ctx.save();ctx.rotate(i*2.1+(sfReduced?0:performance.now()/(420+i*160))*(i%2?-1:1));
+    ctx.strokeStyle=['#4ade80','#bbf7d0','#16a34a'][i];ctx.lineWidth=5-i;
+    ctx.setLineDash([r*.7,r*.5]);
+    ctx.beginPath();ctx.ellipse(0,0,r*(1-i*.22)*open,r*.58*(1-i*.22)*open,0,0,7);ctx.stroke();
+    ctx.restore();}
+  ctx.setLineDash([]);
+  var g=ctx.createRadialGradient(0,0,0,0,0,r*open);
+  g.addColorStop(0,'rgba(236,253,245,.95)');g.addColorStop(.35,'rgba(74,222,128,.75)');
+  g.addColorStop(1,'rgba(22,163,74,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,r*open,r*.58*open,0,0,7);ctx.fill();
+  /* jagged tear across the middle */
+  ctx.strokeStyle='rgba(236,253,245,.95)';ctx.lineWidth=3;ctx.beginPath();
+  for(var j=0;j<=6;j++){var jx=-r*open+j*(2*r*open/6),jy=(j%2?1:-1)*r*.10*(1-Math.abs(j-3)/4);
+    if(j===0)ctx.moveTo(jx,jy);else ctx.lineTo(jx,jy);}
+  ctx.stroke();ctx.restore();
+}
+function sfDrawSlotFx(t,kinds,frac){
+  if(!sfAnim)return;
+  var heistTele=kinds.indexOf('heist')>=0&&!SF.heistFx;
+  if(SF.explodeFxActive)return; /* explosion shards own this canvas */
+  var show=SF.running&&(heistTele||SF.heistFx||SF.parallelFx);
+  sfAnim.hidden=!show;if(!show){sfSlotShake(0);return;}
+  var ctx=sfAnim.getContext('2d');
+  ctx.clearRect(0,0,sfAnim.width,sfAnim.height);
+  var hold=sfSlotCentre('holdCanvas'),next=sfSlotCentre('nextCanvas');
+  if(hold&&(heistTele||SF.heistFx)){
+    /* Time Heist: green portal forms over Hold (telegraph), held
+       piece is snatched up into it, new piece drops/flips in */
+    var cell=Math.min(hold.w/4.4,hold.h/3.2);
+    if(heistTele){
+      var pr=hold.w*.62*Math.max(.2,frac);
+      sfDrawPortal(ctx,hold.x,hold.y-hold.h*.18,pr,.35+.65*frac);
+      if(holdType)sfDrawPieceAt(ctx,holdType,hold.x,
+        hold.y-hold.h*.22*frac,cell,1,sfReduced?0:frac*.35,1-Math.max(0,frac-.55));
+      /* Heist sigil always over the Hold slot (never board top-left) */
+      ctx.save();ctx.shadowColor='#22c55e';ctx.shadowBlur=22;
+      ctx.fillStyle='rgba(4,32,18,'+(.55+.35*frac)+')';
+      ctx.strokeStyle='rgba(74,222,128,.95)';ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(hold.x,hold.y-hold.h*.44,hold.w*.17,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(220,252,231,.97)';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='900 '+Math.round(hold.h*.34)+'px system-ui';
+      ctx.fillText('🌀',hold.x,hold.y-hold.h*.43);ctx.restore();
+    }else{
+      var hp=Math.max(0,Math.min(1,(t-SF.heistFx.from)/1.15));
+      ctx.save();ctx.fillStyle='rgba(4,20,14,.72)';
+      ctx.beginPath();ctx.roundRect(hold.left,hold.top,hold.w,hold.h,18);ctx.fill();ctx.restore();
+      sfSlotShake(sfReduced?0:Math.round(Math.sin(hp*34)*(1-hp)*5));
+      var portalY=hold.y-hold.h*.34;
+      sfDrawPortal(ctx,hold.x,portalY,hold.w*.55,hp<.82?1:1-(hp-.82)/.18);
+      if(hp<.45){ /* snatched out */
+        var q=hp/.45,e=q*q;
+        sfDrawPieceAt(ctx,SF.heistFx.oldType,hold.x,hold.y+(portalY-hold.y)*e,
+          cell*(1-e*.55),1-e*.25,sfReduced?0:e*1.5,1-e*.7);
+      }else{ /* new piece drops / flips in with glow ring */
+        var q2=(hp-.45)/.55,e2=1-Math.pow(1-q2,3);
+        ctx.save();ctx.strokeStyle='rgba(74,222,128,'+(.9*(1-q2*.5))+')';ctx.lineWidth=5;
+        ctx.shadowColor='#22c55e';ctx.shadowBlur=24;
+        ctx.beginPath();ctx.arc(hold.x,hold.y,hold.w*.42*(0.7+.3*e2),0,7);ctx.stroke();ctx.restore();
+        sfDrawPieceAt(ctx,SF.heistFx.newType,hold.x,portalY+(hold.y-portalY)*e2,
+          cell,1,0,sfReduced?1:Math.cos(q2*Math.PI*2)*.85+.15);
+      }
+    }
+  }
+  if(next&&SF.parallelFx){
+    /* Parallel Loop: soul of the locked piece flies back to Next */
+    var pp=Math.max(0,Math.min(1,(t-SF.parallelFx.from)/1.1));
+    var wrap=document.querySelector('.board-wrap'),sx=next.x,sy=next.y;
+    if(wrap&&SF.parallelFx.cells.length){
+      var br=wrap.getBoundingClientRect(),cw2=br.width/COLS,ch2=br.height/ROWS;
+      var mx=0,my=0;
+      SF.parallelFx.cells.forEach(function(c){mx+=c[0]+.5;my+=c[1]-BUFFER+.5;});
+      mx/=SF.parallelFx.cells.length;my/=SF.parallelFx.cells.length;
+      var kk=sfAnimScale();sx=(br.left+mx*cw2)*kk;sy=(br.top+my*ch2)*kk;
+    }
+    var cxp=(sx+next.x)/2,cyp=Math.min(sy,next.y)-170;
+    function bez(u){var v=1-u;return [v*v*sx+2*v*u*cxp+u*u*next.x,
+      v*v*sy+2*v*u*cyp+u*u*next.y];}
+    var cell2=Math.min(next.w/4.4,next.h/3.2);
+    sfDrawRift(ctx,next.x,next.y,next.w*.46,pp<.8?.95:1-(pp-.8)/.2*.8,pp); /* rift on Next */
+    for(var gi=4;gi>=1;gi--){ /* soul trail */
+      var gu=Math.max(0,pp-gi*.07),gp=bez(gu);
+      sfDrawPieceAt(ctx,SF.parallelFx.type,gp[0],gp[1],cell2*.9,
+        .10+.08*(4-gi),sfReduced?0:gu*1.2,1,true);
+    }
+    var pos=bez(pp);
+    sfDrawPieceAt(ctx,SF.parallelFx.type,pos[0],pos[1],cell2,
+      pp<.85?.95:1-(pp-.85)/.15*.7,sfReduced?0:pp*1.2,1,true);
+    if(pp>.72){ /* arrival: loop glyph pulse + glow ring on Next */
+      var ap=(pp-.72)/.28,pulse2=sfReduced?.85:(.55+.45*Math.abs(Math.sin(performance.now()/110)));
+      ctx.save();ctx.strokeStyle='rgba(74,222,128,'+(pulse2*(1-ap*.4))+')';ctx.lineWidth=5;
+      ctx.shadowColor='#22c55e';ctx.shadowBlur=24;
+      ctx.beginPath();ctx.arc(next.x,next.y,next.w*.44*(0.8+.25*ap),0,7);ctx.stroke();
+      ctx.fillStyle='rgba(209,250,229,'+pulse2+')';
+      ctx.font='900 '+Math.round(next.h*.52)+'px system-ui';ctx.textAlign='center';
+      ctx.fillText('↻',next.x,next.y+next.h*.2);ctx.restore();
+    }
+  }
+}
+function sfDrawTelegraph(t){
+  if(!sfFx)return;
+  var kinds=[],frac=0;
+  if(SF.tele&&t<SF.tele.until+0.12){kinds=sfTeleKinds(SF.tele.kind);
+    frac=Math.max(0,Math.min(1,(t-SF.tele.from)/Math.max(.01,SF.tele.until-SF.tele.from)));}
+  if(SF.gravityUntil&&t<SF.gravityUntil&&kinds.indexOf('gravity')<0)kinds.push('gravity');
+  if(SF.eclipseUntil&&t<SF.eclipseUntil&&kinds.indexOf('eclipse')<0)kinds.push('eclipse');
+  if(SF.fractureFx&&t<SF.fractureFx.until&&kinds.indexOf('fractureFx')<0)kinds.push('fractureFx');
+  if(SF.thawPiece&&current===SF.thawPiece&&kinds.indexOf('thaw')<0)kinds.push('thaw');
+  if(SF.freezeArmed&&kinds.indexOf('freeze')<0){kinds.push('freeze');frac=Math.max(frac,.55);}
+  if(SF.fractureTargets&&SF.fractureUntil&&t<SF.fractureUntil&&kinds.indexOf('fracture')<0){kinds.push('fracture');frac=Math.max(frac,.5);}
+  if(SF.heistFx&&kinds.indexOf('heistFx')<0)kinds.push('heistFx');
+  if(SF.parallelFx&&kinds.indexOf('parallelFx')<0)kinds.push('parallelFx');
+  if(SF.clockFx&&t<SF.clockFx.until&&kinds.indexOf('clockFx')<0)kinds.push('clockFx');
+  if(SF.beamFx&&t<SF.beamFx.until&&kinds.indexOf('beamFx')<0)kinds.push('beamFx');
+  if((SF.dilationUntil||SF.dilationFx)&&kinds.indexOf('dilationFx')<0)kinds.push('dilationFx');
+  if((SF.finale||t>=SF_FLOOD-3)&&!SF.exploded&&kinds.indexOf('finaleCircle')<0)kinds.push('finaleCircle'); /* big green circle in the playing field, 3s before the flood (2:30) */
+  sfSlotFlash(kinds.length?kinds:null,frac);
+  /* creeping precursors (Eclipse only; Dilation/Parallel have none) */
+  if(kinds.indexOf('eclipse')>=0)sfEclipse.hidden=true; /* smoke canvas covers */
+  var show=SF.running&&kinds.length>0;
+  sfFx.hidden=!show;
+  sfDrawSlotFx(t,kinds,frac);
+  if(!show)return;
+  var ctx=sfFx.getContext('2d'),W=sfFx.width,H=sfFx.height,cw=W/COLS,ch=H/ROWS;
+  ctx.clearRect(0,0,W,H);
+  var pulse=sfReduced?.75:(.45+.55*Math.abs(Math.sin(performance.now()/120)));
+  /* board-edge glow, intensifying toward impact */
+  ctx.strokeStyle='rgba(74,222,128,'+(.3+.55*frac)*pulse+')';ctx.lineWidth=5+7*frac;
+  ctx.strokeRect(4,4,W-8,H-8);
+  /* freeze icy shade tints the fractured-mirror background (#strangeFrozenBg overlay), cracks stay visible */
+  /* overlays first: smoke/grey never cover telegraph cues */
+  if(kinds.indexOf('eclipse')>=0){
+    /* Eclipse: black smoke crawling from below, covering the field;
+       falling piece redrawn bright above the smoke */
+    var active=SF.eclipseUntil&&t<SF.eclipseUntil;
+    var prog;
+    if(sfReduced)prog=active?1:frac*.6;
+    else if(active){var age=t-(SF.eclipseStart||t),left=SF.eclipseUntil-t;
+      /* continue from telegraph creep height: one rise, hold, recede */
+      prog=.55+.45*Math.min(1,age/1.15);if(left<.8)prog*=(left/.8);}
+    else prog=frac*.55; /* telegraph creep */
+    if(prog>0){
+      var topY=H*(1-prog);
+      ctx.save();
+      /* darker middle ground: stack barely faint, not fully opaque —
+         layered alphas accumulate to ~.86 at the floor, soft top edge */
+      /* horizontal wispy smoke layers — no vertical ellipse puffs,
+         no scalloped oval edge (Alson: those do not look right) */
+      for(var li=0;li<4;li++){
+        var ly=topY+li*ch*.62,amp=ch*(.16+li*.035),phase=sfReduced?li*1.7:performance.now()/(900+li*260)+li*1.7;
+        var lg=ctx.createLinearGradient(0,ly-amp,0,H);
+        lg.addColorStop(0,'rgba(3,5,9,'+(.10+li*.05)+')');
+        lg.addColorStop(.35,'rgba(3,5,9,'+(.20+li*.07)+')');
+        lg.addColorStop(1,'rgba(0,0,2,'+(.34+li*.10)+')');
+        ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(-4,ly+Math.sin(phase)*amp);
+        for(var lx=0;lx<=W;lx+=Math.max(18,W/18))
+          ctx.lineTo(lx,ly+Math.sin(phase+lx/W*Math.PI*(2.1+li*.35))*amp);
+        ctx.lineTo(W+4,H+4);ctx.lineTo(-4,H+4);ctx.closePath();ctx.fill();}
+      /* elongated horizontal streaks drifting through the smoke */
+      for(var wi=0;wi<16;wi++){
+        var wx=((wi*211+(sfReduced?0:performance.now()/46))%120)/100*W-cw;
+        var wy=topY+ch*(.25+((wi*53)%70)/22);
+        if(wy>H)continue;
+        var wrx=cw*(1.5+((wi*37)%60)/34),wry=ch*(.13+((wi*29)%30)/190);
+        var wg2=ctx.createRadialGradient(wx,wy,0,wx,wy,wrx);
+        wg2.addColorStop(0,'rgba(10,14,20,'+(.20+((wi*17)%20)/90)+')');
+        wg2.addColorStop(1,'rgba(10,14,20,0)');
+        ctx.save();ctx.translate(wx,wy);ctx.scale(1,wry/wrx);ctx.translate(-wx,-wy);
+        ctx.fillStyle=wg2;ctx.beginPath();ctx.arc(wx,wy,wrx,0,7);ctx.fill();ctx.restore();}
+      /* faint wisps curling above the edge, wide and flat */
+      if(!sfReduced)for(var fi=0;fi<8;fi++){
+        var fx=((fi*167+performance.now()/60)%115)/100*W-cw*.5;
+        var fy=topY-ch*(.18+((fi*41)%50)/60);
+        ctx.fillStyle='rgba(3,5,9,.11)';
+        ctx.beginPath();ctx.ellipse(fx,fy,cw*(1.0+((fi*31)%40)/45),ch*.13,-.06,0,7);ctx.fill();}
+      ctx.restore();
+      if(current){ /* falling piece bright above smoke */
+        cellsOf(current).forEach(function(pt){
+          var x=pt[0]*cw,y=(pt[1]-BUFFER)*ch;if(y+ch<0)return;
+          var def=PIECES[current.type]||{color:'#fff',dark:'#999'};
+          ctx.save();ctx.shadowColor=def.color;ctx.shadowBlur=20;
+          ctx.fillStyle=def.color;ctx.strokeStyle='#fff';ctx.lineWidth=3;
+          ctx.beginPath();ctx.roundRect(x+2,y+2,cw-4,ch-4,8);ctx.fill();ctx.stroke();
+          ctx.restore();});}
+    }}
+  if(kinds.indexOf('dilationFx')>=0){
+    /* Time Dilation: sweep wave left-to-right draining colour
+       behind it; at the end colours simply fade back in */
+    var dAlpha=1,sweepX=W;
+    if(SF.dilationFx&&SF.dilationFx.dir>0){
+      var dp=Math.max(0,Math.min(1,(t-SF.dilationFx.from)/.9));
+      sweepX=W*(dp*dp*(3-2*dp)); /* smoothstep sweep */
+    }else if(SF.dilationFx&&SF.dilationFx.dir<0){
+      var fp=Math.max(0,Math.min(1,(t-SF.dilationFx.from)/.9));
+      dAlpha=1-fp; /* fade back in, no reverse sweep */
+    }
+    var boardEl=$id('board');
+    if(boardEl&&sweepX>0&&dAlpha>0){
+      var bwrap=document.querySelector('.board-wrap').getBoundingClientRect(),
+          brect=boardEl.getBoundingClientRect();
+      ctx.save();ctx.beginPath();ctx.rect(0,0,sweepX,H);ctx.clip();
+      ctx.globalAlpha=dAlpha;
+      try{ctx.filter='grayscale(1) contrast(.92)';}catch(e){}
+      ctx.drawImage(boardEl,(brect.left-bwrap.left)*2,(brect.top-bwrap.top)*2,
+        brect.width*2,brect.height*2);
+      ctx.filter='none';ctx.restore();
+      /* tape tracking: horizontal slices of the grey board jitter
+         left/right in rapid steps, RGB-split edges on the worst
+         slices — rewind/fast-forward tape, still playable */
+      if(SF.dilationUntil&&!sfReduced){
+        var bucket=Math.floor(performance.now()/72),bx=(brect.left-bwrap.left)*2,by=(brect.top-bwrap.top)*2;
+        var bsx=boardEl.width/brect.width,bsy=boardEl.height/brect.height; /* canvas px per CSS px */
+        ctx.save();ctx.beginPath();ctx.rect(0,0,sweepX,H);ctx.clip();
+        for(var ty=0;ty<H;ty+=Math.max(14,ch*.62)){
+          var th=Math.min(Math.max(14,ch*.62),H-ty);
+          var hash=Math.sin(bucket*127.1+ty*311.7)*43758.5453,fr=hash-Math.floor(hash);
+          if(fr<.52)continue; /* most slices hold; torn ones jump */
+          var off=(fr-.52)*2*(fr>.9?26:13)*(bucket%2?1:-1);
+          try{ctx.filter='grayscale(1) contrast(.92)';}catch(e){}
+          ctx.drawImage(boardEl,0,(ty-by)/2*bsy,boardEl.width,th/2*bsy,bx+off,ty,brect.width*2,th);
+          if(fr>.86){ /* chromatic split fringes */
+            ctx.globalAlpha=.20;ctx.globalCompositeOperation='lighter';
+            try{ctx.filter='grayscale(1) sepia(1) saturate(6) hue-rotate(-48deg)';}catch(e){}
+            ctx.drawImage(boardEl,0,(ty-by)/2*bsy,boardEl.width,th/2*bsy,bx+off-5,ty,brect.width*2,th);
+            try{ctx.filter='grayscale(1) sepia(1) saturate(6) hue-rotate(140deg)';}catch(e){}
+            ctx.drawImage(boardEl,0,(ty-by)/2*bsy,boardEl.width,th/2*bsy,bx+off+5,ty,brect.width*2,th);
+            ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+          ctx.filter='none';
+          ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(0,ty,W,2);
+        }
+        /* rolling noise band across the field */
+        var bandY=((performance.now()/7)%(H*1.3))-H*.15;
+        var bg2=ctx.createLinearGradient(0,bandY,0,bandY+ch*1.7);
+        bg2.addColorStop(0,'rgba(255,255,255,0)');bg2.addColorStop(.45,'rgba(255,255,255,.13)');
+        bg2.addColorStop(.58,'rgba(0,0,0,.22)');bg2.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.fillStyle=bg2;ctx.fillRect(0,bandY,W,ch*1.7);
+        ctx.restore();
+      }
+      if(SF.dilationFx&&SF.dilationFx.dir>0&&sweepX<W){
+        var wg=ctx.createLinearGradient(sweepX-cw*.9,0,sweepX+cw*.35,0);
+        wg.addColorStop(0,'rgba(148,163,184,0)');
+        wg.addColorStop(.75,'rgba(203,213,225,.55)');
+        wg.addColorStop(1,'rgba(74,222,128,.9)');
+        ctx.fillStyle=wg;ctx.fillRect(sweepX-cw*.9,0,cw*1.25,H);
+        ctx.strokeStyle='rgba(236,253,245,.95)';ctx.lineWidth=4;
+        ctx.shadowColor='#4ade80';ctx.shadowBlur=18;
+        ctx.beginPath();ctx.moveTo(sweepX,0);ctx.lineTo(sweepX,H);ctx.stroke();
+        ctx.shadowBlur=0;
+        if(!sfReduced)for(var spi=0;spi<14;spi++){
+          var spy=((spi*197+((performance.now()/9)%211))%100)/100*H;
+          ctx.fillStyle='rgba(209,250,229,.85)';
+          ctx.beginPath();ctx.arc(sweepX-cw*.25+((spi*53)%40),spy,3.2,0,7);ctx.fill();}
+      }
+    }
+  }
+
+  /* Finale: big green circle / spell ring in the playing field,
+     centred, spanning the field width. Elaborate layered seal:
+     counter-rotating rings, rune glyphs, hex + triangle seals,
+     orbiting jewel shards, radial spokes — intensity builds from
+     its 2:30 arrival to the 2:33 flood and 2:35 explosion.
+     Translucent so the faceted jewels flood through it. */
+  if(kinds.indexOf('finaleCircle')>=0){
+    var build=Math.max(0,Math.min(1,(t-(SF_FLOOD-3))/3)); /* 2:30 -> flood */
+    var circleIn=Math.max(0,Math.min(1,(t-(SF_FLOOD-3))/0.7)); /* fade/grow in */
+    var ccx=W/2,ccy=H/2,now=performance.now();
+    var cr=Math.min(W*0.47,H*0.30)*(sfReduced?1:(0.985+0.015*Math.sin(now/170)))*(sfReduced?1:(0.78+0.22*circleIn));
+    var spin=sfReduced?0:now/(1150-650*build); /* rings accelerate as flood nears */
+    ctx.save();ctx.globalAlpha=sfReduced?1:(0.15+0.85*circleIn);
+    /* soft core glow, deepening with build */
+    var core=ctx.createRadialGradient(ccx,ccy,cr*0.05,ccx,ccy,cr);
+    core.addColorStop(0,'rgba(187,247,208,'+(0.05+0.13*build)+')');
+    core.addColorStop(0.65,'rgba(34,197,94,'+(0.05+0.10*build)+')');
+    core.addColorStop(1,'rgba(34,197,94,0)');
+    ctx.beginPath();ctx.arc(ccx,ccy,cr,0,7);ctx.fillStyle=core;ctx.fill();
+    ctx.translate(ccx,ccy);ctx.lineJoin='miter';
+    /* faint radial spokes */
+    ctx.save();ctx.rotate(spin*0.35);
+    ctx.strokeStyle='rgba(74,222,128,'+(0.10+0.18*build)+')';ctx.lineWidth=2;
+    for(var si=0;si<12;si++){var sa2=si*Math.PI/6;
+      ctx.beginPath();ctx.moveTo(Math.cos(sa2)*cr*0.30,Math.sin(sa2)*cr*0.30);
+      ctx.lineTo(Math.cos(sa2)*cr*0.99,Math.sin(sa2)*cr*0.99);ctx.stroke();}
+    ctx.restore();
+    /* outer ring: segmented arcs rotating, glow builds */
+    ctx.save();ctx.rotate(spin);
+    ctx.shadowColor='rgba(74,222,128,.95)';ctx.shadowBlur=16+30*build;
+    ctx.strokeStyle='rgba(74,222,128,'+(0.75+0.25*build)+')';ctx.lineWidth=7+5*build;
+    for(var oi=0;oi<6;oi++){ctx.beginPath();
+      ctx.arc(0,0,cr,oi*Math.PI/3+0.06,(oi+1)*Math.PI/3-0.06);ctx.stroke();}
+    ctx.shadowBlur=0;
+    /* rune glyphs riding the outer ring */
+    ctx.fillStyle='rgba(220,252,231,'+(0.65+0.35*build)+')';
+    ctx.font='900 '+Math.round(cr*0.11)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    var runes=['\u16b1','\u16a6','\u16b7','\u16c8','\u16d2','\u16da','\u16e6','\u16a0','\u16b9','\u16c1','\u16cb','\u16de'];
+    for(var gi=0;gi<12;gi++){var ga=gi*Math.PI/6+Math.PI/12;
+      ctx.save();ctx.translate(Math.cos(ga)*cr*0.90,Math.sin(ga)*cr*0.90);
+      ctx.rotate(ga+Math.PI/2);ctx.fillText(runes[gi],0,0);ctx.restore();}
+    ctx.restore();
+    /* middle ring counter-rotating: fine ticks, alternating length */
+    ctx.save();ctx.rotate(-spin*1.45);
+    ctx.strokeStyle='rgba(187,247,208,.9)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(0,0,cr*0.82,0,7);ctx.stroke();
+    ctx.lineCap='butt';
+    for(var ri=0;ri<48;ri++){var ra=ri*Math.PI/24,r1=cr*0.82,r2=cr*(ri%4===0?0.90:ri%2?0.855:0.875);
+      ctx.strokeStyle='rgba(187,247,208,'+(ri%4===0?0.95:0.55)+')';ctx.lineWidth=ri%4===0?4:2;
+      ctx.beginPath();ctx.moveTo(Math.cos(ra)*r1,Math.sin(ra)*r1);
+      ctx.lineTo(Math.cos(ra)*r2,Math.sin(ra)*r2);ctx.stroke();}
+    ctx.restore();
+    /* hex seal counter-rotating slowly */
+    ctx.save();ctx.rotate(-spin*0.55);
+    ctx.strokeStyle='rgba(52,211,153,'+(0.55+0.35*build)+')';ctx.lineWidth=3.5;
+    ctx.beginPath();
+    for(var hi=0;hi<6;hi++){var ha=-Math.PI/2+hi*Math.PI/3;
+      var hx=Math.cos(ha)*cr*0.68,hy=Math.sin(ha)*cr*0.68;
+      if(hi===0)ctx.moveTo(hx,hy);else ctx.lineTo(hx,hy);}
+    ctx.closePath();ctx.stroke();
+    /* hex vertices: small seal nodes */
+    ctx.fillStyle='rgba(220,252,231,.95)';
+    for(var ni=0;ni<6;ni++){var na=-Math.PI/2+ni*Math.PI/3;
+      ctx.beginPath();ctx.arc(Math.cos(na)*cr*0.68,Math.sin(na)*cr*0.68,cr*0.022+2*build,0,7);ctx.fill();}
+    ctx.restore();
+    /* triangle seal rotating with outer ring */
+    ctx.save();ctx.rotate(spin*0.8);
+    ctx.strokeStyle='rgba(74,222,128,'+(0.6+0.35*build)+')';ctx.lineWidth=4;
+    ctx.shadowColor='rgba(74,222,128,.8)';ctx.shadowBlur=10+16*build;
+    ctx.beginPath();
+    for(var ti=0;ti<3;ti++){var ta=-Math.PI/2+ti*2*Math.PI/3;
+      var tx=Math.cos(ta)*cr*0.52,ty=Math.sin(ta)*cr*0.52;
+      if(ti===0)ctx.moveTo(tx,ty);else ctx.lineTo(tx,ty);}
+    ctx.closePath();ctx.stroke();ctx.shadowBlur=0;
+    /* inverted inner triangle, counter phase */
+    ctx.strokeStyle='rgba(187,247,208,'+(0.4+0.4*build)+')';ctx.lineWidth=2.5;
+    ctx.beginPath();
+    for(var ii=0;ii<3;ii++){var ia=Math.PI/2+ii*2*Math.PI/3;
+      var ix=Math.cos(ia)*cr*0.52,iy=Math.sin(ia)*cr*0.52;
+      if(ii===0)ctx.moveTo(ix,iy);else ctx.lineTo(ix,iy);}
+    ctx.closePath();ctx.stroke();
+    ctx.restore();
+    /* inner ring + core point */
+    ctx.strokeStyle='rgba(220,252,231,'+(0.5+0.45*build)+')';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(0,0,cr*0.30,0,7);ctx.stroke();
+    ctx.fillStyle='rgba(220,252,231,'+(0.35+0.6*build)+')';
+    ctx.shadowColor='#4ade80';ctx.shadowBlur=14+26*build;
+    ctx.beginPath();ctx.arc(0,0,cr*(0.035+0.03*build),0,7);ctx.fill();ctx.shadowBlur=0;
+    /* orbiting faceted jewel shards between hex and middle ring */
+    if(!sfReduced)for(var qi=0;qi<8;qi++){
+      var qa=spin*1.9+qi*Math.PI/4,qr=cr*0.75;
+      var qx=Math.cos(qa)*qr,qy=Math.sin(qa)*qr,qs=cr*(0.035+0.02*build);
+      ctx.save();ctx.translate(qx,qy);ctx.rotate(qa+Math.PI/2);
+      ctx.fillStyle='rgba(52,230,150,'+(0.65+0.35*build)+')';
+      ctx.strokeStyle='rgba(6,60,35,.85)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(0,-qs*1.7);ctx.lineTo(qs,0);ctx.lineTo(0,qs*1.7);
+      ctx.lineTo(-qs,0);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(236,253,245,.9)';
+      ctx.beginPath();ctx.moveTo(0,-qs*1.7);ctx.lineTo(qs*0.45,0);ctx.lineTo(0,qs*0.4);
+      ctx.lineTo(-qs*0.45,0);ctx.closePath();ctx.fill();
+      ctx.restore();}
+    ctx.restore();
+  }
+  /* spell circles pulsing at floater hands */
+  if(sfFloater&&!sfFloater.hidden){
+    var br=document.querySelector('.board-wrap').getBoundingClientRect(),
+        fr=sfFloater.getBoundingClientRect();
+    [fr.left+fr.width*.08,fr.left+fr.width*.92].forEach(function(hx){
+      var x=(hx-br.left)*2,y=(fr.top+fr.height*.55-br.top)*2,r=(16+22*frac)*pulse+8;
+      ctx.save();ctx.translate(x,y);ctx.rotate(sfReduced?0:performance.now()/260);
+      ctx.strokeStyle='rgba(255,140,40,'+(.45+.5*frac)+')';ctx.lineWidth=4;
+      ctx.setLineDash([10,7]);ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(74,222,128,'+(.4+.5*frac)+')';
+      ctx.beginPath();ctx.arc(0,0,r*.62,0,7);ctx.stroke();ctx.restore();
+    });
+  }
+  ctx.textAlign='center'; /* Heist sigil lives over Hold in slot fx, not board top-left */
+  if(kinds.indexOf('gravity')>=0&&current){
+    /* Gravity Well: orange spell ring encircling the affected piece,
+       curved arrows orbiting it, motion trail, pulse per auto-rotate */
+    var pts=cellsOf(current),minX=99,maxX=-1,minY=99,maxY=-1;
+    pts.forEach(function(pt){minX=Math.min(minX,pt[0]);maxX=Math.max(maxX,pt[0]);
+      minY=Math.min(minY,pt[1]-BUFFER);maxY=Math.max(maxY,pt[1]-BUFFER);});
+    var gcx=(minX+maxX+1)/2*cw,gcy=(minY+maxY+1)/2*ch;
+    var gr=Math.max(maxX-minX+1,maxY-minY+1)*cw*.72+cw*.35;
+    var gpulse=SF.gravityPulse?Math.max(0,1-(performance.now()-SF.gravityPulse)/450):0;
+    gr*=1+.16*gpulse;
+    var spin=sfReduced?0:performance.now()/420;
+    ctx.save();ctx.translate(gcx,gcy);
+    for(var tr=3;tr>=1;tr--){ /* motion trail */
+      ctx.save();ctx.rotate(spin-tr*.22);
+      ctx.strokeStyle='rgba(255,140,40,'+(.10+.10*gpulse)+')';ctx.lineWidth=7;
+      ctx.setLineDash([gr*.9,gr*1.4]);ctx.beginPath();ctx.arc(0,0,gr,0,7);ctx.stroke();ctx.restore();}
+    ctx.save();ctx.rotate(spin);
+    ctx.strokeStyle='rgba(255,140,40,'+(.75+.25*pulse)+')';ctx.lineWidth=6+3*gpulse;
+    ctx.shadowColor='#ff8c28';ctx.shadowBlur=18+22*gpulse;
+    ctx.setLineDash([16,9]);ctx.beginPath();ctx.arc(0,0,gr,0,7);ctx.stroke();
+    ctx.strokeStyle='rgba(255,224,130,.95)';ctx.lineWidth=3;ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(0,0,gr*.84,0,7);ctx.stroke();ctx.restore();
+    ctx.shadowBlur=0;
+    for(var ai=0;ai<3;ai++){ /* orbiting curved arrows */
+      var aa=spin*1.6+ai*Math.PI*2/3;
+      var ax=Math.cos(aa)*gr,ay=Math.sin(aa)*gr;
+      ctx.save();ctx.translate(ax,ay);ctx.rotate(aa+Math.PI/2);
+      ctx.fillStyle='rgba(255,190,90,'+(.8+.2*pulse)+')';
+      ctx.font='900 '+Math.round(cw*.85)+'px system-ui';ctx.fillText('⟳',0,cw*.3);ctx.restore();}
+    /* countdown arc: telegraph frac, then time to next auto-rotate */
+    var gfrac=(SF.gravityUntil&&t<SF.gravityUntil)?Math.max(0,Math.min(1,1-(SF.gravityNext-t))):frac;
+    ctx.strokeStyle='rgba(255,224,130,.98)';ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.shadowColor='#ff8c28';ctx.shadowBlur=16;
+    ctx.beginPath();ctx.arc(0,0,gr*1.14,-Math.PI/2,-Math.PI/2+Math.PI*2*gfrac);ctx.stroke();
+    ctx.restore();}
+  if(kinds.indexOf('freeze')>=0&&current){
+    /* dashed freeze-depth line at ~1/3 down: where it will catch */
+    var fdy=(Math.floor(ROWS/3))*ch;
+    ctx.save();ctx.strokeStyle='rgba(103,232,249,'+(.55+.45*pulse)+')';ctx.lineWidth=4;
+    ctx.shadowColor='#22d3ee';ctx.shadowBlur=14;ctx.setLineDash([16,11]);
+    ctx.lineDashOffset=sfReduced?0:-performance.now()/36;
+    ctx.beginPath();ctx.moveTo(0,fdy);ctx.lineTo(W,fdy);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ecfeff';ctx.font='900 '+Math.round(ch*.62)+'px system-ui';
+    ctx.fillText('❄',cw*.55,fdy-ch*.28);ctx.fillText('❄',W-cw*.55,fdy-ch*.28);ctx.restore();
+    current.shape.forEach(function(row,dy){row.forEach(function(v,dx){if(!v)return;
+      var x=(current.x+dx)*cw,y=(current.y+dy-BUFFER)*ch;if(y+ch<0)return;
+      ctx.fillStyle='rgba(165,243,252,'+(.18+.5*frac)+')';
+      ctx.strokeStyle='rgba(236,254,255,'+(.35+.6*frac)+')';ctx.lineWidth=3;
+      ctx.beginPath();ctx.roundRect(x+2,y+2,cw-4,ch-4,8);ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(21,94,117,'+(.4+.6*frac)+')';
+      ctx.font='900 '+Math.round(ch*.5)+'px system-ui';ctx.fillText('❄',x+cw/2,y+ch*.7);});});}
+  if(kinds.indexOf('fracture')>=0&&SF.fractureTargets){
+    /* bright pulsing crack sigil + glow ring on exact 1x1 targets */
+    SF.fractureTargets.forEach(function(cell){
+      var x=cell[1]*cw,y=(cell[0]-BUFFER)*ch;if(y+ch<0)return;
+      var cx2=x+cw/2,cy2=y+ch/2,rr=cw*(.52+.14*pulse);
+      ctx.save();ctx.shadowColor='#ffd166';ctx.shadowBlur=22+18*pulse;
+      ctx.strokeStyle='rgba(255,209,102,'+(.75+.25*pulse)+')';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(cx2,cy2,rr,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(255,90,60,'+(.7+.3*pulse)+')';ctx.lineWidth=3;
+      ctx.setLineDash([7,5]);ctx.beginPath();ctx.arc(cx2,cy2,rr*.78,0,7);ctx.stroke();
+      ctx.setLineDash([]);ctx.shadowBlur=0;
+      ctx.fillStyle='rgba(255,240,200,'+(.55+.45*pulse)+')';
+      ctx.beginPath();ctx.roundRect(x+2,y+2,cw-4,ch-4,7);ctx.fill();
+      ctx.strokeStyle='#7c2d12';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(x+4,y+3);ctx.lineTo(x+cw*.55,y+ch*.45);
+      ctx.lineTo(x+cw*.32,y+ch-3);ctx.moveTo(x+cw-3,y+4);ctx.lineTo(x+cw*.55,y+ch*.45);
+      ctx.lineTo(x+cw-5,y+ch-4);ctx.moveTo(x+3,y+ch*.72);ctx.lineTo(x+cw*.55,y+ch*.45);ctx.stroke();
+      ctx.fillStyle='#fff7ed';ctx.font='900 '+Math.round(ch*.62)+'px system-ui';
+      ctx.fillText('✦',cx2,cy2+ch*.23);ctx.restore();});}
+  if(kinds.indexOf('fractureFx')>=0&&SF.fractureFx){
+    var fp=Math.max(0,Math.min(1,(t-SF.fractureFx.from)/.5));
+    SF.fractureFx.cells.forEach(function(cell){
+      var x=cell[1]*cw,y=(cell[0]-BUFFER)*ch;if(y+ch<0)return;
+      ctx.save();ctx.globalAlpha=1-fp;ctx.fillStyle='#ffe9b0';
+      ctx.shadowColor='#ffd166';ctx.shadowBlur=26;
+      var sc=1-fp*.75;
+      ctx.beginPath();ctx.roundRect(x+cw*(1-sc)/2,y+ch*(1-sc)/2,cw*sc,ch*sc,8);ctx.fill();
+      ctx.fillStyle='#ff8c42';
+      for(var sh=0;sh<6;sh++){var sa=sh*Math.PI/3+fp*2;
+        ctx.beginPath();ctx.arc(x+cw/2+Math.cos(sa)*cw*(.3+fp*.75),
+          y+ch/2+Math.sin(sa)*ch*(.3+fp*.75),Math.max(2,cw*.09*(1-fp)),0,7);ctx.fill();}
+      ctx.restore();});}
+
+  if((kinds.indexOf('freeze')>=0&&current)||(kinds.indexOf('beamFx')>=0&&SF.frozen)){
+    /* Ice beams: TWO beams, always — one from EACH hand magic
+       circle on top toward the piece that will be frozen. Thin
+       tracking beams while armed, thick impact beams at the
+       freeze moment (1/3 down). Never just the nearer hand. */
+    var bTarget=kinds.indexOf('beamFx')>=0&&SF.frozen?SF.frozen:current;
+    var bpts=[];bTarget.shape.forEach(function(row,dy){row.forEach(function(v,dx){
+      if(v)bpts.push([bTarget.x+dx,bTarget.y+dy-BUFFER]);});});
+    if(bpts.length){
+      var bminX=99,bmaxX=-1,bminY=99,bmaxY=-1;
+      bpts.forEach(function(pt){bminX=Math.min(bminX,pt[0]);bmaxX=Math.max(bmaxX,pt[0]);
+        bminY=Math.min(bminY,pt[1]);bmaxY=Math.max(bmaxY,pt[1]);});
+      var tx=(bminX+bmaxX+1)/2*cw,ty=(bminY+bmaxY+1)/2*ch;
+      /* origins: BOTH floater hand magic circles, always two */
+      var origins=[[W*.2,-ch*.4],[W*.8,-ch*.4]];
+      if(sfFloater&&!sfFloater.hidden){
+        var bbr=document.querySelector('.board-wrap').getBoundingClientRect(),
+            bfr=sfFloater.getBoundingClientRect();
+        origins=[bfr.left+bfr.width*.08,bfr.left+bfr.width*.92].map(function(hx){
+          return [(hx-bbr.left)*2,(bfr.top+bfr.height*.55-bbr.top)*2];});
+      }
+      var impact=kinds.indexOf('beamFx')>=0;
+      var bp=impact?Math.max(0,Math.min(1,(t-SF.beamFx.from)/.9)):frac;
+      var bAlpha=impact?(sfReduced?.95:1-bp*.75):(.25+.65*frac);
+      origins.forEach(function(origin,oi){
+        var ox=origin[0],oy=origin[1];
+        ctx.save();ctx.lineCap='round';
+        /* origin magic circle at this hand */
+        ctx.translate(ox,oy);ctx.rotate(sfReduced?0:performance.now()/220*(oi?-1:1));
+        ctx.strokeStyle='rgba(103,232,249,'+bAlpha+')';ctx.lineWidth=impact?5:3;
+        ctx.shadowColor='#22d3ee';ctx.shadowBlur=impact?26:12;
+        ctx.setLineDash([9,6]);ctx.beginPath();ctx.arc(0,0,cw*(impact?.62:.45),0,7);ctx.stroke();
+        ctx.setLineDash([]);ctx.strokeStyle='rgba(236,254,255,'+bAlpha+')';ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(0,0,cw*.34,0,7);ctx.stroke();ctx.restore();
+        /* beam: wide icy glow, mid shaft, white core */
+        ctx.save();ctx.lineCap='round';ctx.shadowColor='#67e8f9';
+        var widths=impact?[cw*.62,cw*.34,cw*.15]:[cw*.20,cw*.10,cw*.045];
+        var cols=['rgba(34,211,238,','rgba(165,243,252,','rgba(255,255,255,'];
+        for(var bi=0;bi<3;bi++){
+          ctx.strokeStyle=cols[bi]+(bAlpha*(bi===0?.45:bi===1?.75:1))+')';
+          ctx.lineWidth=Math.max(2,widths[bi]*(impact?1-bp*.35:1));
+          ctx.shadowBlur=impact?30:14;
+          ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(tx,ty);ctx.stroke();}
+        /* ice shards / sparkles travelling down this beam */
+        if(!sfReduced)for(var si=0;si<(impact?14:7);si++){
+          var su=((si*37+oi*53+performance.now()/(impact?3.2:6))%100)/100;
+          var sx2=ox+(tx-ox)*su+Math.sin(si*2.4+oi*2+performance.now()/90)*cw*.16*(impact?1:.5);
+          var sy2=oy+(ty-oy)*su+Math.cos(si*1.9+oi+performance.now()/110)*ch*.14;
+          ctx.fillStyle='rgba(236,254,255,'+(bAlpha*.9)+')';
+          ctx.beginPath();ctx.arc(sx2,sy2,impact?4.2:2.6,0,7);ctx.fill();
+          ctx.strokeStyle='rgba(165,243,252,'+(bAlpha*.8)+')';ctx.lineWidth=2;
+          ctx.beginPath();ctx.moveTo(sx2-cw*.14,sy2);ctx.lineTo(sx2+cw*.14,sy2);
+          ctx.moveTo(sx2,sy2-ch*.14);ctx.lineTo(sx2,sy2+ch*.14);ctx.stroke();}
+        ctx.restore();
+      });
+      if(impact){ /* impact burst ring at frozen piece, once */
+        ctx.save();ctx.lineCap='round';ctx.shadowColor='#67e8f9';
+        ctx.strokeStyle='rgba(236,254,255,'+(1-bp)+')';ctx.lineWidth=5;
+        ctx.shadowBlur=26;ctx.beginPath();
+        ctx.arc(tx,ty,cw*(.7+bp*1.5),0,7);ctx.stroke();ctx.restore();}
+    }
+  }
+  if(kinds.indexOf('clockFx')>=0&&SF.frozen){
+    /* Time Freeze: clock outline flash around the frozen piece,
+       hands spinning then stopping */
+    var cp=Math.max(0,Math.min(1,(t-SF.clockFx.from)/.9));
+    var fpts=[];SF.frozen.shape.forEach(function(row,dy){row.forEach(function(v,dx){
+      if(v)fpts.push([SF.frozen.x+dx,SF.frozen.y+dy-BUFFER]);});});
+    if(fpts.length){
+      var fminX=99,fmaxX=-1,fminY=99,fmaxY=-1;
+      fpts.forEach(function(pt){fminX=Math.min(fminX,pt[0]);fmaxX=Math.max(fmaxX,pt[0]);
+        fminY=Math.min(fminY,pt[1]);fmaxY=Math.max(fmaxY,pt[1]);});
+      var ccx=(fminX+fmaxX+1)/2*cw,ccy=(fminY+fmaxY+1)/2*ch;
+      var cr=Math.max(fmaxX-fminX+1,fmaxY-fminY+1)*cw*.78+cw*.55;
+      var calpha=sfReduced?.9:(cp<.18?cp/.18:1-(cp-.18)/.82*.55);
+      ctx.save();ctx.translate(ccx,ccy);ctx.globalAlpha=Math.max(0,calpha);
+      ctx.shadowColor='#67e8f9';ctx.shadowBlur=30*(1-cp)+10;
+      ctx.strokeStyle='#ecfeff';ctx.lineWidth=6;
+      ctx.beginPath();ctx.arc(0,0,cr,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(103,232,249,.85)';ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(0,0,cr*.9,0,7);ctx.stroke();
+      for(var ti=0;ti<12;ti++){var ta=ti*Math.PI/6;
+        ctx.strokeStyle='#ecfeff';ctx.lineWidth=ti%3?3:5;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ta)*cr*.9,Math.sin(ta)*cr*.9);
+        ctx.lineTo(Math.cos(ta)*cr*.99,Math.sin(ta)*cr*.99);ctx.stroke();}
+      var handA=sfReduced?-Math.PI/2:(-Math.PI/2+Math.PI*4*(1-Math.pow(1-cp,3)));
+      ctx.strokeStyle='#fff';ctx.lineCap='round';
+      ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);
+      ctx.lineTo(Math.cos(handA)*cr*.62,Math.sin(handA)*cr*.62);ctx.stroke();
+      ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);
+      ctx.lineTo(Math.cos(handA/3-1.1)*cr*.42,Math.sin(handA/3-1.1)*cr*.42);ctx.stroke();
+      ctx.fillStyle='#ecfeff';ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();
+      ctx.restore();
+    }
+  }
+  if(kinds.indexOf('thaw')>=0&&SF.thawColours){
+    /* thawed grouping keeps each cell's own colour while moving */
+    SF.thawColours.forEach(function(row,dy){row.forEach(function(type,dx){
+      if(!type)return;
+      var x=(current.x+dx)*cw,y=(current.y+dy-BUFFER)*ch;if(y+ch<0)return;
+      var def=PIECES[type]||{color:'#fff'};
+      ctx.fillStyle=def.color;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.roundRect(x+2,y+2,cw-4,ch-4,8);ctx.fill();ctx.stroke();});});}
+  if(kinds.indexOf('finale')>=0){
+    var floorY=H-ch;ctx.save();ctx.beginPath();ctx.rect(0,floorY,W,ch);ctx.clip();
+    ctx.fillStyle='rgba(4,32,18,'+(.55+.35*frac)+')';ctx.fillRect(0,floorY,W,ch);
+    ctx.fillStyle='rgba(74,222,128,'+(.5+.5*pulse)+')';
+    var sw=cw*.55,off=sfReduced?0:((performance.now()*(.02+.09*frac))%(sw*2));
+    for(var sx=-sw*2+off;sx<W+sw;sx+=sw*2){ctx.beginPath();
+      ctx.moveTo(sx,floorY+ch);ctx.lineTo(sx+sw,floorY);ctx.lineTo(sx+sw*2,floorY);
+      ctx.lineTo(sx+sw,floorY+ch);ctx.closePath();ctx.fill();}
+    ctx.restore();
+    ctx.fillStyle='#ecfdf5';ctx.font='900 '+Math.round(cw*.62)+'px system-ui';
+    for(var c=0;c<COLS;c+=2)ctx.fillText('▲',cw*(c+.5),floorY-6);}
+}
+function sfFinale(){
+  if(SF.finale||state!=='playing')return;
+  SF.finale=true;SF.finaleDied=false;SF.finaleWaveTimes=[];
+  sfFlashGlyph('⚠');
+  /* Finale mirrors Teto's ending (the non-jank reference): waves are
+     spawned on the SONG clock across the flood window, explosion is
+     gated on the song clock at exactly 2:35 — never early, not on
+     flood-death near the top — and an independent tick keeps running
+     even if the player tops out / rows are clearing, so the ending
+     can never stall waiting for state==='playing'. */
+  var shapes=[[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[1,1],[2,1]],[[1,0],[0,1],[1,1],[2,1]],
+    [[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]]];
+  var waves=sfReduced?6:10,per=sfReduced?2:5,waveIdx=0,runId=SF.runId;
+  var startT=sfNow()<=SF_FLOOD+0.15?SF_FLOOD:Math.min(sfNow(),SF_END-0.45);
+  var span=Math.max(0.09,(SF_END-0.45)-startT); /* last wave by ~2:34.55 */
+  function spawnWave(wave){
+    for(var i=0;i<per;i++){
+      var k=wave*per+i;
+      snowShots.push({cells:shapes[k%shapes.length],x:(k*2+wave)%(COLS-3),y:-1-((k*2)%4),acc:0,
+        type:'TS',raidMs:sfReduced?30:16+(k%5)*3,finale:true}); /* faceted Time Stone jewels, not acid */
+    }
+    SF.finaleWaveTimes.push(sfNow());
+  }
+  (function tick(){
+    if(SF.exploded||!SF.running||SF.runId!==runId)return;
+    var t=sfNow();
+    while(waveIdx<waves&&t>=startT+span*(waves===1?0:waveIdx/(waves-1))){
+      spawnWave(waveIdx);waveIdx++;
+    }
+    if(t>=SF_END){sfExplode();return;} /* exactly 2:35.0 on the song clock */
+    setTimeout(tick,10);
+  })();
+}
+function sfExplodeShards(){
+  /* green jewel shards burst from every filled cell + still-falling
+     finale pieces, on the full-screen anim canvas with its own rAF
+     so they finish even once the summary opens (Teto parity). */
+  if(!sfAnim)return;
+  var wrap=document.querySelector('.board-wrap');if(!wrap)return;
+  var r=wrap.getBoundingClientRect(),cw=r.width/COLS,ch=r.height/ROWS;
+  var cols=['#4ade80','#16a34a','#bbf7d0','#052e16','#ecfdf5','#22c55e'];
+  var shards=[];
+  function shard(c,row){
+    if(sfReduced&&(row+c)%3!==0)return;
+    var x=r.left+(c+0.5)*cw,y=r.top+(row-BUFFER+0.5)*ch;
+    var dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);
+    shards.push({x:x,y:y,vx:dx*(sfReduced?1.2:3.4)+(Math.random()-0.5)*(sfReduced?220:760),
+      vy:dy*(sfReduced?1.0:2.6)-(120+Math.random()*(sfReduced?180:620)),
+      life:1,decay:0.38+Math.random()*0.42,size:7+Math.random()*17,
+      rot:Math.random()*6.28,vr:(Math.random()-0.5)*24,
+      col:cols[Math.floor(Math.random()*cols.length)]});
+  }
+  for(var row=BUFFER;row<TOTAL;row++)for(var c=0;c<COLS;c++)if(board[row][c])shard(c,row);
+  snowShots.forEach(function(sh){if(sh.finale)sh.cells.forEach(function(cell){
+    var rr=sh.y+cell[1];if(rr>=BUFFER&&rr<TOTAL)shard(sh.x+cell[0],rr);});});
+  if(!sfReduced)for(var fi=0;fi<46;fi++)shards.push({
+    x:r.left+Math.random()*r.width,y:r.top+Math.random()*r.height,
+    vx:(Math.random()-0.5)*980,vy:-(240+Math.random()*760),
+    life:1,decay:0.34+Math.random()*0.36,size:13+Math.random()*24,
+    rot:Math.random()*6.28,vr:(Math.random()-0.5)*28,
+    col:cols[Math.floor(Math.random()*cols.length)]});
+  SF.explodeFxActive=true;sfAnim.hidden=false;
+  var ctx=sfAnim.getContext('2d'),last=performance.now();
+  (function frame(ts){
+    var dt=Math.min(0.05,Math.max(0,(ts-last)/1000));last=ts;
+    ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
+    var alive=false;
+    shards.forEach(function(sh){
+      if(sh.life<=0)return;alive=true;
+      sh.life-=sh.decay*dt;sh.vy+=1500*dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.rot+=sh.vr*dt;
+      ctx.save();ctx.translate(sh.x,sh.y);ctx.rotate(sh.rot);
+      ctx.globalAlpha=Math.max(0,Math.min(1,sh.life));
+      var z=sh.size;
+      /* faceted jewel shard: pointed hexagon, two flat tones, sharp rim */
+      ctx.beginPath();ctx.moveTo(0,-z);ctx.lineTo(z*0.62,-z*0.35);ctx.lineTo(z*0.62,z*0.45);
+      ctx.lineTo(0,z);ctx.lineTo(-z*0.62,z*0.45);ctx.lineTo(-z*0.62,-z*0.35);ctx.closePath();
+      ctx.fillStyle=sh.col;ctx.fill();
+      ctx.beginPath();ctx.moveTo(0,-z);ctx.lineTo(z*0.62,-z*0.35);ctx.lineTo(0,z*0.1);
+      ctx.lineTo(-z*0.62,-z*0.35);ctx.closePath();
+      ctx.fillStyle='rgba(236,253,245,.55)';ctx.fill();
+      ctx.beginPath();ctx.moveTo(0,-z);ctx.lineTo(z*0.62,-z*0.35);ctx.lineTo(z*0.62,z*0.45);
+      ctx.lineTo(0,z);ctx.lineTo(-z*0.62,z*0.45);ctx.lineTo(-z*0.62,-z*0.35);ctx.closePath();
+      ctx.strokeStyle='rgba(5,46,22,.9)';ctx.lineWidth=1.6;ctx.lineJoin='miter';ctx.stroke();
+      ctx.restore();
+    });
+    if(alive)requestAnimationFrame(frame);
+    else{ctx.clearRect(0,0,innerWidth,innerHeight);sfAnim.hidden=true;SF.explodeFxActive=false;}
+  })(last);
+}
+function sfExplode(){
+  if(SF.exploded)return;SF.exploded=true;SF.explodedAtSongT=sfNow();
+  sfExplodeShards(); /* capture filled cells before clearing */
+  for(var r=0;r<TOTAL;r++)for(var c=0;c<COLS;c++)board[r][c]=null;
+  snowShots=snowShots.filter(function(s){return !s.finale;});
+  if(typeof drawBoard==='function')drawBoard();
+  var wrap=document.querySelector('.board-wrap');
+  if(wrap&&!sfReduced){wrap.classList.remove('raid-slam');void wrap.offsetWidth;wrap.classList.add('raid-slam');
+    setTimeout(function(){wrap.classList.remove('raid-slam');},560);}
+  if(sfFlash){sfFlash.classList.remove('go');void sfFlash.offsetWidth;sfFlash.classList.add('go');}
+  sfFlashGlyph('◆') /* jewel, no heart */;if(typeof buzz==='function')buzz([70,35,140]);
+  setTimeout(function(){if(SF.running)window.gameOver();},sfReduced?850:1250);
+}
+function sfFire(kind,t){
+  if(kind==='heist')sfHeist(t);
+  else if(kind==='dilation'){SF.dilationUntil=t+10 /* Dilation 10s, extended a little */;SF.dilationFx={from:t,until:t+.9,dir:1};sfSetSideGrey(true);sfVoidAudio(true);sfSetTape(true);sfFlashGlyph('◐');}
+  else if(kind==='parallel')sfParallel(t);
+  else if(kind==='gravity'){SF.gravityUntil=t+6;SF.gravityNext=t+1;sfFlashGlyph('⟳');}
+  else if(kind==='eclipse'){SF.eclipseUntil=t+6;SF.eclipseStart=t;sfFlashGlyph('●');}
+  else if(kind==='freeze'){SF.freezeArmed=true;sfFlashGlyph('❄');} /* arm: freeze at ~1/3 depth */
+  else if(kind==='fracture'){SF.fractureUntil=t+12;SF.fractureNext=t;sfFlashGlyph('✦');}
+  else if(kind==='combo1'){sfParallel(t);SF.dilationUntil=t+10 /* Dilation 10s, extended a little */;SF.dilationFx={from:t,until:t+.9,dir:1};sfSetSideGrey(true);sfVoidAudio(true);sfSetTape(true);}
+  else if(kind==='combo2'){SF.gravityUntil=t+6;SF.gravityNext=t+1;SF.fractureUntil=t+12;SF.fractureNext=t;}
+  else if(kind==='eclipseHeist'){SF.eclipseUntil=t+6;SF.eclipseStart=t;sfHeist(t);}
+  else if(kind==='finale')sfFinale();
+}
+window.updateStrangeRaid=function(dt){
+  if(!SF.running)return;
+  /* finale jewels fall like Teto shots */
+  for(var i=snowShots.length-1;i>=0;i--){var s=snowShots[i];if(!s.finale)continue;
+    s.acc+=dt;var g=0;
+    while(s.acc>=(s.raidMs||30)&&g++<40){s.acc-=(s.raidMs||30);
+      if(snowShotCanFall(s))s.y++;
+      else{s.cells.forEach(function(cell){var rr=s.y+cell[1],cc=s.x+cell[0];
+        if(rr>=0&&rr<TOTAL&&cc>=0&&cc<COLS&&!board[rr][cc])board[rr][cc]=s.type;}); /* never overwrite the player's stack near the top */
+        snowShots.splice(i,1);break;}}}
+  if(state!=='playing'){if(SF.finale&&!SF.exploded)sfDrawTelegraph(sfNow());return;}
+  var t=sfNow();
+  var timeEl=$id('strangeHudTime'),bar=document.querySelector('#strangeHudBar i');
+  if(timeEl)timeEl.textContent=sfFmt(t)+' / 2:35';
+  if(bar)bar.style.width=Math.min(100,t/SF_END*100)+'%';
+  SF_WARNS.forEach(function(w){
+    if(t>=w[0]&&!SF.warnFired[w[0]]){SF.warnFired[w[0]]=1;
+      SF.warnUntil=w[0]+(w[1]==='finale'?2.2:1.8);
+      sfWarn.hidden=false;sfWarn.classList.remove('go');void sfWarn.offsetWidth;
+      sfWarn.classList.add('go');if(typeof buzz==='function')buzz(50);}
+  });
+  if(SF.warnUntil&&t>=SF.warnUntil){SF.warnUntil=0;sfWarn.hidden=true;sfWarn.classList.remove('go');}
+  SF_EVENTS.forEach(function(ev){
+    if(t>=ev[0]-SF_TELE&&!SF.teleFired[ev[0]]){SF.teleFired[ev[0]]=1;
+      if(sfTeleKinds(ev[1]).length)SF.tele={kind:ev[1],from:Math.max(t,ev[0]-SF_TELE),until:ev[0]};
+      else SF.tele=null; /* dilation/parallel/combo1: no telegraph, clear any stale one */
+      if(sfTeleKinds(ev[1]).indexOf('fracture')>=0)sfPickFractureTargets();}
+    if(t>=ev[0]&&!SF.fired[ev[0]]){SF.fired[ev[0]]=1;try{sfFire(ev[1],t);}catch(e){}}
+  });
+  /* fracture repeats get their own precursor + crack marks */
+  if(SF.fractureUntil&&t>=SF.fractureUntil){SF.fractureUntil=0;SF.fractureTargets=null;
+    if(SF.tele&&SF.tele.kind==='fracture')SF.tele=null;} /* never clear a combo telegraph */
+  if(SF.fractureUntil&&SF.fractureNext<SF.fractureUntil&&SF.fractureNext>t&&t>=SF.fractureNext-1.8&&!SF.fractureTargets){
+    sfPickFractureTargets();SF.tele={kind:'fracture',from:t,until:SF.fractureNext};}
+  if(SF.freezeArmed&&sfFreezeDepthReady()){SF.freezeArmed=false;sfFreeze();}
+  if(SF.dilationUntil&&t>=SF.dilationUntil){SF.dilationUntil=0;
+    SF.dilationFx={from:t,until:t+.9,dir:-1};sfSetSideGrey(false);sfVoidAudio(false);sfSetTape(false);} /* colours fade back in, music un-voids */
+  if(SF.dilationFx&&t>=SF.dilationFx.until)SF.dilationFx=null;
+  if(SF.heistFx&&t>=SF.heistFx.until){SF.heistFx=null;sfSlotShake(0);}
+  if(SF.parallelFx&&t>=SF.parallelFx.until)SF.parallelFx=null;
+  if(SF.clockFx&&t>=SF.clockFx.until)SF.clockFx=null;
+  sfEclipse.hidden=true; /* smoke drawn on fx canvas */
+  if(SF.eclipseUntil&&t>=SF.eclipseUntil)SF.eclipseUntil=0;
+  if(SF.gravityUntil&&t<SF.gravityUntil&&t>=SF.gravityNext){
+    SF.gravityNext=t+1;SF.gravityPulse=performance.now();tryRotate(1);
+  }
+  if(SF.fractureUntil&&t<SF.fractureUntil&&t>=SF.fractureNext){
+    SF.fractureNext=t+4;sfFractureOnce(t);
+  }
+  if(SF.frozen&&SF.frozenUntil)SF.thawQueued=t>=SF.frozenUntil; /* timer end mid-piece: thaw queued, icy bg/snow/crackle hold until current locks */
+  if(SF.frozen&&SF.thawQueued&&!current&&!clearingRows)sfThaw(); /* no piece in play: thaw now */
+  if(SF.frozen&&t>=SF.nextCrackle){SF.nextCrackle=t+1.15;sfIceCrackle(true);}
+  sfDrawTelegraph(t);sfDrawIce();sfLayout();
+  if(t>=SF_END)sfExplode();
+};
+window.__strangeDamage=function(d){
+  SF.damage+=d;
+  var el=$id('strangeHudDamage');if(el)el.textContent='Damage '+SF.damage;
+  var wrap=document.querySelector('.board-wrap');
+  if(wrap){var r=wrap.getBoundingClientRect(),pop=document.createElement('div');
+    pop.className='strange-dmg';pop.textContent='-'+d;
+    pop.style.left=(r.left+r.width*(0.3+Math.random()*0.4))+'px';
+    pop.style.top=(r.top+r.height*0.22)+'px';
+    document.body.appendChild(pop);setTimeout(function(){pop.remove();},1100);}
+};
+/* frozen cells collide like settled blocks */
+var sfOrigCollides=collides;
+collides=function(p,dx,dy,shape){
+  if(sfOrigCollides(p,dx,dy,shape))return true;
+  if(!SF.running||!SF.frozen||!p)return false;
+  var s=shape||p.shape,frozenCells={};
+  SF.frozen.shape.forEach(function(row,fdy){row.forEach(function(v,fdx){
+    if(v)frozenCells[(SF.frozen.y+fdy)+','+(SF.frozen.x+fdx)]=1;});});
+  for(var r=0;r<s.length;r++)for(var c=0;c<s[r].length;c++){
+    if(s[r][c]&&frozenCells[(p.y+r+(dy||0))+','+(p.x+c+(dx||0))])return true;
+  }
+  return false;
+};
+var sfOrigLock=lockPiece;
+lockPiece=function(){
+  var locking=current;
+  if(SF.running&&current&&['I','J','L','O','S','T','Z'].indexOf(current.type)>=0){
+    SF.lastLockedType=current.type;
+    SF.lastLockedCells=cellsOf(current).map(function(pt){return pt.slice();});
+  }
+  if(SF.running&&SF.frozen&&locking)
+    cellsOf(locking).forEach(function(pt){
+      if(pt[1]>=0)SF.frozenNew.push([pt[1],pt[0],locking.type]);});
+  var thawing=SF.running&&SF.thawPiece&&locking===SF.thawPiece;
+  var colours=thawing?SF.thawColours:null,ox=locking?locking.x:0,oy=locking?locking.y:0;
+  var r=sfOrigLock.apply(this,arguments);
+  if(thawing&&colours){ /* settled cells keep their own colours */
+    colours.forEach(function(row,dy){row.forEach(function(type,dx){
+      var rr=oy+dy,cc=ox+dx;
+      if(type&&board[rr]&&board[rr][cc])board[rr][cc]=type;});});
+    SF.thawPiece=null;SF.thawColours=null;
+    if(typeof drawBoard==='function')drawBoard();
+  }
+  return r;
+};
+/* Parallel Loop second repeat: soul flies again when it spawns */
+var sfOrigSpawn=spawn;
+spawn=function(fromHold,viaHold,fromHoldMarble){
+  if(SF.running&&SF.frozen&&(SF.thawQueued||(SF.frozenUntil&&sfNow()>=SF.frozenUntil))&&!fromHold){
+    /* queued thaw: frozen grouping becomes active instead of spawning new, no mid-piece steal */
+    sfThaw();return;
+  }
+  var r=sfOrigSpawn.apply(this,arguments);
+  if(SF.running&&SF.parallelLeft>0&&!fromHold&&current&&current.type===SF.parallelType){
+    SF.parallelLeft--;
+    if(SF.parallelLeft===0){ /* second repeat just spawned: soul again, deduped */
+      if(sfStartParallelFx(sfNow(),2)){sfFlashGlyph('↻');if(typeof buzz==='function')buzz(35);}
+    }
+    if(SF.parallelLeft===0)SF.parallelType=null;
+  }
+  return r;
+};
+/* hard drop cannot bypass an armed freeze: catch at ~1/3 depth */
+var sfOrigHardDrop=hardDrop;
+hardDrop=function(){
+  if(SF.running&&SF.freezeArmed&&current&&state==='playing'&&!clearingRows&&!SF.frozen){
+    var minDy=99;
+    current.shape.forEach(function(row,dy){row.forEach(function(v){if(v)minDy=Math.min(minDy,dy);});});
+    var targetY=BUFFER+Math.floor(ROWS/3)-minDy;
+    var gy=ghostY();
+    var stopY=Math.min(gy,Math.max(current.y,targetY));
+    if(stopY>current.y){score+=(stopY-current.y)*2;current.y=stopY;}
+    if(typeof sfx!=='undefined'&&sfx.drop)sfx.drop();
+    SF.freezeArmed=false;sfFreeze(); /* freeze there instead of locking */
+    return;
+  }
+  return sfOrigHardDrop.apply(this,arguments);
+};
+/* rotating the thawed grouping rotates its colour map with it */
+var sfOrigRotate=tryRotate;
+tryRotate=function(dir){
+  var before=current?current.shape:null;
+  var r=sfOrigRotate.apply(this,arguments);
+  if(SF.running&&SF.thawPiece&&current===SF.thawPiece&&SF.thawColours&&current.shape!==before)
+    SF.thawColours=rotateMatrix(SF.thawColours,dir);
+  return r;
+};
+var sfOrigFinish=finishLock;
+finishLock=function(){
+  /* fixed 4s freeze: locks while frozen only feed fusion (frozenNew);
+     thaw is timer-driven + queued to this lock via the spawn intercept */
+  if(SF.running&&SF.frozen&&state==='playing')SF.frozenLocks++;
+  return sfOrigFinish.apply(this,arguments);
+};
+/* ----- fight start / end ----- */
+function sfCanFight(){
+  if(phase()!=='raid')return false;
+  if(strangeDefeated()||strangeFailed())return false;
+  if(sfPreview())return true; /* TEST preview: unlimited feel runs */
+  var tries=strangeTriesLeft();
+  return tries===null||tries>0;
+}
+function sfBegin(){
+  SF.running=true;SF.damage=0;SF.fired={};SF.summaryShown=false;SF.finale=false;
+  SF.exploded=false;SF.finaleDied=false;SF.explodedAtSongT=0;SF.finaleWaveTimes=[];SF.runId++;SF.frozen=null;SF.frozenLocks=0;SF.frozenUntil=0;SF.thawQueued=false;SF.freezeArmed=false;SF.frozenNew=[];SF.thawPiece=null;SF.thawColours=null;SF.tele=null;SF.teleFired={};SF.warnUntil=0;SF.warnFired={};SF.fractureTargets=null;SF.fractureFx=null;SF.lastLockedType=null;SF.parallelLeft=0;SF.parallelType=null;SF.parallelAnimAt=-9;
+  SF.dilationUntil=0;SF.eclipseUntil=0;SF.gravityUntil=0;SF.fractureUntil=0;
+  SF.heistFx=null;SF.dilationFx=null;SF.parallelFx=null;SF.clockFx=null;SF.beamFx=null;SF.lastLockedCells=null;sfSetSideGrey(false);sfSlotShake(0);
+  document.body.classList.remove('strange-frozen');sfVoidAudio(false);sfSetTape(false);
+  SF.pausedAccum=0;SF.pauseStamp=0;SF.silent=false;SF.msg='';
+  closeStrangePanel();
+  sfScene(true);
+  if(typeof stopBGM==='function')stopBGM();
+  startBossRun('strange');
+  bossHp=100;SF.linesAtStart=lines;SF.startStamp=performance.now();
+  var dmgEl=$id('strangeHudDamage');if(dmgEl)dmgEl.textContent='Damage 0';
+  if(typeof updateModeUI==='function')updateModeUI();
+  var audio=window.__strangeSong.audio();
+  if((typeof bgmOn!=="undefined"&&!bgmOn)||window.__strangeSong.failed()||!audio){SF.silent=true;} /* Music off: no theme either */
+  else{
+    try{audio.currentTime=0;}catch(e){}
+    var p=audio.play();
+    if(p&&p.catch)p.catch(function(){SF.silent=true;});
+  }
+}
+function sfFightFromPanel(){
+  sfInitVoidAudio(); /* Fight tap = gesture: safe to build/resume graph */
+  if(SF.loading)return;
+  if(typeof isPrivate==='function'&&isPrivate()){
+    SF.msg='Private Mode is on — turn it off in Settings to fight. Private games deal no damage.';
+    renderStrangePanel();return;
+  }
+  if(!sfPreview()){
+    var code='';try{code=localStorage.getItem('tetoris_transfer_code')||'';}catch(e){}
+    if(!code){
+      SF.msg='Claim a name first (Settings › Device Management), then fight — your damage goes on the shared bar.';
+      renderStrangePanel();return;
+    }
+  }
+  SF.loading=true;renderStrangePanel();
+  var audioPromise=preloadStrangeAudio();
+  sfSyncQueue().then(function(){return refreshStrangeState(true);})
+  .then(function(){
+    if(!sfCanFight()){SF.loading=false;renderStrangePanel();return null;}
+    return audioPromise.then(function(){SF.loading=false;sfBegin();});
+  })
+  .catch(function(){SF.loading=false;SF.msg='Couldn\'t start the raid — please try again.';renderStrangePanel();});
+}
+var sfOrigGameOver=gameOver;
+gameOver=function(){
+  var was=SF.running;
+  if(was&&SF.finale&&!SF.exploded){SF.finaleDied=true;return;} /* death in flood: hold summary, explosion still on the 2:35 beat */
+  var r=sfOrigGameOver.apply(this,arguments);
+  if(was&&!SF.summaryShown){
+    SF.summaryShown=true;SF.running=false;SF.frozen=null;SF.frozenUntil=0;SF.thawQueued=false;SF.freezeArmed=false;SF.frozenNew=[];SF.thawPiece=null;SF.thawColours=null;SF.fractureTargets=null;SF.fractureFx=null;SF.tele=null;SF.heistFx=null;SF.dilationFx=null;SF.parallelFx=null;SF.clockFx=null;SF.beamFx=null;sfSetSideGrey(false);sfSlotShake(0);
+    document.body.classList.remove('strange-frozen');sfVoidAudio(false);sfSetTape(false);
+    sfSetGrey(false);sfEclipse.hidden=true;sfIce.hidden=true;sfFx.hidden=true;sfWarn.hidden=true;sfSlotFlash(null,0);
+    var audio=window.__strangeSong.audio();
+    if(audio){try{audio.pause();}catch(e){}}
+    if(typeof hideNormalGameOver==='function'){hideNormalGameOver();
+      setTimeout(hideNormalGameOver,400);setTimeout(hideNormalGameOver,2000);}
+    var survived=!!(SF.finale||SF.exploded);
+    var run={run_id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10),
+      damage:SF.damage,score:Math.max(0,Math.floor(score)||0),
+      lines:Math.max(0,lines-SF.linesAtStart),survived:survived,
+      played_at:Date.now()};
+    strangeLastRun={damage:run.damage,score:run.score,survived:survived};
+    if(sfPreview()){
+      SF.msg='TEST preview run — damage not counted. Fight again as much as you like.';
+    }else if(typeof isPrivate==='function'&&isPrivate()){
+      SF.msg='Private Mode — this run dealt no damage.';
+    }else{
+      sfQueueRun(run); /* queue first: close-browser safe */
+      SF.msg=navigator.onLine?'Syncing result…':'Saved on this device — will sync when you\'re back online';
+    }
+    buildStrangePanel();renderStrangePanel();strangePanel.hidden=false;
+    sfSyncQueue().then(function(){return refreshStrangeState(true);})
+      .then(function(){if(strangeLastRun)renderStrangePanel();});
+  }
+  return r;
+};
+var sfOrigTogglePause=togglePause;
+togglePause=function(force){
+  var before=state;var r=sfOrigTogglePause.apply(this,arguments);
+  if(SF.running){
+    var audio=window.__strangeSong.audio();
+    if(before==='playing'&&state==='paused'){SF.pauseStamp=performance.now();
+      if(audio&&!SF.silent)audio.pause();}
+    else if(before==='paused'&&state==='playing'){
+      if(SF.pauseStamp)SF.pausedAccum+=performance.now()-SF.pauseStamp;
+      SF.pauseStamp=0;
+      if(audio&&!SF.silent)audio.play().catch(function(){});
+    }
+  }
+  return r;
+};
+var sfOrigStartGame=startGame;
+startGame=function(){
+  var r=sfOrigStartGame.apply(this,arguments);
+  if(SF.running&&!(bossMode&&bossKind==='strange')){
+    SF.running=false;SF.frozen=null;SF.frozenUntil=0;SF.thawQueued=false;SF.freezeArmed=false;SF.tele=null;sfScene(false);
+    var audio=window.__strangeSong.audio();
+    if(audio){try{audio.pause();}catch(e){}}
+  }
+  return r;
+};
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&SF.running&&state==='playing')togglePause(true);
+  if(!document.hidden)sfSyncQueue();
+});
+window.__strangeFight=sfFightFromPanel;
+window.__strangeFightState=function(){return SF;};
+window.__strangeSyncQueue=sfSyncQueue;
+/* panel open also drains queue */
+var sfOrigOpen=openStrangePanel;
+openStrangePanel=function(){
+  var warnKey='tetoris_strange_warn_launch_v1',seen=false;
+  try{seen=localStorage.getItem(warnKey)==='1';}catch(e){}
+  sfOrigOpen();sfSyncQueue();
+  if(!seen){try{localStorage.setItem(warnKey,'1');}catch(e){}
+    closeStrangePanel();openTeaser('raid');
+    var btn=$id('strangeTeaserBtn');
+    if(btn)btn.addEventListener('click',function(){openStrangePanel();});
+  }
+};
+window.__strangeOpenPanel=openStrangePanel;
+
+/* ----- once popups: only the current window shows ----- */
+(function announce(){
+  var p=phase(),key=null;
+  if(p==='mini')key='tetoris_strange_mini_seen_v1';
+  else if(p==='warn')key='tetoris_strange_warn_seen_v1';
+  else if(p==='trailer')key=LS_TRAILER_SEEN;
+  if(!key)return;
+  var seen=false;
+  try{seen=localStorage.getItem(key)==='1';}catch(e){}
+  if(seen)return;
+  whenFree(function(){
+    if(p==='trailer'){openTrailer();return;}
+    try{localStorage.setItem(key,'1');}catch(e){}
+    openTeaser(p);
+  });
+})();
+})();
+
 </script>
   </body>
 </html>
