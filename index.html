@@ -24642,7 +24642,7 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.8.1";
+var APP_VERSION = "1.8.2";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
@@ -24651,6 +24651,9 @@ document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {
 document.addEventListener("gestureend", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.8.2", notes:[
+    "Bug fixes."
+  ] },
   { version:"1.8.1", notes:[
     "Free Tetromino Party 2027 frame — log in by 31 Jan to claim it.",
     "Bug fixes."
@@ -25135,6 +25138,9 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
+  { date: "1 Jan 2027", versions: ["1.8.2"], notes: [
+    "Bug fixes."
+  ] },
   { date: "31 Dec 2026", versions: ["1.8.1"], notes: [
     "Free Tetromino Party 2027 frame — log in by 31 Jan to claim it.",
     "Bug fixes."
@@ -28648,6 +28654,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!trailer.hidden)closeRaidTrailer();
 });
 var panelMode='panel'; /* panel | summary | resume | running */
+var summaryShownAt=0,summaryClosedByUser=false;
 function setRaidScene(on){raidSceneOn=!!on;if(raidSceneOn)ensureBossImgs();applyRewards();}
 function hideNormalGameOver(){
   /* Raid summary IS the end screen: never the Normal Game Over overlay
@@ -28658,6 +28665,7 @@ function hideNormalGameOver(){
   var cb=$id('championBanner'); if(cb)cb.hidden=true;
 }
 function closeRaidPanel(){
+  if(panelMode==='summary')summaryClosedByUser=true;
   hideNormalGameOver();
   ensureFxTicker(); /* closing the summary never cuts the explosion short */
   panel.hidden=true;
@@ -28700,7 +28708,7 @@ $id('raidEquipAll').addEventListener('click',function(){
   applyRewards();
 });
 $id('raidClose').addEventListener('click',closeRaidPanel);
-panel.addEventListener('click',function(e){if(e.target===panel)closeRaidPanel();});
+panel.addEventListener('click',function(e){if(e.target!==panel)return;if(panelMode==='summary'&&performance.now()-summaryShownAt<900)return;closeRaidPanel();});
 $id('raidViewBoard').addEventListener('click',closeRaidPanel);
 $id('raidViewMe').addEventListener('click',function(){
   panel.hidden=true;
@@ -29480,7 +29488,7 @@ function finalKill(){
   finalePieces=0;finaleFilledAt=0;finaleExploded=false;
   window.__raidFinaleStartedSongT=startT;
   window.__raidFinaleWaveTimes=[];window.__raidFinaleExplodedSongT=0;window.__raidFinaleFill=0;
-  var waveIdx=0, exploded=false;
+  var waveIdx=0, exploded=false, finaleWallStart=performance.now();
   function spawnWave(wave){
     for(var i=0;i<perWave;i++){
       var idx=wave*perWave+i;
@@ -29532,7 +29540,7 @@ function finalKill(){
     setTimeout(function(){if(state==='playing')gameOver();},reduced?850:1250);
   }
   /* death-in-flood: hold the explosion until the 2:20 beat, never early */
-  finaleExplodeFn=function(){finaleDied=true;if(nowT()>=END)explode();};
+  finaleExplodeFn=function(){finaleDied=true;if(nowT()>=END)explode();else setTimeout(explode,1600);};
   try{beep(1568,.5,'sawtooth',.06);beep(1046,.55,'sawtooth',.05,.08);beep(2093,.6,'square',.04,.16);}catch(e){}
   (function tick(){
     if(exploded)return;
@@ -29542,7 +29550,7 @@ function finalKill(){
     }
     var filled=0;for(var r=BUFFER;r<TOTAL;r++)for(var c=0;c<COLS;c++)if(board[r][c])filled++;
     window.__raidFinaleFill=filled/(ROWS*COLS);
-    if(t>=END){explode();return;} /* exactly 2:20.0 on the song clock */
+    if(t>=END||performance.now()-finaleWallStart>3500){explode();return;} /* 2:20.0 song clock; wall-clock fallback if audio stalls */
     setTimeout(tick,10);
   })();
 }
@@ -29682,7 +29690,7 @@ function summaryHTML(){
   return h;
 }
 function renderSummary(){
-  panelMode='summary';
+  panelMode='summary';summaryShownAt=performance.now();
   renderRaidPanel(); /* section visibility + button placement */
   $id('raidSummary').innerHTML=summaryHTML();
   setSummaryButton();
@@ -29710,9 +29718,17 @@ gameOver=function(){
       raidMsgText='Private Mode — this run dealt no damage.';
     }else queueRaidRun(lastRun);
     setRaidScene(true);
-    renderSummary();
+    summaryClosedByUser=false;
+    try{renderSummary();}catch(e){panelMode='summary';}
     panel.hidden=false; ensureFxTicker();
-    syncRaidQueue().then(function(){if(panelMode==='summary')renderSummary();});
+    syncRaidQueue().then(function(){if(panelMode==='summary'){try{renderSummary();}catch(e){}if(!summaryClosedByUser)panel.hidden=false;}});
+    /* watchdog: a summary that ended up hidden without the player
+       closing it (trailing tap, overlay race) comes back — death
+       must never freeze on a dead board with no summary */
+    var wd=setInterval(function(){
+      if(panelMode!=='summary'||summaryClosedByUser||performance.now()-summaryShownAt>60000){clearInterval(wd);return;}
+      if(panel.hidden){try{renderSummary();}catch(e){}panel.hidden=false;}
+    },700);
   }
 };
 var origTogglePause=togglePause;
@@ -29725,7 +29741,7 @@ togglePause=function(force){
 function begin(){
   /* only via fightFromPanel's credential/tries gate */
   if(!raidCanFight()){openRaidPanel();return;}
-  damage=0;phaseIdx=-1;fired={};summaryShown=false;finalKilled=false;finalePieces=0;finaleFilledAt=0;finaleExploded=false;finaleExplodeFn=null;finaleDied=false;pausedAccum=0;pauseStamp=0;silent=false;
+  damage=0;phaseIdx=-1;fired={};summaryShown=false;summaryClosedByUser=false;finalKilled=false;finalePieces=0;finaleFilledAt=0;finaleExploded=false;finaleExplodeFn=null;finaleDied=false;pausedAccum=0;pauseStamp=0;silent=false;
   pending=[];shiftPending=null; /* particles keep falling/fading into the next run until they finish naturally */shiftFx=[];shiftsFired=0;rowsShifted=0;drillEaten=0;drillDescents=0;drillFx=[];drillLandedAt=-99;drillsFired=0;melodyFired=0;lastBeat=-1;chorusGlow=0;noteFlip=false;lyricIdx=0;lastLyricCol=-1;quakesFired=0;lyricsFired=0;window.__raidLastLyricCol=-1;
   window.__raidHide=false;madSwapLR=false;window.__raidGarbageAt=0;window.__raidFinaleExplodedAt=0;window.__raidFinaleExplodedSongT=0;window.__raidFinaleWaveTimes=[];window.__raidDrillDescendedTo=null;
   lastRun=null;lastRunResult=null;raidMsgText='';hideNormalGameOver();
