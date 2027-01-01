@@ -24642,7 +24642,7 @@ document.addEventListener("keydown", function(e){
    silently: nothing is "new" to a first-time player. The tiny
    version tag in the Settings panel, right below the toggles,
    reopens the popup on tap. */
-var APP_VERSION = "1.8.2";
+var APP_VERSION = "1.8.3";
 /* iOS Safari ignores user-scalable=no in some contexts and fires
    gesturestart for pinch; cancelling it keeps the game unzoomed.
    In-game pinch (banner crop) uses pointer events, unaffected. */
@@ -24651,6 +24651,9 @@ document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {
 document.addEventListener("gestureend", function(e){ e.preventDefault(); }, { passive:false });
 var LS_SEEN_VERSION = "tetoris_seen_version";
 var CHANGELOG_ENTRIES = [
+  { version:"1.8.3", notes:[
+    "Bug fixes."
+  ] },
   { version:"1.8.2", notes:[
     "Bug fixes."
   ] },
@@ -25138,6 +25141,9 @@ $("changelogBackdrop").addEventListener("click", closeChangelog);
    Headings show the date only; versions stay in the data for
    grouping checks, never on screen. */
 var PATCH_HISTORY = [
+  { date: "2 Jan 2027", versions: ["1.8.3"], notes: [
+    "Bug fixes."
+  ] },
   { date: "1 Jan 2027", versions: ["1.8.2"], notes: [
     "Bug fixes."
   ] },
@@ -27908,13 +27914,9 @@ style.textContent=
 '@media (min-width:600px){body.raid-on .stage{padding-top:82px}}'+
 '.raid-card{max-height:92dvh;overflow-y:auto}'+
 '#raidRewards{margin-top:16px;text-align:left;background:rgba(255,46,126,.10);border:1px solid rgba(244,139,180,.55);border-radius:18px;padding:12px}'+
-'#raidRewards h2{margin:0;font-size:17px;text-align:center}'+
-'#raidRewards p{margin:4px 0 10px;text-align:center;color:#fbcfe8;font-size:12px;font-weight:700}'+
+'#raidRewards h2{margin:0 0 10px;font-size:17px;text-align:center}'+
 '.raid-reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
-'.raid-reward-btn,.raid-reward-wide{border:1px solid #f48bb4;border-radius:14px;background:rgba(20,8,18,.55);color:#fff;font-weight:800;padding:9px 7px;font-size:12px;line-height:1.3}'+
-'.raid-reward-btn[aria-pressed=true]{background:#ff2e7e;color:#fff;box-shadow:0 0 16px rgba(255,46,126,.55)}'+
-'.raid-reward-btn small{display:block;color:#fbcfe8;font-size:10px;letter-spacing:.06em}'+
-'.raid-reward-wide{width:100%;margin-top:8px}'+
+'.raid-reward-item{border:1px solid rgba(244,139,180,.55);border-radius:14px;background:rgba(20,8,18,.55);color:#fff;font-weight:800;padding:9px 7px;font-size:12px;line-height:1.3;text-align:center}'+
 'body.raid-pad-on #controllerBar{border-color:#ff8fab;background:linear-gradient(180deg,#3d0a24 0%,#8e1247 45%,#d81b60 78%,#ff2e7e 100%)!important;box-shadow:0 12px 28px rgba(216,27,96,.5)}'+ /* RESKIN ONLY: no padding/radius/overflow change — Button Configuration geometry untouched */
 '.raid-pad-deco,.raid-pad-eq{display:none}'+
 'body.raid-pad-on .raid-pad-deco{display:block;position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}'+
@@ -27971,7 +27973,6 @@ style.textContent=
 '.raid-spinner{display:inline-block;width:17px;height:17px;margin-right:9px;vertical-align:-3px;border-radius:50%;border:3px solid rgba(43,18,32,.28);border-top-color:#2b1220;animation:raidSpin .75s linear infinite}'+
 '@keyframes raidSpin{to{transform:rotate(360deg)}}'+
 '@media (prefers-reduced-motion: reduce){.raid-spinner{animation-duration:1.8s}}'+
-'.raid-reward-btn:disabled{opacity:.45;cursor:not-allowed}'+
 '.raid-kill-banner{margin-top:14px;padding:14px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(255,46,126,.38),rgba(255,224,130,.22));border:1.5px solid #ffd166;box-shadow:0 0 24px rgba(255,209,102,.35);text-align:center}'+
 '.raid-kill-banner h3{margin:0;font-size:21px;color:#fff}'+
 '.raid-kill-banner p{margin:5px 0 10px;color:#ffe4ef;font-size:13px;font-weight:800}'+
@@ -28309,21 +28310,6 @@ function applyRewards(){
   stage.hidden=!effReward('bg');
   bossBack.hidden=!raidSceneOn; bossFront.hidden=!raidSceneOn;
   applyPad(); applyProfileRewards(); layoutStageBoss();
-  var unlocked=raidRewardUnlocked();
-  document.querySelectorAll('[data-reward]').forEach(function(b){
-    var on=effReward(b.dataset.reward);
-    b.setAttribute('aria-pressed',on?'true':'false');
-    b.disabled=!unlocked;
-    var sm=b.querySelector('small');
-    if(sm)sm.textContent=!unlocked?(raidFailed()?'LOCKED · NO REWARD':'LOCKED · DEFEAT TETO'):(on?'EQUIPPED':'UNLOCKED · IN ME ›');
-  });
-  var eq=$id('raidEquipAll'); if(eq)eq.disabled=!unlocked;
-  var note=$id('raidRewardNote');
-  if(note)note.textContent=raidServerReward
-    ? '🎉 Reward granted — equip them in Me, under Style (Tetorizz under Titles)'
-    : (raidFailed()
-        ? 'She survived past 31 Jan — no reward this time'
-        : 'Defeat Teto by 31 Jan to unlock — everyone who fought gets the bundle');
   /* the raid HUD exists only inside the raid (panel / run / summary) */
   if(typeof hud!=='undefined'&&hud)hud.hidden=!(raidSceneOn||running);
 }
@@ -28510,15 +28496,14 @@ panel.innerHTML='<div class="raid-card"><button id="raidClose" type="button" ari
 +'<li>Defeat her by 31 Jan or no reward</li>'
 +'</ul>'
 +'<div class="raid-panel-cum"><h3>CUMULATIVE DAMAGE</h3><div id="raidPanelCum"></div></div>'
-+'<div id="raidRewards"><h2>🎁 Rewards</h2><p id="raidRewardNote"></p>'
+/* rewards: just the 4 items, clean — equip lives in Me > Style */
++'<div id="raidRewards"><h2>Rewards</h2>'
 +'<div class="raid-reward-grid">'
-+'<button class="raid-reward-btn" type="button" data-reward="frame" aria-pressed="true">🌀 Twin Drills frame<small>EQUIPPED</small></button>'
-+'<button class="raid-reward-btn" type="button" data-reward="pad" aria-pressed="true">Teto pad deck<small>EQUIPPED</small></button>'
-+'<button class="raid-reward-btn" type="button" data-reward="title" aria-pressed="true">🎀 Tetorizz title<small>EQUIPPED</small></button>'
-+'<button class="raid-reward-btn" type="button" data-reward="bg" aria-pressed="true">🎶 Background A<small>EQUIPPED</small></button>'
-+'</div><button class="raid-reward-wide" id="raidEquipAll" type="button">Equip all</button>'
-+'<button class="raid-reward-wide" id="raidViewBoard" type="button">View board / pad</button>'
-+'<button class="raid-reward-wide" id="raidViewMe" type="button">View Me (frame + title)</button></div>'
++'<span class="raid-reward-item">Twin Drills frame</span>'
++'<span class="raid-reward-item">Teto pad deck</span>'
++'<span class="raid-reward-item">Tetorizz title</span>'
++'<span class="raid-reward-item">Background A</span>'
++'</div></div>'
 +'</div>'
 /* summary: HP% top, damage/score middle, cumulative bottom, button last
    (the Fight button node is moved below the summary in summary mode) */
@@ -28685,37 +28670,8 @@ function openRaidPanel(){
   syncRaidQueue().then(function(){refreshRaidState();});
 }
 function openRewardsPanel(){openRaidPanel();}
-document.querySelectorAll('[data-reward]').forEach(function(b){
-  b.addEventListener('click',function(){
-    if(!raidRewardUnlocked())return;
-    /* permanent home is Me — the panel only links there */
-    panel.hidden=true;
-    if(!running)setRaidScene(false);
-    var tab={frame:'profile',pad:'set',bg:'set',title:'titles'}[b.dataset.reward]||'set';
-    if(typeof openWardrobe==='function')openWardrobe(tab);
-    setTimeout(applyProfileRewards,350);
-  });
-});
-$id('raidEquipAll').addEventListener('click',function(){
-  if(!raidRewardsGranted())return;
-  styleSel.profileFrame='twin-drills'; styleSel.pad='pad-teto';
-  styleSel.title='tetorizz'; styleSel.bg='bg-teto';
-  if(typeof saveStyle==='function')saveStyle();
-  if(typeof syncOwnProfile==='function')syncOwnProfile();
-  if(typeof updateProfileAvatar==='function')updateProfileAvatar();
-  if(typeof applyPadSkin==='function')applyPadSkin();
-  if(typeof renderBg==='function')renderBg();
-  applyRewards();
-});
 $id('raidClose').addEventListener('click',closeRaidPanel);
 panel.addEventListener('click',function(e){if(e.target!==panel)return;if(panelMode==='summary'&&performance.now()-summaryShownAt<900)return;closeRaidPanel();});
-$id('raidViewBoard').addEventListener('click',closeRaidPanel);
-$id('raidViewMe').addEventListener('click',function(){
-  panel.hidden=true;
-  if(!running)setRaidScene(false);
-  var b=$id('profileAvatarBtn'); if(b)b.click();
-  setTimeout(applyProfileRewards,350); setTimeout(applyProfileRewards,900);
-});
 applyRewards(); layoutStageBoss(); setTimeout(layoutStageBoss,350); setTimeout(layoutStageBoss,1200);
 function fmt(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
 function nowT(){
@@ -29668,10 +29624,10 @@ function summaryHTML(){
     h+='<div class="raid-kill-banner"><h3>🎉 Teto defeated!</h3>'
       +'<p>Rewards unlocked — everyone who fought gets the bundle. Equip them in Me, under Style.</p>'
       +'<div class="raid-unlock-grid">'
-      +'<span>🌀 Twin Drills frame<small>UNLOCKED</small></span>'
-      +'<span>Teto pad deck<small>UNLOCKED</small></span>'
-      +'<span>🎀 Tetorizz title<small>UNLOCKED</small></span>'
-      +'<span>🎶 Background A<small>UNLOCKED</small></span>'
+      +'<span>🌀 Twin Drills frame</span>'
+      +'<span>Teto pad deck</span>'
+      +'<span>🎀 Tetorizz title</span>'
+      +'<span>🎶 Background A</span>'
       +'</div></div>';
   } else if(raidDefeated()){
     h+='<div class="raid-kill-banner"><h3>🎉 Teto defeated!</h3><p>Rewards unlocked for everyone who fought.</p></div>';
